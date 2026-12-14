@@ -1,6 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, snap } from '../solitaire/cards.js';
 
 // Spider: 104 cards (two decks' worth). Each physical card k has a face
@@ -36,6 +37,8 @@ export function mount(root, { exit }) {
     title: 'Spider', onBack: exit,
     actions: [actionBtn('bulb', 'Hint', () => hint()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())],
   });
+  const strip = streakStrip('spider');
+  bar.append(strip.el);
   const board = h('div', { class: 'sol-board compact' });
   root.append(bar, board, h('div', { class: 'sol-foot' }, levelSeg));
 
@@ -151,35 +154,35 @@ export function mount(root, { exit }) {
   function win() {
     if (S.won) return;
     clearInterval(tick); S.won = true; save();
-    bumpStat('spider', 'won');
-    const { best, isBest } = bestTime('spider', 's' + S.suits, S.time);
+    const { rec, isBestTime, isFewest } = recordWin('spider', S.suits, S, { time: S.time, fewest: S.moves });
+    save();
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
     setTimeout(() => modal({
-      stamp: isBest ? 'New best' : 'Cleared', title: 'Web spun.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`), h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(best)}`)),
+      stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Web spun.',
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`),
+        h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 1400);
   }
 
   function newGame(suits = S.suits) {
     clearInterval(tick);
-    if (S.started && !S.won) bumpStat('spider', 'abandoned');
-    bumpStat('spider', 'played');
+    if (S.started && !S.won) recordLoss('spider', S.suits, S);
     S = newState(suits); history = [];
     store.set('spider.suits', suits);
-    buildCards(); save(); paintStats(); paintLevel();
+    buildCards(); save(); paintStats(); paintLevel(); strip.paint(S.suits);
     dealAnimation();
   }
   function confirmNew() {
     if (!S.started || S.won) return newGame();
-    modal({ title: 'New deal?', body: 'This game will be thrown away.', buttons: [
+    modal({ title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep playing', dismiss: true }] });
   }
   function pickLevel(n) {
     sfx.tap();
     if (n === S.suits) return;
     if (!S.started || S.won) return newGame(n);
-    modal({ title: `Switch to ${LEVELS[n]}?`, body: 'Changing difficulty starts a new deal.', buttons: [
+    modal({ title: `Switch to ${LEVELS[n]}?`, body: 'Changing difficulty starts a new deal.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(n) }, { label: 'Cancel', dismiss: true }] });
   }
 
@@ -372,13 +375,13 @@ export function mount(root, { exit }) {
   // ---------- go ----------
   let seen = false; // first callback fires on observe(); the deal handles that one
   const ro = new ResizeObserver(() => { if (!seen) { seen = true; return; } board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
-  buildCards(); paintLevel(); paintStats();
+  buildCards(); paintLevel(); paintStats(); strip.paint(S.suits);
   ro.observe(board);
   const fresh = !store.get('save.spider');
   requestAnimationFrame(() => {
     measure();
-    if (fresh) { bumpStat('spider', 'played'); save(); dealAnimation(); }
+    if (fresh) { save(); dealAnimation(); }
     else { board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); if (S.started) { S.started = false; startClock(); } }
   });
-  return () => { clearInterval(tick); ro.disconnect(); save(); };
+  return () => { clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
 }

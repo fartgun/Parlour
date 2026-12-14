@@ -9,17 +9,4 @@ export const store = {
   del(key) { localStorage.removeItem(NS + key); },
 };
 
-export function bumpStat(game, field, by = 1) {
-  const s = store.get('stats.' + game, {});
-  s[field] = (s[field] || 0) + by;
-  store.set('stats.' + game, s);
-  return s;
-}
-export function bestTime(game, key, secs) {
-  const s = store.get('stats.' + game, {});
-  const k = 'best_' + key;
-  const isBest = s[k] == null || secs < s[k];
-  if (isBest) { s[k] = secs; store.set('stats.' + game, s); }
-  return { best: s[k], isBest };
-}
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

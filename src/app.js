@@ -1,6 +1,8 @@
 import { h, $ } from './core/ui.js';
 import { sfx } from './core/audio.js';
 import { store } from './core/store.js';
+import { icon } from './core/icons.js';
+import { getRecord } from './core/stats.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -32,12 +34,17 @@ function hub() {
       g.soon ? h('span', { class: 'stamp tile-stamp' }, 'Soon') : null,
       saved ? h('span', { class: 'stamp tile-stamp tile-stamp--go' }, 'Resume') : null,
     );
+    // current streak on the level last played, if there is one going
+    const streak = hubStreak(g.id);
+    if (streak > 1) tile.querySelector('.tile-text').append(h('span', { class: 'tile-streak mono' }, `streak ${streak}`));
     grid.append(tile);
   });
   root.replaceChildren(h('main', { class: 'hub' },
     h('header', { class: 'hub-head' },
       h('h1', { class: 'ink-title hub-title' }, 'Parlour'),
-      h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games')),
+      h('div', { class: 'hub-row' },
+        h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
+        h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }))),
     grid,
     h('footer', { class: 'hub-foot mono' }, 'printed in inkpress'),
   ));
@@ -47,6 +54,14 @@ async function route() {
   unmount?.(); unmount = null;
   document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
   const id = location.hash.replace(/^#\/?/, '');
+  if (id === 'stats' || id.startsWith('stats/')) {
+    document.title = 'Stats · Parlour';
+    const mod = await import('./stats-screen.js');
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
+    return;
+  }
   const game = GAMES.find(g => g.id === id && !g.soon);
   if (!game) { document.title = 'Parlour'; return hub(); }
   document.title = game.name + ' · Parlour';
@@ -54,6 +69,13 @@ async function route() {
   const stage = h('div', { class: 'stage' });
   root.replaceChildren(stage);
   unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
+}
+
+// level keys and where each game remembers the last one picked
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+function hubStreak(id) {
+  const [key, def] = LAST_LEVEL[id] || [];
+  return key ? getRecord(id, store.get(key, def)).streak : 0;
 }
 
 window.addEventListener('hashchange', route);

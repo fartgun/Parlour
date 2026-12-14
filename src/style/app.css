@@ -101,3 +101,71 @@
 /* segmented buttons with a small second line */
 .seg button { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
 .seg-sub { font: 500 10px/1 var(--font-mono); opacity: .7; letter-spacing: .04em; }
+
+/* ---------- Streak strip (under each game's bar) ---------- */
+.bar { flex-wrap: wrap; row-gap: 8px; }
+.streak-strip {
+  order: 5; flex: 0 0 calc(100% + 24px);
+  appearance: none; font: inherit; color: var(--ink); cursor: pointer;
+  display: flex; justify-content: space-around; align-items: baseline;
+  margin: 0 -12px -10px; padding: 6px 12px 7px;
+  background: var(--paper-2); border: 0; border-top: 1.5px dashed var(--ink);
+  touch-action: manipulation;
+}
+.streak-strip:active { background: var(--paper-3, var(--paper-2)); }
+.ss-cell { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.ss-cell b { font-weight: 500; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.ss-cell em { font-style: normal; font-size: 15px; font-weight: 700; }
+.ss-cell em small { font-size: 11px; font-weight: 500; color: var(--ink-soft); }
+.ss-cell.is-hot em { color: var(--tomato); }
+.ss-cell.pop em { display: inline-block; animation: ss-pop .35s var(--ease-snap); }
+@keyframes ss-pop { 40% { transform: scale(1.5); } }
+@media (max-width: 360px) {
+  .streak-strip { flex-basis: calc(100% + 16px); margin: 0 -8px -10px; padding-left: 8px; padding-right: 8px; }
+  .ss-cell { gap: 4px; }
+  .ss-cell b { letter-spacing: .04em; }
+}
+
+/* ---------- Hub: stats link and streak on tiles ---------- */
+.hub-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.hub-row .hub-sub { margin: 0; }
+.hub-stats { flex: none; padding: 8px 12px; }
+.tile-streak { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--tomato); font-weight: 700; margin-top: 2px; }
+
+/* ---------- Stats screen ---------- */
+.st { flex: 1; overflow-y: auto; padding: 18px 14px calc(30px + env(safe-area-inset-bottom)); }
+.st > * { max-width: 640px; margin-left: auto; margin-right: auto; }
+.st-top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+.st-count {
+  background: var(--ink); color: var(--paper); border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--tomato); padding: 10px 6px 9px; text-align: center;
+  display: grid; gap: 4px;
+}
+.st-count b { font-weight: 500; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+.st-count strong { font: 800 28px/1 var(--font-display); }
+.st-count.is-hot strong { color: var(--mustard); }
+@media (max-width: 380px) { .st-top { grid-template-columns: repeat(2, 1fr); } }
+
+.st-game { padding: 0; margin-bottom: 18px; overflow: hidden; }
+.st-game.is-focus { box-shadow: 4px 4px 0 var(--tomato); }
+.st-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: var(--line) solid var(--ink); }
+.st-chip {
+  width: 22px; height: 22px; flex: none; border: var(--line) solid var(--ink); border-radius: 5px;
+  background: var(--tile-ink); background-image: radial-gradient(rgba(29,27,46,.25) 28%, transparent 31%); background-size: 6px 6px;
+}
+.st-name { font: 800 22px/1 var(--font-display); letter-spacing: -.02em; margin: 0; flex: 1; }
+.st-clear { appearance: none; border: 0; background: none; color: var(--ink-soft); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 6px; }
+.st-play { padding: 7px 14px; }
+.st-scroll { overflow-x: auto; }
+.st-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.st-table th, .st-table td { padding: 7px 8px; text-align: right; white-space: nowrap; }
+.st-table thead th { font: 700 13px/1.1 var(--font-body); color: var(--ink); border-bottom: 1.5px solid var(--ink); }
+.st-table tbody th { text-align: left; font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+.st-table tbody tr:nth-child(even) { background: var(--paper-2); }
+.st-table td { font-weight: 700; }
+.st-hot { color: var(--tomato); }
+.st-foot { font-size: 12px; color: var(--ink-soft); text-align: center; line-height: 1.5; }
+@media (max-width: 440px) {
+  .hub-row .hub-sub { font-size: 12px; white-space: nowrap; letter-spacing: -.02em; }
+  .hub-stats { padding: 7px 10px; }
+}

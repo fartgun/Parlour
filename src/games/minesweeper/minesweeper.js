@@ -1,7 +1,8 @@
 import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { icon } from '../../core/icons.js';
-import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 
 const LEVELS = {
   easy:   { label: 'Easy',   r: 9,  c: 9,  m: 10 },
@@ -23,7 +24,9 @@ export function mount(root, { exit }) {
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
   const modeBtn = h('button', { class: 'btn ms-mode', onclick: () => toggleMode() });
-  const { bar, stats } = topBar({ title: 'Mines', onBack: exit, actions: [actionBtn('redeal', 'New game', () => newGame())] });
+  const { bar, stats } = topBar({ title: 'Mines', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
+  const strip = streakStrip('minesweeper');
+  bar.append(strip.el);
   const grid = h('div', { class: 'ms-grid' });
   const scroller = h('div', { class: 'ms-scroll' }, h('div', { class: 'ms-frame' }, grid));
   const foot = h('div', { class: 'ms-foot' }, levelSeg, modeBtn);
@@ -121,7 +124,7 @@ export function mount(root, { exit }) {
 
   function lose(i) {
     G.state = 'lost'; clearInterval(tick); save();
-    bumpStat('minesweeper', 'lost');
+    recordLoss('minesweeper', G.level, G);
     G.open[i] = 1; paint(i); cells[i].classList.add('ms-boom');
     sfx.boom(); haptic(120);
     scroller.classList.add('ms-shake');
@@ -130,7 +133,7 @@ export function mount(root, { exit }) {
     rest.forEach((j, k) => setTimeout(() => { if (!G.flag[j]) { G.open[j] = 1; paint(j); if (k % 6 === 0) sfx.dig(0); } }, 300 + k * 35));
     G.flag.forEach((f, j) => { if (f && !G.mines[j]) cells[j].classList.add('ms-wrong'); });
     setTimeout(() => modal({
-      stamp: 'Boom', title: 'Dug a mine.', body: h('p', { class: 'mono' }, fmtTime(G.time)),
+      stamp: 'Boom', title: 'Dug a mine.', body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, 'Streak reset.')),
       buttons: [{ label: 'Try again', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Look at board', dismiss: true }],
     }), 700 + rest.length * 35);
   }
@@ -138,22 +141,23 @@ export function mount(root, { exit }) {
 
   function win() {
     G.state = 'won'; clearInterval(tick); save();
-    bumpStat('minesweeper', 'won');
+
     G.mines.forEach((m, j) => { if (m && !G.flag[j]) { G.flag[j] = 1; paint(j); } });
     paintStats();
-    const { best, isBest } = bestTime('minesweeper', G.level, G.time);
+    const { rec, isBestTime } = recordWin('minesweeper', G.level, G, { time: G.time });
     sfx.win(); confetti(); haptic(40);
     setTimeout(() => modal({
-      stamp: isBest ? 'New best' : 'Clear', title: 'Field cleared.',
-      body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(best)}`)),
+      stamp: isBestTime ? 'New best' : 'Clear', title: 'Field cleared.',
+      body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 900);
   }
 
   function newGame(level = G.level) {
     clearInterval(tick);
-    if (G.state === 'playing') bumpStat('minesweeper', 'abandoned');
+    if (G.state === 'playing') recordLoss('minesweeper', G.level, G);
     G = blank(level); store.set('mines.level', level);
+    strip.paint(level);
     scroller.classList.remove('ms-shake');
     save(); build(); sfx.shuffle();
     cells.forEach((el, i) => { el.style.animationDelay = (Math.floor(i / G.c) + i % G.c) * 12 + 'ms'; el.classList.add('ms-in'); });
@@ -163,8 +167,13 @@ export function mount(root, { exit }) {
     sfx.tap();
     if (k === G.level && G.state === 'ready') return;
     if (G.state !== 'playing') return newGame(k);
-    modal({ title: `Switch to ${LEVELS[k].label}?`, body: 'This field will be abandoned.', buttons: [
+    modal({ title: `Switch to ${LEVELS[k].label}?`, body: 'This field will be abandoned.' + streakWarning('minesweeper', G.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(k) }, { label: 'Cancel', dismiss: true }] });
+  }
+  function confirmNew() {
+    if (G.state !== 'playing') return newGame();
+    modal({ title: 'New field?', body: 'This field will be abandoned.' + streakWarning('minesweeper', G.level), buttons: [
+      { label: 'New field', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep digging', dismiss: true }] });
   }
   function toggleMode() { flagMode = !flagMode; sfx.tap(); haptic(5); paintControls(); }
 
@@ -227,7 +236,8 @@ export function mount(root, { exit }) {
 
   const ro = new ResizeObserver(() => fit());
   ro.observe(scroller);
+  strip.paint(G.level);
   requestAnimationFrame(() => { build(); if (G.state === 'playing') startClock(); });
 
-  return () => { clearInterval(tick); ro.disconnect(); save(); };
+  return () => { clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
 }
