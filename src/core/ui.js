@@ -1,0 +1,78 @@
+import { icon } from './icons.js';
+import { sfx, soundOn, setSound } from './audio.js';
+
+export const $ = (sel, root = document) => root.querySelector(sel);
+export function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (v != null && v !== false) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid);
+  return el;
+}
+
+// Shared top bar used by every game: back, title, stats slot, actions.
+export function topBar({ title, onBack, actions = [] }) {
+  const stats = h('div', { class: 'bar-stats mono' });
+  const soundBtn = h('button', { class: 'btn btn--icon', 'aria-label': 'Toggle sound' });
+  const paintSound = () => { soundBtn.innerHTML = soundOn() ? icon.sound : icon.mute; };
+  paintSound();
+  soundBtn.addEventListener('click', () => { setSound(!soundOn()); paintSound(); sfx.tap(); });
+  const bar = h('header', { class: 'bar' },
+    h('button', { class: 'btn btn--icon', 'aria-label': 'Back to games', onclick: () => { sfx.tap(); onBack(); }, html: icon.back }),
+    h('h1', { class: 'bar-title ink-title' }, title),
+    stats,
+    h('div', { class: 'bar-actions' }, ...actions, soundBtn),
+  );
+  return { bar, stats };
+}
+
+export function actionBtn(name, label, onClick, extra = '') {
+  return h('button', { class: `btn btn--icon ${extra}`, 'aria-label': label, title: label, html: icon[name], onclick: onClick });
+}
+
+// Modal "print card" that slaps onto the screen.
+export function modal({ stamp, title, body, buttons }) {
+  const wrap = h('div', { class: 'modal-wrap' });
+  const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); };
+  const card = h('div', { class: 'modal panel' },
+    stamp ? h('span', { class: 'stamp', style: 'color: var(--tomato)' }, stamp) : null,
+    h('h2', { class: 'ink-title' }, title),
+    body ? h('div', { class: 'modal-body' }, body) : null,
+    h('div', { class: 'modal-btns' }, ...buttons.map(b =>
+      h('button', { class: `btn ${b.kind || ''}`, onclick: () => { sfx.tap(); close(); b.onClick?.(); } }, b.label))),
+  );
+  wrap.append(card);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap && buttons.some(b => b.dismiss)) close(); });
+  document.body.append(wrap);
+  sfx.open();
+  return close;
+}
+
+// Paper confetti: flat ink shapes that flutter down. Pure DOM, no canvas.
+export function confetti(n = 70) {
+  const colors = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)', 'var(--ink)'];
+  const layer = h('div', { class: 'confetti' });
+  for (let i = 0; i < n; i++) {
+    const p = h('i');
+    const size = 6 + Math.random() * 10;
+    p.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size * (Math.random() < .5 ? 1 : .45)}px;background:${colors[i % colors.length]};` +
+      `animation-delay:${Math.random() * .6}s;animation-duration:${1.8 + Math.random() * 1.6}s;--drift:${(Math.random() * 2 - 1) * 120}px;--spin:${(Math.random() * 2 - 1) * 900}deg;` +
+      (Math.random() < .3 ? 'border-radius:50%;' : '');
+    layer.append(p);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 4200);
+}
+
+// Little printed slip that pops up from the bottom for a moment.
+let toastEl = null, toastTimer = null;
+export function toast(text) {
+  toastEl?.remove(); clearTimeout(toastTimer);
+  toastEl = h('div', { class: 'toast mono' }, text);
+  document.body.append(toastEl);
+  toastTimer = setTimeout(() => { toastEl?.classList.add('out'); setTimeout(() => toastEl?.remove(), 200); }, 1800);
+}

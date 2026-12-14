@@ -1,0 +1,118 @@
+import { h, $ } from './core/ui.js';
+import { sfx } from './core/audio.js';
+import { store } from './core/store.js';
+
+// ---- Game registry -------------------------------------------------------
+// To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
+// and add an entry here.
+const GAMES = [
+  { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
+  { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
+  { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
+  { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
+  { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
+];
+
+const root = $('#app');
+let unmount = null;
+
+function hub() {
+  const grid = h('div', { class: 'hub-grid' });
+  GAMES.forEach((g, i) => {
+    const saved = !g.soon && store.get('save.' + g.id);
+    const tile = h('button', {
+      class: 'tile' + (g.soon ? ' tile--soon' : ''),
+      style: `--tile-ink:${g.ink}; --tilt:${[-1.2, 0.8, -0.6, 1.1, -0.9][i % 5]}deg; animation-delay:${i * 60}ms`,
+      onclick: () => { if (g.soon) { sfx.nope(); return; } sfx.tap(); location.hash = '#/' + g.id; },
+    },
+      h('div', { class: 'tile-art', html: g.art() }),
+      h('div', { class: 'tile-text' },
+        h('strong', { class: 'tile-name' }, g.name),
+        h('span', { class: 'tile-blurb' }, g.blurb)),
+      g.soon ? h('span', { class: 'stamp tile-stamp' }, 'Soon') : null,
+      saved ? h('span', { class: 'stamp tile-stamp tile-stamp--go' }, 'Resume') : null,
+    );
+    grid.append(tile);
+  });
+  root.replaceChildren(h('main', { class: 'hub' },
+    h('header', { class: 'hub-head' },
+      h('h1', { class: 'ink-title hub-title' }, 'Parlour'),
+      h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games')),
+    grid,
+    h('footer', { class: 'hub-foot mono' }, 'printed in inkpress'),
+  ));
+}
+
+async function route() {
+  unmount?.(); unmount = null;
+  document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
+  const id = location.hash.replace(/^#\/?/, '');
+  const game = GAMES.find(g => g.id === id && !g.soon);
+  if (!game) { document.title = 'Parlour'; return hub(); }
+  document.title = game.name + ' · Parlour';
+  const mod = await game.load();
+  const stage = h('div', { class: 'stage' });
+  root.replaceChildren(stage);
+  unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
+}
+
+window.addEventListener('hashchange', route);
+route();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ---- Tile illustrations (inline SVG, drawn in the house style) -----------
+function artSolitaire() {
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+      <rect x="22" y="16" width="44" height="62" rx="6" fill="var(--paper)" transform="rotate(-12 44 47)"/>
+      <rect x="52" y="12" width="44" height="62" rx="6" fill="var(--paper)" transform="rotate(9 74 43)"/>
+    </g>
+    <path d="M74 30c-6-8-16-2-10 7l10 11 10-11c6-9-4-15-10-7z" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5" transform="rotate(9 74 43)"/>
+    <path d="M38 34l8 10-8 10-8-10z" fill="var(--ink)" transform="rotate(-12 44 47) translate(2 0)"/>
+  </svg>`;
+}
+function artMines() {
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="3">
+      <rect x="18" y="14" width="28" height="28" rx="4" fill="var(--paper-2)"/><rect x="46" y="14" width="28" height="28" rx="4" fill="var(--paper)"/><rect x="74" y="14" width="28" height="28" rx="4" fill="var(--paper)"/>
+      <rect x="18" y="42" width="28" height="28" rx="4" fill="var(--paper)"/><rect x="46" y="42" width="28" height="28" rx="4" fill="var(--paper)"/><rect x="74" y="42" width="28" height="28" rx="4" fill="var(--paper-2)"/>
+    </g>
+    <text x="60" y="36" font-family="InkMono" font-size="18" text-anchor="middle" fill="var(--teal)" font-weight="700">2</text>
+    <text x="32" y="64" font-family="InkMono" font-size="18" text-anchor="middle" fill="var(--teal)" font-weight="700">1</text>
+    <circle cx="88" cy="56" r="8" fill="var(--ink)"/><path d="M88 44v24M76 56h24M80 48l16 16M96 48 80 64" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M27 34V20M27 20h10l-3 4 3 4H27" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>`;
+}
+function artSpider() {
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+      <rect x="20" y="10" width="40" height="56" rx="6" fill="var(--paper)"/>
+      <rect x="20" y="22" width="40" height="56" rx="6" fill="var(--paper)"/>
+    </g>
+    <text x="27" y="40" font-family="Bricolage" font-weight="800" font-size="14" fill="var(--ink)">K</text>
+    <path d="M40 30c0 0-8 6-8 10 0 2.4 1.8 3.8 3.8 3.8 1.4 0 2.5-.7 3.1-1.6L38 47h4l-.9-4.8c.6.9 1.7 1.6 3.1 1.6 2 0 3.8-1.4 3.8-3.8 0-4-8-10-8-10z" fill="var(--ink)" transform="translate(4 12)"/>
+    <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M86 14v18"/>
+      <path d="M78 40l-10-8-4-10M78 46l-14-2-6 6M94 40l10-8 4-10M94 46l14-2 6 6M80 52l-8 10 0 8M92 52l8 10 0 8M82 36l-6-10M90 36l6-10"/>
+    </g>
+    <ellipse cx="86" cy="46" rx="10" ry="12" fill="var(--tomato)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="86" cy="33" r="6" fill="var(--ink)"/>
+  </svg>`;
+}
+function artMahjong() {
+  return `<svg viewBox="0 0 120 90"><g stroke="var(--ink)" stroke-width="3">
+    <rect x="30" y="20" width="34" height="46" rx="5" fill="var(--paper-3)"/><rect x="26" y="16" width="34" height="46" rx="5" fill="var(--paper)"/>
+    <rect x="62" y="26" width="34" height="46" rx="5" fill="var(--paper-3)"/><rect x="58" y="22" width="34" height="46" rx="5" fill="var(--paper)"/></g>
+    <circle cx="43" cy="39" r="9" fill="none" stroke="var(--teal)" stroke-width="3"/><circle cx="43" cy="39" r="3" fill="var(--tomato)"/>
+    <path d="M70 32v26M80 32v26" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function artSudoku() {
+  return `<svg viewBox="0 0 120 90"><rect x="30" y="10" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M52 10v66M74 10v66M30 32h66M30 54h66" stroke="var(--ink)" stroke-width="2"/>
+    <text x="41" y="28" font-family="InkMono" font-size="15" text-anchor="middle" fill="var(--ink)">5</text>
+    <text x="63" y="50" font-family="InkMono" font-size="15" text-anchor="middle" fill="var(--tomato)">3</text>
+    <text x="85" y="72" font-family="InkMono" font-size="15" text-anchor="middle" fill="var(--ink)">9</text></svg>`;
+}
