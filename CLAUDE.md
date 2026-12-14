@@ -1,0 +1,16 @@
+# Parlour: notes for Claude
+
+A personal, ad-free games collection built as an installable web app (PWA). It's plain ES modules, with no build step and no dependencies.
+
+## Layout
+- `index.html` loads every stylesheet; `src/app.js` holds the game registry (`GAMES`), hash routing and the hub screen.
+- `src/core/`: shared code. `ui.js` has `h()`, `topBar`, `modal`, `toast` and `confetti`. `audio.js` has `sfx.*`, synthesised with Web Audio (no audio files), plus `haptic()`. `store.js` handles localStorage saves and stats. `icons.js` holds the inline SVG icons.
+- `src/games/<id>/`: each game exports `mount(root, { exit })` and returns a cleanup function. It saves in-progress state to `store` under `save.<id>` so games resume.
+- Games: spider, solitaire (Klondike), mahjong, sudoku, minesweeper. Cards are shared from `games/solitaire/cards.js`.
+
+## Rules
+- Follow STYLE.md (Inkpress) for everything visual. It's the owner's personal art style, reused across projects, so avoid generic AI-looking UI: no gradients, blurred shadows, glassmorphism or emoji.
+- Every game needs difficulty settings, undo where it makes sense, best times and satisfying sound plus haptics on actions.
+- Design for a phone held upright first.
+- When adding or renaming files, update the list in `sw.js` and bump `VERSION`.
+- Test with Playwright against `python3 -m http.server` (Pixel 7 emulation, service workers blocked).

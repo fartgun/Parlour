@@ -1,0 +1,28 @@
+.mj-table { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden;
+  background-color: #7a2c1f; background-image: radial-gradient(rgba(29,27,46,.22) 26%, transparent 29%); background-size: 9px 9px; }
+.mj-board { position: relative; isolation: isolate; } /* keep tile z-indexes below popups */
+.mj-tile {
+  position: absolute; width: var(--tw); height: var(--th); padding: 0; margin: 0; cursor: pointer;
+  appearance: none; border: 1.8px solid var(--ink); border-radius: calc(var(--tw) * .14);
+  background: var(--paper);
+  /* the tile's body: cream side, then a darker edge, then the ink outline */
+  box-shadow: 2px 2px 0 #dccdb2, 3px 4px 0 #b9a582, 4px 5px 0 var(--ink);
+  transition: transform .12s var(--ease-snap), background-color .12s, filter .15s;
+  touch-action: manipulation;
+}
+.mj-face { position: absolute; inset: 7% 9%; display: block; }
+.mj-face svg { width: 100%; height: 100%; display: block; }
+.dim-blocked .mj-tile.blocked { filter: brightness(.82) saturate(.7); }
+.mj-tile.sel { background: var(--mustard); transform: translate(-2px, -4px); box-shadow: 2px 2px 0 #c98a17, 3px 4px 0 #a06d10, 6px 8px 0 var(--ink); }
+.mj-tile.gone { animation: mj-gone .32s var(--ease-out) forwards; pointer-events: none; }
+@keyframes mj-gone { 30% { transform: translateY(-10px) scale(1.08) rotate(-4deg); opacity: 1; } 100% { transform: translateY(-30px) scale(.6) rotate(8deg); opacity: 0; visibility: hidden; } }
+.mj-tile.wiggle { animation: mj-wiggle .3s; }
+@keyframes mj-wiggle { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.mj-tile.hint { animation: mj-hint 1s; }
+@keyframes mj-hint { 20%, 60% { background: var(--tomato); transform: translateY(-5px); } }
+.mj-tile.drop { animation: mj-drop .4s var(--ease-snap) both; }
+@keyframes mj-drop { from { transform: translateY(-40px) scale(1.1); opacity: 0; } }
+.mj-tile.flip { animation: mj-flip .35s var(--ease-snap) both; }
+@keyframes mj-flip { 50% { transform: scaleX(0); } }
+.mj-foot { display: flex; justify-content: center; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--paper); border-top: var(--line) solid var(--ink); }

@@ -67,3 +67,12 @@ export function confetti(n = 70) {
   document.body.append(layer);
   setTimeout(() => layer.remove(), 4200);
 }
+
+// Little printed slip that pops up from the bottom for a moment.
+let toastEl = null, toastTimer = null;
+export function toast(text) {
+  toastEl?.remove(); clearTimeout(toastTimer);
+  toastEl = h('div', { class: 'toast mono' }, text);
+  document.body.append(toastEl);
+  toastTimer = setTimeout(() => { toastEl?.classList.add('out'); setTimeout(() => toastEl?.remove(), 200); }, 1800);
+}

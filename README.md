@@ -4,9 +4,11 @@ My own games collection: no ads, no accounts, works offline. Drawn in my **Inkpr
 
 ## Games
 
+- **Spider:** Easy (1 suit), Medium (2 suits), Hard (4 suits). Drag runs or tap to auto-move. Hints, undo, and completed runs fly home.
 - **Solitaire:** Klondike, draw 1 or 3. Drag cards, or tap one to send it to the best spot. Undo, auto-finish, best times.
+- **Mahjong:** three layouts (Easy Pagoda, Medium Twin Towers, Hard Fortress). Every deal is solvable. Hints, shuffle, undo and combo chimes. Easy and Medium shade blocked tiles.
+- **Sudoku:** Easy, Medium, Hard and Expert, freshly generated, each with exactly one solution. Notes, auto-tidied pencil marks, hints, mistake count, keyboard support.
 - **Mines:** Easy, Medium and Hard. Your first dig is always safe. Long-press (or switch to flag mode) to flag, and tap a number to clear around it.
-- Coming soon: Mahjong, Sudoku.
 
 ## Run it
 

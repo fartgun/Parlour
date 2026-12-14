@@ -375,7 +375,8 @@ export function mount(root, { exit }) {
   }
 
   // ---------- go ----------
-  const ro = new ResizeObserver(() => { board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
+  let seen = false; // first callback fires on observe(); the deal handles that one
+  const ro = new ResizeObserver(() => { if (!seen) { seen = true; return; } board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
   ro.observe(board);
   paintDraw(); paintStats();
   const fresh = !store.get('save.solitaire');

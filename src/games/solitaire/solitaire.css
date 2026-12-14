@@ -1,6 +1,6 @@
 /* Solitaire table + Inkpress cards */
 .sol-board {
-  flex: 1; position: relative; overflow: hidden; touch-action: none; user-select: none;
+  flex: 1; position: relative; overflow: hidden; touch-action: none; user-select: none; isolation: isolate;
   background-color: var(--teal-deep);
   background-image: radial-gradient(rgba(243,235,221,.07) 26%, transparent 29%);
   background-size: 9px 9px;
@@ -82,3 +82,17 @@
 .card.shake .card-inner { animation: card-shake .28s; }
 @keyframes card-shake { 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
 .is-won .card { transition-duration: .6s; }
+
+/* compact cards (Spider's 10 columns): index runs sideways so it reads when fanned */
+.compact .idx { flex-direction: row; align-items: center; gap: 1px; left: 6%; top: 3%; width: auto; }
+.compact .rk { font-size: calc(var(--cw) * .4); }
+.compact .idx .pip { width: calc(var(--cw) * .26); margin: 0; }
+.compact .c-num, .compact .c-ace, .compact .c-face { width: 58%; }
+.compact .face { border-width: 1.5px; }
+
+.card.hint .face { animation: hint .9s; }
+@keyframes hint { 0%, 100% { background-color: var(--paper); } 30%, 60% { background-color: var(--mustard); transform: translateY(-4px); } }
+.sol-slot.flash { animation: slot-flash .8s; }
+@keyframes slot-flash { 30%, 60% { border-color: var(--mustard); background: rgba(242,177,52,.25); } }
+.spider-done-slot { border-style: solid; border-color: rgba(243,235,221,.15); }
+.spider-stock-slot.is-empty { opacity: .3; }

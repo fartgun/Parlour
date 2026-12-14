@@ -97,6 +97,19 @@ const kit = {
     burst({ freq: 900, type: 'lowpass', q: 0.5, dur: 1.1, peak: 0.9, sweepTo: 60 });
     tone({ freq: 110, type: 'sine', dur: 0.6, peak: 0.6, slideTo: 30 });
   },
+  // sudoku
+  pencil() { burst({ freq: 5200, q: 1.5, dur: 0.05, peak: 0.12, sweepTo: 3800 }); },
+  ink()    { tone({ freq: jitter(520, 0.03), type: 'triangle', dur: 0.09, peak: 0.16 }); burst({ freq: 2200, q: 2, dur: 0.03, peak: 0.25 }); },
+  // mahjong: tiles are heavier and woodier than cards
+  clack()  { burst({ freq: 1900, q: 6, dur: 0.04, peak: 0.6 }); tone({ freq: jitter(900, 0.08), type: 'triangle', dur: 0.04, peak: 0.12, slideTo: 600 }); },
+  match(combo = 0) {
+    burst({ freq: 1700, q: 6, dur: 0.04, peak: 0.6 });
+    burst({ t: 0.06, freq: 2100, q: 6, dur: 0.04, peak: 0.55 });
+    const st = PENTA[Math.min(combo, PENTA.length - 1)];
+    tone({ t: 0.08, freq: note(st, 392), type: 'triangle', dur: 0.28, peak: 0.2 });
+    tone({ t: 0.08, freq: note(st + 7, 392), type: 'sine', dur: 0.22, peak: 0.08 });
+  },
+  tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle
   win() {
     [0, 2, 4, 5, 7, 9].forEach((st, i) => tone({ t: i * 0.08, freq: note(PENTA[st]), type: 'triangle', dur: 0.3, peak: 0.2 }));

@@ -6,10 +6,11 @@ import { store } from './core/store.js';
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
 // and add an entry here.
 const GAMES = [
+  { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
+  { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
+  { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
-  { id: 'mahjong', name: 'Mahjong', blurb: 'Tile matching.', ink: 'var(--mustard)', art: artMahjong, soon: true },
-  { id: 'sudoku', name: 'Sudoku', blurb: 'Nine by nine.', ink: 'var(--lilac)', art: artSudoku, soon: true },
 ];
 
 const root = $('#app');
@@ -21,7 +22,7 @@ function hub() {
     const saved = !g.soon && store.get('save.' + g.id);
     const tile = h('button', {
       class: 'tile' + (g.soon ? ' tile--soon' : ''),
-      style: `--tile-ink:${g.ink}; --tilt:${[-1.2, 0.8, -0.6, 1.1][i % 4]}deg; animation-delay:${i * 60}ms`,
+      style: `--tile-ink:${g.ink}; --tilt:${[-1.2, 0.8, -0.6, 1.1, -0.9][i % 5]}deg; animation-delay:${i * 60}ms`,
       onclick: () => { if (g.soon) { sfx.nope(); return; } sfx.tap(); location.hash = '#/' + g.id; },
     },
       h('div', { class: 'tile-art', html: g.art() }),
@@ -83,6 +84,22 @@ function artMines() {
     <text x="32" y="64" font-family="InkMono" font-size="18" text-anchor="middle" fill="var(--teal)" font-weight="700">1</text>
     <circle cx="88" cy="56" r="8" fill="var(--ink)"/><path d="M88 44v24M76 56h24M80 48l16 16M96 48 80 64" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
     <path d="M27 34V20M27 20h10l-3 4 3 4H27" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+  </svg>`;
+}
+function artSpider() {
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+      <rect x="20" y="10" width="40" height="56" rx="6" fill="var(--paper)"/>
+      <rect x="20" y="22" width="40" height="56" rx="6" fill="var(--paper)"/>
+    </g>
+    <text x="27" y="40" font-family="Bricolage" font-weight="800" font-size="14" fill="var(--ink)">K</text>
+    <path d="M40 30c0 0-8 6-8 10 0 2.4 1.8 3.8 3.8 3.8 1.4 0 2.5-.7 3.1-1.6L38 47h4l-.9-4.8c.6.9 1.7 1.6 3.1 1.6 2 0 3.8-1.4 3.8-3.8 0-4-8-10-8-10z" fill="var(--ink)" transform="translate(4 12)"/>
+    <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M86 14v18"/>
+      <path d="M78 40l-10-8-4-10M78 46l-14-2-6 6M94 40l10-8 4-10M94 46l14-2 6 6M80 52l-8 10 0 8M92 52l8 10 0 8M82 36l-6-10M90 36l6-10"/>
+    </g>
+    <ellipse cx="86" cy="46" rx="10" ry="12" fill="var(--tomato)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="86" cy="33" r="6" fill="var(--ink)"/>
   </svg>`;
 }
 function artMahjong() {
