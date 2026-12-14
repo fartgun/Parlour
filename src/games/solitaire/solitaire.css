@@ -60,9 +60,9 @@
 .front.s-heart, .front.s-diamond { color: var(--tomato); fill: var(--tomato); }
 /* big rank at the left and suit at the right of the top strip, so a card
    reads at a glance even when only that strip shows in a fanned column */
-.idx { position: absolute; left: 6%; right: 6%; top: 3%; display: flex; align-items: center; justify-content: space-between; }
-.rk { font: 800 calc(var(--cw) * .44)/1 var(--font-display); letter-spacing: -.06em; }
-.idx .pip { width: calc(var(--cw) * .3); flex: none; }
+.idx { position: absolute; left: 5%; right: 5%; top: 3%; display: flex; align-items: center; justify-content: space-between; }
+.rk { font: 800 calc(var(--cw) * .56)/1 var(--font-display); letter-spacing: -.09em; }
+.idx .pip { width: calc(var(--cw) * .34); flex: none; }
 .c-num, .c-ace { position: absolute; right: 8%; bottom: 6%; width: 52%; aspect-ratio: 1; }
 .c-num svg, .c-ace svg { position: absolute; inset: 0; width: 100%; }
 .ghost { transform: translate(5%, 5%); opacity: .9; }
@@ -91,7 +91,7 @@
 .is-won .card { transition-duration: .6s; }
 
 /* compact cards (Spider's 10 columns) */
-.compact .idx { left: 5%; right: 5%; }
+.compact .idx { left: 4%; right: 4%; }
 .compact .c-num, .compact .c-face { width: 58%; }
 .compact .c-ace { width: 54%; }
 .compact .face { border-width: 1.5px; }

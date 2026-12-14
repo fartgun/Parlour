@@ -8,6 +8,24 @@ export const rankOf = (id) => (id % 13) + 1;
 // Snap a position to the screen's pixel grid. Cards placed at fractional
 // pixels get resampled by the browser and look soft next to their neighbours.
 export const snap = (v) => { const r = window.devicePixelRatio || 1; return Math.round(v * r) / r; };
+// Move a card to its spot. A card that is travelling sits above everything
+// else until it lands, so it never slides underneath other columns.
+export function placeCard(el, x, y, z) {
+  const t = `translate(${snap(x)}px, ${snap(y)}px)`;
+  el.dataset.z = z;
+  if (!el.dataset.placed) {
+    el.dataset.placed = '1';
+    el.addEventListener('transitionend', (e) => {
+      if (e.target !== el || e.propertyName !== 'transform') return;
+      el.dataset.flying = ''; el.style.zIndex = el.dataset.z;
+    });
+  }
+  // compare with what we last set: the browser may reformat style.transform
+  const moving = el.dataset.t !== t && !el.closest('.no-anim');
+  el.dataset.t = t; el.style.transform = t;
+  if (moving) { el.dataset.flying = '1'; el.style.zIndex = 500 + z; }
+  else if (!el.dataset.flying || el.closest('.no-anim')) { el.dataset.flying = ''; el.style.zIndex = z; }
+}
 export const isRed = (id) => { const s = suitOf(id); return s === 1 || s === 2; };
 
 const SHAPES = {

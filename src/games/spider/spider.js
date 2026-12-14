@@ -2,7 +2,7 @@ import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
-import { cardHTML, suitOf, rankOf, snap } from '../solitaire/cards.js';
+import { cardHTML, suitOf, rankOf, snap, placeCard } from '../solitaire/cards.js';
 
 // Spider: 104 cards (two decks' worth). Each physical card k has a face
 // (0..51) that depends on difficulty: 1 suit = all spades, 2 = spades and
@@ -11,7 +11,7 @@ const LEVELS = { 1: 'Easy', 2: 'Medium', 4: 'Hard' };
 const SUIT_SETS = { 1: [0], 2: [0, 1], 4: [0, 1, 2, 3] };
 // smallest gap between fanned face-up cards, as a share of card height: just
 // enough to show the rank and suit
-const MIN_UP = 0.3;
+const MIN_UP = 0.36;
 const COLS = [...Array(10).keys()].map(i => 't' + i);
 
 function newState(suits) {
@@ -30,7 +30,8 @@ function newState(suits) {
 
 export function mount(root, { exit }) {
   let S = store.get('save.spider') || newState(store.get('spider.suits', 1));
-  let history = [];
+  // undo history is saved with the game, so leaving and coming back keeps it
+  let history = (store.get('save.spider') && store.get('save.spider.undo')) || [];
   let tick = null;
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([n, label]) =>
@@ -66,7 +67,7 @@ export function mount(root, { exit }) {
   // ---------- rules ----------
   const top = (key) => { const p = S.piles[key]; return p[p.length - 1]; };
   const whereIs = (k) => { for (const key in S.piles) { const i = S.piles[key].indexOf(k); if (i >= 0) return [key, i]; } };
-  const save = () => store.set('save.spider', S.won ? null : S);
+  const save = () => { store.set('save.spider', S.won ? null : S); store.set('save.spider.undo', S.won ? null : history.slice(-150)); };
   const snapshot = () => { history.push(JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves })); if (history.length > 300) history.shift(); };
 
   // a run can be lifted if every card below idx continues it in one suit
@@ -275,7 +276,7 @@ export function mount(root, { exit }) {
     COLS.forEach((key, c) => {
       const p = S.piles[key];
       const downs = p.filter(k => !S.up[k]).length, ups = p.length - downs;
-      let dOff = ch * 0.09, uOff = ch * 0.36;
+      let dOff = ch * 0.09, uOff = ch * 0.42;
       const avail = H - tabY - pad - ch;
       if (downs * dOff + Math.max(0, ups - 1) * uOff > avail) {
         dOff = Math.min(dOff, ch * 0.06);
@@ -292,8 +293,7 @@ export function mount(root, { exit }) {
     for (let k = 0; k < 104; k++) {
       const el = cardEls[k], p = P[k];
       const [key] = whereIs(k);
-      el.style.transform = `translate(${snap(p.x)}px, ${snap(p.y)}px)`;
-      el.style.zIndex = (key === 's' ? 300 : key === 'done' ? 5 : 20) + p.z;
+      placeCard(el, p.x, p.y, (key === 's' ? 300 : key === 'done' ? 5 : 20) + p.z);
       el.classList.toggle('up', S.up[k]);
     }
     COLS.forEach((k, i) => slots[k].style.transform = `translate(${snap(L.col(i))}px, ${snap(L.tabY)}px)`);
@@ -303,7 +303,7 @@ export function mount(root, { exit }) {
   }
   function dealAnimation() {
     board.classList.add('no-anim'); measure();
-    for (let k = 0; k < 104; k++) { cardEls[k].style.transform = `translate(${L.col(9)}px, ${L.topY}px)`; cardEls[k].classList.remove('up'); }
+    for (let k = 0; k < 104; k++) { cardEls[k].style.transform = `translate(${L.col(9)}px, ${L.topY}px)`; cardEls[k].dataset.t = ''; cardEls[k].classList.remove('up'); }
     void board.offsetWidth; board.classList.remove('no-anim');
     const order = [];
     for (let r = 0; r < 6; r++) COLS.forEach(key => { const c = S.piles[key][r]; if (c != null) order.push(c); });
@@ -338,9 +338,9 @@ export function mount(root, { exit }) {
     if (!drag || e.pointerId !== drag.pid) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!drag.moved && Math.hypot(dx, dy) < 7) return;
-    if (!drag.moved) { drag.moved = true; sfx.pick(); haptic(6); drag.ids.forEach((k, i) => { cardEls[k].classList.add('dragging'); cardEls[k].style.zIndex = 600 + i; }); }
+    if (!drag.moved) { drag.moved = true; sfx.pick(); haptic(6); drag.ids.forEach((k, i) => { cardEls[k].classList.add('dragging'); cardEls[k].style.zIndex = 900 + i; }); }
     drag.dx = dx; drag.dy = dy;
-    drag.ids.forEach(k => { const p = P[k]; cardEls[k].style.transform = `translate(${p.x + dx}px, ${p.y + dy}px) rotate(${Math.max(-4, Math.min(4, dx / 40))}deg)`; });
+    drag.ids.forEach(k => { const p = P[k]; cardEls[k].style.transform = `translate(${p.x + dx}px, ${p.y + dy}px) rotate(${Math.max(-4, Math.min(4, dx / 40))}deg)`; cardEls[k].dataset.t = ''; });
   }
   function onUp(e) {
     if (!drag || e.pointerId !== drag.pid) return;

@@ -2,7 +2,7 @@ import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
-import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap } from './cards.js';
+import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap, placeCard } from './cards.js';
 
 const TAB = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
 const FND = ['f0', 'f1', 'f2', 'f3'];
@@ -26,7 +26,8 @@ function newState(draw) {
 
 export function mount(root, { exit }) {
   let S = store.get('save.solitaire') || newState(store.get('solitaire.draw', 1));
-  let history = [];
+  // undo history is saved with the game, so leaving and coming back keeps it
+  let history = (store.get('save.solitaire') && store.get('save.solitaire.undo')) || [];
   let tick = null;
   let auto = null;
 
@@ -65,7 +66,7 @@ export function mount(root, { exit }) {
   // ---------- helpers ----------
   const top = (k) => { const p = S.piles[k]; return p[p.length - 1]; };
   const whereIs = (id) => { for (const k in S.piles) { const i = S.piles[k].indexOf(id); if (i >= 0) return [k, i]; } };
-  const save = () => store.set('save.solitaire', S.won ? null : S);
+  const save = () => { store.set('save.solitaire', S.won ? null : S); store.set('save.solitaire.undo', S.won ? null : history.slice(-150)); };
   const snapshot = () => { history.push(JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves })); if (history.length > 300) history.shift(); };
 
   function canFound(id, k) {
@@ -224,7 +225,7 @@ export function mount(root, { exit }) {
     const pad = Math.max(8, W * 0.02);
     const gap = Math.max(5, W * 0.014);
     // shrink cards when the tallest column wouldn't fit with readable ranks
-    const rows = Math.max(...TAB.map(k => { const p = S.piles[k], d = p.filter(c => !S.up[c]).length; return 0.1 * d + 0.3 * Math.max(0, p.length - d - 1); }));
+    const rows = Math.max(...TAB.map(k => { const p = S.piles[k], d = p.filter(c => !S.up[c]).length; return 0.1 * d + 0.36 * Math.max(0, p.length - d - 1); }));
     let w = Math.min((W - pad * 2 - gap * 6) / 7, 112, H / 4.9, (H - pad * 2 - gap * 2.2) / (1.42 * (2 + rows)));
     w = Math.floor(w);
     const ch = Math.round(w * 1.42);
@@ -253,10 +254,10 @@ export function mount(root, { exit }) {
     TAB.forEach((k, c) => {
       const p = S.piles[k];
       const downs = p.filter(id => !S.up[id]).length, ups = p.length - downs;
-      let dOff = ch * 0.1, uOff = ch * 0.34;
+      let dOff = ch * 0.1, uOff = ch * 0.4;
       const avail = H - tabY - pad - ch;
       const need = downs * dOff + Math.max(0, ups - 1) * uOff;
-      if (need > avail && ups > 1) uOff = Math.max(ch * 0.3, (avail - downs * dOff) / (ups - 1));
+      if (need > avail && ups > 1) uOff = Math.max(ch * 0.36, (avail - downs * dOff) / (ups - 1));
       let y = tabY;
       p.forEach((id, i) => { pos[id] = { x: col(c), y, z: i }; y += S.up[id] ? uOff : dOff; });
     });
@@ -270,8 +271,7 @@ export function mount(root, { exit }) {
     for (let id = 0; id < 52; id++) {
       const el = cardEls[id], p = P[id];
       const [k] = whereIs(id);
-      el.style.transform = `translate(${snap(p.x)}px, ${snap(p.y)}px)`;
-      el.style.zIndex = (k.startsWith('t') ? 20 : 10) + p.z;
+      placeCard(el, p.x, p.y, (k.startsWith('t') ? 20 : 10) + p.z);
       el.classList.toggle('up', S.up[id]);
     }
     const place = (key, x, y) => { slots[key].style.transform = `translate(${snap(x)}px, ${snap(y)}px)`; };
@@ -285,7 +285,7 @@ export function mount(root, { exit }) {
     measure();
     const sx = L.col(0), sy = L.topY;
     for (let id = 0; id < 52; id++) {
-      cardEls[id].style.transform = `translate(${sx}px, ${sy}px)`;
+      cardEls[id].style.transform = `translate(${sx}px, ${sy}px)`; cardEls[id].dataset.t = '';
       cardEls[id].classList.remove('up');
     }
     void board.offsetWidth;
@@ -334,10 +334,10 @@ export function mount(root, { exit }) {
     if (!drag.moved && Math.hypot(dx, dy) < 7) return;
     if (!drag.moved) {
       drag.moved = true; sfx.pick(); haptic(6);
-      drag.ids.forEach((id, i) => { cardEls[id].classList.add('dragging'); cardEls[id].style.zIndex = 500 + i; });
+      drag.ids.forEach((id, i) => { cardEls[id].classList.add('dragging'); cardEls[id].style.zIndex = 900 + i; });
     }
     drag.dx = dx; drag.dy = dy;
-    drag.ids.forEach(id => { const p = P[id]; cardEls[id].style.transform = `translate(${p.x + dx}px, ${p.y + dy}px) rotate(${Math.max(-4, Math.min(4, dx / 40))}deg)`; });
+    drag.ids.forEach(id => { const p = P[id]; cardEls[id].style.transform = `translate(${p.x + dx}px, ${p.y + dy}px) rotate(${Math.max(-4, Math.min(4, dx / 40))}deg)`; cardEls[id].dataset.t = ''; });
   }
   function onUp(e) {
     if (!drag || e.pointerId !== drag.pid) return;
