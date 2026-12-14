@@ -5,6 +5,9 @@ export const SUITS = ['spade', 'heart', 'diamond', 'club'];
 export const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 export const suitOf = (id) => Math.floor(id / 13);
 export const rankOf = (id) => (id % 13) + 1;
+// Snap a position to the screen's pixel grid. Cards placed at fractional
+// pixels get resampled by the browser and look soft next to their neighbours.
+export const snap = (v) => { const r = window.devicePixelRatio || 1; return Math.round(v * r) / r; };
 export const isRed = (id) => { const s = suitOf(id); return s === 1 || s === 2; };
 
 const SHAPES = {

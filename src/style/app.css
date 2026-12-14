@@ -11,12 +11,12 @@
   appearance: none; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
   position: relative; padding: 0; overflow: hidden;
   background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow); transform: rotate(var(--tilt));
+  box-shadow: var(--shadow);
   transition: transform .15s var(--ease-snap), box-shadow .15s;
   animation: tile-in .45s var(--ease-snap) both;
 }
-.tile:hover { transform: rotate(0deg) translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
-.tile:active { transform: rotate(0deg) translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.tile:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .tile-art {
   aspect-ratio: 4 / 3; border-bottom: var(--line) solid var(--ink);
   background: var(--tile-ink);

@@ -1,7 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
-import { cardHTML, suitOf, rankOf } from '../solitaire/cards.js';
+import { cardHTML, suitOf, rankOf, snap } from '../solitaire/cards.js';
 
 // Spider: 104 cards (two decks' worth). Each physical card k has a face
 // (0..51) that depends on difficulty: 1 suit = all spades, 2 = spades and
@@ -283,13 +283,13 @@ export function mount(root, { exit }) {
     for (let k = 0; k < 104; k++) {
       const el = cardEls[k], p = P[k];
       const [key] = whereIs(k);
-      el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      el.style.transform = `translate(${snap(p.x)}px, ${snap(p.y)}px)`;
       el.style.zIndex = (key === 's' ? 300 : key === 'done' ? 5 : 20) + p.z;
       el.classList.toggle('up', S.up[k]);
     }
-    COLS.forEach((k, i) => slots[k].style.transform = `translate(${L.col(i)}px, ${L.tabY}px)`);
-    slots.s.style.transform = `translate(${L.col(9)}px, ${L.topY}px)`;
-    slots.done.style.transform = `translate(${L.col(0)}px, ${L.topY}px)`;
+    COLS.forEach((k, i) => slots[k].style.transform = `translate(${snap(L.col(i))}px, ${snap(L.tabY)}px)`);
+    slots.s.style.transform = `translate(${snap(L.col(9))}px, ${snap(L.topY)}px)`;
+    slots.done.style.transform = `translate(${snap(L.col(0))}px, ${snap(L.topY)}px)`;
     slots.s.classList.toggle('is-empty', !S.piles.s.length);
   }
   function dealAnimation() {
