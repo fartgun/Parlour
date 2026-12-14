@@ -1,0 +1,389 @@
+import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
+import { sfx, haptic } from '../../core/audio.js';
+import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
+import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg } from './cards.js';
+
+const TAB = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
+const FND = ['f0', 'f1', 'f2', 'f3'];
+
+function shuffled() {
+  const a = [...Array(52).keys()];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function newState(draw) {
+  const deck = shuffled();
+  const piles = { s: [], w: [] };
+  FND.forEach(k => piles[k] = []);
+  TAB.forEach((k, i) => { piles[k] = deck.splice(0, i + 1); });
+  piles.s = deck;
+  const up = Array(52).fill(false);
+  TAB.forEach(k => { const p = piles[k]; up[p[p.length - 1]] = true; });
+  return { piles, up, draw, moves: 0, time: 0, started: false, won: false };
+}
+
+export function mount(root, { exit }) {
+  let S = store.get('save.solitaire') || newState(store.get('solitaire.draw', 1));
+  let history = [];
+  let tick = null;
+  let auto = null;
+
+  // ---------- DOM ----------
+  const drawSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Draw mode' },
+    h('button', { onclick: () => setDraw(1) }, 'Draw 1'),
+    h('button', { onclick: () => setDraw(3) }, 'Draw 3'));
+  const undoBtn = actionBtn('undo', 'Undo', () => undo());
+  const { bar, stats } = topBar({
+    title: 'Solitaire', onBack: exit,
+    actions: [undoBtn, actionBtn('redeal', 'New game', () => confirmNew())],
+  });
+  const board = h('div', { class: 'sol-board' });
+  const foot = h('div', { class: 'sol-foot' }, drawSeg);
+  root.append(bar, board, foot);
+
+  const slots = {};
+  const slotFor = (key, label) => {
+    const el = h('div', { class: 'sol-slot', 'data-pile': key }, label || '');
+    board.append(el); slots[key] = el; return el;
+  };
+  slotFor('s').classList.add('sol-slot--stock');
+  FND.forEach((k, i) => slotFor(k).innerHTML = suitSvg(SUITS[i], 'slot-suit'));
+  TAB.forEach(k => slotFor(k));
+  slots.s.addEventListener('pointerdown', (e) => { e.preventDefault(); drawCards(); });
+
+  const cardEls = [];
+  for (let id = 0; id < 52; id++) {
+    const el = h('div', { class: 'card', 'data-id': id, html: cardHTML(id) });
+    el.addEventListener('pointerdown', (e) => onDown(e, id));
+    board.append(el); cardEls.push(el);
+  }
+
+  // ---------- helpers ----------
+  const top = (k) => { const p = S.piles[k]; return p[p.length - 1]; };
+  const whereIs = (id) => { for (const k in S.piles) { const i = S.piles[k].indexOf(id); if (i >= 0) return [k, i]; } };
+  const save = () => store.set('save.solitaire', S.won ? null : S);
+  const snapshot = () => { history.push(JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves })); if (history.length > 300) history.shift(); };
+
+  function canFound(id, k) {
+    const t = top(k);
+    if (t == null) return rankOf(id) === 1;
+    return suitOf(t) === suitOf(id) && rankOf(id) === rankOf(t) + 1;
+  }
+  function canTab(id, k) {
+    const t = top(k);
+    if (t == null) return rankOf(id) === 13;
+    return S.up[t] && isRed(t) !== isRed(id) && rankOf(id) === rankOf(t) - 1;
+  }
+  function canMove(from, idx, to) {
+    const p = S.piles[from];
+    const id = p[idx];
+    if (!S.up[id] || from === to) return false;
+    if (to.startsWith('f')) return idx === p.length - 1 && canFound(id, to);
+    if (to.startsWith('t')) return canTab(id, to);
+    return false;
+  }
+
+  function startClock() {
+    if (S.started || S.won) return;
+    S.started = true;
+    tick = setInterval(() => { S.time++; paintStats(); if (S.time % 5 === 0) save(); }, 1000);
+  }
+
+  function move(from, idx, to, { record = true } = {}) {
+    if (record) snapshot();
+    startClock();
+    const moving = S.piles[from].splice(idx);
+    S.piles[to].push(...moving);
+    S.moves++;
+    let flipped = null;
+    if (from.startsWith('t')) {
+      const t = top(from);
+      if (t != null && !S.up[t]) { S.up[t] = true; flipped = t; }
+    }
+    if (to.startsWith('f')) { sfx.score(rankOf(moving[0]) - 1); haptic(12); pop(moving[0]); }
+    else sfx.place();
+    if (flipped != null) setTimeout(() => sfx.flip(), 90);
+    layout();
+    afterMove();
+  }
+
+  function drawCards() {
+    if (S.won || auto) return;
+    snapshot();
+    startClock();
+    if (!S.piles.s.length) {
+      if (!S.piles.w.length) { history.pop(); return; }
+      S.piles.s = S.piles.w.reverse(); S.piles.w = [];
+      S.piles.s.forEach(id => S.up[id] = false);
+      sfx.shuffle();
+    } else {
+      const n = Math.min(S.draw, S.piles.s.length);
+      for (let i = 0; i < n; i++) { const id = S.piles.s.pop(); S.up[id] = true; S.piles.w.push(id); sfx.deal(i); }
+      setTimeout(() => sfx.flip(), 40);
+    }
+    S.moves++;
+    layout();
+    afterMove();
+  }
+
+  function undo() {
+    if (auto || !history.length) return;
+    const prev = JSON.parse(history.pop());
+    Object.assign(S, prev);
+    S.won = false;
+    sfx.undo();
+    layout(); paintStats(); save();
+  }
+
+  function afterMove() {
+    paintStats(); save();
+    if (FND.every(k => S.piles[k].length === 13)) return win();
+    const allOpen = !S.piles.s.length && !S.piles.w.length && TAB.every(k => S.piles[k].every(id => S.up[id]));
+    if (allOpen && !auto) autoFinish();
+  }
+
+  function autoFinish() {
+    auto = setInterval(() => {
+      // lowest available card goes up first, so the climb sounds like a scale
+      let best = null;
+      for (const k of TAB) {
+        const t = top(k); if (t == null) continue;
+        const f = FND.find(fk => canFound(t, fk));
+        if (f && (!best || rankOf(t) < rankOf(best.id))) best = { id: t, k, f };
+      }
+      if (!best) { clearInterval(auto); auto = null; return; }
+      move(best.k, S.piles[best.k].length - 1, best.f, { record: false });
+    }, 110);
+  }
+
+  function win() {
+    clearInterval(tick); clearInterval(auto); auto = null;
+    S.won = true; save();
+    bumpStat('solitaire', 'won');
+    const { best, isBest } = bestTime('solitaire', 'draw' + S.draw, S.time);
+    board.classList.add('is-won');
+    setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 250);
+    setTimeout(() => modal({
+      stamp: isBest ? 'New best' : 'Cleared',
+      title: 'You did it.',
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (draw ${S.draw}): ${fmtTime(best)}`)),
+      buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
+    }), 1100);
+  }
+
+  function newGame(draw = S.draw) {
+    clearInterval(tick); clearInterval(auto); auto = null;
+    if (S.started && !S.won) bumpStat('solitaire', 'abandoned');
+    bumpStat('solitaire', 'played');
+    S = newState(draw); history = [];
+    board.classList.remove('is-won');
+    save(); paintStats(); paintDraw();
+    dealAnimation();
+  }
+
+  function confirmNew() {
+    if (!S.started || S.won) return newGame();
+    modal({ title: 'New deal?', body: 'This game will be thrown away.', buttons: [
+      { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() },
+      { label: 'Keep playing', dismiss: true },
+    ] });
+  }
+
+  function setDraw(n) {
+    sfx.tap();
+    store.set('solitaire.draw', n);
+    if (n === S.draw) return;
+    if (!S.started) newGame(n); else { paintDraw(); confirmDraw(n); }
+  }
+  function confirmDraw(n) {
+    modal({ title: `Draw ${n}?`, body: 'Switching mode starts a new deal.', buttons: [
+      { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(n) },
+      { label: 'Cancel', dismiss: true, onClick: () => store.set('solitaire.draw', S.draw) },
+    ] });
+  }
+
+  function paintDraw() {
+    const [a, b] = drawSeg.children;
+    a.setAttribute('aria-pressed', S.draw === 1); b.setAttribute('aria-pressed', S.draw === 3);
+  }
+  function paintStats() {
+    stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span>`;
+    undoBtn.disabled = !history.length;
+    slots.s.classList.toggle('is-empty', !S.piles.s.length);
+    slots.s.classList.toggle('can-recycle', !S.piles.s.length && S.piles.w.length > 0);
+  }
+
+  // ---------- layout ----------
+  let L = {};
+  function measure() {
+    const W = board.clientWidth, H = board.clientHeight;
+    const pad = Math.max(8, W * 0.02);
+    const gap = Math.max(5, W * 0.014);
+    let w = Math.min((W - pad * 2 - gap * 6) / 7, 112, H / 4.9);
+    w = Math.floor(w);
+    const ch = Math.round(w * 1.42);
+    const left = (W - (w * 7 + gap * 6)) / 2;
+    const col = (i) => left + i * (w + gap);
+    L = { W, H, w, ch, gap, pad, col, topY: pad, tabY: pad + ch + gap * 2.2 };
+    board.style.setProperty('--cw', w + 'px');
+    board.style.setProperty('--ch', ch + 'px');
+  }
+
+  function positions() {
+    const pos = {};
+    const { w, ch, col, topY, tabY, H, pad } = L;
+    // stock
+    const sp = S.piles.s;
+    sp.forEach((id, i) => pos[id] = { x: col(0) - Math.min(i, 6) * 0, y: topY - Math.floor(i / 8) * 1.2, z: i });
+    // waste: fan the top 1 or 3
+    const wp = S.piles.w;
+    const fanN = S.draw === 3 ? Math.min(3, wp.length) : 1;
+    wp.forEach((id, i) => {
+      const fromTop = wp.length - 1 - i;
+      const slot = fromTop < fanN ? fanN - 1 - fromTop : 0;
+      pos[id] = { x: col(1) + slot * w * 0.32, y: topY, z: i };
+    });
+    FND.forEach((k, f) => S.piles[k].forEach((id, i) => pos[id] = { x: col(3 + f), y: topY, z: i }));
+    TAB.forEach((k, c) => {
+      const p = S.piles[k];
+      const downs = p.filter(id => !S.up[id]).length, ups = p.length - downs;
+      let dOff = ch * 0.1, uOff = ch * 0.27;
+      const avail = H - tabY - pad - ch;
+      const need = downs * dOff + Math.max(0, ups - 1) * uOff;
+      if (need > avail && ups > 1) uOff = Math.max(ch * 0.13, (avail - downs * dOff) / (ups - 1));
+      let y = tabY;
+      p.forEach((id, i) => { pos[id] = { x: col(c), y, z: i }; y += S.up[id] ? uOff : dOff; });
+    });
+    return pos;
+  }
+
+  let P = {};
+  function layout() {
+    P = positions();
+    for (let id = 0; id < 52; id++) {
+      const el = cardEls[id], p = P[id];
+      const [k] = whereIs(id);
+      el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      el.style.zIndex = (k.startsWith('t') ? 20 : 10) + p.z;
+      el.classList.toggle('up', S.up[id]);
+    }
+    const place = (key, x, y) => { slots[key].style.transform = `translate(${x}px, ${y}px)`; };
+    place('s', L.col(0), L.topY);
+    FND.forEach((k, i) => place(k, L.col(3 + i), L.topY));
+    TAB.forEach((k, i) => place(k, L.col(i), L.tabY));
+  }
+
+  function dealAnimation() {
+    board.classList.add('no-anim');
+    measure();
+    const sx = L.col(0), sy = L.topY;
+    for (let id = 0; id < 52; id++) {
+      cardEls[id].style.transform = `translate(${sx}px, ${sy}px)`;
+      cardEls[id].classList.remove('up');
+    }
+    void board.offsetWidth;
+    board.classList.remove('no-anim');
+    // order: deal row by row like a person would
+    const order = [];
+    for (let r = 0; r < 7; r++) for (let c = r; c < 7; c++) order.push(S.piles[TAB[c]][r]);
+    const delay = {};
+    order.forEach((id, i) => delay[id] = i * 28);
+    cardEls.forEach((el, id) => el.style.transitionDelay = (delay[id] ?? 0) + 'ms');
+    sfx.shuffle();
+    order.forEach((_, i) => i % 3 === 0 && setTimeout(() => sfx.deal(), i * 28));
+    layout();
+    setTimeout(() => cardEls.forEach(el => el.style.transitionDelay = ''), order.length * 28 + 400);
+  }
+
+  function pop(id) {
+    const el = cardEls[id];
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  }
+  function shake(id) {
+    const el = cardEls[id];
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  }
+
+  // ---------- input: drag + tap ----------
+  let drag = null;
+  function onDown(e, id) {
+    if (e.button > 0 || S.won || auto) return;
+    const [k, idx] = whereIs(id);
+    if (k === 's') { e.preventDefault(); drawCards(); return; }
+    if (!S.up[id]) return;
+    if (k === 'w' && idx !== S.piles.w.length - 1) return;
+    if (k.startsWith('f') && idx !== S.piles[k].length - 1) return;
+    e.preventDefault();
+    const ids = S.piles[k].slice(idx);
+    drag = { k, idx, ids, sx: e.clientX, sy: e.clientY, t: performance.now(), moved: false, pid: e.pointerId };
+    cardEls[id].setPointerCapture(e.pointerId);
+    cardEls[id].addEventListener('pointermove', onMove);
+    cardEls[id].addEventListener('pointerup', onUp);
+    cardEls[id].addEventListener('pointercancel', onUp);
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+    if (!drag.moved) {
+      drag.moved = true; sfx.pick(); haptic(6);
+      drag.ids.forEach((id, i) => { cardEls[id].classList.add('dragging'); cardEls[id].style.zIndex = 500 + i; });
+    }
+    drag.dx = dx; drag.dy = dy;
+    drag.ids.forEach(id => { const p = P[id]; cardEls[id].style.transform = `translate(${p.x + dx}px, ${p.y + dy}px) rotate(${Math.max(-4, Math.min(4, dx / 40))}deg)`; });
+  }
+  function onUp(e) {
+    if (!drag || e.pointerId !== drag.pid) return;
+    const el = e.currentTarget;
+    el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp);
+    const d = drag; drag = null;
+    d.ids.forEach(id => cardEls[id].classList.remove('dragging'));
+    if (!d.moved) return tapMove(d.k, d.idx);
+    // find the valid pile the dragged card overlaps most
+    const p0 = P[d.ids[0]];
+    const cx = p0.x + d.dx, cy = p0.y + d.dy;
+    let best = null, bestA = 0;
+    for (const k of [...FND, ...TAB]) {
+      if (!canMove(d.k, d.idx, k)) continue;
+      const t = top(k);
+      const tx = t != null ? P[t].x : slotX(k), ty = t != null ? P[t].y : slotY(k);
+      const ox = Math.max(0, Math.min(cx + L.w, tx + L.w) - Math.max(cx, tx));
+      const oy = Math.max(0, Math.min(cy + L.ch, ty + L.ch) - Math.max(cy, ty));
+      if (ox * oy > bestA) { bestA = ox * oy; best = k; }
+    }
+    if (best) move(d.k, d.idx, best);
+    else { layout(); if (Math.hypot(d.dx, d.dy) > 30) sfx.nope(); }
+  }
+  const slotX = (k) => k.startsWith('f') ? L.col(3 + +k[1]) : L.col(+k[1]);
+  const slotY = (k) => k.startsWith('f') ? L.topY : L.tabY;
+
+  function tapMove(k, idx) {
+    const id = S.piles[k][idx];
+    const isTop = idx === S.piles[k].length - 1;
+    if (isTop && !k.startsWith('f')) {
+      const f = FND.find(fk => canMove(k, idx, fk));
+      if (f) return move(k, idx, f);
+    }
+    // prefer building on a real card; only use an empty column if it actually helps
+    const targets = TAB.filter(t => t !== k && canMove(k, idx, t));
+    const filled = targets.find(t => S.piles[t].length);
+    const empty = targets.find(t => !S.piles[t].length);
+    const to = filled || (empty && !(k.startsWith('t') && idx === 0) ? empty : null);
+    if (to) return move(k, idx, to);
+    sfx.nope(); haptic(4); shake(id);
+  }
+
+  // ---------- go ----------
+  const ro = new ResizeObserver(() => { board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
+  ro.observe(board);
+  paintDraw(); paintStats();
+  const fresh = !store.get('save.solitaire');
+  requestAnimationFrame(() => {
+    measure();
+    if (fresh) { bumpStat('solitaire', 'played'); save(); dealAnimation(); }
+    else { board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); if (S.started) { S.started = false; startClock(); } }
+  });
+
+  return () => { clearInterval(tick); clearInterval(auto); ro.disconnect(); save(); };
+}

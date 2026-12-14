@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><pattern id="d" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="3.6" fill="#1d1b2e" opacity=".22"/></pattern></defs>
+  <rect width="512" height="512" fill="#0e7c7b"/><rect width="512" height="512" fill="url(#d)"/>
+  <g stroke="#1d1b2e" stroke-width="14" stroke-linejoin="round">
+    <rect x="118" y="118" width="196" height="276" rx="26" fill="#e8462b" transform="rotate(-11 216 256)"/>
+    <rect x="198" y="104" width="196" height="276" rx="26" fill="#f3ebdd" transform="rotate(8 296 242)"/>
+  </g>
+  <g transform="rotate(8 296 242)">
+    <text x="300" y="300" font-family="Arial Black, sans-serif" font-weight="900" font-size="190" text-anchor="middle" fill="#f2b134">P</text>
+    <text x="292" y="292" font-family="Arial Black, sans-serif" font-weight="900" font-size="190" text-anchor="middle" fill="#1d1b2e">P</text>
+  </g>
+</svg>

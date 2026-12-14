@@ -1,0 +1,150 @@
+/* ==========================================================================
+   INKPRESS — the house art style.
+   Risograph-print look: warm newsprint paper, a small set of flat "ink"
+   colours, chunky ink outlines, hard offset shadows (never blurred), slight
+   misregistration on display type, grain and halftone texture.
+   Reuse this file as-is in other projects. See STYLE.md.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Bricolage';
+  src: url('../../assets/fonts/bricolage.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'InkMono';
+  src: url('../../assets/fonts/dmmono.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  /* paper */
+  --paper: #f3ebdd;
+  --paper-2: #e9dec9;
+  --paper-3: #dccdb2;
+  /* inks */
+  --ink: #1d1b2e;
+  --ink-soft: #4a4660;
+  --tomato: #e8462b;
+  --teal: #0e7c7b;
+  --teal-deep: #0b4d4b;
+  --mustard: #f2b134;
+  --lilac: #9c8fd6;
+  --moss: #6b8f3a;
+
+  /* type */
+  --font-display: 'Bricolage', 'Arial Black', system-ui, sans-serif;
+  --font-body: 'Bricolage', system-ui, sans-serif;
+  --font-mono: 'InkMono', ui-monospace, monospace;
+
+  /* shape */
+  --line: 2.5px;
+  --radius: 10px;
+  --radius-lg: 18px;
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-sm: 2px 2px 0 var(--ink);
+  --shadow-press: 1px 1px 0 var(--ink);
+
+  /* motion: springy, never floaty */
+  --ease-snap: cubic-bezier(.2, 1.4, .4, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  /* texture (SVG noise, generated, no image files needed) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+/* grain sits over everything, never blocks input */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: var(--grain);
+  opacity: .14;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ---- Display type with riso misregistration ---- */
+.ink-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: .9;
+  text-shadow: 2px 1px 0 var(--tomato), -1px -1px 0 rgba(14,124,123,.55);
+}
+.mono { font-family: var(--font-mono); letter-spacing: .02em; }
+
+/* ---- Halftone dot fill ---- */
+.halftone {
+  background-image: radial-gradient(var(--dot, var(--ink)) 28%, transparent 30%);
+  background-size: var(--dot-size, 7px) var(--dot-size, 7px);
+}
+
+/* ---- Buttons: chunky stamped blocks that physically press ---- */
+.btn {
+  appearance: none;
+  font: 700 15px/1 var(--font-body);
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+  display: inline-flex; align-items: center; gap: 8px;
+  touch-action: manipulation;
+  user-select: none;
+}
+.btn:active, .btn.is-pressed { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+.btn--tomato { background: var(--tomato); color: var(--paper); }
+.btn--teal { background: var(--teal); color: var(--paper); }
+.btn--mustard { background: var(--mustard); }
+.btn--icon { padding: 8px; width: 42px; height: 42px; justify-content: center; }
+.btn:disabled { opacity: .45; pointer-events: none; }
+.btn svg { width: 20px; height: 20px; }
+
+/* ---- Chip / segmented control ---- */
+.seg { display: inline-flex; border: var(--line) solid var(--ink); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.seg button {
+  appearance: none; border: 0; background: var(--paper); color: var(--ink);
+  font: 700 14px/1 var(--font-body); padding: 9px 12px; cursor: pointer;
+}
+.seg button + button { border-left: var(--line) solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* ---- Panel / sheet ---- */
+.panel {
+  background: var(--paper);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* ---- Stamp label (rotated sticker) ---- */
+.stamp {
+  display: inline-block;
+  font: 800 12px/1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 5px 8px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
