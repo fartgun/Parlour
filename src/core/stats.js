@@ -1,0 +1,113 @@
+// Per-game, per-difficulty records: played, won, streaks, best time and
+// fewest moves. Saved on this device only, under `pp.record.<game>`.
+import { h } from './ui.js';
+import { store, fmtTime } from './store.js';
+
+// Display info for the stats screen, so it can draw every game without
+// loading the game modules. `fewest` names the count where lower is better.
+export const GAME_META = {
+  spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['4', 'Hard']] },
+  solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Draw 1'], ['3', 'Draw 3']] },
+  mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
+  minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+};
+// best times saved before this module existed: old key -> level
+const OLD_BEST = {
+  spider: { s1: '1', s2: '2', s4: '4' },
+  solitaire: { draw1: '1', draw3: '3' },
+};
+
+const blank = () => ({ played: 0, won: 0, streak: 0, bestStreak: 0, bestTime: null, fewest: null });
+
+export function allRecords(game) {
+  let all = store.get('record.' + game);
+  if (!all) {
+    // carry over best times from the old flat stats
+    all = {};
+    const old = store.get('stats.' + game, {});
+    for (const [k, v] of Object.entries(old)) {
+      if (!k.startsWith('best_') || typeof v !== 'number') continue;
+      const key = k.slice(5);
+      const level = OLD_BEST[game]?.[key] ?? key;
+      all[level] = { ...blank(), bestTime: v };
+    }
+    store.set('record.' + game, all);
+  }
+  return all;
+}
+export const getRecord = (game, level) => ({ ...blank(), ...allRecords(game)[String(level)] });
+
+function put(game, level, rec) {
+  const all = allRecords(game);
+  all[String(level)] = rec;
+  store.set('record.' + game, all);
+  listeners.forEach(fn => fn(game, String(level)));
+}
+
+// `state` is the game's saved state. Marking it stops one game counting
+// twice (for example a win, undo, then win again).
+export function recordWin(game, level, state, { time, fewest = null }) {
+  const rec = getRecord(game, level);
+  if (state.rec) return { rec, isBestTime: false, isFewest: false, newBestStreak: false };
+  state.rec = 'won';
+  rec.played++; rec.won++; rec.streak++;
+  const newBestStreak = rec.streak > rec.bestStreak && rec.streak > 1;
+  rec.bestStreak = Math.max(rec.bestStreak, rec.streak);
+  const isBestTime = rec.bestTime == null || time < rec.bestTime;
+  if (isBestTime) rec.bestTime = time;
+  const isFewest = fewest != null && (rec.fewest == null || fewest < rec.fewest);
+  if (isFewest) rec.fewest = fewest;
+  put(game, level, rec);
+  return { rec, isBestTime, isFewest, newBestStreak };
+}
+
+// A loss, or a started game thrown away. Either ends the streak.
+export function recordLoss(game, level, state) {
+  if (state.rec) return;
+  state.rec = 'lost';
+  const rec = getRecord(game, level);
+  rec.played++; rec.streak = 0;
+  put(game, level, rec);
+}
+
+export function clearRecords(game) { store.set('record.' + game, {}); listeners.forEach(fn => fn(game)); }
+
+// Extra line for "throw this game away?" prompts.
+export function streakWarning(game, level) {
+  const { streak } = getRecord(game, level);
+  return streak > 0 ? ` It counts as a loss and ends your streak of ${streak}.` : ' It counts as a loss.';
+}
+
+export const winPct = (r) => r.played ? Math.round(100 * r.won / r.played) + '%' : '–';
+
+// Short line for the win card: "Streak 4 · best 6".
+export function streakLine(rec) {
+  return `Streak ${rec.streak} · best ${rec.bestStreak} · won ${rec.won} of ${rec.played}`;
+}
+
+const listeners = new Set();
+
+// The counters strip shown under each game's top bar. Tapping it opens the
+// stats screen at that game.
+export function streakStrip(game) {
+  const el = h('button', { class: 'streak-strip mono', 'aria-label': 'Open stats', onclick: () => { location.hash = '#/stats/' + game; } });
+  let level = null, last = null;
+  function paint(lv = level) {
+    level = String(lv);
+    const r = getRecord(game, level);
+    el.innerHTML =
+      `<span class="ss-cell${r.streak ? ' is-hot' : ''}"><b>streak</b><em>${r.streak}</em></span>` +
+      `<span class="ss-cell"><b>best streak</b><em>${r.bestStreak}</em></span>` +
+      `<span class="ss-cell"><b>won</b><em>${r.won}<small>/${r.played}</small></em></span>` +
+      `<span class="ss-cell"><b>best time</b><em>${r.bestTime == null ? '–' : fmtTime(r.bestTime)}</em></span>`;
+    // a little pop when the streak goes up
+    if (last != null && last.level === level && r.streak > last.streak) {
+      const c = el.querySelector('.ss-cell'); c.classList.add('pop');
+    }
+    last = { level, streak: r.streak };
+  }
+  const onChange = (g, lv) => { if (g === game && (lv == null || lv === level)) paint(); };
+  listeners.add(onChange);
+  return { el, paint, dispose: () => listeners.delete(onChange) };
+}

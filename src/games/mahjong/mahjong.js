@@ -1,6 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { tileSVG, matchKey } from './tiles.js';
 
 // ---------- layouts ----------
@@ -150,6 +151,8 @@ export function mount(root, { exit }) {
   const undoBtn = actionBtn('undo', 'Undo', () => undo());
   const { bar, stats } = topBar({ title: 'Mahjong', onBack: exit, actions: [
     actionBtn('bulb', 'Hint', () => hint()), actionBtn('shuffle', 'Shuffle', () => shuffle()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())] });
+  const strip = streakStrip('mahjong');
+  bar.append(strip.el);
   const board = h('div', { class: 'mj-board' });
   const table = h('div', { class: 'mj-table' }, board);
   root.append(bar, table, h('div', { class: 'mj-foot' }, levelSeg));
@@ -284,35 +287,34 @@ export function mount(root, { exit }) {
 
   function win() {
     G.done = true; clearInterval(tick); save();
-    bumpStat('mahjong', 'won');
-    const { best, isBest } = bestTime('mahjong', G.level, G.time);
+    const { rec, isBestTime, isFewest } = recordWin('mahjong', G.level, G, { time: G.time, fewest: G.shuffles });
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 300);
     setTimeout(() => modal({
-      stamp: isBest ? 'New best' : 'Cleared', title: 'Board cleared.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.shuffles} shuffles`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(best)}`)),
+      stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Board cleared.',
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.shuffles} shuffles`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
     }), 1000);
   }
 
   function start(level) {
     clearInterval(tick);
-    if (G.started && !G.done) bumpStat('mahjong', 'abandoned');
-    bumpStat('mahjong', 'played');
+    if (G.started && !G.done) recordLoss('mahjong', G.level, G);
     store.set('mahjong.level', level);
     G = newGame(level); history = []; sel = null; combo = 0;
+    strip.paint(level);
     save(); build(); sfx.tiles();
     els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
   }
   function confirmNew() {
     if (!G.started || G.done) return start(G.level);
-    modal({ title: 'New board?', body: 'This game will be thrown away.', buttons: [
+    modal({ title: 'New board?', body: 'This game will be thrown away.' + streakWarning('mahjong', G.level), buttons: [
       { label: 'New board', kind: 'btn--tomato', onClick: () => start(G.level) }, { label: 'Keep playing', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (k === G.level) return;
     if (!G.started || G.done) return start(k);
-    modal({ title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.', buttons: [
+    modal({ title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.' + streakWarning('mahjong', G.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => start(k) }, { label: 'Cancel', dismiss: true }] });
   }
 
@@ -336,9 +338,9 @@ export function mount(root, { exit }) {
   ro.observe(table);
   requestAnimationFrame(() => {
     const fresh = !store.get('save.mahjong');
-    build();
-    if (fresh) { bumpStat('mahjong', 'played'); save(); els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); }); }
+    build(); strip.paint(G.level);
+    if (fresh) { save(); els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); }); }
     else if (G.started) { G.started = false; startClock(); }
   });
-  return () => { clearInterval(tick); ro.disconnect(); save(); };
+  return () => { clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
 }

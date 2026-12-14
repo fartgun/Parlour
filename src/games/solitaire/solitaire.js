@@ -1,6 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap } from './cards.js';
 
 const TAB = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
@@ -38,6 +39,8 @@ export function mount(root, { exit }) {
     title: 'Solitaire', onBack: exit,
     actions: [undoBtn, actionBtn('redeal', 'New game', () => confirmNew())],
   });
+  const strip = streakStrip('solitaire');
+  bar.append(strip.el);
   const board = h('div', { class: 'sol-board' });
   const foot = h('div', { class: 'sol-foot' }, drawSeg);
   root.append(bar, board, foot);
@@ -160,23 +163,23 @@ export function mount(root, { exit }) {
   function win() {
     clearInterval(tick); clearInterval(auto); auto = null;
     S.won = true; save();
-    bumpStat('solitaire', 'won');
-    const { best, isBest } = bestTime('solitaire', 'draw' + S.draw, S.time);
+    const { rec, isBestTime, isFewest } = recordWin('solitaire', S.draw, S, { time: S.time, fewest: S.moves });
+    save();
     board.classList.add('is-won');
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 250);
     setTimeout(() => modal({
-      stamp: isBest ? 'New best' : 'Cleared',
+      stamp: isBestTime || isFewest ? 'New best' : 'Cleared',
       title: 'You did it.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (draw ${S.draw}): ${fmtTime(best)}`)),
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (draw ${S.draw}): ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 1100);
   }
 
   function newGame(draw = S.draw) {
     clearInterval(tick); clearInterval(auto); auto = null;
-    if (S.started && !S.won) bumpStat('solitaire', 'abandoned');
-    bumpStat('solitaire', 'played');
+    if (S.started && !S.won) recordLoss('solitaire', S.draw, S);
     S = newState(draw); history = [];
+    strip.paint(S.draw);
     board.classList.remove('is-won');
     save(); paintStats(); paintDraw();
     dealAnimation();
@@ -184,7 +187,7 @@ export function mount(root, { exit }) {
 
   function confirmNew() {
     if (!S.started || S.won) return newGame();
-    modal({ title: 'New deal?', body: 'This game will be thrown away.', buttons: [
+    modal({ title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('solitaire', S.draw), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() },
       { label: 'Keep playing', dismiss: true },
     ] });
@@ -197,7 +200,7 @@ export function mount(root, { exit }) {
     if (!S.started) newGame(n); else { paintDraw(); confirmDraw(n); }
   }
   function confirmDraw(n) {
-    modal({ title: `Draw ${n}?`, body: 'Switching mode starts a new deal.', buttons: [
+    modal({ title: `Draw ${n}?`, body: 'Switching mode starts a new deal.' + streakWarning('solitaire', S.draw), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(n) },
       { label: 'Cancel', dismiss: true, onClick: () => store.set('solitaire.draw', S.draw) },
     ] });
@@ -381,13 +384,13 @@ export function mount(root, { exit }) {
   let seen = false; // first callback fires on observe(); the deal handles that one
   const ro = new ResizeObserver(() => { if (!seen) { seen = true; return; } board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
   ro.observe(board);
-  paintDraw(); paintStats();
+  paintDraw(); paintStats(); strip.paint(S.draw);
   const fresh = !store.get('save.solitaire');
   requestAnimationFrame(() => {
     measure();
-    if (fresh) { bumpStat('solitaire', 'played'); save(); dealAnimation(); }
+    if (fresh) { save(); dealAnimation(); }
     else { board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); if (S.started) { S.started = false; startClock(); } }
   });
 
-  return () => { clearInterval(tick); clearInterval(auto); ro.disconnect(); save(); };
+  return () => { clearInterval(tick); clearInterval(auto); ro.disconnect(); strip.dispose(); save(); };
 }

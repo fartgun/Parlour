@@ -1,7 +1,8 @@
 import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { icon } from '../../core/icons.js';
-import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { generate, LEVELS } from './generator.js';
 
 const ROW = (i) => Math.floor(i / 9), COL = (i) => i % 9, BOX = (i) => Math.floor(ROW(i) / 3) * 3 + Math.floor(COL(i) / 3);
@@ -27,6 +28,8 @@ export function mount(root, { exit }) {
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
   const undoBtn = actionBtn('undo', 'Undo', () => undo());
   const { bar, stats } = topBar({ title: 'Sudoku', onBack: exit, actions: [undoBtn, actionBtn('redeal', 'New puzzle', () => confirmNew())] });
+  const strip = streakStrip('sudoku');
+  bar.append(strip.el);
 
   const cells = [];
   const boxes = [...Array(9).keys()].map(() => h('div', { class: 'sd-box' }));
@@ -139,28 +142,27 @@ export function mount(root, { exit }) {
 
   function win() {
     G.done = true; clearInterval(tick); save();
-    bumpStat('sudoku', 'won');
-    const { best, isBest } = bestTime('sudoku', G.level, G.time);
+    const { rec, isBestTime, isFewest } = recordWin('sudoku', G.level, G, { time: G.time, fewest: G.mistakes });
     paint();
     cells.forEach((c, j) => setTimeout(() => c.classList.add('wave'), (ROW(j) + COL(j)) * 30));
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 300);
     setTimeout(() => modal({
-      stamp: isBest ? 'New best' : 'Solved', title: 'Solved.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.mistakes} mistakes · ${G.hints} hints`), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(best)}`)),
+      stamp: isBestTime || isFewest ? 'New best' : 'Solved', title: 'Solved.',
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.mistakes} mistakes · ${G.hints} hints`), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Next puzzle', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
     }), 1200);
   }
 
   function start(level) {
     clearInterval(tick);
-    if (G && G.started && !G.done) bumpStat('sudoku', 'abandoned');
+    if (G && G.started && !G.done) recordLoss('sudoku', G.level, G);
     store.set('sudoku.level', level);
+    strip.paint(level);
     printing.classList.add('on'); grid.classList.add('fading');
     paintLevel(level);
     // let the "printing" state draw before the generator blocks the thread
     setTimeout(() => {
       G = newGame(level); history = [];
-      bumpStat('sudoku', 'played');
       save();
       printing.classList.remove('on'); grid.classList.remove('fading');
       paint();
@@ -170,14 +172,14 @@ export function mount(root, { exit }) {
   }
   function confirmNew() {
     if (!G || !G.started || G.done) return start(G?.level || 'easy');
-    modal({ title: 'New puzzle?', body: 'This one will be thrown away.', buttons: [
+    modal({ title: 'New puzzle?', body: 'This one will be thrown away.' + streakWarning('sudoku', G.level), buttons: [
       { label: 'New puzzle', kind: 'btn--tomato', onClick: () => start(G.level) }, { label: 'Keep going', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (!G || !G.started || G.done) return start(k);
     if (k === G.level) return;
-    modal({ title: `Switch to ${LEVELS[k].label}?`, body: 'This puzzle will be thrown away.', buttons: [
+    modal({ title: `Switch to ${LEVELS[k].label}?`, body: 'This puzzle will be thrown away.' + streakWarning('sudoku', G.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => start(k) }, { label: 'Cancel', dismiss: true }] });
   }
 
@@ -237,8 +239,8 @@ export function mount(root, { exit }) {
   }
   document.addEventListener('keydown', onKey);
 
-  if (G) { paint(); if (G.started) { G.started = false; startClock(); } }
+  if (G) { strip.paint(G.level); paint(); if (G.started) { G.started = false; startClock(); } }
   else start(store.get('sudoku.level', 'easy'));
 
-  return () => { clearInterval(tick); document.removeEventListener('keydown', onKey); save(); };
+  return () => { clearInterval(tick); document.removeEventListener('keydown', onKey); strip.dispose(); save(); };
 }
