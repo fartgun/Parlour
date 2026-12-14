@@ -32,19 +32,70 @@ const LAYOUTS = {
 
 // ---------- geometry ----------
 const overlaps = (a, b) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2;
-function isFree(i, pos, alive) {
-  const t = pos[i];
-  let left = false, right = false;
-  for (let j = 0; j < pos.length; j++) {
-    if (j === i || !alive[j]) continue;
-    const o = pos[j];
-    if (o.z === t.z + 1 && overlaps(o, t)) return false;
+// Who sits on top of, left of and right of each tile. Positions never change
+// during a game, so this is worked out once per layout.
+const NEIGH = new WeakMap();
+function neighbours(pos) {
+  let n = NEIGH.get(pos);
+  if (n) return n;
+  n = pos.map(() => ({ above: [], left: [], right: [] }));
+  pos.forEach((t, i) => pos.forEach((o, j) => {
+    if (i === j) return;
+    if (o.z === t.z + 1 && overlaps(o, t)) n[i].above.push(j);
     if (o.z === t.z && Math.abs(o.y - t.y) < 2) {
-      if (o.x === t.x - 2) left = true;
-      if (o.x === t.x + 2) right = true;
+      if (o.x === t.x - 2) n[i].left.push(j);
+      if (o.x === t.x + 2) n[i].right.push(j);
     }
+  }));
+  NEIGH.set(pos, n);
+  return n;
+}
+function isFree(i, pos, alive) {
+  const n = neighbours(pos)[i];
+  if (n.above.some(j => alive[j])) return false;
+  return !(n.left.some(j => alive[j]) && n.right.some(j => alive[j]));
+}
+
+// Look for a full clear from here with a depth-first search, trying the safe
+// moves first (every remaining copy of a face is free). Returns the first
+// pair of a winning line, false if there is provably none, or null if it ran
+// out of budget before deciding.
+function solve(pos, faces, alive, budget = 30000) {
+  const live = alive.slice(), seen = new Set();
+  let nodes = 0, first = null;
+  function dfs(depth) {
+    if (++nodes > budget) throw 'budget';
+    const key = live.map(a => a ? 1 : 0).join('');
+    if (seen.has(key)) return false;
+    const groups = {};
+    let left = 0;
+    for (let i = 0; i < pos.length; i++) {
+      if (!live[i]) continue;
+      left++;
+      const g = (groups[matchKey(faces[i])] ||= { all: 0, free: [] });
+      g.all++;
+      if (isFree(i, pos, live)) g.free.push(i);
+    }
+    if (!left) return true;
+    const moves = [];
+    for (const g of Object.values(groups)) {
+      const f = g.free;
+      if (f.length < 2) continue;
+      const safe = f.length === g.all;
+      for (let x = 0; x < f.length; x++) for (let y = x + 1; y < f.length; y++) moves.push({ a: f[x], b: f[y], safe });
+    }
+    moves.sort((m, n) => n.safe - m.safe || Math.max(pos[n.a].z, pos[n.b].z) - Math.max(pos[m.a].z, pos[m.b].z));
+    for (const m of moves) {
+      live[m.a] = live[m.b] = false;
+      const ok = dfs(depth + 1);
+      live[m.a] = live[m.b] = true;
+      if (ok) { if (depth === 0) first = [m.a, m.b]; return true; }
+      if (m.safe) break; // a safe move never hurts, so no other move can do better
+    }
+    seen.add(key);
+    return false;
   }
-  return !(left && right);
+  try { return dfs(0) ? first : false; } catch { return null; }
 }
 
 // Deal faces by playing the game backwards: repeatedly take two tiles that
@@ -110,6 +161,7 @@ export function mount(root, { exit }) {
       const el = h('button', { class: 'mj-tile', 'data-i': i });
       el.innerHTML = `<span class="mj-face">${tileSVG(G.faces[i])}</span>`;
       el.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(i); });
+      el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName !== 'mj-gone') el.classList.remove('drop', 'flip', 'hint', 'wiggle'); });
       board.append(el);
       return el;
     });
@@ -181,6 +233,7 @@ export function mount(root, { exit }) {
   }
 
   function stuck() {
+    if (G.done || movesLeft().length || document.querySelector('.modal-wrap')) return;
     modal({ stamp: 'Stuck', title: 'No pairs left.', body: 'Shuffle the tiles that are left, or undo a few moves.', buttons: [
       { label: 'Shuffle', kind: 'btn--teal', onClick: () => shuffle(true) },
       { label: 'Undo', onClick: () => undo() },
@@ -222,7 +275,10 @@ export function mount(root, { exit }) {
     sfx.tap();
     const m = movesLeft();
     if (!m.length) return stuck();
-    const [a, b] = m[Math.floor(Math.random() * m.length)];
+    // point at a pair that keeps the board clearable when we can find one
+    const line = solve(G.pos, G.faces, G.alive);
+    if (line === false) toast('No way to clear from here. Undo or shuffle.');
+    const [a, b] = line || m[Math.floor(Math.random() * m.length)];
     [a, b].forEach(i => { els[i].classList.remove('hint'); void els[i].offsetWidth; els[i].classList.add('hint'); });
   }
 

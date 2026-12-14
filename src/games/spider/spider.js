@@ -107,7 +107,7 @@ export function mount(root, { exit }) {
     const start = p.length - 13;
     if (rankOf(face(p[start])) !== 13 || !runOK(key, start)) return;
     const set = p.splice(start);
-    S.piles.done.push(...set);
+    S.piles.done.push(...set.slice().reverse()); // King ends up face-up on the pile
     flipTop(key);
     // fly the set home Ace first, chiming up the scale
     set.slice().reverse().forEach((k, i) => {
@@ -156,7 +156,7 @@ export function mount(root, { exit }) {
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
     setTimeout(() => modal({
       stamp: isBest ? 'New best' : 'Cleared', title: 'Web spun.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(best)}`)),
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`), h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(best)}`)),
       buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 1400);
   }
@@ -186,6 +186,14 @@ export function mount(root, { exit }) {
   // ---------- hints ----------
   function findMoves() {
     const out = [];
+    // never point back to a position already played (stops hint ping-pong)
+    const seen = new Set(history.map(x => JSON.stringify(JSON.parse(x).piles)));
+    const after = (from, idx, to) => {
+      const piles = { ...S.piles, [from]: S.piles[from].slice(0, idx), [to]: [...S.piles[to], ...S.piles[from].slice(idx)] };
+      return JSON.stringify(piles);
+    };
+    // with the stock waiting on an empty column, don't open up more empties
+    const mustFill = S.piles.s.length > 0 && COLS.some(k => !S.piles[k].length);
     for (const from of COLS) {
       const p = S.piles[from];
       for (let idx = p.length - 1; idx >= 0 && runOK(from, idx); idx--) {
@@ -204,15 +212,25 @@ export function mount(root, { exit }) {
           if (under != null && !S.up[under]) score += 3; // turns a card over
           if (idx === 0 && t != null) score += 2; // empties a column
           score += (p.length - idx) * 0.1;
+          if (mustFill && idx === 0 && rankOf(face(p[p.length - 1])) !== 1) continue;
+          if (seen.has(after(from, idx, to))) continue;
           out.push({ from, idx, to, score });
         }
       }
     }
     return out.sort((a, b) => b.score - a.score);
   }
+  let lastHint = null;
   function hint() {
     sfx.tap();
-    const m = findMoves()[0];
+    let m = findMoves()[0];
+    const empties = COLS.filter(k => !S.piles[k].length);
+    if (!m && empties.length && S.piles.s.length) {
+      // dealing needs every column filled, so point at a card to move down
+      const from = COLS.filter(k => S.piles[k].length > 1).sort((a, b) => S.piles[b].length - S.piles[a].length)[0];
+      if (from) { m = { from, idx: S.piles[from].length - 1, to: empties[0] }; toast('Fill the empty column, then deal'); }
+    }
+    lastHint = m && { ...m, card: S.piles[m.from][m.idx] };
     if (!m) {
       if (S.piles.s.length) { flash(slots.s); pulseEl(cardEls[top('s')]); toast('Deal from the stock'); }
       else toast('No moves left. Try undo.');
@@ -337,6 +355,10 @@ export function mount(root, { exit }) {
   }
   function tapMove(key, idx) {
     const k = S.piles[key][idx];
+    // follow the hint's choice for this run when it has one
+    const best = (lastHint && lastHint.card === k && lastHint.from === key && lastHint.idx === idx && canDrop(k, lastHint.to) && lastHint)
+      || findMoves().find(m => m.from === key && m.idx === idx);
+    if (best) return move(key, idx, best.to);
     const options = COLS.filter(to => to !== key && canDrop(k, to));
     const sameSuit = options.find(to => top(to) != null && suitOf(face(top(to))) === suitOf(face(k)));
     const any = options.find(to => top(to) != null);

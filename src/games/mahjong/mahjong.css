@@ -14,7 +14,6 @@
 .mj-face svg { width: 100%; height: 100%; display: block; }
 .dim-blocked .mj-tile.blocked { filter: brightness(.82) saturate(.7); }
 .mj-tile.sel { background: var(--mustard); transform: translate(-2px, -4px); box-shadow: 2px 2px 0 #c98a17, 3px 4px 0 #a06d10, 6px 8px 0 var(--ink); }
-.mj-tile.gone { animation: mj-gone .32s var(--ease-out) forwards; pointer-events: none; }
 @keyframes mj-gone { 30% { transform: translateY(-10px) scale(1.08) rotate(-4deg); opacity: 1; } 100% { transform: translateY(-30px) scale(.6) rotate(8deg); opacity: 0; visibility: hidden; } }
 .mj-tile.wiggle { animation: mj-wiggle .3s; }
 @keyframes mj-wiggle { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
@@ -24,5 +23,7 @@
 @keyframes mj-drop { from { transform: translateY(-40px) scale(1.1); opacity: 0; } }
 .mj-tile.flip { animation: mj-flip .35s var(--ease-snap) both; }
 @keyframes mj-flip { 50% { transform: scaleX(0); } }
+/* after the other animations, and more specific, so a matched tile always leaves */
+.mj-board .mj-tile.gone { animation: mj-gone .32s var(--ease-out) forwards; pointer-events: none; }
 .mj-foot { display: flex; justify-content: center; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
   background: var(--paper); border-top: var(--line) solid var(--ink); }
