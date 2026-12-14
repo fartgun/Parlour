@@ -220,7 +220,9 @@ export function mount(root, { exit }) {
     const W = board.clientWidth, H = board.clientHeight;
     const pad = Math.max(8, W * 0.02);
     const gap = Math.max(5, W * 0.014);
-    let w = Math.min((W - pad * 2 - gap * 6) / 7, 112, H / 4.9);
+    // shrink cards when the tallest column wouldn't fit with readable ranks
+    const rows = Math.max(...TAB.map(k => { const p = S.piles[k], d = p.filter(c => !S.up[c]).length; return 0.1 * d + 0.3 * Math.max(0, p.length - d - 1); }));
+    let w = Math.min((W - pad * 2 - gap * 6) / 7, 112, H / 4.9, (H - pad * 2 - gap * 2.2) / (1.42 * (2 + rows)));
     w = Math.floor(w);
     const ch = Math.round(w * 1.42);
     const left = (W - (w * 7 + gap * 6)) / 2;
@@ -248,10 +250,10 @@ export function mount(root, { exit }) {
     TAB.forEach((k, c) => {
       const p = S.piles[k];
       const downs = p.filter(id => !S.up[id]).length, ups = p.length - downs;
-      let dOff = ch * 0.1, uOff = ch * 0.27;
+      let dOff = ch * 0.1, uOff = ch * 0.34;
       const avail = H - tabY - pad - ch;
       const need = downs * dOff + Math.max(0, ups - 1) * uOff;
-      if (need > avail && ups > 1) uOff = Math.max(ch * 0.13, (avail - downs * dOff) / (ups - 1));
+      if (need > avail && ups > 1) uOff = Math.max(ch * 0.3, (avail - downs * dOff) / (ups - 1));
       let y = tabY;
       p.forEach((id, i) => { pos[id] = { x: col(c), y, z: i }; y += S.up[id] ? uOff : dOff; });
     });
@@ -260,6 +262,7 @@ export function mount(root, { exit }) {
 
   let P = {};
   function layout() {
+    measure();
     P = positions();
     for (let id = 0; id < 52; id++) {
       const el = cardEls[id], p = P[id];

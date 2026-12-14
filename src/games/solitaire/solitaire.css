@@ -58,16 +58,18 @@
 
 .front { background: var(--paper); color: var(--ink); fill: var(--ink); }
 .front.s-heart, .front.s-diamond { color: var(--tomato); fill: var(--tomato); }
-.idx { position: absolute; left: 7%; top: 4%; display: flex; flex-direction: column; align-items: center; width: 30%; }
-.rk { font: 800 calc(var(--cw) * .3)/1 var(--font-display); letter-spacing: -.06em; }
-.idx .pip { width: calc(var(--cw) * .2); margin-top: 1px; }
+/* big rank at the left and suit at the right of the top strip, so a card
+   reads at a glance even when only that strip shows in a fanned column */
+.idx { position: absolute; left: 6%; right: 6%; top: 3%; display: flex; align-items: center; justify-content: space-between; }
+.rk { font: 800 calc(var(--cw) * .44)/1 var(--font-display); letter-spacing: -.06em; }
+.idx .pip { width: calc(var(--cw) * .3); flex: none; }
 .c-num, .c-ace { position: absolute; right: 8%; bottom: 6%; width: 52%; aspect-ratio: 1; }
 .c-num svg, .c-ace svg { position: absolute; inset: 0; width: 100%; }
 .ghost { transform: translate(5%, 5%); opacity: .9; }
 .s-heart .ghost, .s-diamond .ghost { fill: var(--mustard); }
 .s-spade .ghost, .s-club .ghost { fill: var(--teal); }
-.c-ace { width: 62%; right: 50%; bottom: 50%; transform: translate(50%, 62%); }
-.c-ace::before { content: ''; position: absolute; inset: -16%; border: 2px dashed currentColor; border-radius: 50%; opacity: .5; }
+.c-ace { width: 56%; right: 50%; bottom: 50%; transform: translate(50%, 78%); }
+.c-ace::before { content: ''; position: absolute; inset: -12%; border: 2px dashed currentColor; border-radius: 50%; opacity: .5; }
 .c-face {
   position: absolute; right: 7%; bottom: 5%; width: 62%; aspect-ratio: 1; border-radius: 50%;
   border: 2px solid var(--ink); display: grid; place-items: center;
@@ -88,11 +90,10 @@
 @keyframes card-shake { 25% { translate: -4px 0; rotate: -2deg; } 75% { translate: 4px 0; rotate: 2deg; } }
 .is-won .card { transition-duration: .6s; }
 
-/* compact cards (Spider's 10 columns): index runs sideways so it reads when fanned */
-.compact .idx { flex-direction: row; align-items: center; gap: 1px; left: 6%; top: 3%; width: auto; }
-.compact .rk { font-size: calc(var(--cw) * .4); }
-.compact .idx .pip { width: calc(var(--cw) * .26); margin: 0; }
-.compact .c-num, .compact .c-ace, .compact .c-face { width: 58%; }
+/* compact cards (Spider's 10 columns) */
+.compact .idx { left: 5%; right: 5%; }
+.compact .c-num, .compact .c-face { width: 58%; }
+.compact .c-ace { width: 54%; }
 .compact .face { border-width: 1.5px; }
 
 .card.hint .card-inner { animation: hint-lift .9s; }
