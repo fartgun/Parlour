@@ -9,6 +9,9 @@ import { cardHTML, suitOf, rankOf, snap } from '../solitaire/cards.js';
 // hearts, 4 = the full set twice.
 const LEVELS = { 1: 'Easy', 2: 'Medium', 4: 'Hard' };
 const SUIT_SETS = { 1: [0], 2: [0, 1], 4: [0, 1, 2, 3] };
+// smallest gap between fanned face-up cards, as a share of card height: just
+// enough to show the rank and suit
+const MIN_UP = 0.3;
 const COLS = [...Array(10).keys()].map(i => 't' + i);
 
 function newState(suits) {
@@ -251,7 +254,9 @@ export function mount(root, { exit }) {
   function measure() {
     const W = board.clientWidth, H = board.clientHeight;
     const pad = Math.max(6, W * 0.015), gap = Math.max(3, W * 0.009);
-    const w = Math.floor(Math.min((W - pad * 2 - gap * 9) / 10, 100, H / 5.2));
+    // shrink cards when the tallest column wouldn't fit with readable ranks
+    const rows = Math.max(...COLS.map(k => { const p = S.piles[k], d = p.filter(c => !S.up[c]).length; return 0.06 * d + MIN_UP * Math.max(0, p.length - d - 1); }));
+    const w = Math.floor(Math.min((W - pad * 2 - gap * 9) / 10, 100, H / 5.2, (H - pad * 2 - gap * 2.5) / (1.42 * (2 + rows))));
     const ch = Math.round(w * 1.42);
     const left = (W - (w * 10 + gap * 9)) / 2;
     L = { W, H, w, ch, pad, gap, col: (i) => left + i * (w + gap), topY: pad, tabY: pad + ch + gap * 2.5 };
@@ -270,11 +275,11 @@ export function mount(root, { exit }) {
     COLS.forEach((key, c) => {
       const p = S.piles[key];
       const downs = p.filter(k => !S.up[k]).length, ups = p.length - downs;
-      let dOff = ch * 0.09, uOff = ch * 0.3;
+      let dOff = ch * 0.09, uOff = ch * 0.36;
       const avail = H - tabY - pad - ch;
       if (downs * dOff + Math.max(0, ups - 1) * uOff > avail) {
         dOff = Math.min(dOff, ch * 0.06);
-        if (ups > 1) uOff = Math.max(ch * 0.12, (avail - downs * dOff) / (ups - 1));
+        if (ups > 1) uOff = Math.max(ch * MIN_UP, (avail - downs * dOff) / (ups - 1));
       }
       let y = tabY;
       p.forEach((k, i) => { pos[k] = { x: col(c), y, z: i }; y += S.up[k] ? uOff : dOff; });
@@ -282,6 +287,7 @@ export function mount(root, { exit }) {
     return pos;
   }
   function layout() {
+    measure();
     P = positions();
     for (let k = 0; k < 104; k++) {
       const el = cardEls[k], p = P[k];
