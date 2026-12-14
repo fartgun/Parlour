@@ -1,4 +1,4 @@
-.mj-table { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden;
+.mj-table { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden;
   background-color: #7a2c1f; background-image: radial-gradient(rgba(29,27,46,.22) 26%, transparent 29%); background-size: 9px 9px; }
 .mj-board { position: relative; isolation: isolate; } /* keep tile z-indexes below popups */
 .mj-tile {
@@ -25,5 +25,39 @@
 @keyframes mj-flip { 50% { transform: scaleX(0); } }
 /* after the other animations, and more specific, so a matched tile always leaves */
 .mj-board .mj-tile.gone { animation: mj-gone .32s var(--ease-out) forwards; pointer-events: none; }
+/* a smashed tile hides at once: a flying copy plays the hit instead */
+.mj-board .mj-tile.gone.smashed { animation: none; visibility: hidden; }
+
+/* ---- match effects ---- */
+.mj-board .mj-tile.mj-fly { pointer-events: none; transition: none; animation: none;
+  background: var(--mustard); box-shadow: 2px 2px 0 #c98a17, 3px 4px 0 #a06d10, 4px 5px 0 var(--ink); }
+.mj-star { position: absolute; z-index: 100000; width: calc(var(--tw) * 1.9); aspect-ratio: 1; pointer-events: none;
+  transform: translate(-50%, -50%); animation: mj-star .32s var(--ease-out) forwards; }
+.mj-star svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.mj-star polygon { fill: var(--c); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+@keyframes mj-star {
+  0% { transform: translate(-50%, -50%) scale(.2) rotate(0); }
+  40% { transform: translate(-50%, -50%) scale(var(--s)) rotate(12deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(calc(var(--s) * 1.15)) rotate(20deg); opacity: 0; }
+}
+.mj-chip { position: absolute; z-index: 100003; border: 1.5px solid var(--ink); border-radius: 1px; pointer-events: none;
+  transform: translate(-50%, -50%); }
+.mj-callout { position: absolute; z-index: 5; pointer-events: none; display: flex; flex-direction: column; align-items: center;
+  padding: 6px 14px 7px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 10px;
+  box-shadow: 4px 4px 0 var(--ink); transform: rotate(var(--tilt));
+  animation: mj-callout .95s var(--ease-snap) forwards; }
+.mj-callout-word { font: 800 var(--size)/1 var(--font-display); letter-spacing: -.03em; text-transform: uppercase;
+  color: var(--c); text-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+.mj-callout-n { font-size: 11px; color: var(--ink); text-transform: uppercase; margin-top: 3px; }
+.mj-callout.big { background: var(--ink); }
+.mj-callout.big .mj-callout-word { text-shadow: 2px 2px 0 var(--paper); }
+.mj-callout.big .mj-callout-n { color: var(--paper); }
+@keyframes mj-callout {
+  0% { transform: rotate(var(--tilt)) scale(.3); opacity: 0; }
+  14% { transform: rotate(var(--tilt)) scale(1.18); opacity: 1; }
+  24% { transform: rotate(var(--tilt)) scale(1); }
+  78% { transform: rotate(var(--tilt)) scale(1); opacity: 1; }
+  100% { transform: translateY(-18px) rotate(var(--tilt)) scale(.9); opacity: 0; }
+}
 .mj-foot { display: flex; justify-content: center; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
   background: var(--paper); border-top: var(--line) solid var(--ink); }
