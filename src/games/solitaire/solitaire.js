@@ -1,7 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, bumpStat, bestTime, fmtTime } from '../../core/store.js';
-import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg } from './cards.js';
+import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap } from './cards.js';
 
 const TAB = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
 const FND = ['f0', 'f1', 'f2', 'f3'];
@@ -264,11 +264,11 @@ export function mount(root, { exit }) {
     for (let id = 0; id < 52; id++) {
       const el = cardEls[id], p = P[id];
       const [k] = whereIs(id);
-      el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      el.style.transform = `translate(${snap(p.x)}px, ${snap(p.y)}px)`;
       el.style.zIndex = (k.startsWith('t') ? 20 : 10) + p.z;
       el.classList.toggle('up', S.up[id]);
     }
-    const place = (key, x, y) => { slots[key].style.transform = `translate(${x}px, ${y}px)`; };
+    const place = (key, x, y) => { slots[key].style.transform = `translate(${snap(x)}px, ${snap(y)}px)`; };
     place('s', L.col(0), L.topY);
     FND.forEach((k, i) => place(k, L.col(3 + i), L.topY));
     TAB.forEach((k, i) => place(k, L.col(i), L.tabY));

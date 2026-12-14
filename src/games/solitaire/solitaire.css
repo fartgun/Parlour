@@ -25,17 +25,20 @@
 /* ---------- card ---------- */
 .card {
   position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch);
-  perspective: 600px; cursor: pointer; will-change: transform;
+  perspective: 600px; cursor: pointer;
   transition: transform .26s var(--ease-out);
 }
 .no-anim .card, .no-anim .sol-slot { transition: none !important; }
-.card.dragging { transition: none; cursor: grabbing; }
+.card.dragging { transition: none; cursor: grabbing; will-change: transform; }
 .card-inner {
   position: absolute; inset: 0; transform-style: preserve-3d;
   transition: transform .32s var(--ease-snap);
   transform: rotateY(180deg);
 }
-.card.up .card-inner { transform: rotateY(0deg); }
+/* a face-up card at rest has no 3D transform, so it isn't put on its own
+   blurry compositor layer; its back is hidden once the flip has finished */
+.card.up .card-inner { transform: none; }
+.card.up .back { visibility: hidden; transition: visibility 0s .32s; }
 .face {
   position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   border: 2px solid var(--ink); border-radius: calc(var(--cw) * .1);
@@ -76,11 +79,13 @@
 .c-face-letter { font: 800 calc(var(--cw) * .42)/1 var(--font-display); color: var(--ink); text-shadow: 2px 2px 0 var(--paper); margin-top: -8%; }
 .c-face-pip { position: absolute; width: 30%; bottom: -6%; right: -6%; stroke: var(--ink); stroke-width: 2px; }
 
-/* feedback */
-.card.pop .face { animation: card-pop .35s var(--ease-snap); }
-@keyframes card-pop { 40% { transform: scale(1.12); } }
+/* feedback. These animate the separate translate/rotate/scale properties of
+   .card-inner, never `transform`, so they can't undo the flip (rotateY) and
+   show a card's back through its face. */
+.card.pop .card-inner { animation: card-pop .35s var(--ease-snap); }
+@keyframes card-pop { 40% { scale: 1.12; } }
 .card.shake .card-inner { animation: card-shake .28s; }
-@keyframes card-shake { 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
+@keyframes card-shake { 25% { translate: -4px 0; rotate: -2deg; } 75% { translate: 4px 0; rotate: 2deg; } }
 .is-won .card { transition-duration: .6s; }
 
 /* compact cards (Spider's 10 columns): index runs sideways so it reads when fanned */
@@ -90,8 +95,10 @@
 .compact .c-num, .compact .c-ace, .compact .c-face { width: 58%; }
 .compact .face { border-width: 1.5px; }
 
-.card.hint .face { animation: hint .9s; }
-@keyframes hint { 0%, 100% { background-color: var(--paper); } 30%, 60% { background-color: var(--mustard); transform: translateY(-4px); } }
+.card.hint .card-inner { animation: hint-lift .9s; }
+.card.hint .front { animation: hint .9s; }
+@keyframes hint-lift { 30%, 60% { translate: 0 -4px; } }
+@keyframes hint { 30%, 60% { background-color: var(--mustard); } }
 .sol-slot.flash { animation: slot-flash .8s; }
 @keyframes slot-flash { 30%, 60% { border-color: var(--mustard); background: rgba(242,177,52,.25); } }
 .spider-done-slot { border-style: solid; border-color: rgba(243,235,221,.15); }
