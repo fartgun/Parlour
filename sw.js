@@ -1,9 +1,9 @@
 // Offline support: cache the whole app on first visit, then serve from cache
 // and refresh it in the background. Bump VERSION when shipping changes.
-const VERSION = 'parlour-v6';
+const VERSION = 'parlour-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png',
+  'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/bricolage.woff2', 'assets/fonts/dmmono.woff2',
   'src/app.js', 'src/style/inkpress.css', 'src/style/app.css',
   'src/core/audio.js', 'src/core/store.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js',
