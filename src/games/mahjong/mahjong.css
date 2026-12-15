@@ -29,7 +29,7 @@
 .mj-board .mj-tile.gone.smashed { animation: none; visibility: hidden; }
 
 /* ---- match effects ---- */
-.mj-board .mj-tile.mj-fly { pointer-events: none; transition: none; animation: none;
+.mj-tile.mj-fly { pointer-events: none; transition: none; animation: none;
   background: var(--mustard); box-shadow: 2px 2px 0 #c98a17, 3px 4px 0 #a06d10, 4px 5px 0 var(--ink); }
 .mj-star { position: absolute; z-index: 100000; width: calc(var(--tw) * 1.9); aspect-ratio: 1; pointer-events: none;
   transform: translate(-50%, -50%); animation: mj-star .32s var(--ease-out) forwards; }

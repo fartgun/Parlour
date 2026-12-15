@@ -11,6 +11,7 @@ const GAMES = [
   { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
+  { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -130,6 +131,13 @@ function artMahjong() {
     <rect x="62" y="26" width="34" height="46" rx="5" fill="var(--paper-3)"/><rect x="58" y="22" width="34" height="46" rx="5" fill="var(--paper)"/></g>
     <circle cx="43" cy="39" r="9" fill="none" stroke="var(--teal)" stroke-width="3"/><circle cx="43" cy="39" r="3" fill="var(--tomato)"/>
     <path d="M70 32v26M80 32v26" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function artSmash() {
+  return `<svg viewBox="0 0 120 90"><polygon points="60,10 66,30 86,22 74,40 96,46 74,52 84,72 64,60 58,82 52,60 32,70 44,52 22,46 44,40 34,22 54,30" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="var(--ink)" stroke-width="3"><rect x="18" y="26" width="30" height="40" rx="5" fill="var(--paper)" transform="rotate(-10 33 46)"/>
+    <rect x="72" y="26" width="30" height="40" rx="5" fill="var(--paper)" transform="rotate(10 87 46)"/></g>
+    <circle cx="33" cy="46" r="6" fill="var(--tomato)" transform="rotate(-10 33 46)"/><circle cx="87" cy="46" r="6" fill="var(--tomato)" transform="rotate(10 87 46)"/>
+    <path d="M12 18l5 4M108 18l-5 4M14 76l6-3M106 76l-6-3" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 function artSudoku() {
   return `<svg viewBox="0 0 120 90"><rect x="30" y="10" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>

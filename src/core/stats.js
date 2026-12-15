@@ -9,6 +9,7 @@ export const GAME_META = {
   spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['4', 'Hard']] },
   solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Draw 1'], ['3', 'Draw 3']] },
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  smash:       { name: 'Tile Smash', fewest: 'undos',  levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
