@@ -55,6 +55,29 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* ---- Themes ----
+   The tokens above are the "paper" theme. Each extra theme overrides them
+   under its own data-theme; data-tone="dark" marks any dark theme so shared
+   fixes (grain, game colours) apply to all of them. See core/settings.js.
+
+   Night: the same inks printed on near-black paper. Paper and ink swap, so
+   outlines and hard shadows become cream; the spot colours stay, nudged a
+   touch brighter so they hold up. */
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --paper: #1c1a27;
+  --paper-2: #262334;
+  --paper-3: #332f45;
+  --ink: #efe5d2;
+  --ink-soft: #aea6bf;
+  --tomato: #f0583c;
+  --teal: #16918f;
+  --teal-deep: #0c4644;
+  --mustard: #f4bb45;
+  --lilac: #a99ce0;
+}
+:root[data-tone="dark"] body::after { mix-blend-mode: screen; filter: invert(1); opacity: .07; }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
