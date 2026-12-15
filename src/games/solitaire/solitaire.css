@@ -102,5 +102,7 @@
 @keyframes hint { 30%, 60% { background-color: var(--mustard); } }
 .sol-slot.flash { animation: slot-flash .8s; }
 @keyframes slot-flash { 30%, 60% { border-color: var(--mustard); background: rgba(242,177,52,.25); } }
+.card.locked .front { background-color: var(--paper-3); }
+.card.locked .front > * { opacity: .55; }
 .spider-done-slot { border-style: solid; border-color: rgba(243,235,221,.15); }
 .spider-stock-slot.is-empty { opacity: .3; }
