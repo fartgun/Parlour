@@ -18,7 +18,10 @@ function fresh(level, number = nextNumber(level)) {
 export function mount(root, { exit }) {
   let G = store.get('save.jars');
   if (!G || !G.jars) G = fresh(store.get('jars.level', 'easy'));
-  let sel = null, tick = null, busy = false;
+  // jars in the middle of a pour; other jars can pour at the same time
+  const moving = new Set();
+  let sel = null, tick = null, closed = false;
+  const busy = () => moving.size > 0;
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
@@ -60,14 +63,13 @@ export function mount(root, { exit }) {
     shelf.style.setProperty('--jw', w + 'px');
     shelf.style.setProperty('--per', perRow);
   }
-  function paintJars() {
-    G.jars.forEach((j, i) => {
-      const el = jarEls[i];
-      el.querySelector('.jr-ink').replaceChildren(...j.map(c => h('i', { class: `jr-seg jc-${c}` })));
-      el.classList.toggle('is-done', j.length === CAP && done(j));
-      el.classList.toggle('is-sel', sel === i);
-    });
+  function paintJar(i) {
+    const el = jarEls[i], j = G.jars[i];
+    el.querySelector('.jr-ink').replaceChildren(...j.map(c => h('i', { class: `jr-seg jc-${c}` })));
+    el.classList.toggle('is-done', j.length === CAP && done(j));
+    el.classList.toggle('is-sel', sel === i);
   }
+  function paintJars() { G.jars.forEach((_, i) => { if (!moving.has(i)) paintJar(i); }); }
   function paintStats() {
     stats.innerHTML = `<span><b>moves</b>${G.moves}</span><span><b>time</b>${fmtTime(G.time)}</span>`;
     levelTag.textContent = `${LEVELS[G.level].label} · level ${G.number}`;
@@ -84,8 +86,11 @@ export function mount(root, { exit }) {
     clearInterval(tick);
     tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
   }
+  let queued = [];
   function tap(i) {
-    if (busy || G.state === 'won') return;
+    if (G.state === 'won') return;
+    // a tap on a jar that's pouring waits until it's back on the shelf
+    if (moving.has(i) || (sel != null && moving.has(sel))) { if (queued.length < 6) queued.push(i); return; }
     if (sel == null) {
       if (!G.jars[i].length || done(G.jars[i]) && G.jars[i].length === CAP) { sfx.nope(); wobble(i); return; }
       sel = i; sfx.pick(); paintJars(); return;
@@ -106,43 +111,96 @@ export function mount(root, { exit }) {
     const colour = G.jars[a][G.jars[a].length - 1];
     const res = pour(G.jars, a, b);
     G.jars = res.jars; G.moves++;
+    moving.add(a); moving.add(b);
     animatePour(a, b, colour, res.n).then(() => {
-      paintJars(); paintStats();
+      moving.delete(a); moving.delete(b);
+      if (closed) return;
+      paintJar(a); paintJar(b); paintStats();
       const sealed = G.jars[b].length === CAP && done(G.jars[b]);
       if (sealed) {
         const count = G.jars.filter(j => j.length === CAP && done(j)).length;
         jarEls[b].classList.remove('jr-seal'); void jarEls[b].offsetWidth; jarEls[b].classList.add('jr-seal');
         sfx.run(count - 1); haptic(30);
       } else sfx.place();
-      if (solved(G.jars)) return win();
-      if (!anyMove()) stuck();
       save();
+      if (!busy()) {
+        if (solved(G.jars)) { queued = []; return win(); }
+        if (!anyMove()) { queued = []; return stuck(); }
+      }
+      // replay taps that waited, stopping at one that still has to wait
+      while (queued.length) {
+        const i = queued[0];
+        if (moving.has(i) || (sel != null && moving.has(sel))) break;
+        queued.shift(); tap(i);
+      }
     });
   }
   const anyMove = () => G.jars.some((_, a) => G.jars.some((__, b) => canPour(G.jars, a, b)));
 
-  // a blob of ink arcs from one jar's mouth to the other's
+  // The jar lifts, swings over the target and tips; a stream of ink runs
+  // from its lip into the other jar, one draining as the other fills, then
+  // it rights itself and goes home. Taps made meanwhile wait their turn.
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const inkEls = (i, list) => jarEls[i].querySelector('.jr-ink').replaceChildren(...list.map(c => h('i', { class: `jr-seg jc-${c}` })));
   function animatePour(a, b, colour, n) {
     const A = jarEls[a], B = jarEls[b];
-    const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect(), rf = field.getBoundingClientRect();
-    const w = ra.width * .62, segH = parseFloat(getComputedStyle(shelf).getPropertyValue('--jw')) * .8;
-    const blob = h('i', { class: `jr-blob jc-${colour}` });
-    blob.style.width = w + 'px'; blob.style.height = segH * n + 'px';
-    field.append(blob);
-    const x0 = ra.left - rf.left + (ra.width - w) / 2, y0 = ra.top - rf.top + ra.height - segH * (G.jars[a].length + n) - ra.width * .2;
-    const x1 = rb.left - rf.left + (rb.width - w) / 2, y1 = rb.top - rf.top + rb.height - segH * G.jars[b].length - ra.width * .2;
-    const peak = Math.min(y0, y1) - 40;
-    busy = true;
-    // the source shows its new level at once, the target fills when the ink lands
     const before = G.jars[b].slice(0, G.jars[b].length - n);
-    jarEls[a].querySelector('.jr-ink').replaceChildren(...G.jars[a].map(c => h('i', { class: `jr-seg jc-${c}` })));
-    jarEls[b].querySelector('.jr-ink').replaceChildren(...before.map(c => h('i', { class: `jr-seg jc-${c}` })));
-    sfx.pick();
-    return blob.animate([
-      { transform: `translate(${x0}px, ${y0}px)` },
-      { transform: `translate(${(x0 + x1) / 2}px, ${peak}px) rotate(${x1 > x0 ? 20 : -20}deg) scale(.8, 1.1)`, offset: .45 },
-      { transform: `translate(${x1}px, ${y1}px) scale(1)` },
-    ], { duration: 300, easing: 'cubic-bezier(.4, 0, .6, 1)' }).finished.then(() => { blob.remove(); busy = false; }, () => { blob.remove(); busy = false; });
+    if (calm.matches) { inkEls(a, G.jars[a]); inkEls(b, G.jars[b]); sfx.pour(n, before.length); return Promise.resolve(); }
+    const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect(), rf = field.getBoundingClientRect();
+    const jw = ra.width, segH = jw * .8;
+    const right = rb.left + rb.width / 2 >= ra.left + ra.width / 2;
+    // pin the lip corner just above the target's mouth, a little off centre
+    const lipX = right ? ra.right : ra.left, lipY = ra.top;
+    const toX = rb.left + rb.width / 2 + (right ? -jw * .12 : jw * .12), toY = rb.top - jw * .55;
+    const dx = toX - lipX, dy = toY - lipY;
+    const tilt = right ? 74 : -74;
+    const pourMs = 260 + n * 150, T = 360 + pourMs + 300;
+    const at = (ms) => ms / T;
+    A.style.transformOrigin = right ? '100% 0' : '0 0';
+    A.style.zIndex = 6;
+    A.classList.remove('is-sel');
+    const T0 = (x, y, r) => `translate(${x}px, ${y}px) rotate(${r}deg)`;
+    const swing = A.animate([
+      { transform: T0(0, -16, -4), easing: 'cubic-bezier(.3, 0, .2, 1)' },
+      { transform: T0(dx, dy - 8, tilt * .2), offset: at(220) },
+      { transform: T0(dx, dy, tilt), offset: at(360), easing: 'linear' },
+      { transform: T0(dx, dy, tilt + (right ? 8 : -8)), offset: at(360 + pourMs) },
+      { transform: T0(dx, dy - 10, tilt * .15), offset: at(360 + pourMs + 140), easing: 'cubic-bezier(.4, 0, .2, 1)' },
+      { transform: T0(0, 0, 0) },
+    ], { duration: T });
+
+    // the top layers drain out of the source while new ones rise in the target
+    inkEls(a, [...G.jars[a], ...Array(n).fill(colour)]);
+    inkEls(b, before);
+    const srcSegs = [...A.querySelectorAll('.jr-seg')].slice(-n);
+    srcSegs.reverse().forEach((el, k) => el.animate([{ height: segH + 'px' }, { height: '0px', borderTopWidth: '0px' }],
+      { duration: pourMs / n, delay: 360 + k * pourMs / n, fill: 'forwards', easing: 'linear' }));
+    const box = B.querySelector('.jr-ink');
+    const newSegs = Array.from({ length: n }, () => { const el = h('i', { class: `jr-seg jc-${colour}` }); el.style.height = '0px'; box.append(el); return el; });
+    newSegs.forEach((el, k) => el.animate([{ height: '0px' }, { height: segH + 'px' }],
+      { duration: pourMs / n, delay: 400 + k * pourMs / n, fill: 'forwards', easing: 'linear' }));
+
+    // the stream: from the lip down to the surface in the target
+    const stream = h('i', { class: `jr-stream jc-${colour}` });
+    const sx = toX - rf.left, sy = toY - rf.top + 4;
+    const surface = (filled) => rb.bottom - rf.top - 6 - segH * filled;
+    const sw = Math.max(6, jw * .2);
+    stream.style.cssText = `left:${sx - sw / 2}px;top:${sy}px;width:${sw}px;height:${surface(before.length) - sy}px`;
+    field.append(stream);
+    stream.animate([
+      { transform: 'scaleY(0)', transformOrigin: 'top' },
+      { transform: 'scaleY(1)', transformOrigin: 'top', offset: .12 },
+      { transform: 'scaleY(1)', transformOrigin: 'bottom', offset: .86 },
+      { transform: 'scaleY(0)', transformOrigin: 'bottom' },
+    ], { duration: pourMs + 40, delay: 340, fill: 'both' });
+    // splash ripples at the surface as it lands
+    setTimeout(() => { if (!closed) sfx.pour(n, before.length); }, 340);
+
+    const done = () => {
+      stream.remove();
+      A.style.transformOrigin = ''; A.style.zIndex = '';
+    };
+    return swing.finished.then(done, done);
   }
   function wobble(i) { const el = jarEls[i]; el.classList.remove('jr-no'); void el.offsetWidth; el.classList.add('jr-no'); }
 
@@ -171,14 +229,14 @@ export function mount(root, { exit }) {
   }
 
   function undo() {
-    if (!G.undo.length || busy || G.state === 'won') return;
+    if (!G.undo.length || busy() || G.state === 'won') return;
     G.redo.push(snap());
     Object.assign(G, G.undo.pop());
     if (G.jars.length < jarEls.length) build();
     sel = null; sfx.undo(); paintJars(); paintStats(); save();
   }
   function redo() {
-    if (!G.redo.length || busy || G.state === 'won') return;
+    if (!G.redo.length || busy() || G.state === 'won') return;
     G.undo.push(snap());
     Object.assign(G, G.redo.pop());
     if (G.jars.length > jarEls.length) build();
@@ -186,7 +244,7 @@ export function mount(root, { exit }) {
     if (solved(G.jars)) win();
   }
   function addJar() {
-    if (G.extra || busy || G.state === 'won') return;
+    if (G.extra || busy() || G.state === 'won') return;
     G.undo.push(snap()); G.redo = [];
     G.jars = [...G.jars, []]; G.extra = true;
     sel = null; build();
@@ -195,7 +253,7 @@ export function mount(root, { exit }) {
   }
 
   function hint() {
-    if (G.state === 'won' || busy) return;
+    if (G.state === 'won' || busy()) return;
     if (!hintsLeft(HINTS[G.level], G.hintsUsed)) return noHintsLeft(LEVELS[G.level].label);
     const path = solve(G.jars, CAP, 80000);
     if (!path) { sfx.nope(); toast('No way out from here. Undo a few moves.'); return; }
@@ -238,5 +296,5 @@ export function mount(root, { exit }) {
   strip.paint(G.level);
   requestAnimationFrame(() => { build(); save(); if (G.state === 'playing') startClock(); });
 
-  return () => { clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
+  return () => { closed = true; clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
 }
