@@ -100,6 +100,24 @@ export function nextDeduction(rows, cols, marks) {
   return null;
 }
 
+// The scene squared up around its inked part, leaving a sliver of margin,
+// so a small picture fills the grid instead of floating in empty lines.
+function cropScene(scene, bg) {
+  const M = 48, g = pictureGrid(scene, M, true);
+  let x0 = M, y0 = M, x1 = -1, y1 = -1;
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+    const v = g[y * M + x];
+    if (v === bg || v === BG) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (x1 < 0) return scene;
+  const side = Math.min(M, Math.max(x1 - x0, y1 - y0) + 3);
+  const cx = (x0 + x1 + 1) / 2, cy = (y0 + y1 + 1) / 2;
+  const ox = Math.max(0, Math.min(M - side, cx - side / 2)) / M, oy = Math.max(0, Math.min(M - side, cy - side / 2)) / M, w = side / M;
+  if (w > .94) return scene;
+  return { ...scene, layers: scene.layers.map(([ink, shape]) => [ink, (u, v) => shape(ox + u * w, oy + v * w)]) };
+}
+
 // Puzzle for level `number`: the picture's inks (for the reveal), the
 // solution, the clues, and any squares given at the start so it never
 // needs a guess.
@@ -107,11 +125,13 @@ export function newGame(level, number) {
   const n = LEVELS[level].n;
   for (let k = 0; k < 12; k++) {
     const scene = sceneFor(number * 3 + Object.keys(LEVELS).indexOf(level) * 101 + k * 977);
-    const inks = pictureGrid(scene, n, true);
+    const whole = pictureGrid(scene, n, true);
     // the background is the most common ink around the edge
     const edge = new Map();
-    for (let i = 0; i < n; i++) for (const j of [i, (n - 1) * n + i, i * n, i * n + n - 1]) edge.set(inks[j], (edge.get(inks[j]) || 0) + 1);
+    for (let i = 0; i < n; i++) for (const j of [i, (n - 1) * n + i, i * n, i * n + n - 1]) edge.set(whole[j], (edge.get(whole[j]) || 0) + 1);
     const bg = [...edge].sort((a, b) => b[1] - a[1])[0][0];
+    // zoom in on the picture so the grid isn't spent on blank rows and columns
+    const inks = pictureGrid(cropScene(scene, bg), n, true);
     const sol = inks.map(v => v === bg || v === BG ? 0 : 1);
     const dens = sol.reduce((a, b) => a + b, 0) / sol.length;
     if (dens < 0.3 || dens > 0.75) continue;

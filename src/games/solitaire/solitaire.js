@@ -6,8 +6,16 @@ import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap, placeCard } from
 
 const TAB = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
 const FND = ['f0', 'f1', 'f2', 'f3'];
-// hints per deal by draw mode (null = unlimited)
-const HINTS = { 1: null, 3: 5 };
+// Difficulty: Easy turns one card at a time, Medium three, and Hard three
+// with only three passes through the stock. `rec` keys the records (Draw 1
+// and Draw 3 records from before carry straight over to Easy and Medium).
+// hints per deal, null = unlimited
+const MODES = {
+  easy:   { label: 'Easy',   sub: 'draw 1',   draw: 1, passes: null, rec: '1',    hints: null },
+  medium: { label: 'Medium', sub: 'draw 3',   draw: 3, passes: null, rec: '3',    hints: 5 },
+  hard:   { label: 'Hard',   sub: '3 passes', draw: 3, passes: 3,    rec: 'hard', hints: 3 },
+};
+const savedMode = () => { const m = store.get('solitaire.mode'); return MODES[m] ? m : store.get('solitaire.draw', 1) === 3 ? 'medium' : 'easy'; };
 
 function shuffled() {
   const a = [...Array(52).keys()];
@@ -15,7 +23,8 @@ function shuffled() {
   return a;
 }
 
-function newState(draw) {
+function newState(mode) {
+  const draw = MODES[mode].draw;
   const deck = shuffled();
   const piles = { s: [], w: [] };
   FND.forEach(k => piles[k] = []);
@@ -23,11 +32,14 @@ function newState(draw) {
   piles.s = deck;
   const up = Array(52).fill(false);
   TAB.forEach(k => { const p = piles[k]; up[p[p.length - 1]] = true; });
-  return { piles, up, draw, moves: 0, time: 0, started: false, won: false, hintsUsed: 0 };
+  return { piles, up, mode, draw, pass: 1, moves: 0, time: 0, started: false, won: false, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
-  let S = store.get('save.solitaire') || newState(store.get('solitaire.draw', 1));
+  let S = store.get('save.solitaire') || newState(savedMode());
+  if (!S.mode) S.mode = S.draw === 3 ? 'medium' : 'easy'; // saves from before difficulties
+  if (!S.pass) S.pass = 1;
+  const M = () => MODES[S.mode];
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (store.get('save.solitaire') && store.get('save.solitaire.undo')) || [];
   let future = (store.get('save.solitaire') && store.get('save.solitaire.redo')) || [];
@@ -36,9 +48,9 @@ export function mount(root, { exit }) {
   let closed = false; // set once the player leaves this screen
 
   // ---------- DOM ----------
-  const drawSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Draw mode' },
-    h('button', { onclick: () => setDraw(1) }, 'Draw 1'),
-    h('button', { onclick: () => setDraw(3) }, 'Draw 3'));
+  const drawSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Difficulty' },
+    ...Object.entries(MODES).map(([k, v]) =>
+      h('button', { 'data-level': k, onclick: () => setDraw(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
   const play = playBar([
     { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
@@ -79,7 +91,7 @@ export function mount(root, { exit }) {
     store.set('save.solitaire.undo', S.won ? null : history.slice(-150));
     store.set('save.solitaire.redo', S.won ? null : future.slice(-150));
   };
-  const state = () => JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves });
+  const state = () => JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves, pass: S.pass });
   // a new move starts a new future, so redo only replays what was undone
   const snapshot = () => { history.push(state()); if (history.length > 300) history.shift(); future = []; };
 
@@ -129,11 +141,16 @@ export function mount(root, { exit }) {
   function drawCards() {
     if (S.won || auto) return;
     if (!S.piles.s.length && !S.piles.w.length) return;
+    if (!S.piles.s.length && M().passes && S.pass >= M().passes) {
+      sfx.nope(); toast(`No more passes on ${M().label}`); return;
+    }
     snapshot();
     startClock();
     if (!S.piles.s.length) {
       S.piles.s = S.piles.w.reverse(); S.piles.w = [];
       S.piles.s.forEach(id => S.up[id] = false);
+      S.pass++;
+      if (M().passes) toast(S.pass >= M().passes ? 'Last pass through the stock' : `Pass ${S.pass} of ${M().passes}`);
       sfx.shuffle();
     } else {
       const n = Math.min(S.draw, S.piles.s.length);
@@ -204,15 +221,15 @@ export function mount(root, { exit }) {
   let lastHint = null;
   function hint() {
     if (S.won || auto) return;
-    const left = hintsLeft(HINTS[S.draw], S.hintsUsed);
-    if (!left) return noHintsLeft('Draw ' + S.draw);
+    const left = hintsLeft(M().hints, S.hintsUsed);
+    if (!left) return noHintsLeft(M().label);
     const m = findMoves()[0];
     if (m) {
       lastHint = { ...m, card: S.piles[m.from][m.idx] };
       S.piles[m.from].slice(m.idx).forEach(id => pulse(id));
       const t = top(m.to);
       setTimeout(() => t != null ? pulse(t) : flash(slots[m.to]), 250);
-    } else if (S.piles.s.length || S.piles.w.length) {
+    } else if (S.piles.s.length || (S.piles.w.length && !(M().passes && S.pass >= M().passes))) {
       lastHint = null;
       flash(slots.s);
       if (S.piles.s.length) pulse(top('s'));
@@ -252,23 +269,23 @@ export function mount(root, { exit }) {
   function win() {
     clearInterval(tick); clearInterval(auto); auto = null;
     S.won = true; save();
-    const { rec, isBestTime, isFewest } = recordWin('solitaire', S.draw, S, { time: S.time, fewest: S.moves });
+    const { rec, isBestTime, isFewest } = recordWin('solitaire', M().rec, S, { time: S.time, fewest: S.moves });
     save();
     board.classList.add('is-won');
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 250);
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared',
       title: 'You did it.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (draw ${S.draw}): ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (${M().label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 1100);
   }
 
-  function newGame(draw = S.draw) {
+  function newGame(mode = S.mode) {
     clearInterval(tick); clearInterval(auto); auto = null;
-    if (S.started && !S.won) recordLoss('solitaire', S.draw, S);
-    S = newState(draw); history = []; future = []; lastHint = null;
-    strip.paint(S.draw);
+    if (S.started && !S.won) recordLoss('solitaire', M().rec, S);
+    S = newState(mode); history = []; future = []; lastHint = null;
+    strip.paint(M().rec);
     board.classList.remove('is-won');
     save(); paintStats(); paintDraw();
     dealAnimation();
@@ -276,7 +293,7 @@ export function mount(root, { exit }) {
 
   function confirmNew() {
     if (!S.started || S.won) return newGame();
-    modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('solitaire', S.draw), buttons: [
+    modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('solitaire', M().rec), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() },
       { label: 'Keep playing', dismiss: true },
     ] });
@@ -284,27 +301,27 @@ export function mount(root, { exit }) {
 
   function setDraw(n) {
     sfx.tap();
-    store.set('solitaire.draw', n);
-    if (n === S.draw) return;
+    store.set('solitaire.mode', n);
+    if (n === S.mode) return;
     if (!S.started) newGame(n); else { paintDraw(); confirmDraw(n); }
   }
   function confirmDraw(n) {
-    modal({ owner: root, title: `Draw ${n}?`, body: 'Switching mode starts a new deal.' + streakWarning('solitaire', S.draw), buttons: [
+    modal({ owner: root, title: `Switch to ${MODES[n].label}?`, body: 'Switching difficulty starts a new deal.' + streakWarning('solitaire', M().rec), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(n) },
-      { label: 'Cancel', dismiss: true, onClick: () => store.set('solitaire.draw', S.draw) },
+      { label: 'Cancel', dismiss: true, onClick: () => store.set('solitaire.mode', S.mode) },
     ] });
   }
 
   function paintDraw() {
-    const [a, b] = drawSeg.children;
-    a.setAttribute('aria-pressed', S.draw === 1); b.setAttribute('aria-pressed', S.draw === 3);
+    [...drawSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === S.mode));
   }
   function paintStats() {
-    stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span>`;
+    stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span>`
+      + (M().passes ? `<span><b>pass</b>${Math.min(S.pass, M().passes)}/${M().passes}</span>` : '');
     paintUndoRedo(play.btns, history.length && !S.won, future.length && !S.won);
-    paintHint(play.btns.hint, hintsLeft(HINTS[S.draw], S.hintsUsed));
+    paintHint(play.btns.hint, hintsLeft(M().hints, S.hintsUsed));
     slots.s.classList.toggle('is-empty', !S.piles.s.length);
-    slots.s.classList.toggle('can-recycle', !S.piles.s.length && S.piles.w.length > 0);
+    slots.s.classList.toggle('can-recycle', !S.piles.s.length && S.piles.w.length > 0 && !(M().passes && S.pass >= M().passes));
   }
 
   // ---------- layout ----------
@@ -475,7 +492,7 @@ export function mount(root, { exit }) {
   let seen = false; // first callback fires on observe(); the deal handles that one
   const ro = new ResizeObserver(() => { if (!seen) { seen = true; return; } board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
   ro.observe(board);
-  paintDraw(); paintStats(); strip.paint(S.draw);
+  paintDraw(); paintStats(); strip.paint(M().rec);
   const fresh = !store.get('save.solitaire');
   requestAnimationFrame(() => {
     measure();

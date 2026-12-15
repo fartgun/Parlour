@@ -19,7 +19,7 @@ export const GAME_OPTIONS = {
     rules: 'Build each column down by rank. Runs of one suit move together. Complete a run from King to Ace and it leaves the table; clear all eight to win. Tap the stock to deal a card onto every column.',
   },
   solitaire: {
-    rules: 'Build the four foundations up from Ace to King, one suit each. On the table, build down in alternating colours; only a King can fill an empty column. Draw 3 turns three cards at a time.',
+    rules: 'Build the four foundations up from Ace to King, one suit each. On the table, build down in alternating colours; only a King can fill an empty column. Easy turns one card at a time from the stock and Medium three. Hard turns three and lets you go through the stock only three times.',
   },
   peaks: {
     rules: 'Play a card one rank above or below the pile to clear it. Every card played without turning the stock keeps the run going. Clear all three peaks to win. Medium lets King and Ace wrap round; Hard does not.',
