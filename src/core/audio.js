@@ -114,8 +114,18 @@ const kit = {
     tone({ t: 0.05, freq: note(st, 392), type: 'triangle', dur: 0.3, peak: 0.2 });
     tone({ t: 0.05, freq: note(st + 7, 392), type: 'sine', dur: 0.24, peak: 0.08 });
     if (combo >= 1) tone({ t: 0.11, freq: note(st + 12, 392), type: 'triangle', dur: 0.26, peak: 0.12 });
-    if (combo >= 3) for (let i = 0; i < Math.min(combo, 6); i++)
-      tone({ t: 0.14 + i * 0.035, freq: note(PENTA[(i + combo) % PENTA.length], 1046.5), dur: 0.09, peak: 0.05 });
+    // shards skittering away
+    for (let i = 0; i < 4 + Math.min(c, 4); i++)
+      burst({ t: 0.05 + i * 0.03 + Math.random() * 0.03, freq: 3800 + Math.random() * 2600, q: 8, dur: 0.025, peak: 0.12 });
+  },
+  // a combo reaches a new word: a quick rising fanfare, a step higher each tier
+  combo(tier = 0) {
+    const base = PENTA[Math.min(tier, 5)];
+    [0, 2, 4].forEach((st, i) => {
+      tone({ t: 0.08 + i * 0.06, freq: note(base + PENTA[st]), type: 'square', dur: 0.12, peak: 0.05 });
+      tone({ t: 0.08 + i * 0.06, freq: note(base + PENTA[st]), type: 'triangle', dur: 0.2, peak: 0.14 });
+    });
+    tone({ t: 0.26, freq: note(base + 12), type: 'triangle', dur: 0.35, peak: 0.16 });
   },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle

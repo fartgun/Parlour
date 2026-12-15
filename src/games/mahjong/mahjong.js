@@ -33,10 +33,19 @@ const LAYOUTS = {
 
 // ---------- combos ----------
 // Matches made within this many ms of each other build a combo.
-const COMBO_WINDOW = 3000;
-const CALLOUTS = ['Good', 'Great', 'Excellent', 'Amazing', 'Incredible', 'Unstoppable'];
-// ink for each step of a combo: the plain match, then Good, Great...
-const INKS = ['var(--mustard)', 'var(--teal)', 'var(--mustard)', 'var(--mustard)', 'var(--tomato)', 'var(--tomato)', 'var(--lilac)'];
+const COMBO_WINDOW = 4500;
+// words that slap on as a run of matches grows; `at` is matches in the run
+const TIERS = [
+  { at: 2, word: 'Good', ink: 'var(--teal)' },
+  { at: 4, word: 'Great', ink: 'var(--mustard)' },
+  { at: 6, word: 'Excellent', ink: 'var(--mustard)' },
+  { at: 9, word: 'Amazing', ink: 'var(--tomato)' },
+  { at: 12, word: 'Incredible', ink: 'var(--tomato)' },
+  { at: 16, word: 'Unstoppable', ink: 'var(--lilac)' },
+  { at: 20, word: 'Legendary', ink: 'var(--lilac)' },
+];
+const tierOf = (run) => { let t = -1; TIERS.forEach((x, i) => { if (run >= x.at) t = i; }); return t; };
+const inkOf = (run) => tierOf(run) < 0 ? 'var(--mustard)' : TIERS[tierOf(run)].ink;
 const STAR = '<svg viewBox="-50 -50 100 100"><polygon points="' + Array.from({ length: 20 }, (_, i) => {
   const r = i % 2 ? 22 : 46, a = (i / 20) * Math.PI * 2;
   return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
@@ -234,7 +243,12 @@ export function mount(root, { exit }) {
     const hit = smash(a, b, combo);
     G.alive[a] = false; G.alive[b] = false; sel = null;
     const n = combo;
-    setTimeout(() => { sfx.match(n); haptic(Math.min(14 + n * 6, 40)); }, hit);
+    setTimeout(() => {
+      const run = n + 1, t = tierOf(run), milestone = t >= 0 && TIERS[t].at === run;
+      sfx.match(n); if (milestone) sfx.combo(t);
+      haptic(milestone ? 45 : Math.min(14 + n * 4, 36));
+      if (run >= 2) comboBanner.show(run, milestone);
+    }, hit);
     paint(); paintStats(); save();
     if (G.alive.every(x => !x)) return win();
     if (!movesLeft().length) setTimeout(stuck, 500 + hit);
@@ -273,53 +287,64 @@ export function mount(root, { exit }) {
         { transform: T(dx + ux * s * tw * .5, dy + uy * s * th * .4 - 10, `scale(.35) rotate(${tilt * 2}deg)`), opacity: 0 },
       ], { duration: total, fill: 'forwards' }).finished.then(() => ghost.remove(), () => ghost.remove());
     });
-    setTimeout(() => { burst(mx, my, n); if (n >= 1) callout(n, mx, my - th * .7); }, fly);
+    setTimeout(() => burst(mx, my, n), fly);
     return fly;
   }
 
+  // the pair shatters into paper shards that spray out, then fall away
   function burst(x, y, n) {
-    const ink = INKS[Math.min(n, INKS.length - 1)];
+    const ink = inkOf(n + 1);
     const star = h('div', { class: 'mj-star', html: STAR });
-    star.style.cssText = `left:${x}px;top:${y}px;--c:${ink};--s:${1 + Math.min(n, 5) * .12}`;
+    star.style.cssText = `left:${x}px;top:${y}px;--c:${ink};--s:${1 + Math.min(n, 6) * .1}`;
     star.addEventListener('animationend', () => star.remove());
     board.append(star);
-    const count = 7 + Math.min(n, 5) * 2;
+    const count = 22 + Math.min(n, 10) * 2;
     for (let k = 0; k < count; k++) {
-      const chip = h('i', { class: 'mj-chip' });
-      const size = 5 + Math.random() * 6;
-      chip.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size * (k % 3 ? 1 : .5)}px;` +
-        `background:${k % 4 === 0 ? ink : k % 4 === 1 ? 'var(--ink)' : 'var(--paper)'}`;
+      const kind = k % 5; // mostly paper shards, some ink and combo-ink slivers
+      const chip = h('i', { class: 'mj-chip' + (kind >= 3 ? ' tri' : '') });
+      const size = 4 + Math.random() * (kind >= 3 ? 9 : 7);
+      chip.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size * (kind === 2 ? .45 : 1)}px;` +
+        `background:${kind === 3 ? ink : kind === 4 ? 'var(--ink)' : 'var(--paper)'}`;
       board.append(chip);
-      const ang = (k / count) * Math.PI * 2 + Math.random() * .6, dist = 34 + Math.random() * 30 + Math.min(n, 5) * 6;
+      const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 90 + Math.min(n, 10) * 5;
+      const ox = Math.cos(ang) * dist, oy = Math.sin(ang) * dist * .8 - 20;
+      const spin = (Math.random() * 2 - 1) * 540;
       chip.animate([
-        { transform: 'translate(-50%, -50%) rotate(0)' },
-        { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist + 14}px)) rotate(${(Math.random() * 2 - 1) * 400}deg) scale(.4)`, opacity: 0 },
-      ], { duration: 300 + Math.random() * 80, easing: 'cubic-bezier(.1, .7, .3, 1)', fill: 'forwards' })
+        { transform: 'translate(-50%, -50%) rotate(0)', easing: 'cubic-bezier(.1, .8, .3, 1)' },
+        { transform: `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px)) rotate(${spin * .6}deg)`, offset: .45, easing: 'cubic-bezier(.5, 0, .9, .6)' },
+        { transform: `translate(calc(-50% + ${ox * 1.15}px), calc(-50% + ${oy + 70 + Math.random() * 60}px)) rotate(${spin}deg) scale(.6)`, opacity: 0 },
+      ], { duration: 650 + Math.random() * 300, fill: 'forwards' })
         .finished.then(() => chip.remove(), () => chip.remove());
     }
   }
 
-  // Good, Great, Excellent... a printed sticker that slaps onto the table
-  // when matches come in quick succession, getting louder as the run grows.
-  let calloutEl = null;
-  function callout(n, x, y) {
-    calloutEl?.remove();
-    const word = CALLOUTS[Math.min(n - 1, CALLOUTS.length - 1)];
-    const el = h('div', { class: 'mj-callout' + (n >= 4 ? ' big' : '') },
-      h('span', { class: 'mj-callout-word' }, word),
-      h('span', { class: 'mj-callout-n mono' }, `combo ×${n + 1}`));
-    el.style.setProperty('--c', INKS[Math.min(n, INKS.length - 1)]);
-    el.style.setProperty('--tilt', (n % 2 ? -4 : 3) + 'deg');
-    el.style.setProperty('--size', Math.min(26 + n * 3, 40) + 'px');
+  // A combo counter pinned to the top of the table: it pumps on every match
+  // in a run, and the next word (Good, Great, Amazing...) slaps on beneath it
+  // each time the run reaches a new tier. It fades once the run goes quiet.
+  const comboBanner = (() => {
+    const num = h('b', {}), word = h('span', { class: 'mj-combo-word' });
+    const el = h('div', { class: 'mj-combo', 'aria-live': 'polite' },
+      h('span', { class: 'mj-combo-count' }, h('small', { class: 'mono' }, 'combo'), num), word);
     table.append(el);
-    const w = el.offsetWidth, hgt = el.offsetHeight;
-    const pad = 8 + w * .1; // room for the pop overshoot and tilt
-    const left = Math.max(pad, Math.min(table.clientWidth - w - pad, board.offsetLeft + x - w / 2));
-    const top = Math.max(pad, Math.min(table.clientHeight - hgt - pad, board.offsetTop + y - hgt));
-    el.style.left = left + 'px'; el.style.top = top + 'px';
-    el.addEventListener('animationend', (e) => { if (e.animationName === 'mj-callout') el.remove(); });
-    calloutEl = el;
-  }
+    let timer = null;
+    const restart = (node, cls) => { node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
+    return {
+      show(run, milestone) {
+        const t = tierOf(run);
+        num.textContent = run;
+        el.style.setProperty('--c', inkOf(run));
+        el.classList.toggle('big', t >= 3);
+        if (t >= 0) word.textContent = TIERS[t].word + (t >= 5 ? '!' : '');
+        word.hidden = t < 0;
+        el.classList.remove('out'); el.classList.add('on');
+        restart(el, 'pump');
+        if (milestone) restart(word, 'slap');
+        clearTimeout(timer);
+        timer = setTimeout(() => el.classList.add('out'), 1600);
+      },
+      hide() { clearTimeout(timer); el.classList.remove('on', 'out', 'pump'); },
+    };
+  })();
 
   function movesLeft() {
     const f = G.alive.map((_, i) => i).filter(free);
@@ -363,7 +388,7 @@ export function mount(root, { exit }) {
     const [a, b] = history.pop();
     G.alive[a] = true; G.alive[b] = true; sel = null;
     [a, b].forEach(i => els[i].classList.remove('gone', 'smashed'));
-    combo = 0; lastMatch = -Infinity;
+    combo = 0; lastMatch = -Infinity; comboBanner.hide();
     sfx.undo(); paint(); paintStats(); save();
   }
 
@@ -394,7 +419,7 @@ export function mount(root, { exit }) {
     clearInterval(tick);
     if (G.started && !G.done) recordLoss('mahjong', G.level, G);
     store.set('mahjong.level', level);
-    G = newGame(level); history = []; sel = null; combo = 0; lastMatch = -Infinity;
+    G = newGame(level); history = []; sel = null; combo = 0; lastMatch = -Infinity; comboBanner.hide();
     strip.paint(level);
     save(); build(); sfx.tiles();
     els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
