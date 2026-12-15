@@ -9,6 +9,7 @@ const DEFAULTS = {
   music: false,      // gentle ambient loop, off until the player turns it on
   theme: 'paper',    // a THEMES id, or 'auto' (Paper by day, Night when the device is dark)
   vibration: true,   // buzz on satisfying moments, never on every tap
+  spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };
 
 function read(key) {

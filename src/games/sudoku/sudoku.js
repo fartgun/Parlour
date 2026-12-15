@@ -25,6 +25,10 @@ export function mount(root, { exit }) {
   let history = (G && store.get('save.sudoku.undo')) || [];
   let future = (G && store.get('save.sudoku.redo')) || [];
   let notesMode = false;
+  // 'cell': tap a square, then a number. 'number': pick a number, then tap
+  // squares to drop it in (or pencil it in, with notes on).
+  let mode = store.get('sudoku.mode', 'cell');
+  let armed = 0; // the picked number in number-first mode
   let tick = null;
 
   const levelSeg = h('div', { class: 'seg seg--wide' }, ...Object.entries(LEVELS).map(([k, v]) =>
@@ -37,7 +41,7 @@ export function mount(root, { exit }) {
   const boxes = [...Array(9).keys()].map(() => h('div', { class: 'sd-box' }));
   for (let i = 0; i < 81; i++) {
     const el = h('button', { class: 'sd-cell', 'data-i': i });
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); select(i); });
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); tapCell(i); });
     cells.push(el);
   }
   // place cells into their box so the 3x3 borders come from the layout itself
@@ -46,7 +50,10 @@ export function mount(root, { exit }) {
   const printing = h('div', { class: 'sd-printing mono' }, 'printing puzzle…');
   const wrap = h('div', { class: 'sd-wrap' }, h('div', { class: 'sd-frame' }, grid, printing));
 
-  const padBtns = [...Array(9).keys()].map(n => h('button', { class: 'sd-key', onclick: () => input(n + 1) }, h('span', {}, n + 1), h('small', {})));
+  const padBtns = [...Array(9).keys()].map(n => h('button', { class: 'sd-key', onclick: () => tapKey(n + 1) }, h('span', {}, n + 1), h('small', {})));
+  const modeSeg = h('div', { class: 'seg sd-mode', role: 'group', 'aria-label': 'How to fill in' },
+    h('button', { 'data-mode': 'cell', onclick: () => setMode('cell') }, 'Square first'),
+    h('button', { 'data-mode': 'number', onclick: () => setMode('number') }, 'Number first'));
   const play = playBar([
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
@@ -56,7 +63,7 @@ export function mount(root, { exit }) {
   ]);
   const notesBtn = play.btns.notes;
   const pad = h('div', { class: 'sd-pad' }, ...padBtns);
-  root.append(bar, wrap, h('div', { class: 'sd-controls' }, levelSeg, play.el, pad));
+  root.append(bar, wrap, h('div', { class: 'sd-controls' }, levelSeg, play.el, modeSeg, pad));
 
   const save = () => { if (!G) return; store.set('save.sudoku', G.done ? null : G); store.set('save.sudoku.undo', G.done ? null : history.slice(-150)); store.set('save.sudoku.redo', G.done ? null : future.slice(-150)); };
   const state = () => JSON.stringify({ vals: G.vals, notes: G.notes, mistakes: G.mistakes });
@@ -74,6 +81,31 @@ export function mount(root, { exit }) {
   function select(i) {
     if (!G || G.done) return;
     G.sel = i; sfx.tap(); paint();
+  }
+
+  // a tap on a square: select it, or in number-first mode, drop the picked number in
+  function tapCell(i) {
+    if (!G || G.done) return;
+    if (mode !== 'number') return select(i);
+    G.sel = i;
+    const v = G.vals[i];
+    // a filled square picks up its number, so you can switch numbers from the board
+    if (locked(i)) { armed = v; sfx.tap(); return paint(); }
+    if (!armed) { if (v) armed = v; sfx.tap(); return paint(); }
+    // tapping your own wrong guess with the same number lifts it back out
+    if (!notesMode && v === armed) return erase();
+    input(armed);
+  }
+  function tapKey(n) {
+    if (!G || G.done) return;
+    if (mode !== 'number') return input(n);
+    armed = armed === n ? 0 : n;
+    sfx.tap(); paint();
+  }
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m; armed = 0; store.set('sudoku.mode', m);
+    sfx.tap(); paint();
   }
 
   function input(n) {
@@ -205,7 +237,9 @@ export function mount(root, { exit }) {
   // ---------- painting ----------
   function paint() {
     if (!G) return;
-    const s = G.sel, sv = G.vals[s];
+    const s = G.sel;
+    // the number being looked at: the picked number, or the selected square's
+    const sv = mode === 'number' ? armed : G.vals[s];
     for (let i = 0; i < 81; i++) {
       const el = cells[i], v = G.vals[i];
       el.className = 'sd-cell' + (el.classList.contains('in') ? ' in' : '');
@@ -213,18 +247,25 @@ export function mount(root, { exit }) {
       else if (v && v !== G.solution[i]) el.classList.add('wrong');
       else if (v) el.classList.add('mine');
       if (i === s) el.classList.add('sel');
-      else if (ROW(i) === ROW(s) || COL(i) === COL(s) || BOX(i) === BOX(s)) el.classList.add('peer');
-      if (sv && v === sv && i !== s) el.classList.add('same');
+      // row, column and box tint: only when you're working square by square
+      else if (mode === 'cell' && (ROW(i) === ROW(s) || COL(i) === COL(s) || BOX(i) === BOX(s))) el.classList.add('peer');
+      if (sv && v === sv && (i !== s || mode === 'number')) el.classList.add('same');
       if (v) el.textContent = v;
       else if (G.notes[i]) {
+        // pencil marks sit in fixed 3x3 spots; only a note that's really there
+        // and matches the number being looked at gets marked
+        const has = (d) => G.notes[i] & (1 << d);
+        if (sv && has(sv)) el.classList.add('has-note');
         el.innerHTML = '<div class="sd-notes">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
-          `<i${sv === d ? ' class="hl"' : ''}>${G.notes[i] & (1 << d) ? d : ''}</i>`).join('') + '</div>';
+          !has(d) ? '<i></i>' : `<i${sv === d ? ' class="hl"' : ''}>${d}</i>`).join('') + '</div>';
       } else el.textContent = '';
     }
     // keypad shows how many of each digit are still to place
     const left = Array(10).fill(9);
     G.vals.forEach((v, i) => { if (v && v === G.solution[i]) left[v]--; });
-    padBtns.forEach((b, n) => { b.querySelector('small').textContent = left[n + 1] || ''; b.classList.toggle('done', !left[n + 1]); });
+    padBtns.forEach((b, n) => { b.querySelector('small').textContent = left[n + 1] || ''; b.classList.toggle('done', !left[n + 1]); b.setAttribute('aria-pressed', mode === 'number' && armed === n + 1); });
+    [...modeSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    grid.classList.toggle('picking', mode === 'number' && !!armed);
     paintStats(); paintTools(); paintLevel(G.level);
     paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done);
     paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hints));
