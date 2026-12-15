@@ -290,10 +290,14 @@ export function mount(root, { exit }) {
   function layout() {
     measure();
     P = positions();
+    // face-up cards above a column's movable run are dimmed, like a felt table's shadow
+    const movable = {};
+    COLS.forEach(key => { let i = S.piles[key].length - 1; while (i > 0 && runOK(key, i - 1)) i--; movable[key] = i; });
     for (let k = 0; k < 104; k++) {
       const el = cardEls[k], p = P[k];
       const [key] = whereIs(k);
       placeCard(el, p.x, p.y, (key === 's' ? 300 : key === 'done' ? 5 : 20) + p.z);
+      el.classList.toggle('locked', COLS.includes(key) && S.up[k] && p.z < movable[key]);
       el.classList.toggle('up', S.up[k]);
     }
     COLS.forEach((k, i) => slots[k].style.transform = `translate(${snap(L.col(i))}px, ${snap(L.tabY)}px)`);
