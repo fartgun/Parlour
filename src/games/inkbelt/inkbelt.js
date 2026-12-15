@@ -1,36 +1,41 @@
 // Ink Belt: pots of ink ride a belt around a pixel picture and stamp out the
 // squares of their own colour. The rules live in belt.js (no DOM); this file
 // draws them and turns the belt's events into sound, motion and the odd buzz.
-import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { comboBanner, shatter } from '../mahjong/fx.js';
-import { INK_VARS, INK_NAMES, PICTURES } from './pictures.js';
-import { stops, LEVELS, newGame, launch, step, canLaunch, onBelt, botPick, extraSlot } from './belt.js';
+import { INK_VARS, INK_NAMES, pictureGrid } from './pictures.js';
+import { sceneFor } from './scenes.js';
+import { stops, LEVELS, sizeFor, newGame, launch, step, canLaunch, onBelt, botPick, extraSlot } from './belt.js';
 
 const KEY = 'save.inkbelt';
-const SHOW = 3;            // pots shown per queue
+const SHOW = 2;            // pots shown per queue
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Levels go on and on: each difficulty keeps its own level number, and the
 // pictures come round in order, each a little different every time.
+const HINTS = { easy: null, medium: 5, hard: 3 };
 const nextNumber = (level) => store.get('inkbelt.next.' + level, 1);
-function fresh(level) {
-  const number = nextNumber(level);
-  return { ...newGame(level, (number - 1) % PICTURES.length, number), parks: 0, run: 0, best: 0, started: false };
+function fresh(level, number = nextNumber(level)) {
+  return { ...newGame(level, number), parks: 0, run: 0, best: 0, started: false, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
   let S = store.get(KEY);
-  if (!S || !S.n) S = fresh(store.get('inkbelt.level', 'easy')); // saves from before levels grew are dropped
+  if (!S || !S.name) S = fresh(store.get('inkbelt.level', 'easy')); // saves from before levels grew are dropped
   let closed = false, raf = 0, last = 0, cell = 24, pot = 30, danger = false, ended = false;
 
   // ---------- DOM ----------
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
   const { bar, stats } = topBar({ title: 'Ink Belt', onBack: exit,
-    actions: [actionBtn('bulb', 'Hint', () => hint()), actionBtn('redeal', 'Restart level', () => confirmNew())] });
+    actions: [actionBtn('redeal', 'Restart level', () => confirmNew())] });
+  const pbar = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'levels', icon: 'levels', label: 'Levels', onClick: () => showLevels() },
+  ]);
   const strip = streakStrip('inkbelt');
   bar.append(strip.el);
 
@@ -43,7 +48,7 @@ export function mount(root, { exit }) {
   const tray = h('div', { class: 'ib-tray' });
   const queues = h('div', { class: 'ib-queues' });
   const play = h('div', { class: 'ib-play' }, area, h('div', { class: 'ib-lower' }, tray, queues));
-  root.append(bar, play, h('div', { class: 'sol-foot' }, levelSeg));
+  root.append(bar, play, h('div', { class: 'sol-foot game-foot' }, levelSeg, pbar.el));
   const combo = comboBanner(area);
 
   let cellEls = [];
@@ -103,6 +108,7 @@ export function mount(root, { exit }) {
   }
   function paintStats() {
     const left = S.grid.filter(c => c >= 0).length;
+    paintHint(pbar.btns.hint, hintsLeft(HINTS[S.level], S.hintsUsed));
     stats.innerHTML = `<span><b>level</b>${S.number}</span><span><b>time</b>${fmtTime(S.t)}</span><span><b>left</b>${left}</span>`;
   }
   function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === S.level)); }
@@ -273,7 +279,7 @@ export function mount(root, { exit }) {
     setTimeout(() => {
       const btns = [];
       if (!S.extra) btns.push({ label: 'Extra slot', kind: 'btn--teal', onClick: () => rescue() });
-      btns.push({ label: 'Try again', kind: S.extra ? 'btn--teal' : '', onClick: () => newRound() });
+      btns.push({ label: 'Try again', kind: S.extra ? 'btn--teal' : '', onClick: () => newRound(S.level, S.number) });
       btns.push({ label: 'Menu', onClick: exit });
       modal({ owner: root, stamp: 'Tray full', title: 'No room to park.',
         body: S.extra ? 'You already used the extra slot on this picture.' : 'You can add one extra slot to the tray, once per picture, and carry on.',
@@ -302,19 +308,19 @@ export function mount(root, { exit }) {
     shatter(fx, r.left - b.left + r.width / 2, r.top - b.top + r.height / 2, 12, cell * 3);
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Printed',
-      title: `Level ${S.number}: ${PICTURES[S.pic].name}, printed.`,
+      title: `Level ${S.number}: ${S.name}, printed.`,
       body: h('div', {},
         h('p', { class: 'mono' }, `${fmtTime(S.t)} · ${S.parks} parked · best run ${S.best}`),
         h('p', {}, `Best (${LEVELS[S.level].label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} parked`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: `Level ${S.number + 1}`, kind: 'btn--teal', onClick: () => newRound() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: `Level ${nextNumber(S.level)}`, kind: 'btn--teal', onClick: () => newRound() }, { label: 'Levels', onClick: () => showLevels() }],
     }), 900);
   }
 
-  function newRound(level = S.level) {
+  function newRound(level = S.level, number) {
     cancelAnimationFrame(raf); raf = 0;
     if (S.started && !S.won) recordLoss('inkbelt', S.level, S);
-    S = fresh(level);
+    S = fresh(level, number);
     ended = false; danger = false;
     potEls.forEach(el => el.remove()); potEls.clear(); fx.replaceChildren();
     combo.hide(); frame.classList.remove('done');
@@ -324,9 +330,9 @@ export function mount(root, { exit }) {
   }
 
   function confirmNew() {
-    if (!S.started || S.over) return newRound();
+    if (!S.started || S.over) return newRound(S.level, S.number);
     modal({ owner: root, title: 'Restart this level?', body: 'You get a fresh set of pots for the same picture.' + streakWarning('inkbelt', S.level), buttons: [
-      { label: 'Restart', kind: 'btn--tomato', onClick: () => newRound() },
+      { label: 'Restart', kind: 'btn--tomato', onClick: () => newRound(S.level, S.number) },
       { label: 'Keep going', dismiss: true },
     ] });
   }
@@ -343,11 +349,52 @@ export function mount(root, { exit }) {
 
   function hint() {
     if (S.over) return;
+    if (!hintsLeft(HINTS[S.level], S.hintsUsed)) return noHintsLeft(LEVELS[S.level].label);
     sfx.tap();
     const pick = botPick(S);
+    // waiting isn't worth a hint, so it doesn't use one up
     if (!pick) { toast(onBelt(S) ? 'Let the belt work for a moment' : 'Any pot will do'); return; }
+    S.hintsUsed = (S.hintsUsed || 0) + 1; paintStats(); save();
     const el = potEls.get(pick.p.id);
     if (el) { el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
+  }
+
+  // ---------- level map ----------
+  // Every level reached so far, each with a little print of its picture
+  // (solved ones in full colour), plus the next few still to come. Tap one
+  // to play or replay it.
+  function showLevels() {
+    sfx.tap();
+    const lv = S.level, next = nextNumber(lv), last = next + 6;
+    const cols = ['#e8462b', '#0e7c7b', '#f2b134', '#9c8fd6', '#1d1b2e', '#dccdb2'];
+    const grid = h('div', { class: 'ib-levels' });
+    let close = () => {};
+    // newest first, so the next level is right at the top
+    for (let num = last; num >= 1; num--) {
+      const locked = num > next, done = num < next;
+      const tile = h('button', { class: 'ib-lv' + (locked ? ' locked' : '') + (done ? ' done' : '') + (num === S.number ? ' here' : ''), 'aria-label': `Level ${num}` });
+      if (!locked) {
+        const scene = sceneFor(num), n = 16, g = pictureGrid(scene, n, true);
+        const c = h('canvas', { width: n, height: n }), x = c.getContext('2d');
+        g.forEach((v, k) => { x.fillStyle = cols[v]; x.fillRect(k % n, Math.floor(k / n), 1, 1); });
+        if (!done) { x.fillStyle = 'rgba(243,235,221,.72)'; x.fillRect(0, 0, n, n); }
+        tile.append(c);
+        tile.addEventListener('click', () => { close(); pickNumber(num); });
+      }
+      tile.append(h('b', { class: 'mono' }, num));
+      grid.append(tile);
+    }
+    close = modal({ owner: root, title: `${LEVELS[lv].label} levels`,
+      body: h('div', {}, h('p', { class: 'mono' }, `${next - 1} printed · pictures grow as you go`), grid),
+      buttons: [{ label: 'Close', dismiss: true }] });
+  }
+  function pickNumber(num) {
+    if (num === S.number && !S.over) return;
+    if (!S.started || S.over) return newRound(S.level, num);
+    modal({ owner: root, title: `Play level ${num}?`, body: 'This round ends.' + streakWarning('inkbelt', S.level), buttons: [
+      { label: 'Play', kind: 'btn--tomato', onClick: () => newRound(S.level, num) },
+      { label: 'Keep going', dismiss: true },
+    ] });
   }
 
   // ---------- save / render ----------

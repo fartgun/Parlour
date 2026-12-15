@@ -7,14 +7,14 @@
 export const INK_VARS = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)', 'var(--ink)', 'var(--paper-3)'];
 export const INK_NAMES = ['tomato', 'teal', 'mustard', 'lilac', 'ink', 'paper'];
 export const BG = 5;
-const R = 0, T = 1, M = 2, L = 3, K = 4;
+export const R = 0, T = 1, M = 2, L = 3, K = 4;
 
 // ---- shapes: each answers "is (x, y) inside?" for x, y in 0..1 ----------
-const circle = (cx, cy, r) => (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
-const ellipse = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
-const rect = (x0, y0, x1, y1) => (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
-const ring = (cx, cy, r0, r1) => (x, y) => { const d = Math.hypot(x - cx, y - cy); return d >= r0 && d <= r1; };
-function poly(...pts) {
+export const circle = (cx, cy, r) => (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+export const ellipse = (cx, cy, rx, ry) => (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+export const rect = (x0, y0, x1, y1) => (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+export const ring = (cx, cy, r0, r1) => (x, y) => { const d = Math.hypot(x - cx, y - cy); return d >= r0 && d <= r1; };
+export function poly(...pts) {
   return (x, y) => {
     let inside = false;
     for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
@@ -24,9 +24,9 @@ function poly(...pts) {
     return inside;
   };
 }
-const and = (a, b) => (x, y) => a(x, y) && b(x, y);
-const not = (a) => (x, y) => !a(x, y);
-const heart = (cx, cy, s) => (x, y) => {
+export const and = (a, b) => (x, y) => a(x, y) && b(x, y);
+export const not = (a) => (x, y) => !a(x, y);
+export const heart = (cx, cy, s) => (x, y) => {
   const u = (x - cx) / s, v = (cy - y) / s + 0.25;
   return (u * u + v * v - 1) ** 3 - u * u * v * v * v <= 0;
 };

@@ -7,7 +7,8 @@
 // its own colour and it has ink left, it stamps that square out. A pot that
 // comes round empty is done; one with ink left parks in the tray. A pot that
 // needs to park when the tray is full ends the game. Clear the picture to win.
-import { PICTURES, pictureGrid } from './pictures.js';
+import { pictureGrid } from './pictures.js';
+import { sceneFor } from './scenes.js';
 
 export const GAP = 2;   // stops between pots on the belt
 export const LAP = 4.6; // seconds for a pot to go once round, whatever the size
@@ -19,9 +20,9 @@ export const LAP = 4.6; // seconds for a pot to go once round, whatever the size
 // `minPeak` makes it need some, `mix` shuffles the queue order away from
 // the ideal outside-in order.
 export const LEVELS = {
-  easy:   { label: 'Easy',   sub: '5 slots', n: 16, tray: 5, belt: 5, cols: 3, ammo: [14, 24], fill: false, peak: 3, minPeak: 0, mix: 2 },
-  medium: { label: 'Medium', sub: '4 slots', n: 20, tray: 4, belt: 4, cols: 4, ammo: [24, 40], fill: true, peak: 3, minPeak: 1, mix: 7 },
-  hard:   { label: 'Hard',   sub: '3 slots', n: 24, tray: 3, belt: 4, cols: 4, ammo: [24, 42], fill: true, peak: 3, minPeak: 2, mix: 8 },
+  easy:   { label: 'Easy',   sub: '5 slots', n: 16, from: 14, to: 22, tray: 5, belt: 5, cols: 3, ammo: [14, 24], fill: false, peak: 3, minPeak: 0, mix: 2 },
+  medium: { label: 'Medium', sub: '4 slots', n: 20, from: 18, to: 26, tray: 4, belt: 4, cols: 4, ammo: [24, 40], fill: true, peak: 3, minPeak: 1, mix: 7 },
+  hard:   { label: 'Hard',   sub: '3 slots', n: 24, from: 22, to: 28, tray: 3, belt: 4, cols: 4, ammo: [24, 42], fill: true, peak: 3, minPeak: 2, mix: 8 },
 };
 
 // Stop k of a belt round an n×n picture: where it sits (in cell units, the
@@ -62,25 +63,32 @@ export function exposed(grid) {
 
 // ---------- state ----------
 // pot: { id, color, ammo }. On the belt it also has `pos` (stops travelled).
-export function newGame(level, pic = Math.floor(Math.random() * PICTURES.length), number = 1) {
+// Pictures grow as the levels go up: two squares wider every 8 levels, from
+// `from` up to `to`. `n` is the size the pot sizes (`ammo`) are tuned for;
+// pots scale with the picture's area so a level always has a similar number.
+export const sizeFor = (level, number) => { const L = LEVELS[level]; return Math.min(L.to, L.from + 2 * Math.floor((number - 1) / 8)); };
+
+export function newGame(level, number = 1) {
   const L = LEVELS[level];
   // Hard levels must make even the bot park pots, so the tray matters; the
   // fallback keeps the best level that is still winnable within the tray
   let fallback = null;
   for (let tries = 0; tries < 200; tries++) {
-    const g = build(level, pic, number);
+    const g = build(level, number);
     const r = botPlay(clone(g), { trayCap: 12 });
     if (!r.won || r.peak > L.peak) continue;
     if (r.peak >= L.minPeak) return g;
     fallback = fallback || g;
   }
-  return fallback || build(level, pic, number);
+  return fallback || build(level, number);
 }
 
-function build(level, pic, number) {
+function build(level, number) {
   const L = LEVELS[level];
-  const n = L.n;
-  const grid = pictureGrid(PICTURES[pic], n, L.fill);
+  const n = sizeFor(level, number), scene = sceneFor(number);
+  const grid = pictureGrid(scene, n, L.fill);
+  const scale = (n * n) / (L.n * L.n), ammo = L.ammo.map(a => Math.max(4, Math.round(a * scale)));
+  const mix = L.mix + Math.min(4, number / 25);
   // how deep each square sits: the fewest squares in front of it from any side
   const depth = grid.map((c, k) => {
     if (c < 0) return 0;
@@ -99,18 +107,18 @@ function build(level, pic, number) {
     const cells = grid.map((c, k) => k).filter(k => grid[k] === color).sort((a, b) => depth[a] - depth[b] + (Math.random() - 0.5) * 1.5);
     let at = 0;
     while (at < cells.length) {
-      let size = L.ammo[0] + Math.floor(Math.random() * (L.ammo[1] - L.ammo[0] + 1));
-      if (cells.length - at - size < L.ammo[0] / 2) size = cells.length - at; // no tiny leftovers
+      let size = ammo[0] + Math.floor(Math.random() * (ammo[1] - ammo[0] + 1));
+      if (cells.length - at - size < ammo[0] / 2) size = cells.length - at; // no tiny leftovers
       const chunk = cells.slice(at, at + size);
       const when = chunk.reduce((s, k) => s + depth[k], 0) / chunk.length;
-      pots.push({ id: id++, color, ammo: chunk.length, when: when + Math.random() * L.mix });
+      pots.push({ id: id++, color, ammo: chunk.length, when: when + Math.random() * mix });
       at += size;
     }
   }
   pots.sort((a, b) => a.when - b.when);
   const queues = Array.from({ length: L.cols }, () => []);
   pots.forEach((p, k) => { delete p.when; queues[k % L.cols].push(p); });
-  return { level, pic, number, n, grid, queues, tray: Array(L.tray).fill(null), belt: [], gate: [], extra: false, over: false, won: false, t: 0 };
+  return { level, number, name: scene.name, n, grid, queues, tray: Array(L.tray).fill(null), belt: [], gate: [], extra: false, over: false, won: false, t: 0 };
 }
 
 export const clone = (g) => JSON.parse(JSON.stringify(g));
