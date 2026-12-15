@@ -20,9 +20,18 @@
 .sd-cell.given { color: var(--ink); font-family: var(--font-display); font-weight: 800; }
 .sd-cell.mine { color: var(--teal); }
 .sd-cell.wrong { color: var(--tomato); text-decoration: line-through 2px; }
-.sd-cell.peer { background: #ebe0cb; }
-.sd-cell.same { background: #f6d58f; }
-.sd-cell.sel { background: var(--mustard); box-shadow: inset 0 0 0 2.5px var(--ink); z-index: 1; }
+.sd-cell.peer { background: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+/* every square holding the number you're looking at: a solid mustard print */
+.sd-cell.same { background: color-mix(in srgb, var(--mustard) 62%, var(--paper)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--mustard) 70%, var(--ink)); }
+/* the selected square: full mustard, thick ink outline, sat on top */
+.sd-cell.sel { background: var(--mustard); box-shadow: inset 0 0 0 3.5px var(--ink); z-index: 1; }
+.sd-cell.sel.given, .sd-cell.same.given { color: #1d1b2e; }
+.sd-cell.sel.mine, .sd-cell.same.mine { color: #0b4d4b; }
+/* picking a number (number-first): the selected square steps back, the matches lead */
+.sd-grid.picking .sd-cell.sel { background: color-mix(in srgb, var(--ink) 9%, var(--paper)); box-shadow: inset 0 0 0 2.5px var(--ink); }
+.sd-grid.picking .sd-cell.sel.given { color: var(--ink); }
+.sd-grid.picking .sd-cell.sel.mine { color: var(--teal); }
+.sd-grid.picking .sd-cell.sel.same, [data-tone="dark"] .sd-grid.picking .sd-cell.sel.same { background: var(--mustard); color: #1d1b2e; }
 .sd-cell.in { animation: sd-in .35s var(--ease-snap) both; }
 @keyframes sd-in { from { transform: scale(.4); opacity: 0; } }
 .sd-cell.pop { animation: sd-pop .3s var(--ease-snap); }
@@ -31,9 +40,12 @@
 @keyframes sd-bump { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .sd-cell.wave { animation: sd-wave .5s var(--ease-snap); }
 @keyframes sd-wave { 40% { background: var(--teal); color: var(--paper); transform: scale(.88); } }
-.sd-notes { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; padding: 6%; }
-.sd-notes i { font: 500 clamp(7px, 2.2vw, 11px)/1 var(--font-mono); font-style: normal; color: var(--ink-soft); display: grid; place-items: center; }
-.sd-notes i.hl { color: var(--paper); background: var(--teal); border-radius: 3px; }
+.sd-notes { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 100%; height: 100%; padding: 5%; gap: 1px; }
+.sd-notes i { font: 600 clamp(8px, 2.6vw, 13px)/1 var(--font-mono); font-style: normal; color: var(--ink-soft); display: grid; place-items: center; min-width: 0; min-height: 0; }
+/* only a note that's really in the square, matching the number you're on */
+.sd-notes i.hl { color: #f3ebdd; background: var(--teal); border-radius: 3px; font-weight: 700; }
+.sd-cell.sel .sd-notes i, .sd-cell.same .sd-notes i { color: #4a4660; }
+.sd-cell.sel .sd-notes i.hl { color: #f3ebdd; }
 .sd-printing { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .sd-printing.on { opacity: 1; }
 
@@ -52,5 +64,13 @@
 .sd-key small { font: 500 9px/1 var(--font-mono); color: var(--ink-soft); min-height: 9px; }
 .sd-key:active { transform: translate(2px, 2px); box-shadow: none; }
 .sd-key.done { opacity: .3; }
-.sd-pad.notes .sd-key { background: #fbe8bd; font-weight: 500; font-size: 18px; }
+.sd-pad.notes .sd-key { background: color-mix(in srgb, var(--mustard) 30%, var(--paper)); font-weight: 500; font-size: 18px; }
+/* the picked number in number-first mode */
+.sd-key[aria-pressed="true"] { background: var(--mustard); color: #1d1b2e; transform: translate(2px, 2px); box-shadow: none; opacity: 1; }
+.sd-key[aria-pressed="true"] small { color: #1d1b2e; }
+.sd-pad.notes .sd-key[aria-pressed="true"] { background: var(--mustard); }
+
 .seg--wide button { padding: 9px 10px; }
+/* on dark paper a half-strength mustard goes muddy: print it nearly full */
+[data-tone="dark"] .sd-cell.same { background: color-mix(in srgb, var(--mustard) 80%, var(--paper)); }
+[data-tone="dark"] .sd-cell.peer, [data-tone="dark"] .sd-grid.picking .sd-cell.sel { background: color-mix(in srgb, var(--ink) 13%, var(--paper)); }

@@ -1,6 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
+import { setting } from '../../core/settings.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, snap, placeCard } from '../solitaire/cards.js';
 
@@ -142,7 +143,8 @@ export function mount(root, { exit }) {
   function deal() {
     if (S.won) return;
     if (!S.piles.s.length) { sfx.nope(); return; }
-    if (COLS.some(k => !S.piles[k].length)) {
+    // the classic rule is a setting; by default you can deal onto empty columns
+    if (setting('spiderStrictDeal') && COLS.some(k => !S.piles[k].length)) {
       sfx.nope(); haptic(4); toast('Fill every column before dealing');
       COLS.filter(k => !S.piles[k].length).forEach(k => flash(slots[k]));
       return;
@@ -224,7 +226,7 @@ export function mount(root, { exit }) {
       return JSON.stringify(piles);
     };
     // with the stock waiting on an empty column, don't open up more empties
-    const mustFill = S.piles.s.length > 0 && COLS.some(k => !S.piles[k].length);
+    const mustFill = setting('spiderStrictDeal') && S.piles.s.length > 0 && COLS.some(k => !S.piles[k].length);
     for (const from of COLS) {
       const p = S.piles[from];
       for (let idx = p.length - 1; idx >= 0 && runOK(from, idx); idx--) {
@@ -258,7 +260,7 @@ export function mount(root, { exit }) {
     if (!left) return noHintsLeft(LEVELS[S.suits]);
     let m = findMoves()[0];
     const empties = COLS.filter(k => !S.piles[k].length);
-    if (!m && empties.length && S.piles.s.length) {
+    if (!m && empties.length && S.piles.s.length && setting('spiderStrictDeal')) {
       // dealing needs every column filled, so point at a card to move down
       const from = COLS.filter(k => S.piles[k].length > 1).sort((a, b) => S.piles[b].length - S.piles[a].length)[0];
       if (from) { m = { from, idx: S.piles[from].length - 1, to: empties[0] }; toast('Fill the empty column, then deal'); }
@@ -399,17 +401,28 @@ export function mount(root, { exit }) {
   }
   function tapMove(key, idx) {
     const k = S.piles[key][idx];
-    // follow the hint's choice for this run when it has one
-    const best = (lastHint && lastHint.card === k && lastHint.from === key && lastHint.idx === idx && canDrop(k, lastHint.to) && lastHint)
-      || findMoves().find(m => m.from === key && m.idx === idx);
-    if (best) return move(key, idx, best.to);
-    const options = COLS.filter(to => to !== key && canDrop(k, to));
-    const sameSuit = options.find(to => top(to) != null && suitOf(face(top(to))) === suitOf(face(k)));
-    const any = options.find(to => top(to) != null);
-    const empty = idx > 0 ? options.find(to => top(to) == null) : null;
-    const to = sameSuit || any || empty;
+    // follow the hint's choice for this run when it was just shown
+    if (lastHint && lastHint.card === k && lastHint.from === key && lastHint.idx === idx && canDrop(k, lastHint.to)) return move(key, idx, lastHint.to);
+    const to = tapTarget(key, idx);
     if (to) return move(key, idx, to);
     sfx.nope(); haptic(4); shake(k);
+  }
+  // where a tapped run goes, best first:
+  //   1. onto the next rank in its own suit (the longest same-suit run wins)
+  //   2. onto the next rank in another suit
+  //   3. into an empty column, and never a whole column into an empty one
+  // Ties go to the nearest column, so the card doesn't fly across the table.
+  function tapTarget(key, idx) {
+    const k = S.piles[key][idx];
+    // length of the same-suit run sitting at the bottom of a column
+    const runUp = (to) => { const q = S.piles[to]; let n = 1; for (let i = q.length - 1; i > 0 && S.up[q[i - 1]] && suitOf(face(q[i - 1])) === suitOf(face(q[i])) && rankOf(face(q[i - 1])) === rankOf(face(q[i])) + 1; i--) n++; return n; };
+    const dist = (to) => Math.abs(COLS.indexOf(to) - COLS.indexOf(key));
+    const options = COLS.filter(to => to !== key && canDrop(k, to));
+    const filled = options.filter(to => top(to) != null);
+    const same = filled.filter(to => suitOf(face(top(to))) === suitOf(face(k))).sort((a, b) => runUp(b) - runUp(a) || dist(a) - dist(b));
+    const off = filled.filter(to => suitOf(face(top(to))) !== suitOf(face(k))).sort((a, b) => dist(a) - dist(b));
+    const empty = idx > 0 ? options.filter(to => top(to) == null).sort((a, b) => dist(a) - dist(b)) : [];
+    return same[0] || off[0] || empty[0] || null;
   }
   function shake(k) { const el = cardEls[k]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
