@@ -1,32 +1,87 @@
-import { h, $ } from './core/ui.js';
-import { sfx } from './core/audio.js';
+import { h, $, toast } from './core/ui.js';
+import { sfx, haptic } from './core/audio.js';
+import './core/settings.js';
 import { store } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
-// and add an entry here.
+// and add an entry here. `kind` becomes a filter chip on the hub, and
+// `tags` are extra words the hub search matches (other names for the game).
 const GAMES = [
-  { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
-  { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
-  { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
-  { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
-  { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
-  { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
+  { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
+  { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', kind: 'Cards', tags: 'klondike patience card', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
+  { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
+  { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
+  { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
+  { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
 
 const root = $('#app');
 let unmount = null;
 
+// Hub state that lives for the session, so coming back from a game keeps
+// whatever the player had searched or filtered.
+let query = '';
+let filter = 'all';
+const favs = () => store.get('favs', []);
+function toggleFav(id) {
+  const f = favs();
+  const on = !f.includes(id);
+  store.set('favs', on ? [...f, id] : f.filter(x => x !== id));
+  return on;
+}
+const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function matches(g, q) {
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = norm([g.name, g.blurb, g.kind, g.tags].join(' '));
+  return words.every(w => hay.includes(w));
+}
+
 function hub() {
-  const grid = h('div', { class: 'hub-grid' });
-  GAMES.forEach((g, i) => {
+  let first = true;
+  const kinds = [...new Set(GAMES.map(g => g.kind).filter(Boolean))];
+
+  // search
+  const input = h('input', {
+    class: 'hub-search-input', type: 'search', placeholder: `Search ${GAMES.length} games`,
+    'aria-label': 'Search games', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go',
+  });
+  input.value = query;
+  const clear = h('button', { class: 'hub-search-clear', 'aria-label': 'Clear search', html: icon.close,
+    onclick: () => { sfx.tap(); input.value = ''; query = ''; paint(); input.focus(); } });
+  input.addEventListener('input', () => { query = input.value; paint(); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { const only = visible(); if (only.length === 1) { input.blur(); open(only[0]); } else input.blur(); }
+    if (e.key === 'Escape') { input.value = ''; query = ''; paint(); input.blur(); }
+  });
+  const search = h('label', { class: 'hub-search' }, h('span', { class: 'hub-search-icon', html: icon.search }), input, clear);
+
+  // filter chips: all, favourites, then one per kind of game
+  const chips = h('div', { class: 'hub-chips', role: 'toolbar', 'aria-label': 'Filter games' });
+  const chip = (id, label, html) => h('button', {
+    class: 'chip', 'data-f': id, 'aria-pressed': String(filter === id),
+    onclick: () => { sfx.tap(); filter = filter === id && id !== 'all' ? 'all' : id; paint(); },
+    html: (html || '') + `<span>${label}</span>`,
+  });
+  chips.append(chip('all', 'All'), chip('fav', 'Favourites', icon.star), ...kinds.map(k => chip(k, k)));
+
+  const results = h('div', { class: 'hub-results' });
+
+  function visible() {
+    const f = favs();
+    return GAMES.filter(g =>
+      (filter === 'all' || (filter === 'fav' ? f.includes(g.id) : g.kind === filter)) && matches(g, query));
+  }
+
+  function tileFor(g, i) {
     const saved = !g.soon && store.get('save.' + g.id);
+    const fav = favs().includes(g.id);
     const tile = h('button', {
       class: 'tile' + (g.soon ? ' tile--soon' : ''),
-      style: `--tile-ink:${g.ink}; --tilt:${[-1.2, 0.8, -0.6, 1.1, -0.9][i % 5]}deg; animation-delay:${i * 60}ms`,
-      onclick: () => { if (g.soon) { sfx.nope(); return; } sfx.tap(); location.hash = '#/' + g.id; },
+      onclick: () => open(g),
     },
       h('div', { class: 'tile-art', html: g.art() }),
       h('div', { class: 'tile-text' },
@@ -38,23 +93,96 @@ function hub() {
     // current streak on the level last played, if there is one going
     const streak = hubStreak(g.id);
     if (streak > 1) tile.querySelector('.tile-text').append(h('span', { class: 'tile-streak mono' }, `streak ${streak}`));
-    grid.append(tile);
-  });
+    const star = h('button', {
+      class: 'tile-fav' + (fav ? ' is-on' : ''), 'aria-pressed': String(fav),
+      'aria-label': (fav ? 'Remove ' : 'Add ') + g.name + (fav ? ' from favourites' : ' to favourites'),
+      html: fav ? icon.starFull : icon.star,
+      onclick: () => {
+        const on = toggleFav(g.id);
+        if (on) { sfx.score(4); haptic(12); } else sfx.undo();
+        toast(on ? `${g.name} pinned to favourites` : `${g.name} unpinned`);
+        paint(g.id);
+      },
+    });
+    return h('div', {
+      class: 'tile-wrap',
+      style: `--tile-ink:${g.ink}; --tilt:${[-1.2, 0.8, -0.6, 1.1, -0.9][i % 5]}deg; animation-delay:${i * 60}ms`,
+      'data-id': g.id,
+    }, tile, star);
+  }
+
+  function section(title, list, offset = 0) {
+    return [
+      title ? h('h2', { class: 'hub-section mono' }, title) : null,
+      h('div', { class: 'hub-grid' }, list.map((g, i) => tileFor(g, i + offset))),
+    ];
+  }
+
+  function paint(popId) {
+    const list = visible();
+    const f = favs();
+    search.classList.toggle('has-text', !!query);
+    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
+    chips.querySelector('[data-f="fav"] span').textContent = f.length ? `Favourites ${f.length}` : 'Favourites';
+    let body;
+    if (!list.length) {
+      body = [h('div', { class: 'hub-empty panel' },
+        h('strong', { class: 'ink-title' }, filter === 'fav' && !query ? 'No favourites yet' : 'Nothing here'),
+        h('p', {}, filter === 'fav' && !query
+          ? 'Tap the star on any game to pin it here and to the top of the hub.'
+          : `No game matches “${query.trim()}”${filter !== 'all' ? ' in ' + (filter === 'fav' ? 'favourites' : filter) : ''}.`),
+        (query || filter !== 'all') ? h('button', { class: 'btn', onclick: () => { sfx.tap(); query = ''; input.value = ''; filter = 'all'; paint(); } }, 'Show all games') : null)];
+    } else if (filter === 'all' && !query && f.length && f.length < list.length) {
+      // favourites pinned above everything else
+      const pinned = list.filter(g => f.includes(g.id)), rest = list.filter(g => !f.includes(g.id));
+      body = [...section('Favourites', pinned), ...section('All games', rest, pinned.length)];
+    } else {
+      body = section(null, list);
+    }
+    results.replaceChildren(...body.filter(Boolean));
+    results.classList.toggle('no-anim', !first);
+    first = false;
+    if (popId) results.querySelector(`[data-id="${popId}"] .tile-fav`)?.classList.add('pop');
+  }
+
+  function open(g) {
+    if (g.soon) { sfx.nope(); return; }
+    sfx.tap(); location.hash = '#/' + g.id;
+  }
+
   root.replaceChildren(h('main', { class: 'hub' },
     h('header', { class: 'hub-head' },
       h('h1', { class: 'ink-title hub-title' }, 'Parlour'),
       h('div', { class: 'hub-row' },
         h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
-        h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }))),
-    grid,
+        h('div', { class: 'hub-btns' },
+          h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
+          h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
+    h('div', { class: 'hub-tools' }, search, chips),
+    results,
     h('footer', { class: 'hub-foot mono' }, 'printed in inkpress'),
   ));
+  paint();
 }
+
+// "/" jumps to the hub search on a keyboard
+window.addEventListener('keydown', (e) => {
+  const box = document.querySelector('.hub-search-input');
+  if (e.key === '/' && box && document.activeElement !== box) { e.preventDefault(); box.focus(); }
+});
 
 async function route() {
   unmount?.(); unmount = null;
   document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
   const id = location.hash.replace(/^#\/?/, '');
+  if (id === 'settings') {
+    document.title = 'Settings · Parlour';
+    const mod = await import('./settings-screen.js');
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
+    return;
+  }
   if (id === 'stats' || id.startsWith('stats/')) {
     document.title = 'Stats · Parlour';
     const mod = await import('./stats-screen.js');

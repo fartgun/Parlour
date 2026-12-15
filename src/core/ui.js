@@ -1,5 +1,6 @@
 import { icon } from './icons.js';
 import { sfx, soundOn, setSound } from './audio.js';
+import { onSetting } from './settings.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export function h(tag, attrs = {}, ...kids) {
@@ -15,12 +16,13 @@ export function h(tag, attrs = {}, ...kids) {
 }
 
 // Shared top bar used by every game: back, title, stats slot, actions.
-export function topBar({ title, onBack, actions = [] }) {
+export function topBar({ title, onBack, actions = [], sound = true }) {
   const stats = h('div', { class: 'bar-stats mono' });
-  const soundBtn = h('button', { class: 'btn btn--icon', 'aria-label': 'Toggle sound' });
-  const paintSound = () => { soundBtn.innerHTML = soundOn() ? icon.sound : icon.mute; };
-  paintSound();
-  soundBtn.addEventListener('click', () => { setSound(!soundOn()); paintSound(); sfx.tap(); });
+  const soundBtn = sound ? h('button', { class: 'btn btn--icon', 'aria-label': 'Toggle sound', 'data-sound': '' }) : null;
+  if (soundBtn) {
+    paintSound(soundBtn);
+    soundBtn.addEventListener('click', () => { setSound(!soundOn()); sfx.tap(); });
+  }
   const bar = h('header', { class: 'bar' },
     h('button', { class: 'btn btn--icon', 'aria-label': 'Back to games', onclick: () => { sfx.tap(); onBack(); }, html: icon.back }),
     h('h1', { class: 'bar-title ink-title' }, title),
@@ -29,6 +31,9 @@ export function topBar({ title, onBack, actions = [] }) {
   );
   return { bar, stats };
 }
+function paintSound(btn) { btn.innerHTML = soundOn() ? icon.sound : icon.mute; }
+// every speaker button on screen follows the sound setting, wherever it changed
+onSetting((key) => { if (key === 'sound') document.querySelectorAll('[data-sound]').forEach(paintSound); });
 
 export function actionBtn(name, label, onClick, extra = '') {
   return h('button', { class: `btn btn--icon ${extra}`, 'aria-label': label, title: label, html: icon[name], onclick: onClick });

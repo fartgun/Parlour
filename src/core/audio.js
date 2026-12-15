@@ -2,15 +2,21 @@
 // so there are no audio files and each play is slightly different (pitch
 // and timing jitter), which keeps repeated actions from sounding robotic.
 
+import { setting, setSetting, onSetting } from './settings.js';
+
 let ctx = null;
 let master = null;
-let enabled = JSON.parse(localStorage.getItem('pp.sound') ?? 'true');
+let enabled = setting('sound');
+let volume = setting('volume');
+// full slider = the kit's original loudness; squared so the low end of the
+// slider is usable rather than jumping from silent to loud
+const gainFor = (v) => 0.875 * v * v;
 
 function ac() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();
-    master.gain.value = 0.7;
+    master.gain.value = gainFor(volume);
     // gentle glue so stacked sounds don't clip
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 4;
@@ -150,16 +156,29 @@ const kit = {
 export const sfx = new Proxy(kit, {
   get(target, k) {
     const fn = target[k];
-    return (...a) => { if (!enabled || !fn) return; try { fn(...a); } catch { /* audio not ready */ } };
+    return (...a) => { if (!enabled || !volume || !fn) return; try { fn(...a); } catch { /* audio not ready */ } };
   },
 });
 
-export function haptic(ms = 8) {
-  if (enabled && navigator.vibrate) navigator.vibrate(ms);
+// Vibration is for moments that feel good (a match, a combo, a finished
+// run, a win, a mistake), not every tap. Buzzes shorter than 10ms are the
+// "every tap" kind, so they're dropped, and buzzes closer together than
+// 70ms are merged into one so a burst of events doesn't rattle the phone.
+// Games should pass 10ms or more for anything worth feeling.
+let buzzOn = setting('vibration');
+let lastBuzz = 0;
+export function haptic(ms = 12) {
+  if (!buzzOn || !navigator.vibrate) return;
+  if (typeof ms === 'number' && ms < 10) return;
+  const now = performance.now();
+  if (now - lastBuzz < 70) return;
+  lastBuzz = now;
+  try { navigator.vibrate(ms); } catch { /* not allowed yet */ }
 }
+export const canVibrate = () => typeof navigator.vibrate === 'function';
 
 // Spoken words for combo callouts, using the device's own speech voice
-// (works offline, no audio files). Follows the sound toggle.
+// (works offline, no audio files). Follows the sound switch and volume.
 let voice;
 function pickVoice() {
   if (voice !== undefined) return voice;
@@ -170,22 +189,126 @@ function pickVoice() {
   return voice;
 }
 export function say(text, { pitch = 1, rate = 1 } = {}) {
-  if (!enabled || !window.speechSynthesis) return;
+  if (!enabled || !volume || !window.speechSynthesis) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-    u.pitch = Math.min(pitch, 2); u.rate = Math.min(rate, 1.6); u.volume = 1;
+    u.pitch = Math.min(pitch, 2); u.rate = Math.min(rate, 1.6); u.volume = Math.min(1, volume * 1.15);
     speechSynthesis.speak(u);
   } catch { /* no speech on this device */ }
 }
 
 export function soundOn() { return enabled; }
-export function setSound(on) {
-  enabled = on;
-  localStorage.setItem('pp.sound', JSON.stringify(on));
-  if (on) ac();
+export function setSound(on) { setSetting('sound', on); }
+
+// ---- Music ---------------------------------------------------------------
+// A slow, generative parlour tune: a soft pad moves through four chords
+// while a music-box melody wanders the pentatonic scale over it, so it never
+// loops audibly. Everything is synthesised, quiet, and sits under the
+// effects. Off by default; it pauses while the app is in the background.
+const BEAT = 0.92;                       // seconds, about 65 bpm
+const CHORDS = [0, -3, -7, -5];          // I  vi  IV  V, from C
+const MEL = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+let bus = null, timer = null, nextBeat = 0, beatNo = 0, melIdx = 4;
+
+function musicBus() {
+  const c = ac();
+  if (!bus) {
+    bus = c.createGain(); bus.gain.value = 0;
+    // a short tape echo gives it room without a reverb file
+    const dly = c.createDelay(1); dly.delayTime.value = BEAT * 0.75;
+    const fb = c.createGain(); fb.gain.value = 0.28;
+    const tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 1800;
+    bus.connect(master);
+    bus.connect(dly); dly.connect(tone).connect(fb).connect(dly); tone.connect(master);
+  }
+  return bus;
 }
+function pad(t, root, dur) {
+  const c = ac();
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.06, t + 1.6);
+  g.gain.setValueAtTime(0.06, t + dur - 0.4);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.8);
+  lp.connect(g).connect(bus);
+  [0, 7, 12, 16].forEach((st, i) => {
+    const o = c.createOscillator();
+    o.type = i ? 'sine' : 'triangle';
+    o.frequency.value = note(root + st, 130.81);
+    o.detune.value = (Math.random() * 2 - 1) * 6;
+    o.connect(lp); o.start(t); o.stop(t + dur + 2);
+  });
+}
+function bell(t, semi, peak) {
+  const c = ac();
+  const f = note(semi, 523.25);
+  [[1, 'sine', peak], [2.01, 'sine', peak * 0.18], [3, 'triangle', peak * 0.06]].forEach(([m, type, p]) => {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(p, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (m === 1 ? 2.2 : 0.9));
+    o.connect(g).connect(bus); o.start(t); o.stop(t + 2.4);
+  });
+}
+function scheduleMusic() {
+  const c = ac();
+  while (nextBeat < c.currentTime + 1.2) {
+    const bar = Math.floor(beatNo / 8), beat = beatNo % 8;
+    const root = CHORDS[bar % CHORDS.length];
+    if (beat === 0) pad(nextBeat, root, BEAT * 8);
+    // the melody: a random walk, landing on a chord tone at the top of a bar
+    const play = beat === 0 ? 0.9 : beat % 2 ? 0.28 : 0.55;
+    if (Math.random() < play) {
+      melIdx = Math.max(0, Math.min(MEL.length - 1, melIdx + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
+      let semi = MEL[melIdx];
+      if (beat === 0) semi = [0, 4, 7, 12, 16].map(x => x + ((root + 12) % 12)).reduce((a, b) => Math.abs(b - semi) < Math.abs(a - semi) ? b : a);
+      const swing = beat % 2 ? 0.04 : 0;
+      bell(nextBeat + swing + Math.random() * 0.015, semi, beat === 0 ? 0.07 : 0.05);
+      if (beat === 6 && Math.random() < 0.3) bell(nextBeat + BEAT / 2, semi + 2, 0.035);
+    }
+    nextBeat += BEAT; beatNo++;
+  }
+}
+let unlocked = false;
+function wantMusic() { return enabled && setting('music') && unlocked && !document.hidden; }
+function syncMusic() {
+  if (wantMusic()) {
+    if (timer) return;
+    const c = ac(), b = musicBus();
+    nextBeat = c.currentTime + 0.1; beatNo = 0;
+    b.gain.cancelScheduledValues(c.currentTime);
+    b.gain.setValueAtTime(b.gain.value, c.currentTime);
+    b.gain.linearRampToValueAtTime(1, c.currentTime + 2.5);
+    scheduleMusic();
+    timer = setInterval(scheduleMusic, 300);
+  } else if (timer) {
+    clearInterval(timer); timer = null;
+    const c = ctx;
+    bus.gain.cancelScheduledValues(c.currentTime);
+    bus.gain.setValueAtTime(bus.gain.value, c.currentTime);
+    bus.gain.linearRampToValueAtTime(0, c.currentTime + 0.8);
+  }
+}
+export const musicPlaying = () => !!timer;
+
+onSetting((key, v) => {
+  if (key === 'sound') { enabled = v; if (v && unlocked) ac(); else if (!v) window.speechSynthesis?.cancel(); }
+  if (key === 'volume') { volume = v; if (master) master.gain.setTargetAtTime(gainFor(v), ctx.currentTime, 0.03); }
+  if (key === 'vibration') buzzOn = v;
+  if (key === 'sound' || key === 'music') syncMusic();
+});
+document.addEventListener('visibilitychange', syncMusic);
 
 // unlock audio on first gesture (mobile browsers require this)
-window.addEventListener('pointerdown', () => { if (enabled) ac(); }, { once: true });
+const unlock = () => {
+  unlocked = true;
+  if (enabled) ac();
+  syncMusic();
+  window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock);
+};
+window.addEventListener('pointerdown', unlock);
+window.addEventListener('keydown', unlock);
