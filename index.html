@@ -6,6 +6,18 @@
   <meta name="theme-color" content="#f3ebdd">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Parlour</title>
+  <script>
+    // set the theme before the first paint so there's no flash (see src/core/settings.js)
+    try {
+      var DARK = ['night'], BG = { night: '#1c1a27' };
+      var t = JSON.parse(localStorage.getItem('pp.theme') || '"paper"');
+      t = { light: 'paper', dark: 'night' }[t] || t;
+      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper';
+      document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.tone = DARK.indexOf(t) >= 0 ? 'dark' : 'light';
+      if (BG[t]) document.querySelector('meta[name="theme-color"]').content = BG[t];
+    } catch (e) {}
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
