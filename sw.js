@@ -21,6 +21,7 @@ const FILES = [
   'src/games/blocks/blocks.js', 'src/games/blocks/rules.js', 'src/games/blocks/blocks.css',
   'src/games/jars/jars.js', 'src/games/jars/rules.js', 'src/games/jars/jars.css',
   'src/games/freecell/freecell.js', 'src/games/freecell/rules.js', 'src/games/freecell/freecell.css',
+  'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

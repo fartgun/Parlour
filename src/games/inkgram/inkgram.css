@@ -1,0 +1,48 @@
+/* Inkgram: a picture-grid logic puzzle */
+.ig-field { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 10px; background: var(--paper-2);
+  background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; overflow: hidden; }
+.ig-puzzle { --s: 24px; display: grid; grid-template-columns: var(--rw) auto; grid-template-rows: var(--ch) auto;
+  background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--ink); padding: 4px; }
+.ig-corner { display: grid; place-items: center; font-size: 11px; color: var(--ink-soft); letter-spacing: .08em; }
+.ig-cols { display: flex; padding-left: 2px; }
+.ig-cols .ig-clue { width: var(--s); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 3px; }
+.ig-rows { display: flex; flex-direction: column; padding-top: 2px; }
+.ig-rows .ig-clue { height: var(--s); display: flex; justify-content: flex-end; align-items: center; gap: calc(var(--s) * .2); padding-right: 5px; }
+.ig-clue span { font: 700 calc(var(--s) * .5)/1.25 var(--font-mono); color: var(--ink); }
+.ig-cols .ig-clue:nth-child(2n), .ig-rows .ig-clue:nth-child(2n) { background: var(--paper-2); border-radius: 3px; }
+.ig-clue.is-done span { color: var(--ink-soft); opacity: .45; }
+.ig-clue.ig-ding { animation: ig-ding .4s var(--ease-snap); }
+@keyframes ig-ding { 40% { transform: scale(1.15); } }
+.ig-clue.ig-hint { animation: ig-hint 1.2s; }
+@keyframes ig-hint { 10%, 60% { background: var(--mustard); } }
+
+.ig-grid { display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s);
+  border: 2px solid var(--ink); background: var(--ink); gap: 1px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ig-cell { background: var(--paper); position: relative; cursor: pointer; }
+.ig-cell.rb { margin-right: 1px; }
+.ig-cell.bb { margin-bottom: 1px; }
+.ig-cell.is-fill { background: var(--ink); }
+.ig-cell.is-cross::before, .ig-cell.is-cross::after { content: ''; position: absolute; left: 22%; right: 22%; top: 50%; height: 2px;
+  background: var(--ink-soft); transform: rotate(45deg); border-radius: 1px; }
+.ig-cell.is-cross::after { transform: rotate(-45deg); }
+.ig-cell.is-wrong { background: var(--tomato); }
+.ig-cell.is-wrong.is-fill { background: var(--tomato); box-shadow: inset 0 0 0 3px var(--ink); }
+.ig-cell.is-wrong.is-cross::before, .ig-cell.is-wrong.is-cross::after { background: var(--paper); }
+.ig-cell.ig-pop { animation: ig-pop .2s var(--ease-snap); }
+@keyframes ig-pop { from { transform: scale(.6); } }
+.ig-cell.ig-oops { animation: ig-oops .35s; }
+@keyframes ig-oops { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.ig-cell.ig-hinted { animation: ig-hinted 1.1s; }
+@keyframes ig-hinted { 10%, 50% { box-shadow: inset 0 0 0 3px var(--mustard); } }
+.ig-cell.ig-in { animation: ig-in .3s var(--ease-snap) both; }
+@keyframes ig-in { from { transform: scale(.2); opacity: 0; } }
+.ig-puzzle.is-won .ig-grid { gap: 0; background: var(--paper); }
+.ig-puzzle.is-won .ig-cell { margin: 0; }
+.ig-cell.ig-print { animation: ig-print .45s var(--ease-snap) both; }
+@keyframes ig-print { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { background: var(--pic); transform: scale(1); box-shadow: none; } }
+.ig-puzzle.is-won .ig-cell.ig-print { background: var(--pic); }
+.ig-puzzle.is-won .ig-cell.ig-print::before, .ig-puzzle.is-won .ig-cell.ig-print::after { display: none; }
+.ig-puzzle.ig-shake { animation: frame-shake .45s; }
+.ig-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--paper); border-top: var(--line) solid var(--ink); }
+.ig-foot .play-bar { width: min(100%, 400px); }

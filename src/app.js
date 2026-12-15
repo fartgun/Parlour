@@ -19,6 +19,7 @@ const GAMES = [
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
   { id: 'blocks', name: 'Blockprint', blurb: 'Drop blocks. Fill a line to clear it.', kind: 'Puzzles', tags: 'block blast puzzle line clear 8x8 tetris shapes combo', ink: 'var(--teal)', art: artBlocks, load: () => import('./games/blocks/blocks.js') },
   { id: 'jars', name: 'Ink Jars', blurb: 'Pour until every jar is one colour.', kind: 'Puzzles', tags: 'water sort colour color ball sort liquid pour tubes bottles', ink: 'var(--lilac)', art: artJars, load: () => import('./games/jars/jars.js') },
+  { id: 'inkgram', name: 'Inkgram', blurb: 'Number clues. Fill the grid. Find the picture.', kind: 'Puzzles', tags: 'nonogram picross griddlers paint by numbers hanjie picture logic grid puzzle', ink: 'var(--moss)', art: artInkgram, load: () => import('./games/inkgram/inkgram.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -206,7 +207,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   return key ? getRecord(id, store.get(key, def)).streak : 0;
@@ -336,6 +337,21 @@ function artFreecell() {
     ${card(37, 8, true, 'Q')}
     ${card(38, 42, false, 'K')}${card(38, 52, true, 'Q')}${card(38, 62, false, 'J')}
     ${card(64, 42, true, '9')}${card(64, 52, false, '8')}
+  </svg>`;
+}
+function artInkgram() {
+  // a 5x5 heart with its clues
+  const pic = ['01010', '11111', '11111', '01110', '00100'];
+  let sq = '';
+  pic.forEach((row, r) => [...row].forEach((v, c) => {
+    sq += `<rect x="${46 + c * 12}" y="${26 + r * 12}" width="12" height="12" fill="${v === '1' ? 'var(--tomato)' : 'var(--paper)'}"/>`;
+  }));
+  const rows = ['1 1', '5', '5', '3', '1'], cols = ['2', '4', '4', '4', '2'];
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="1.5">${sq}</g>
+    <rect x="46" y="26" width="60" height="60" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    ${rows.map((t, r) => `<text x="41" y="${36 + r * 12}" font-family="InkMono" font-size="9" text-anchor="end" fill="var(--ink)">${t}</text>`).join('')}
+    ${cols.map((t, c) => `<text x="${52 + c * 12}" y="20" font-family="InkMono" font-size="9" text-anchor="middle" fill="var(--ink)">${t}</text>`).join('')}
   </svg>`;
 }
 function artSudoku() {
