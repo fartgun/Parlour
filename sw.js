@@ -1,6 +1,6 @@
 // Offline support: cache the whole app on first visit, then serve from cache
 // and refresh it in the background. Bump VERSION when shipping changes.
-const VERSION = 'parlour-v8';
+const VERSION = 'parlour-v9';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -13,6 +13,7 @@ const FILES = [
   'src/games/spider/spider.js',
   'src/games/sudoku/sudoku.js', 'src/games/sudoku/generator.js', 'src/games/sudoku/sudoku.css',
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
+  'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/smash.css',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

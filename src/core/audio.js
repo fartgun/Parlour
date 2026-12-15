@@ -104,28 +104,40 @@ const kit = {
   clack()  { burst({ freq: 1900, q: 6, dur: 0.04, peak: 0.6 }); tone({ freq: jitter(900, 0.08), type: 'triangle', dur: 0.04, peak: 0.12, slideTo: 600 }); },
   // two tiles slapping together: a woody double clack over a low knock,
   // then a chime that climbs the pentatonic scale as the combo grows
+  //
+  // The chime never tops out: it climbs the pentatonic scale, and each time
+  // it runs out of scale it steps up a key and starts the climb again with a
+  // richer voicing, so a long run keeps rising instead of repeating.
   match(combo = 0) {
     const c = Math.min(combo, 8);
     burst({ freq: 1500, q: 5, dur: 0.05, peak: 0.75 });
     burst({ t: 0.012, freq: 2300, q: 5, dur: 0.04, peak: 0.55 });
     burst({ freq: 420, type: 'lowpass', q: 0.7, dur: 0.09, peak: 0.5 + c * 0.04 });
     tone({ freq: jitter(190 - c * 6), type: 'sine', dur: 0.12, peak: 0.45, slideTo: 70 });
-    const st = PENTA[Math.min(combo, PENTA.length - 1)];
+    const lap = Math.floor(combo / 10), step = combo % 10;
+    const key = (lap * 5) % 12;                 // up a fourth each lap, wrapping
+    const st = PENTA[step] + key - (key > 6 ? 12 : 0);
     tone({ t: 0.05, freq: note(st, 392), type: 'triangle', dur: 0.3, peak: 0.2 });
     tone({ t: 0.05, freq: note(st + 7, 392), type: 'sine', dur: 0.24, peak: 0.08 });
     if (combo >= 1) tone({ t: 0.11, freq: note(st + 12, 392), type: 'triangle', dur: 0.26, peak: 0.12 });
+    if (lap >= 1) tone({ t: 0.08, freq: note(st + 4, 392), type: 'sine', dur: 0.28, peak: 0.07 }); // a third: brighter
+    if (lap >= 2) { // a little run of sparkles, a different pattern each match
+      const pat = [[0, 2, 4], [4, 2, 5], [1, 3, 5], [5, 4, 2]][combo % 4];
+      pat.forEach((d, i) => tone({ t: 0.16 + i * 0.045, freq: note(st + PENTA[d] + 12, 392), type: 'sine', dur: 0.1, peak: 0.06 }));
+    }
     // shards skittering away
     for (let i = 0; i < 4 + Math.min(c, 4); i++)
       burst({ t: 0.05 + i * 0.03 + Math.random() * 0.03, freq: 3800 + Math.random() * 2600, q: 8, dur: 0.025, peak: 0.12 });
   },
   // a combo reaches a new word: a quick rising fanfare, a step higher each tier
   combo(tier = 0) {
-    const base = PENTA[Math.min(tier, 5)];
+    const base = [0, 2, 4, 7, 9, 12, 14][tier % 7] + (tier >= 7 ? 5 : 0) - (tier >= 14 ? 12 : 0);
     [0, 2, 4].forEach((st, i) => {
       tone({ t: 0.08 + i * 0.06, freq: note(base + PENTA[st]), type: 'square', dur: 0.12, peak: 0.05 });
       tone({ t: 0.08 + i * 0.06, freq: note(base + PENTA[st]), type: 'triangle', dur: 0.2, peak: 0.14 });
     });
     tone({ t: 0.26, freq: note(base + 12), type: 'triangle', dur: 0.35, peak: 0.16 });
+    if (tier >= 7) tone({ t: 0.26, freq: note(base + 16), type: 'sine', dur: 0.4, peak: 0.08 });
   },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle
@@ -144,6 +156,28 @@ export const sfx = new Proxy(kit, {
 
 export function haptic(ms = 8) {
   if (enabled && navigator.vibrate) navigator.vibrate(ms);
+}
+
+// Spoken words for combo callouts, using the device's own speech voice
+// (works offline, no audio files). Follows the sound toggle.
+let voice;
+function pickVoice() {
+  if (voice !== undefined) return voice;
+  const all = speechSynthesis.getVoices();
+  if (!all.length) return null; // still loading; try again next time
+  const en = all.filter(v => /^en/i.test(v.lang));
+  voice = en.find(v => v.localService) || en[0] || all[0];
+  return voice;
+}
+export function say(text, { pitch = 1, rate = 1 } = {}) {
+  if (!enabled || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    u.pitch = Math.min(pitch, 2); u.rate = Math.min(rate, 1.6); u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch { /* no speech on this device */ }
 }
 
 export function soundOn() { return enabled; }

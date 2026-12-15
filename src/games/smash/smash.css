@@ -1,0 +1,17 @@
+/* Tile Smash: the tray sits above the table; everything else reuses mahjong.css */
+.sm-trayrow { display: flex; justify-content: center; padding: 10px 12px 8px;
+  background-color: #7a2c1f; background-image: radial-gradient(rgba(29,27,46,.22) 26%, transparent 29%); background-size: 9px 9px;
+  border-bottom: var(--line) solid var(--ink); position: relative; z-index: 6; }
+.sm-tray { position: relative; width: calc(4 * 46px + 3 * 8px + 16px); height: calc(60px + 16px + 4px);
+  background: #4e1a12; border: var(--line) solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); }
+.sm-slot { position: absolute; top: 8px; width: var(--tw); height: var(--th); border-radius: 7px;
+  border: 2px dashed rgba(243, 235, 221, .35); }
+.sm-tray .mj-tile { cursor: default; border-radius: 7px; transition: left .16s var(--ease-snap); }
+.sm-tray .mj-tile.land { animation: sm-land .22s var(--ease-snap); }
+@keyframes sm-land { 0% { transform: translateY(-6px) scale(1.12, .9); } 60% { transform: scale(.96, 1.05); } }
+.sm-tray.danger { border-color: var(--tomato); }
+.sm-tray.danger .sm-slot:last-of-type { border-color: var(--tomato); }
+.sm-tray.full { background: var(--tomato); }
+.sm-tray.shake { animation: sm-shake .4s; }
+@keyframes sm-shake { 20% { transform: translateX(-8px) rotate(-1deg); } 40% { transform: translateX(7px) rotate(1deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.sm-flight { position: fixed; transform-origin: 0 0; pointer-events: none; animation: none; transition: none; }

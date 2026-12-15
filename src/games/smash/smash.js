@@ -1,0 +1,298 @@
+// Tile Smash: Mahjong tiles with a 4-slot tray. Tap any free tile to send it
+// up to the tray; when two of a kind meet there they smash together. Fill the
+// tray with tiles that don't match and the round is lost. Tapping a tile just
+// to uncover the one beneath is fine: it waits in the tray for its partner.
+import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { sfx, haptic } from '../../core/audio.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { tileSVG, matchKey } from '../mahjong/tiles.js';
+import { LAYOUTS, isFree, newBoard } from '../mahjong/board.js';
+import { smashPair, comboBanner } from '../mahjong/fx.js';
+
+const SLOTS = 4;
+const TRAY_TW = 46, TRAY_TH = 60, GAP = 8, PAD = 8; // tray tile size, px
+const FLY_MS = 190;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+function newGame(level) {
+  return { level, ...newBoard(level), tray: [], time: 0, started: false, done: false, failed: false, shuffles: 0, undos: 0, combo: 0, best: 0 };
+}
+
+export function mount(root, { exit }) {
+  let G = store.get('save.smash') || newGame(store.get('smash.level', 'easy'));
+  let history = store.get('save.smash.undo') || [];
+  let tick = null;
+  const landing = new Set();   // tiles flying up to the tray right now
+  const trayEls = new Map();   // tile index -> element in the tray
+  const waiting = new Map();   // tray tile -> its slot, while its partner flies in to smash it
+
+  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LAYOUTS).map(([k, v]) =>
+    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.name))));
+  const undoBtn = actionBtn('undo', 'Undo', () => undo());
+  const { bar, stats } = topBar({ title: 'Smash', onBack: exit, actions: [
+    actionBtn('bulb', 'Hint', () => hint()), actionBtn('shuffle', 'Shuffle', () => shuffle()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())] });
+  const strip = streakStrip('smash');
+  bar.append(strip.el);
+  const tray = h('div', { class: 'sm-tray' }, ...Array.from({ length: SLOTS }, () => h('i', { class: 'sm-slot' })));
+  tray.style.setProperty('--tw', TRAY_TW + 'px'); tray.style.setProperty('--th', TRAY_TH + 'px');
+  [...tray.children].forEach((s, k) => { s.style.left = slotX(k) + 'px'; });
+  const board = h('div', { class: 'mj-board' });
+  const table = h('div', { class: 'mj-table' }, board);
+  root.append(bar, h('div', { class: 'sm-trayrow' }, tray), table, h('div', { class: 'mj-foot' }, levelSeg));
+  const combo = comboBanner(table);
+
+  function slotX(k) { return PAD + k * (TRAY_TW + GAP); }
+
+  let els = [];
+  function build() {
+    board.replaceChildren();
+    els = G.pos.map((p, i) => {
+      const el = h('button', { class: 'mj-tile', 'data-i': i });
+      el.innerHTML = `<span class="mj-face">${tileSVG(G.faces[i])}</span>`;
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(i); });
+      el.addEventListener('animationend', (e) => { if (e.target === el && e.animationName !== 'mj-gone') el.classList.remove('drop', 'flip', 'hint', 'wiggle'); });
+      board.append(el);
+      return el;
+    });
+    board.classList.toggle('dim-blocked', LAYOUTS[G.level].dim);
+    trayEls.forEach(el => el.remove()); trayEls.clear(); landing.clear(); waiting.clear();
+    fit(); paint(); renderTray(); paintStats(); paintLevel();
+  }
+
+  // ---------- sizing (same as Mahjong) ----------
+  function fit() {
+    const W = table.clientWidth - 24, H = table.clientHeight - 24;
+    const maxZ = Math.max(...G.pos.map(p => p.z));
+    const cols = Math.max(...G.pos.map(p => p.x + 2)) / 2, rows = Math.max(...G.pos.map(p => p.y + 2)) / 2;
+    const ratio = 1.3, depthK = 0.12;
+    let tw = Math.floor(Math.min(W / (cols + maxZ * depthK + 0.15), H / (rows * ratio + maxZ * depthK + 0.15), 74));
+    const th = Math.round(tw * ratio), d = Math.max(3, Math.round(tw * depthK));
+    board.style.setProperty('--tw', tw + 'px');
+    board.style.setProperty('--th', th + 'px');
+    board.style.width = cols * tw + maxZ * d + 'px';
+    board.style.height = rows * th + maxZ * d + 'px';
+    G.pos.forEach((p, i) => {
+      const el = els[i];
+      el.style.left = (p.x / 2) * tw + (maxZ - p.z) * d + 'px';
+      el.style.top = (p.y / 2) * th + (maxZ - p.z) * d + 'px';
+      el.style.zIndex = p.z * 1000 + p.y * 20 + p.x;
+    });
+  }
+
+  // ---------- play ----------
+  const save = () => { store.set('save.smash', G.done ? null : G); store.set('save.smash.undo', G.done ? null : history.slice(-200)); };
+  const free = (i) => G.alive[i] && isFree(i, G.pos, G.alive);
+  const key = (i) => matchKey(G.faces[i]);
+
+  function startClock() {
+    if (G.started || G.done || G.failed) return;
+    G.started = true;
+    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+  }
+  function stopClock() { clearInterval(tick); tick = null; G.started = G.time > 0 || G.started; }
+
+  function tap(i) {
+    if (G.done || G.failed || !G.alive[i]) return;
+    if (!free(i)) { sfx.nope(); haptic(4); wiggle(i); breakCombo(); return; }
+    if (!tick) { G.started = false; startClock(); }
+    G.alive[i] = false;
+    els[i].classList.add('gone', 'smashed');
+    const slot = G.tray.findIndex(j => key(j) === key(i));
+    sfx.clack(); haptic(6);
+    if (slot >= 0) {
+      // its partner is waiting: land beside it, then smash
+      const j = G.tray[slot];
+      G.tray.splice(slot, 1);
+      history.push({ i, j, slot });
+      waiting.set(j, slot);
+      const run = G.combo = (G.combo || 0) + 1;
+      G.best = Math.max(G.best || 0, run);
+      landing.add(i);
+      fly(i, slotX(slot) + TRAY_TW * .7, () => {
+        landing.delete(i);
+        // the partner may have been tapped a moment ago and only just landed
+        const partner = trayEls.get(j) || trayTile(j, slotX(slot));
+        trayEls.delete(j); waiting.delete(j);
+        const landed = trayTile(i, slotX(slot) + TRAY_TW * .7);
+        sfx.clack();
+        const hit = smashPair(tray, partner, landed, run);
+        partner.remove(); landed.remove();
+        setTimeout(() => combo.hit(run), hit);
+        renderTray();
+      });
+      renderTray();
+      paint(); paintStats(); save();
+      if (G.alive.every(x => !x) && !G.tray.length) win();
+      return;
+    }
+    G.tray.push(i);
+    history.push({ i, j: null });
+    landing.add(i);
+    const full = G.tray.length >= SLOTS;
+    if (full) { G.failed = true; G.combo = 0; stopClock(); }
+    fly(i, slotX(G.tray.length - 1), () => {
+      landing.delete(i); renderTray();
+      if (full) fail();
+    });
+    paint(); paintStats(); save();
+  }
+
+  // a copy of the tile flies from the board up into the tray
+  function fly(i, x, done) {
+    if (calm.matches) return done();
+    const from = els[i].getBoundingClientRect(), t = tray.getBoundingClientRect();
+    const ghost = els[i].cloneNode(true);
+    ghost.className = 'mj-tile sm-flight';
+    ghost.removeAttribute('data-i');
+    ghost.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;z-index:90`;
+    document.body.append(ghost);
+    const dx = t.left + x - from.left, dy = t.top + PAD - from.top;
+    const sx = TRAY_TW / from.width, sy = TRAY_TH / from.height;
+    ghost.animate([
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${dx * .5}px, ${dy * .5 - 24}px) scale(${(1 + sx) / 2 * 1.08}, ${(1 + sy) / 2 * 1.08}) rotate(-4deg)`, offset: .5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+    ], { duration: FLY_MS, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'forwards' })
+      .finished.then(() => { ghost.remove(); done(); }, () => { ghost.remove(); done(); });
+  }
+
+  function trayTile(i, x) {
+    const el = h('div', { class: 'mj-tile sm-in', html: `<span class="mj-face">${tileSVG(G.faces[i])}</span>` });
+    el.style.left = x + 'px'; el.style.top = PAD + 'px';
+    tray.append(el);
+    return el;
+  }
+
+  // keep the tray's tiles in their slots, sliding left to close gaps
+  function renderTray() {
+    // tiles about to be smashed hold their slot until the hit
+    const vis = G.tray.slice();
+    [...waiting].sort((a, b) => a[1] - b[1]).forEach(([j, slot]) => vis.splice(slot, 0, j));
+    for (const [i, el] of trayEls) if (!vis.includes(i)) { el.remove(); trayEls.delete(i); }
+    vis.forEach((i, k) => {
+      if (landing.has(i)) return;
+      let el = trayEls.get(i);
+      if (!el) { el = trayTile(i, slotX(k)); el.classList.add('land'); trayEls.set(i, el); }
+      el.style.left = slotX(k) + 'px';
+    });
+    tray.classList.toggle('danger', G.tray.length === SLOTS - 1);
+    tray.classList.toggle('full', G.tray.length >= SLOTS);
+  }
+
+  function breakCombo() { if (G.combo) { G.combo = 0; save(); } combo.hide(); }
+
+  function fail() {
+    sfx.boom(); haptic(60);
+    tray.classList.remove('shake'); void tray.offsetWidth; tray.classList.add('shake');
+    save();
+    setTimeout(lostModal, 500);
+  }
+  function lostModal() {
+    if (!G.failed || document.querySelector('.modal-wrap')) return;
+    modal({ stamp: 'Tray full', title: 'No room left.', body: 'Four tiles that don\'t match. Undo the last one, or start a new board.' + streakWarning('smash', G.level),
+      buttons: [{ label: 'Undo', kind: 'btn--teal', onClick: () => undo() }, { label: 'New board', onClick: () => start(G.level) }] });
+  }
+
+  function undo() {
+    if (!history.length || G.done || landing.size) return;
+    const m = history.pop();
+    G.alive[m.i] = true;
+    els[m.i].classList.remove('gone', 'smashed');
+    if (m.j == null) G.tray.splice(G.tray.indexOf(m.i), 1);
+    else G.tray.splice(m.slot, 0, m.j);
+    if (G.failed) { G.failed = false; startClock(); }
+    G.undos++;
+    breakCombo();
+    sfx.undo(); paint(); renderTray(); paintStats(); save();
+  }
+
+  function hint() {
+    if (G.done || G.failed) return;
+    sfx.tap();
+    const f = G.alive.map((_, i) => i).filter(free);
+    // best: a free tile whose partner is already in the tray, then a free pair
+    let pick = f.filter(i => G.tray.some(j => key(j) === key(i))).slice(0, 1);
+    if (!pick.length) {
+      outer: for (let x = 0; x < f.length; x++) for (let y = x + 1; y < f.length; y++) if (key(f[x]) === key(f[y])) { pick = [f[x], f[y]]; break outer; }
+    }
+    if (!pick.length) { toast('No pair in sight. Tray a tile to dig deeper.'); return; }
+    pick.forEach(i => { els[i].classList.remove('hint'); void els[i].offsetWidth; els[i].classList.add('hint'); });
+  }
+
+  function shuffle() {
+    if (G.done || G.failed || landing.size) return;
+    const live = G.alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
+    const faces = live.map(i => G.faces[i]).sort(() => Math.random() - 0.5);
+    live.forEach((i, n) => G.faces[i] = faces[n]);
+    G.shuffles++; history = [];
+    sfx.tiles(); haptic(20);
+    live.forEach((i, n) => {
+      els[i].querySelector('.mj-face').innerHTML = tileSVG(G.faces[i]);
+      els[i].style.animationDelay = (n % 20) * 15 + 'ms';
+      els[i].classList.remove('flip'); void els[i].offsetWidth; els[i].classList.add('flip');
+    });
+    toast(`Shuffled · ${G.shuffles}`);
+    paint(); save();
+  }
+
+  function win() {
+    G.done = true; clearInterval(tick); save();
+    const { rec, isBestTime } = recordWin('smash', G.level, G, { time: G.time, fewest: G.undos });
+    setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
+    setTimeout(() => modal({
+      stamp: isBestTime ? 'New best' : 'Cleared', title: 'Board smashed.',
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · best combo ${G.best} · ${G.undos} undos`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
+      buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
+    }), 1200);
+  }
+
+  function start(level) {
+    clearInterval(tick); tick = null;
+    if ((G.started || G.failed) && !G.done) recordLoss('smash', G.level, G);
+    store.set('smash.level', level);
+    G = newGame(level); history = []; combo.hide();
+    strip.paint(level);
+    save(); build(); sfx.tiles();
+    els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
+  }
+  function confirmNew() {
+    if (!G.started || G.done || G.failed) return start(G.level);
+    modal({ title: 'New board?', body: 'This game will be thrown away.' + streakWarning('smash', G.level), buttons: [
+      { label: 'New board', kind: 'btn--tomato', onClick: () => start(G.level) }, { label: 'Keep playing', dismiss: true }] });
+  }
+  function pickLevel(k) {
+    sfx.tap();
+    if (k === G.level) return;
+    if (!G.started || G.done) return start(k);
+    modal({ title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.' + streakWarning('smash', G.level), buttons: [
+      { label: 'Switch', kind: 'btn--tomato', onClick: () => start(k) }, { label: 'Cancel', dismiss: true }] });
+  }
+
+  // ---------- painting ----------
+  function paint() {
+    els.forEach((el, i) => {
+      el.classList.toggle('gone', !G.alive[i]);
+      if (!G.alive[i]) el.classList.add('smashed');
+      el.classList.toggle('blocked', G.alive[i] && !free(i));
+    });
+    undoBtn.disabled = !history.length;
+  }
+  function paintStats() {
+    const left = G.alive.filter(Boolean).length + G.tray.length;
+    stats.innerHTML = `<span><b>time</b>${fmtTime(G.time)}</span><span><b>tiles</b>${left}</span><span><b>combo</b>${G.combo || 0}</span>`;
+  }
+  function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === G.level)); }
+  function wiggle(i) { els[i].classList.remove('wiggle'); void els[i].offsetWidth; els[i].classList.add('wiggle'); }
+
+  const ro = new ResizeObserver(() => fit());
+  ro.observe(table);
+  requestAnimationFrame(() => {
+    const fresh = !store.get('save.smash');
+    build(); strip.paint(G.level);
+    if (fresh) { save(); els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); }); }
+    else if (G.failed) lostModal();
+    else if (G.started) { G.started = false; startClock(); }
+  });
+  return () => { clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
+}
