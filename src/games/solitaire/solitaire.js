@@ -30,6 +30,7 @@ export function mount(root, { exit }) {
   let history = (store.get('save.solitaire') && store.get('save.solitaire.undo')) || [];
   let tick = null;
   let auto = null;
+  let closed = false; // set once the player leaves this screen
 
   // ---------- DOM ----------
   const drawSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Draw mode' },
@@ -143,8 +144,12 @@ export function mount(root, { exit }) {
   function afterMove() {
     paintStats(); save();
     if (FND.every(k => S.piles[k].length === 13)) return win();
+    maybeFinish();
+  }
+  // every card showing: play the rest up to the foundations
+  function maybeFinish() {
     const allOpen = !S.piles.s.length && !S.piles.w.length && TAB.every(k => S.piles[k].every(id => S.up[id]));
-    if (allOpen && !auto) autoFinish();
+    if (allOpen && !auto && !S.won && !closed) autoFinish();
   }
 
   function autoFinish() {
@@ -168,7 +173,7 @@ export function mount(root, { exit }) {
     save();
     board.classList.add('is-won');
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 250);
-    setTimeout(() => modal({
+    setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared',
       title: 'You did it.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (draw ${S.draw}): ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
@@ -188,7 +193,7 @@ export function mount(root, { exit }) {
 
   function confirmNew() {
     if (!S.started || S.won) return newGame();
-    modal({ title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('solitaire', S.draw), buttons: [
+    modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('solitaire', S.draw), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() },
       { label: 'Keep playing', dismiss: true },
     ] });
@@ -201,7 +206,7 @@ export function mount(root, { exit }) {
     if (!S.started) newGame(n); else { paintDraw(); confirmDraw(n); }
   }
   function confirmDraw(n) {
-    modal({ title: `Draw ${n}?`, body: 'Switching mode starts a new deal.' + streakWarning('solitaire', S.draw), buttons: [
+    modal({ owner: root, title: `Draw ${n}?`, body: 'Switching mode starts a new deal.' + streakWarning('solitaire', S.draw), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(n) },
       { label: 'Cancel', dismiss: true, onClick: () => store.set('solitaire.draw', S.draw) },
     ] });
@@ -389,8 +394,8 @@ export function mount(root, { exit }) {
   requestAnimationFrame(() => {
     measure();
     if (fresh) { save(); dealAnimation(); }
-    else { board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); if (S.started) { S.started = false; startClock(); } }
+    else { board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); if (S.started) { S.started = false; startClock(); } setTimeout(maybeFinish, 400); }
   });
 
-  return () => { clearInterval(tick); clearInterval(auto); ro.disconnect(); strip.dispose(); save(); };
+  return () => { closed = true; clearInterval(tick); clearInterval(auto); ro.disconnect(); strip.dispose(); save(); };
 }

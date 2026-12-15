@@ -190,7 +190,7 @@ export function mount(root, { exit }) {
   }
   function lostModal() {
     if (!G.failed || document.querySelector('.modal-wrap')) return;
-    modal({ stamp: 'Tray full', title: 'No room left.', body: 'Four tiles that don\'t match. Undo the last one, or start a new board.' + streakWarning('smash', G.level),
+    modal({ owner: root, stamp: 'Tray full', title: 'No room left.', body: 'Four tiles that don\'t match. Undo the last one, or start a new board.' + streakWarning('smash', G.level),
       buttons: [{ label: 'Undo', kind: 'btn--teal', onClick: () => undo() }, { label: 'New board', onClick: () => start(G.level) }] });
   }
 
@@ -201,7 +201,7 @@ export function mount(root, { exit }) {
     els[m.i].classList.remove('gone', 'smashed');
     if (m.j == null) G.tray.splice(G.tray.indexOf(m.i), 1);
     else G.tray.splice(m.slot, 0, m.j);
-    if (G.failed) { G.failed = false; startClock(); }
+    if (G.failed) { G.failed = false; G.started = false; clearInterval(tick); tick = null; startClock(); }
     G.undos++;
     breakCombo();
     sfx.undo(); paint(); renderTray(); paintStats(); save();
@@ -240,7 +240,7 @@ export function mount(root, { exit }) {
     G.done = true; clearInterval(tick); save();
     const { rec, isBestTime } = recordWin('smash', G.level, G, { time: G.time, fewest: G.undos });
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
-    setTimeout(() => modal({
+    setTimeout(() => modal({ owner: root,
       stamp: isBestTime ? 'New best' : 'Cleared', title: 'Board smashed.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · best combo ${G.best} · ${G.undos} undos`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
@@ -258,14 +258,14 @@ export function mount(root, { exit }) {
   }
   function confirmNew() {
     if (!G.started || G.done || G.failed) return start(G.level);
-    modal({ title: 'New board?', body: 'This game will be thrown away.' + streakWarning('smash', G.level), buttons: [
+    modal({ owner: root, title: 'New board?', body: 'This game will be thrown away.' + streakWarning('smash', G.level), buttons: [
       { label: 'New board', kind: 'btn--tomato', onClick: () => start(G.level) }, { label: 'Keep playing', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (k === G.level) return;
     if (!G.started || G.done) return start(k);
-    modal({ title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.' + streakWarning('smash', G.level), buttons: [
+    modal({ owner: root, title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.' + streakWarning('smash', G.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => start(k) }, { label: 'Cancel', dismiss: true }] });
   }
 

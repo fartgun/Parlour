@@ -40,7 +40,9 @@ export function actionBtn(name, label, onClick, extra = '') {
 }
 
 // Modal "print card" that slaps onto the screen.
-export function modal({ stamp, title, body, buttons }) {
+export function modal({ stamp, title, body, buttons, owner }) {
+  // a game's delayed card (win, stuck) must not pop up after leaving the game
+  if (owner && !owner.isConnected) return () => {};
   const wrap = h('div', { class: 'modal-wrap' });
   const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); };
   const card = h('div', { class: 'modal panel' },

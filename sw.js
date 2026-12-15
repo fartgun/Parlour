@@ -1,6 +1,8 @@
 // Offline support: cache the whole app on first visit, then serve from cache
 // and refresh it in the background. Bump VERSION when shipping changes.
-const VERSION = 'parlour-v10';
+// Installing a new version skips the browser's HTTP cache, so it never
+// stores the previous version's files under the new name.
+const VERSION = 'parlour-v11';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -16,7 +18,7 @@ const FILES = [
   'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/smash.css',
 ];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));

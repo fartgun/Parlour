@@ -55,13 +55,26 @@ export function isFree(i, pos, alive) {
   return !(n.left.some(j => alive[j]) && n.right.some(j => alive[j]));
 }
 
+// How many tiles each tile is holding down (the ones underneath it). Taking
+// heavy tiles first opens the board up fastest.
+const UNDER = new WeakMap();
+function weight(pos) {
+  let w = UNDER.get(pos);
+  if (w) return w;
+  w = pos.map((t, i) => pos.filter((o, j) => j !== i && o.z < t.z && Math.abs(o.x - t.x) < 2 && Math.abs(o.y - t.y) < 2).length);
+  UNDER.set(pos, w);
+  return w;
+}
+
 // Look for a full clear from here with a depth-first search, trying the safe
-// moves first (every remaining copy of a face is free). Returns the first
-// pair of a winning line, false if there is provably none, or null if it ran
-// out of budget before deciding.
-export function solve(pos, faces, alive, budget = 30000) {
-  const live = alive.slice(), seen = new Set();
-  let nodes = 0, first = null;
+// moves first (every remaining copy of a face is free), then pairs that sit
+// high and hold the most tiles down. Returns { done: true, line } where line
+// is the first pair of a winning line or null if there is provably none, or
+// { done: false, guess } if it ran out of budget. `jitter` shuffles
+// near-equal moves, for a second try in a new order.
+function search(pos, faces, alive, budget, jitter) {
+  const live = alive.slice(), seen = new Set(), W = weight(pos);
+  let nodes = 0, first = null, guess = null;
   function dfs(depth) {
     if (++nodes > budget) throw 'budget';
     const key = live.map(a => a ? 1 : 0).join('');
@@ -81,9 +94,13 @@ export function solve(pos, faces, alive, budget = 30000) {
       const f = g.free;
       if (f.length < 2) continue;
       const safe = f.length === g.all;
-      for (let x = 0; x < f.length; x++) for (let y = x + 1; y < f.length; y++) moves.push({ a: f[x], b: f[y], safe });
+      for (let x = 0; x < f.length; x++) for (let y = x + 1; y < f.length; y++) {
+        const a = f[x], b = f[y];
+        moves.push({ a, b, safe, s: W[a] + W[b] + (pos[a].z + pos[b].z) * 2 + (jitter ? Math.random() * jitter : 0) });
+      }
     }
-    moves.sort((m, n) => n.safe - m.safe || Math.max(pos[n.a].z, pos[n.b].z) - Math.max(pos[m.a].z, pos[m.b].z));
+    moves.sort((m, n) => n.safe - m.safe || n.s - m.s);
+    if (depth === 0 && moves.length) guess = [moves[0].a, moves[0].b];
     for (const m of moves) {
       live[m.a] = live[m.b] = false;
       const ok = dfs(depth + 1);
@@ -94,7 +111,19 @@ export function solve(pos, faces, alive, budget = 30000) {
     seen.add(key);
     return false;
   }
-  try { return dfs(0) ? first : false; } catch { return null; }
+  try { return { done: true, line: dfs(0) ? first : null }; } catch { return { done: false, guess }; }
+}
+
+// The pair to point a hint at: one that keeps the board clearable when the
+// search can find it, else its best guess. `dead` means no clear is possible.
+export function bestPair(pos, faces, alive) {
+  let guess = null;
+  for (const jitter of [0, 6]) {
+    const r = search(pos, faces, alive, 20000, jitter);
+    if (r.done) return { pair: r.line, dead: !r.line };
+    guess ||= r.guess;
+  }
+  return { pair: guess, dead: false };
 }
 
 // Deal faces by playing the game backwards: repeatedly take two tiles that

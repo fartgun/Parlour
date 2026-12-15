@@ -161,7 +161,7 @@ export function mount(root, { exit }) {
     const { rec, isBestTime, isFewest } = recordWin('spider', S.suits, S, { time: S.time, fewest: S.moves });
     save();
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
-    setTimeout(() => modal({
+    setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Web spun.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`),
         h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
@@ -179,14 +179,14 @@ export function mount(root, { exit }) {
   }
   function confirmNew() {
     if (!S.started || S.won) return newGame();
-    modal({ title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('spider', S.suits), buttons: [
+    modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep playing', dismiss: true }] });
   }
   function pickLevel(n) {
     sfx.tap();
     if (n === S.suits) return;
     if (!S.started || S.won) return newGame(n);
-    modal({ title: `Switch to ${LEVELS[n]}?`, body: 'Changing difficulty starts a new deal.' + streakWarning('spider', S.suits), buttons: [
+    modal({ owner: root, title: `Switch to ${LEVELS[n]}?`, body: 'Changing difficulty starts a new deal.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(n) }, { label: 'Cancel', dismiss: true }] });
   }
 
