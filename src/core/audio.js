@@ -102,12 +102,30 @@ const kit = {
   ink()    { tone({ freq: jitter(520, 0.03), type: 'triangle', dur: 0.09, peak: 0.16 }); burst({ freq: 2200, q: 2, dur: 0.03, peak: 0.25 }); },
   // mahjong: tiles are heavier and woodier than cards
   clack()  { burst({ freq: 1900, q: 6, dur: 0.04, peak: 0.6 }); tone({ freq: jitter(900, 0.08), type: 'triangle', dur: 0.04, peak: 0.12, slideTo: 600 }); },
+  // two tiles slapping together: a woody double clack over a low knock,
+  // then a chime that climbs the pentatonic scale as the combo grows
   match(combo = 0) {
-    burst({ freq: 1700, q: 6, dur: 0.04, peak: 0.6 });
-    burst({ t: 0.06, freq: 2100, q: 6, dur: 0.04, peak: 0.55 });
+    const c = Math.min(combo, 8);
+    burst({ freq: 1500, q: 5, dur: 0.05, peak: 0.75 });
+    burst({ t: 0.012, freq: 2300, q: 5, dur: 0.04, peak: 0.55 });
+    burst({ freq: 420, type: 'lowpass', q: 0.7, dur: 0.09, peak: 0.5 + c * 0.04 });
+    tone({ freq: jitter(190 - c * 6), type: 'sine', dur: 0.12, peak: 0.45, slideTo: 70 });
     const st = PENTA[Math.min(combo, PENTA.length - 1)];
-    tone({ t: 0.08, freq: note(st, 392), type: 'triangle', dur: 0.28, peak: 0.2 });
-    tone({ t: 0.08, freq: note(st + 7, 392), type: 'sine', dur: 0.22, peak: 0.08 });
+    tone({ t: 0.05, freq: note(st, 392), type: 'triangle', dur: 0.3, peak: 0.2 });
+    tone({ t: 0.05, freq: note(st + 7, 392), type: 'sine', dur: 0.24, peak: 0.08 });
+    if (combo >= 1) tone({ t: 0.11, freq: note(st + 12, 392), type: 'triangle', dur: 0.26, peak: 0.12 });
+    // shards skittering away
+    for (let i = 0; i < 4 + Math.min(c, 4); i++)
+      burst({ t: 0.05 + i * 0.03 + Math.random() * 0.03, freq: 3800 + Math.random() * 2600, q: 8, dur: 0.025, peak: 0.12 });
+  },
+  // a combo reaches a new word: a quick rising fanfare, a step higher each tier
+  combo(tier = 0) {
+    const base = PENTA[Math.min(tier, 5)];
+    [0, 2, 4].forEach((st, i) => {
+      tone({ t: 0.08 + i * 0.06, freq: note(base + PENTA[st]), type: 'square', dur: 0.12, peak: 0.05 });
+      tone({ t: 0.08 + i * 0.06, freq: note(base + PENTA[st]), type: 'triangle', dur: 0.2, peak: 0.14 });
+    });
+    tone({ t: 0.26, freq: note(base + 12), type: 'triangle', dur: 0.35, peak: 0.16 });
   },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle

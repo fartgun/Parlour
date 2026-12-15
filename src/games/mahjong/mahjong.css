@@ -1,4 +1,4 @@
-.mj-table { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden;
+.mj-table { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden;
   background-color: #7a2c1f; background-image: radial-gradient(rgba(29,27,46,.22) 26%, transparent 29%); background-size: 9px 9px; }
 .mj-board { position: relative; isolation: isolate; } /* keep tile z-indexes below popups */
 .mj-tile {
@@ -25,5 +25,46 @@
 @keyframes mj-flip { 50% { transform: scaleX(0); } }
 /* after the other animations, and more specific, so a matched tile always leaves */
 .mj-board .mj-tile.gone { animation: mj-gone .32s var(--ease-out) forwards; pointer-events: none; }
+/* a smashed tile hides at once: a flying copy plays the hit instead */
+.mj-board .mj-tile.gone.smashed { animation: none; visibility: hidden; }
+
+/* ---- match effects ---- */
+.mj-board .mj-tile.mj-fly { pointer-events: none; transition: none; animation: none;
+  background: var(--mustard); box-shadow: 2px 2px 0 #c98a17, 3px 4px 0 #a06d10, 4px 5px 0 var(--ink); }
+.mj-star { position: absolute; z-index: 100000; width: calc(var(--tw) * 1.9); aspect-ratio: 1; pointer-events: none;
+  transform: translate(-50%, -50%); animation: mj-star .32s var(--ease-out) forwards; }
+.mj-star svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.mj-star polygon { fill: var(--c); stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; }
+@keyframes mj-star {
+  0% { transform: translate(-50%, -50%) scale(.2) rotate(0); }
+  40% { transform: translate(-50%, -50%) scale(var(--s)) rotate(12deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(calc(var(--s) * 1.15)) rotate(20deg); opacity: 0; }
+}
+.mj-chip { position: absolute; z-index: 100003; border: 1.5px solid var(--ink); border-radius: 1px; pointer-events: none;
+  transform: translate(-50%, -50%); }
+.mj-chip.tri { border: 0; clip-path: polygon(50% 0, 100% 100%, 0 80%); }
+
+/* combo counter: pinned to the top of the table, pumps on each match */
+.mj-combo { position: absolute; z-index: 5; top: 10px; left: 50%; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transform: translateX(-50%); opacity: 0; visibility: hidden; }
+.mj-combo.on { opacity: 1; visibility: visible; }
+.mj-combo.out { animation: mj-combo-out .3s var(--ease-out) forwards; }
+.mj-combo-count { display: flex; align-items: baseline; gap: 8px; padding: 4px 14px 6px;
+  background: var(--paper); border: var(--line) solid var(--ink); border-radius: 10px; box-shadow: 4px 4px 0 var(--ink); }
+.mj-combo-count small { font-size: 12px; text-transform: uppercase; color: var(--ink); }
+.mj-combo-count b { font: 800 34px/1 var(--font-display); letter-spacing: -.03em; color: var(--c);
+  text-shadow: 2px 2px 0 var(--ink); font-variant-numeric: tabular-nums; }
+.mj-combo.pump .mj-combo-count { animation: mj-pump .3s var(--ease-snap); }
+@keyframes mj-pump { 0% { transform: scale(.85) rotate(-2deg); } 45% { transform: scale(1.16) rotate(1deg); } }
+.mj-combo-word { font: 800 24px/1 var(--font-display); letter-spacing: -.02em; text-transform: uppercase;
+  color: var(--c); text-shadow: 2px 2px 0 var(--ink); white-space: nowrap;
+  padding: 5px 12px 6px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--ink); transform: rotate(-3deg); }
+.mj-combo.big .mj-combo-word { background: var(--ink); text-shadow: 2px 2px 0 var(--paper); font-size: 28px; }
+.mj-combo-word[hidden] { display: none; }
+.mj-combo-word.slap { animation: mj-slap .34s var(--ease-snap); }
+@keyframes mj-slap { 0% { transform: rotate(-12deg) scale(2.2); opacity: 0; } 60% { transform: rotate(-2deg) scale(.94); opacity: 1; } }
+@keyframes mj-combo-out { to { opacity: 0; transform: translateX(-50%) translateY(-12px); visibility: hidden; } }
 .mj-foot { display: flex; justify-content: center; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
   background: var(--paper); border-top: var(--line) solid var(--ink); }
