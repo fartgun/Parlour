@@ -17,8 +17,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 // hints per board (null = unlimited)
 const HINTS = { easy: null, medium: 5, hard: 3 };
 
-function newGame(level) {
-  return { level, ...newBoard(level), tray: [], time: 0, started: false, done: false, failed: false, shuffles: 0, undos: 0, combo: 0, best: 0, hintsUsed: 0 };
+function newGame(level, last) {
+  return { level, ...newBoard(level, last), tray: [], time: 0, started: false, done: false, failed: false, shuffles: 0, undos: 0, combo: 0, best: 0, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
@@ -31,7 +31,7 @@ export function mount(root, { exit }) {
   const waiting = new Map();   // tray tile -> its slot, while its partner flies in to smash it
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LAYOUTS).map(([k, v]) =>
-    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.name))));
+    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
   const play = playBar([
     { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
     { id: 'shuffle', icon: 'shuffle', label: 'Shuffle', onClick: () => shuffle() },
@@ -267,7 +267,7 @@ export function mount(root, { exit }) {
     const { rec, isBestTime } = recordWin('smash', G.level, G, { time: G.time, fewest: G.undos });
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
     setTimeout(() => modal({ owner: root,
-      stamp: isBestTime ? 'New best' : 'Cleared', title: 'Board smashed.',
+      stamp: isBestTime ? 'New best' : 'Cleared', title: `${G.shape || 'Board'} smashed.`,
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · best combo ${G.best} · ${G.undos} undos`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
     }), 1200);
@@ -277,9 +277,9 @@ export function mount(root, { exit }) {
     clearInterval(tick); tick = null;
     if ((G.started || G.failed) && !G.done) recordLoss('smash', G.level, G);
     store.set('smash.level', level);
-    G = newGame(level); history = []; future = []; combo.hide();
+    G = newGame(level, level === G.level ? G.shape : null); history = []; future = []; combo.hide();
     strip.paint(level);
-    save(); build(); sfx.tiles();
+    save(); build(); sfx.tiles(); toast(G.shape);
     els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
   }
   function confirmNew() {

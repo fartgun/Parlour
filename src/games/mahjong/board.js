@@ -3,8 +3,12 @@
 import { matchKey } from './tiles.js';
 
 // ---------- layouts ----------
-// Built from rectangles of tiles, in tile units (halves allowed for offset
-// layers). Shaped tall rather than wide so they fit a phone held upright.
+// Built from rectangles and little pictures of tiles, in tile units (halves
+// allowed for offset layers). Shaped tall rather than wide so they fit a phone
+// held upright: Easy boards are at most 6 x 8 tiles, the rest 8 x 10. Each
+// difficulty has several shapes and a new deal picks one at random. Every deal
+// is clearable whatever the shape (see `assign`), and qa/layouts checks each
+// shape deals, has an even tile count and no floating tiles.
 export function rect(z, x, y, w, h, cutCorners = false) {
   const out = [];
   for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
@@ -13,21 +17,76 @@ export function rect(z, x, y, w, h, cutCorners = false) {
   }
   return out;
 }
+// One layer drawn as rows of '#' (tile) and '.' (gap), separated by spaces.
+export function art(z, x, y, rows) {
+  const out = [];
+  rows.trim().split(/\s+/).forEach((row, r) => [...row].forEach((ch, c) => {
+    if (ch === '#') out.push({ z, x: (x + c) * 2, y: (y + r) * 2 });
+  }));
+  return out;
+}
+// Rows of `w` tiles that step half a tile left and right, like brickwork.
+function bricks(z, x, y, w, h) {
+  const out = [];
+  for (let r = 0; r < h; r++) out.push(...rect(z, x + (r % 2) * 0.5, y + r, w, 1));
+  return out;
+}
+
 export const LAYOUTS = {
   easy: {
-    label: 'Easy', name: 'Pagoda', dim: true,
-    build: () => [...rect(0, 0, 0, 6, 8), ...rect(1, 1, 1, 4, 6), ...rect(2, 2, 3, 2, 2)], // 76
+    label: 'Easy', dim: true,
+    shapes: {
+      Pagoda: () => [...rect(0, 0, 0, 6, 8), ...rect(1, 1, 1, 4, 6), ...rect(2, 2, 3, 2, 2)], // 76
+      Diamond: () => [...art(0, 0, 0, '..##.. .####. ###### ###### ###### ###### .####. ..##..'),
+        ...art(1, 1, 1, '.##. #### #### #### #### .##.'), ...rect(2, 2, 2, 2, 4), ...rect(3, 2, 3, 2, 2)], // 68
+      Hourglass: () => [...art(0, 0, 0, '###### ###### .####. ..##.. ..##.. .####. ###### ######'),
+        ...rect(1, 1, 0.5, 4, 2), ...rect(1, 1, 5.5, 4, 2), ...rect(1, 2, 3, 2, 2), ...rect(2, 2, 1, 2, 1), ...rect(2, 2, 6, 2, 1)], // 60
+      Lantern: () => [...art(0, 0, 0, '.####. ###### ###### ##..## ##..## ###### ###### .####.'),
+        ...rect(1, 0.5, 1, 5, 2), ...rect(1, 0.5, 5, 5, 2), ...rect(2, 1.5, 1.5, 3, 1), ...rect(2, 1.5, 5.5, 3, 1)], // 66
+      Bow: () => [...art(0, 0, 0, '##..## ###### .####. ..##.. .####. ###### ##..##'),
+        ...art(1, 0, 0, '#....# ...... ...... ...... ...... ...... #....#'), ...rect(1, 0.5, 1, 5, 1), ...rect(1, 0.5, 5, 5, 1),
+        ...rect(1, 2, 3, 2, 1), ...rect(2, 1.5, 1, 3, 1), ...rect(2, 1.5, 5, 3, 1)], // 52
+      Stairs: () => [...rect(0, 0, 0, 6, 8), ...rect(1, 0, 0, 4, 2), ...rect(1, 2, 3, 4, 2), ...rect(1, 0, 6, 4, 2),
+        ...rect(2, 0, 0, 2, 2), ...rect(2, 4, 3, 2, 2), ...rect(2, 0, 6, 2, 2)], // 84
+    },
   },
   medium: {
-    label: 'Medium', name: 'Twin Towers', dim: true,
-    build: () => [...rect(0, 0, 0, 8, 10, true), ...rect(1, 1, 2, 3, 6), ...rect(1, 4, 2, 3, 6),
-      ...rect(2, 1.5, 3, 2, 4), ...rect(2, 4.5, 3, 2, 4)], // 128
+    label: 'Medium', dim: true,
+    shapes: {
+      'Twin Towers': () => [...rect(0, 0, 0, 8, 10, true), ...rect(1, 1, 2, 3, 6), ...rect(1, 4, 2, 3, 6),
+        ...rect(2, 1.5, 3, 2, 4), ...rect(2, 4.5, 3, 2, 4)], // 128
+      Castle: () => [...art(0, 0, 0, '##....## ######## .######. .######. .######. .######. .######. .######. ######## ##....##'),
+        ...rect(1, 0, 0, 2, 2), ...rect(1, 6, 0, 2, 2), ...rect(1, 0, 8, 2, 2), ...rect(1, 6, 8, 2, 2), ...rect(1, 2, 2, 4, 6, true),
+        ...rect(2, 0.5, 0.5, 1, 1), ...rect(2, 6.5, 0.5, 1, 1), ...rect(2, 0.5, 8.5, 1, 1), ...rect(2, 6.5, 8.5, 1, 1), ...rect(2, 3, 3, 2, 4)], // 108
+      Crown: () => [...art(0, 0, 0, '#..##..# ##.##.## ######## ######## ######## ######## ######## ######## .######. ..####..'),
+        ...rect(1, 0, 1, 1, 2), ...rect(1, 7, 1, 1, 2), ...rect(1, 3, 0, 2, 2), ...rect(1, 1, 3, 6, 5), ...rect(2, 2, 4, 4, 3),
+        ...rect(3, 3, 4.5, 2, 2)], // 122
+      Bridge: () => [...rect(0, 0, 0, 8, 4), ...rect(0, 0, 6, 8, 4), ...rect(0, 1, 4, 2, 2), ...rect(0, 5, 4, 2, 2),
+        ...rect(1, 0.5, 0.5, 7, 3), ...rect(1, 0.5, 6.5, 7, 3), ...rect(1, 1, 4, 2, 2), ...rect(1, 5, 4, 2, 2),
+        ...rect(2, 2.5, 1, 3, 2), ...rect(2, 2.5, 7, 3, 2)], // 134
+      Ring: () => [...art(0, 0, 0, '.######. ######## ######## ###..### ###..### ###..### ###..### ######## ######## .######.'),
+        ...art(1, 0.5, 0.5, '####### #.....# #.....# #.....# #.....# #.....# #.....# #.....# #######'),
+        ...rect(2, 2, 1, 4, 1), ...rect(2, 2, 8, 4, 1), ...rect(2, 1, 2.5, 1, 4), ...rect(2, 6, 2.5, 1, 4)], // 112
+    },
   },
   hard: {
-    label: 'Hard', name: 'Fortress', dim: false,
-    build: () => [...rect(0, 0, 0, 8, 10, true), ...rect(1, 1, 1, 6, 8), ...rect(2, 2, 3, 4, 4), ...rect(3, 3, 4, 2, 2)], // 144
+    label: 'Hard', dim: false,
+    shapes: {
+      Fortress: () => [...rect(0, 0, 0, 8, 10, true), ...rect(1, 1, 1, 6, 8), ...rect(2, 2, 3, 4, 4), ...rect(3, 3, 4, 2, 2)], // 144
+      Spire: () => [...rect(0, 0, 0, 8, 10, true), ...rect(1, 1, 1, 6, 8, true), ...rect(2, 2, 3, 4, 4, true),
+        ...rect(3, 3, 3.5, 2, 3), ...rect(4, 3, 4.5, 2, 1)], // 140
+      Citadel: () => [...rect(0, 0, 0, 8, 10), ...art(1, 0.5, 0.5, '####### #.....# #.....# #.....# #.....# #.....# #.....# #.....# #######'),
+        ...rect(1, 2.5, 3, 3, 4), ...rect(2, 3, 3.5, 2, 3),
+        ...[[0.5, 0.5], [6.5, 0.5], [0.5, 8.5], [6.5, 8.5], [3.5, 0.5], [3.5, 8.5], [0.5, 4.5], [6.5, 4.5]].flatMap(([x, y]) => rect(2, x, y, 1, 1)),
+        ...rect(3, 3, 4, 2, 2)], // 138
+      'Twin Peaks': () => [...rect(0, 0, 0, 8, 10, true), ...rect(1, 1, 0.5, 6, 4), ...rect(1, 1, 5.5, 6, 4),
+        ...rect(2, 2, 1.5, 4, 2), ...rect(2, 2, 6.5, 4, 2), ...rect(3, 3, 2, 2, 1), ...rect(3, 3, 7, 2, 1)], // 144
+      Hive: () => [...bricks(0, 0, 0, 7, 10), ...bricks(1, 0.5, 1, 6, 8), ...bricks(2, 1.5, 2, 4, 6), ...rect(3, 2.5, 4, 2, 1)], // 144
+    },
   },
 };
+// what each difficulty button says under its name, e.g. "6 boards"
+for (const L of Object.values(LAYOUTS)) L.sub = Object.keys(L.shapes).length + ' boards';
 
 // ---------- geometry ----------
 const overlaps = (a, b) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2;
@@ -160,9 +219,17 @@ export function makePairs(count) {
 }
 
 
-export function newBoard(level) {
-  const pos = LAYOUTS[level].build();
+// A new board for `level`: a random shape, never the same one twice running
+// when `last` is given.
+export function newBoard(level, last) {
+  const names = Object.keys(LAYOUTS[level].shapes);
+  const pool = names.length > 1 ? names.filter(n => n !== last) : names;
+  const shape = pool[Math.floor(Math.random() * pool.length)];
+  const pos = LAYOUTS[level].shapes[shape]();
   const alive = pos.map(() => true);
   const faces = assign(pos, alive, makePairs(pos.length / 2));
-  return { pos, faces, alive };
+  // qa/layouts.mjs deals every shape thousands of times without a miss, but
+  // never hand out an unclearable board if one ever does
+  if (!faces) return newBoard(level, shape);
+  return { shape, pos, faces, alive };
 }
