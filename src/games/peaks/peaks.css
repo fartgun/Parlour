@@ -1,0 +1,16 @@
+/* Peaks: reuses the Solitaire table and cards (solitaire.css) */
+/* registered so a card grows smoothly, face and all, as it lands on the pile */
+@property --cw { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --ch { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.pk-board .card { transition: transform .26s var(--ease-out), --cw .26s var(--ease-out), --ch .26s var(--ease-out); }
+.pk-board .card { cursor: pointer; }
+.pk-board .face { border-width: 1.5px; }
+.pk-board .idx { left: 4%; right: 4%; }
+.pk-board .c-num, .pk-board .c-face { width: 58%; }
+.pk-stock-slot { cursor: pointer; }
+.pk-stock-slot.is-empty { opacity: .35; }
+.pk-count { position: absolute; left: 0; top: 0; font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+  color: rgba(243, 235, 221, .75); pointer-events: none; }
+/* the combo counter sits in the gap between the peaks and the pile */
+.pk-mid { position: absolute; left: 0; right: 0; pointer-events: none; z-index: 400; }
+.pk-fx { position: absolute; inset: 0; pointer-events: none; z-index: 600; overflow: hidden; }
