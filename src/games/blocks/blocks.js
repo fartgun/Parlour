@@ -312,8 +312,9 @@ export function mount(root, { exit }) {
 
   function fit() {
     // the board takes what's left after the score row and the tray
-    const W = field.clientWidth - 24, H = field.clientHeight - scoreRow.offsetHeight - trayEl.offsetHeight - 36;
-    const s = Math.max(28, Math.floor(Math.min(W, H, 460) / N) - 1);
+    // height: score row, board (8 cells + gaps + frame) and tray (2.6 cells)
+    const W = field.clientWidth - 24 - 12, H = field.clientHeight - scoreRow.offsetHeight - 20 - 24 - 12 - 14;
+    const s = Math.max(24, Math.floor(Math.min(W / (N + .25), H / (N + 2.85), 56)));
     root.style.setProperty('--bk-cell', s + 'px');
   }
   const ro = new ResizeObserver(fit);
