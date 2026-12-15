@@ -1,0 +1,56 @@
+/* Blockprint: an 8x8 board of printed blocks */
+.bk-field { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 12px; padding: 10px 12px; background: var(--paper-2); overflow: hidden;
+  background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
+.ink-0 { --b: var(--tomato); }
+.ink-1 { --b: var(--teal); }
+.ink-2 { --b: var(--mustard); }
+.ink-3 { --b: var(--lilac); }
+.ink-4 { --b: var(--moss); }
+
+.bk-scorebox { display: flex; align-items: center; gap: 14px; width: min(100%, calc(var(--bk-cell, 40px) * 8 + 30px)); }
+.bk-score-num { font: 800 34px/1 var(--font-display); letter-spacing: -.03em; min-width: 3ch; font-variant-numeric: tabular-nums; }
+.bk-meter { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.bk-meter span { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-soft); }
+.bk-meter-bar { height: 12px; border: var(--line) solid var(--ink); border-radius: 6px; background: var(--paper); overflow: hidden; }
+.bk-meter-bar i { display: block; height: 100%; background: var(--teal); transition: width .35s var(--ease-out); }
+.bk-scorebox.is-reached .bk-meter-bar i { background: var(--mustard); }
+
+.bk-frame { position: relative; padding: 6px; background: var(--ink); border-radius: var(--radius-lg); box-shadow: 5px 5px 0 var(--teal); }
+.bk-grid { display: grid; grid-template-columns: repeat(8, var(--bk-cell, 40px)); grid-auto-rows: var(--bk-cell, 40px); gap: 2px;
+  touch-action: none; user-select: none; -webkit-user-select: none; }
+.bk-cell { border-radius: calc(var(--bk-cell, 40px) * .16); background: #2a2840; position: relative; }
+.bk-cell.is-on, .bk-piece i { background: var(--b); box-shadow: inset -3px -4px 0 rgba(0,0,0,.22), inset 2px 2px 0 rgba(255,255,255,.28); }
+.bk-cell.bk-ghost { background: var(--paper-3); opacity: .55; }
+.bk-cell.bk-ghost.bk-will, .bk-cell.is-on.bk-will { outline: 3px solid var(--paper); outline-offset: -3px; }
+.bk-cell.bk-will:not(.is-on):not(.bk-ghost) { background: #3a3753; }
+.bk-cell.bk-drop { animation: bk-drop .22s var(--ease-snap); }
+@keyframes bk-drop { from { transform: scale(1.18); } }
+.bk-cell.bk-clear { animation: bk-clear .42s var(--ease-out) both; z-index: 2; }
+@keyframes bk-clear { 0% { transform: scale(1); } 30% { transform: scale(1.22) rotate(6deg); background: var(--paper); } 100% { transform: scale(0) rotate(-20deg); opacity: 0; } }
+.bk-cell.bk-hint { animation: bk-hint 1.3s; }
+@keyframes bk-hint { 15%, 55% { background: var(--mustard); box-shadow: 0 0 0 3px var(--paper); } }
+.bk-frame.bk-thump { animation: bk-thump .25s var(--ease-snap); }
+@keyframes bk-thump { 40% { transform: scale(.985) translateY(2px); } }
+.bk-frame.bk-over .bk-cell.bk-grey { animation: bk-grey .4s both; }
+@keyframes bk-grey { to { background: var(--ink-soft); } }
+.bk-fx { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+
+.bk-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, calc(var(--bk-cell, 40px) * 8 + 30px));
+  height: calc(var(--bk-cell, 40px) * 2.6); touch-action: none; }
+.bk-slot { display: grid; place-items: center; border: var(--line) dashed var(--paper-3); border-radius: var(--radius); cursor: grab; }
+.bk-piece { --cell: calc(var(--bk-cell, 40px) * .52); display: grid; grid-template-columns: repeat(var(--cols), var(--cell));
+  grid-template-rows: repeat(var(--rows), var(--cell)); gap: 2px; pointer-events: none; }
+.bk-piece i { border-radius: calc(var(--cell) * .16); }
+.bk-piece.is-lifted { opacity: .25; }
+.bk-piece.is-dead { filter: grayscale(1); opacity: .45; }
+.bk-piece.bk-dealt { animation: bk-dealt .35s var(--ease-snap) both; }
+@keyframes bk-dealt { from { transform: translateY(30px) scale(.4) rotate(-8deg); opacity: 0; } }
+.bk-piece.bk-hint-piece { animation: bk-hint-piece 1.3s; }
+@keyframes bk-hint-piece { 15%, 55% { transform: scale(1.15) rotate(-4deg); } }
+.bk-drag { position: fixed; left: 0; top: 0; z-index: 50; gap: 2px; filter: drop-shadow(4px 4px 0 var(--ink)); }
+.bk-drag i { box-shadow: inset -3px -4px 0 rgba(0,0,0,.22), inset 2px 2px 0 rgba(255,255,255,.28), 0 0 0 2px var(--ink); }
+
+.bk-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--paper); border-top: var(--line) solid var(--ink); }
+.bk-foot .play-bar { width: min(100%, 360px); }

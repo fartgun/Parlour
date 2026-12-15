@@ -16,6 +16,7 @@ const GAMES = [
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
+  { id: 'blocks', name: 'Blockprint', blurb: 'Drop blocks. Fill a line to clear it.', kind: 'Puzzles', tags: 'block blast puzzle line clear 8x8 tetris shapes combo', ink: 'var(--teal)', art: artBlocks, load: () => import('./games/blocks/blocks.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -203,7 +204,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   return key ? getRecord(id, store.get(key, def)).streak : 0;
@@ -294,6 +295,22 @@ function artSmash() {
     <rect x="72" y="26" width="30" height="40" rx="5" fill="var(--paper)" transform="rotate(10 87 46)"/></g>
     <circle cx="33" cy="46" r="6" fill="var(--tomato)" transform="rotate(-10 33 46)"/><circle cx="87" cy="46" r="6" fill="var(--tomato)" transform="rotate(10 87 46)"/>
     <path d="M12 18l5 4M108 18l-5 4M14 76l6-3M106 76l-6-3" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function artBlocks() {
+  // an 8-wide board with a line about to clear and a piece dropping in
+  const sq = (x, y, f) => `<rect x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${f}"/>`;
+  const fills = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)'];
+  let cells = '';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const on = r === 3 ? c !== 4 : (r === 2 ? c % 3 !== 1 : (r === 1 && c < 2));
+    cells += sq(24 + c * 13, 26 + r * 13, on ? fills[(r + c) % 4] : 'var(--paper-2)');
+  }
+  return `<svg viewBox="0 0 120 90">
+    <rect x="20" y="22" width="86" height="60" rx="6" fill="var(--ink)"/>
+    <g stroke="var(--ink)" stroke-width="1.5">${cells}</g>
+    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">${sq(76, 4, 'var(--teal)')}${sq(76, -9, 'var(--teal)')}${sq(89, 4, 'var(--teal)')}</g>
+    <path d="M82 20v6" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
 }
 function artSudoku() {
   return `<svg viewBox="0 0 120 90"><rect x="30" y="10" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
