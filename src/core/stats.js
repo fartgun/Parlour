@@ -7,7 +7,7 @@ import { store, fmtTime } from './store.js';
 // loading the game modules. `fewest` names the count where lower is better.
 export const GAME_META = {
   spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['4', 'Hard']] },
-  solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Draw 1'], ['3', 'Draw 3']] },
+  solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Easy'], ['3', 'Medium'], ['hard', 'Hard']] },
   freecell:    { name: 'FreeCell',  fewest: 'moves',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   smash:       { name: 'Tile Smash', fewest: 'undos',  levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
