@@ -8,6 +8,7 @@ import { store, fmtTime } from './store.js';
 export const GAME_META = {
   spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['4', 'Hard']] },
   solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Draw 1'], ['3', 'Draw 3']] },
+  freecell:    { name: 'FreeCell',  fewest: 'moves',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   smash:       { name: 'Tile Smash', fewest: 'undos',  levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   peaks:       { name: 'Peaks',     fewest: 'draws',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },

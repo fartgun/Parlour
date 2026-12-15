@@ -13,6 +13,7 @@ const GAMES = [
   { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', kind: 'Cards', tags: 'klondike patience card', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
   { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
+  { id: 'freecell', name: 'FreeCell', blurb: 'Every card face up. Every deal winnable.', kind: 'Cards', tags: 'free cell patience solitaire card', ink: 'var(--tomato)', art: artFreecell, load: () => import('./games/freecell/freecell.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
@@ -205,7 +206,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   return key ? getRecord(id, store.get(key, def)).streak : 0;
@@ -324,6 +325,17 @@ function artJars() {
     ${jar(50, ['var(--lilac)', 'var(--mustard)'], -14)}
     ${jar(82, ['var(--mustard)', 'var(--mustard)', 'var(--mustard)', 'var(--mustard)'])}
     <rect x="79" y="4" width="28" height="8" rx="3" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5"/>
+  </svg>`;
+}
+function artFreecell() {
+  // four free cells along the top, one holding a card, over a fanned column
+  const card = (x, y, red, rk) => `<g><rect x="${x}" y="${y}" width="20" height="28" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
+    <text x="${x + 4}" y="${y + 11}" font-family="InkMono" font-size="9" font-weight="700" fill="${red ? 'var(--tomato)' : 'var(--ink)'}">${rk}</text></g>`;
+  return `<svg viewBox="0 0 120 90">
+    ${[0, 1, 2, 3].map(i => `<rect x="${12 + i * 25}" y="8" width="20" height="28" rx="3" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>`).join('')}
+    ${card(37, 8, true, 'Q')}
+    ${card(38, 42, false, 'K')}${card(38, 52, true, 'Q')}${card(38, 62, false, 'J')}
+    ${card(64, 42, true, '9')}${card(64, 52, false, '8')}
   </svg>`;
 }
 function artSudoku() {
