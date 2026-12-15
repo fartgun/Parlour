@@ -52,3 +52,9 @@
   background: var(--paper); border-top: var(--line) solid var(--ink);
 }
 .ms-mode { min-width: 128px; justify-content: center; }
+
+/* small phones: thinner margins so a 16-wide field fits without sideways scrolling */
+@media (max-width: 480px) {
+  .ms-scroll { padding: 8px 6px; }
+  .ms-frame { padding: 5px; box-shadow: 3px 3px 0 var(--tomato); }
+}

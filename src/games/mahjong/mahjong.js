@@ -3,7 +3,7 @@ import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { tileSVG, matchKey } from './tiles.js';
-import { LAYOUTS, isFree, solve, assign, newBoard } from './board.js';
+import { LAYOUTS, isFree, bestPair, assign, newBoard } from './board.js';
 import { smashPair, comboBanner } from './fx.js';
 
 function newGame(level) {
@@ -12,7 +12,8 @@ function newGame(level) {
 
 export function mount(root, { exit }) {
   let G = store.get('save.mahjong') || newGame(store.get('mahjong.level', 'easy'));
-  let history = [];
+  // undo history is saved with the game, so leaving and coming back keeps it
+  let history = (store.get('save.mahjong') && store.get('save.mahjong.undo')) || [];
   let sel = null;
   let tick = null;
 
@@ -66,7 +67,7 @@ export function mount(root, { exit }) {
   }
 
   // ---------- play ----------
-  const save = () => store.set('save.mahjong', G.done ? null : G);
+  const save = () => { store.set('save.mahjong', G.done ? null : G); store.set('save.mahjong.undo', G.done ? null : history.slice(-200)); };
   const free = (i) => G.alive[i] && isFree(i, G.pos, G.alive);
   const same = (a, b) => matchKey(G.faces[a]) === matchKey(G.faces[b]);
 
@@ -99,7 +100,7 @@ export function mount(root, { exit }) {
     if (G.alive.every(x => !x)) return win();
     if (!movesLeft().length) setTimeout(stuck, 500 + hit);
   }
-  function breakCombo() { G.combo = 0; combo.hide(); }
+  function breakCombo() { if (G.combo) { G.combo = 0; save(); } combo.hide(); }
   const combo = comboBanner(table);
 
   function movesLeft() {
@@ -111,7 +112,7 @@ export function mount(root, { exit }) {
 
   function stuck() {
     if (G.done || movesLeft().length || document.querySelector('.modal-wrap')) return;
-    modal({ stamp: 'Stuck', title: 'No pairs left.', body: 'Shuffle the tiles that are left, or undo a few moves.', buttons: [
+    modal({ owner: root, stamp: 'Stuck', title: 'No pairs left.', body: 'Shuffle the tiles that are left, or undo a few moves.', buttons: [
       { label: 'Shuffle', kind: 'btn--teal', onClick: () => shuffle(true) },
       { label: 'Undo', onClick: () => undo() },
     ] });
@@ -126,7 +127,7 @@ export function mount(root, { exit }) {
     const pairs = [];
     Object.values(byKey).forEach(list => { for (let k = 0; k < list.length; k += 2) pairs.push([list[k], list[k + 1]]); });
     const faces = assign(G.pos, G.alive, pairs);
-    if (!faces) { toast('Could not shuffle'); return; }
+    if (!faces) { toast('No shuffle can fix this one. Undo a few moves.'); sfx.nope(); return; }
     live.forEach(i => G.faces[i] = faces[i]);
     G.shuffles++; sel = null; history = [];
     sfx.tiles(); haptic(20);
@@ -154,9 +155,9 @@ export function mount(root, { exit }) {
     const m = movesLeft();
     if (!m.length) return stuck();
     // point at a pair that keeps the board clearable when we can find one
-    const line = solve(G.pos, G.faces, G.alive);
-    if (line === false) toast('No way to clear from here. Undo or shuffle.');
-    const [a, b] = line || m[Math.floor(Math.random() * m.length)];
+    const { pair, dead } = bestPair(G.pos, G.faces, G.alive);
+    if (dead) toast('No way to clear from here. Undo or shuffle.');
+    const [a, b] = pair || m[0];
     [a, b].forEach(i => { els[i].classList.remove('hint'); void els[i].offsetWidth; els[i].classList.add('hint'); });
   }
 
@@ -164,7 +165,7 @@ export function mount(root, { exit }) {
     G.done = true; clearInterval(tick); save();
     const { rec, isBestTime, isFewest } = recordWin('mahjong', G.level, G, { time: G.time, fewest: G.shuffles });
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 300);
-    setTimeout(() => modal({
+    setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Board cleared.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.shuffles} shuffles`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
@@ -182,14 +183,14 @@ export function mount(root, { exit }) {
   }
   function confirmNew() {
     if (!G.started || G.done) return start(G.level);
-    modal({ title: 'New board?', body: 'This game will be thrown away.' + streakWarning('mahjong', G.level), buttons: [
+    modal({ owner: root, title: 'New board?', body: 'This game will be thrown away.' + streakWarning('mahjong', G.level), buttons: [
       { label: 'New board', kind: 'btn--tomato', onClick: () => start(G.level) }, { label: 'Keep playing', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (k === G.level) return;
     if (!G.started || G.done) return start(k);
-    modal({ title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.' + streakWarning('mahjong', G.level), buttons: [
+    modal({ owner: root, title: `Switch to ${LAYOUTS[k].label}?`, body: 'This board will be thrown away.' + streakWarning('mahjong', G.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => start(k) }, { label: 'Cancel', dismiss: true }] });
   }
 

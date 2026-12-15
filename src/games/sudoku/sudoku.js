@@ -20,7 +20,8 @@ function newGame(level) {
 
 export function mount(root, { exit }) {
   let G = store.get('save.sudoku');
-  let history = [];
+  // undo history is saved with the game, so leaving and coming back keeps it
+  let history = (G && store.get('save.sudoku.undo')) || [];
   let notesMode = false;
   let tick = null;
 
@@ -53,7 +54,7 @@ export function mount(root, { exit }) {
   const pad = h('div', { class: 'sd-pad' }, ...padBtns);
   root.append(bar, wrap, h('div', { class: 'sd-controls' }, tools, pad, levelSeg));
 
-  const save = () => G && store.set('save.sudoku', G.done ? null : G);
+  const save = () => { if (!G) return; store.set('save.sudoku', G.done ? null : G); store.set('save.sudoku.undo', G.done ? null : history.slice(-150)); };
   const snapshot = () => { history.push(JSON.stringify({ vals: G.vals, notes: G.notes, mistakes: G.mistakes })); if (history.length > 400) history.shift(); };
   const given = (i) => G.puzzle[i] !== 0;
   const locked = (i) => given(i) || G.vals[i] === G.solution[i];
@@ -146,7 +147,7 @@ export function mount(root, { exit }) {
     paint();
     cells.forEach((c, j) => setTimeout(() => c.classList.add('wave'), (ROW(j) + COL(j)) * 30));
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 300);
-    setTimeout(() => modal({
+    setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Solved', title: 'Solved.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.mistakes} mistakes · ${G.hints} hints`), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Next puzzle', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
@@ -172,14 +173,14 @@ export function mount(root, { exit }) {
   }
   function confirmNew() {
     if (!G || !G.started || G.done) return start(G?.level || 'easy');
-    modal({ title: 'New puzzle?', body: 'This one will be thrown away.' + streakWarning('sudoku', G.level), buttons: [
+    modal({ owner: root, title: 'New puzzle?', body: 'This one will be thrown away.' + streakWarning('sudoku', G.level), buttons: [
       { label: 'New puzzle', kind: 'btn--tomato', onClick: () => start(G.level) }, { label: 'Keep going', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (!G || !G.started || G.done) return start(k);
     if (k === G.level) return;
-    modal({ title: `Switch to ${LEVELS[k].label}?`, body: 'This puzzle will be thrown away.' + streakWarning('sudoku', G.level), buttons: [
+    modal({ owner: root, title: `Switch to ${LEVELS[k].label}?`, body: 'This puzzle will be thrown away.' + streakWarning('sudoku', G.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => start(k) }, { label: 'Cancel', dismiss: true }] });
   }
 
