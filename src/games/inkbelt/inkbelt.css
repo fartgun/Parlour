@@ -1,0 +1,58 @@
+/* Ink Belt: a pixel print inside a loop of belt, a tray and pot queues */
+.ib-play { flex: 1; min-height: 0; display: flex; flex-direction: column; user-select: none; touch-action: manipulation;
+  background-color: var(--paper-2); }
+.ib-area { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; }
+.ib-board { position: relative; }
+.ib-track { position: absolute; border: 30px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(29,27,46,.35); }
+/* dashes down the middle of the belt */
+.ib-track::after { content: ''; position: absolute; inset: calc(var(--pot) * -.5 - 4px); border: 2px dashed rgba(243,235,221,.28);
+  border-radius: calc(var(--pot) * .6); }
+.ib-frame { position: absolute; background: var(--paper);
+  background-image: radial-gradient(rgba(29,27,46,.12) 18%, transparent 21%); background-size: var(--cell) var(--cell);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--ink); }
+.ib-cell { position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--n));
+  box-shadow: inset 0 0 0 .5px rgba(29,27,46,.25); }
+.ib-cell.pop { animation: ib-pop .16s var(--ease-out) forwards; z-index: 2; }
+@keyframes ib-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(0); opacity: .2; } }
+.ib-frame.done { animation: ib-done .5s var(--ease-snap); }
+@keyframes ib-done { 40% { transform: scale(1.04) rotate(-1deg); } }
+.ib-fx { position: absolute; inset: 0; pointer-events: none; z-index: 30; }
+.ib-blob { position: absolute; left: calc(var(--pot) * -.14); top: calc(var(--pot) * -.14); width: calc(var(--pot) * .28); height: calc(var(--pot) * .28);
+  border-radius: 50%; border: 1.5px solid var(--ink); }
+
+/* pots */
+.ib-pot { --size: 44px; position: relative; flex: none; width: var(--size); height: var(--size); padding: 0;
+  border-radius: 50% 50% 44% 44%; border: 2.5px solid var(--ink); background: var(--c); color: var(--ink);
+  box-shadow: 2px 3px 0 var(--ink); display: grid; place-items: center; cursor: pointer; }
+.ib-pot::before { content: ''; position: absolute; top: -5px; left: 22%; right: 22%; height: 7px; border: 2px solid var(--ink);
+  border-radius: 3px; background: var(--paper); }
+.ib-pot b { font: 700 calc(var(--size) * .4)/1 var(--font-mono); background: var(--paper); border: 1.5px solid var(--ink);
+  border-radius: 6px; padding: 1px 4px; min-width: 1.6em; text-align: center; }
+.ib-pot.on-belt { --size: var(--pot); position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2);
+  z-index: 20; cursor: default; box-shadow: 1.5px 2px 0 var(--ink); }
+.ib-pot.on-belt::before { top: -4px; height: 5px; border-width: 1.5px; }
+.ib-pot.on-belt b { border-width: 1px; padding: 0 2px; border-radius: 4px; font-size: calc(var(--size) * .42); }
+.ib-pot.gone { animation: ib-gone .3s var(--ease-out) forwards; }
+@keyframes ib-gone { 50% { scale: 1.35; } 100% { scale: .2; opacity: 0; } }
+.ib-pot.hint { animation: ib-hint .9s; }
+@keyframes ib-hint { 30%, 60% { translate: 0 -6px; outline: 3px solid var(--mustard); outline-offset: 2px; } }
+.ib-pot.nope { animation: ib-nope .3s; }
+@keyframes ib-nope { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+
+.ib-lower { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 10px 10px;
+  border-top: var(--line) solid var(--ink); background: var(--paper); }
+.ib-tray { display: flex; gap: 6px; padding: 7px 8px; border: var(--line) solid var(--ink); border-radius: 12px;
+  background: var(--paper-3); box-shadow: 3px 3px 0 var(--ink); }
+.ib-slot { width: 48px; height: 52px; display: grid; place-items: center; border: 2px dashed rgba(29,27,46,.3); border-radius: 9px; }
+.ib-tray.danger { border-color: var(--tomato); background: color-mix(in srgb, var(--tomato) 22%, var(--paper-3)); }
+.ib-tray.danger .ib-slot { border-color: var(--tomato); }
+.ib-tray.shake { animation: sm-shake .4s; }
+.ib-queues { display: flex; gap: 14px; justify-content: center; }
+.ib-queue { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 8px 6px; min-width: 62px; height: 168px; box-sizing: border-box;
+  border: 2px solid var(--ink); border-radius: 12px; background: var(--paper-2); cursor: pointer; }
+.ib-queue.empty { opacity: .4; }
+.ib-queue .ib-pot { --size: 40px; }
+.ib-queue .ib-pot:not(.front) { --size: 34px; opacity: .8; pointer-events: none; }
+.ib-queue .ib-pot.front { outline: 2px solid var(--ink); outline-offset: 3px; }
+.ib-more { font-size: 12px; color: var(--ink-soft); }

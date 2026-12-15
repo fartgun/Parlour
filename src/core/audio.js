@@ -158,6 +158,18 @@ const kit = {
     tone({ t: 0.06, freq: note(19), type: 'triangle', dur: 0.2, peak: 0.16 });
     tone({ t: 0.14, freq: note(24), type: 'triangle', dur: 0.32, peak: 0.16 });
   },
+  // Ink Belt: a pot stamps a square (soft and quick, there are lots of
+  // these), and a pot that comes round empty pops with the combo chime
+  stamp(step = 0) {
+    burst({ freq: 2600 + Math.min(step, 12) * 90, q: 3, dur: 0.03, peak: 0.28 });
+    tone({ freq: jitter(note(PENTA[step % 5], 392), 0.02), type: 'triangle', dur: 0.05, peak: 0.07 });
+  },
+  potDone(combo = 0) {
+    burst({ freq: 900, q: 1.2, dur: 0.06, peak: 0.5, sweepTo: 2600 });
+    tone({ freq: jitter(320), type: 'sine', dur: 0.08, peak: 0.3, slideTo: 640 });
+    chime(combo);
+  },
+  park() { burst({ freq: 700, q: 2, dur: 0.07, peak: 0.4 }); tone({ freq: 196, type: 'triangle', dur: 0.1, peak: 0.18, slideTo: 150 }); },
   // a combo reaches a new word: a quick rising fanfare, a step higher each tier
   combo(tier = 0) {
     const base = [0, 2, 4, 7, 9, 12, 14][tier % 7] + (tier >= 7 ? 5 : 0) - (tier >= 14 ? 12 : 0);
