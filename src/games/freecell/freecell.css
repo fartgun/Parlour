@@ -1,0 +1,5 @@
+/* FreeCell: reuses the Solitaire table and cards */
+.fc-board .sol-slot.fc-cell { border-style: solid; border-color: rgba(243,235,221,.28); background: rgba(0,0,0,.12); }
+.fc-board .sol-slot[hidden] { display: none; }
+.fc-tag { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: rgba(243,235,221,.6); pointer-events: none; }

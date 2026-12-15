@@ -8,10 +8,14 @@ import { store, fmtTime } from './store.js';
 export const GAME_META = {
   spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['4', 'Hard']] },
   solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Draw 1'], ['3', 'Draw 3']] },
+  freecell:    { name: 'FreeCell',  fewest: 'moves',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   smash:       { name: 'Tile Smash', fewest: 'undos',  levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   peaks:       { name: 'Peaks',     fewest: 'draws',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   inkbelt:     { name: 'Ink Belt',  fewest: 'parked',   levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  blocks:      { name: 'Blockprint', fewest: null,     levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  jars:        { name: 'Ink Jars', fewest: 'moves',   levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  inkgram:     { name: 'Inkgram',   fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };

@@ -1,0 +1,45 @@
+/* Ink Jars: glass jars of printed ink on a shelf */
+.jr-field { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 12px; background: var(--paper-2); overflow: hidden;
+  background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
+.jr-tag { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-soft); }
+.jc-0 { --c: var(--tomato); } .jc-1 { --c: var(--teal); } .jc-2 { --c: var(--mustard); } .jc-3 { --c: var(--lilac); }
+.jc-4 { --c: var(--moss); } .jc-5 { --c: #e98ab0; } .jc-6 { --c: #4f9fd9; } .jc-7 { --c: #8a5a3b; }
+
+.jr-shelf { --jw: 52px; display: grid; grid-template-columns: repeat(var(--per), var(--jw)); justify-content: center;
+  column-gap: 12px; row-gap: 34px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.jr-jar { appearance: none; padding: 0; margin: 0; cursor: pointer; position: relative; width: var(--jw);
+  height: calc(var(--jw) * .8 * 4 + var(--jw) * .55 + 10px);
+  background: var(--paper); border: var(--line) solid var(--ink); border-top: 0;
+  border-radius: 6px 6px calc(var(--jw) * .45) calc(var(--jw) * .45); box-shadow: 4px 4px 0 var(--ink);
+  transition: transform .18s var(--ease-snap); display: flex; flex-direction: column; justify-content: flex-end; overflow: visible; }
+/* the rim of the jar */
+.jr-jar::before { content: ''; position: absolute; left: -6px; right: -6px; top: -3px; height: 8px;
+  background: var(--paper); border: var(--line) solid var(--ink); border-radius: 4px; }
+.jr-ink { display: flex; flex-direction: column-reverse; padding: 0 3px 4px; overflow: hidden;
+  border-radius: 0 0 calc(var(--jw) * .42) calc(var(--jw) * .42); }
+.jr-seg { display: block; height: calc(var(--jw) * .8); background: var(--c); border-top: 2px solid rgba(0,0,0,.18); }
+.jr-seg:last-child { border-top: 2px solid var(--ink); }
+.jr-seg:first-child { border-radius: 0 0 calc(var(--jw) * .38) calc(var(--jw) * .38); }
+.jr-jar.is-sel { transform: translateY(-16px) rotate(-4deg); box-shadow: 6px 8px 0 var(--ink); }
+.jr-jar.jr-no { animation: jr-no .3s; }
+@keyframes jr-no { 25% { transform: translateX(-5px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(3deg); } }
+.jr-lid { position: absolute; left: -8px; right: -8px; top: -14px; height: 14px; border: var(--line) solid var(--ink);
+  border-radius: 6px 6px 3px 3px; background: var(--mustard); opacity: 0; transform: translateY(-30px); pointer-events: none; }
+.jr-jar.is-done .jr-lid { opacity: 1; transform: none; }
+.jr-jar.jr-seal .jr-lid { animation: jr-lid .4s var(--ease-snap); }
+@keyframes jr-lid { from { transform: translateY(-40px) rotate(-12deg); opacity: 0; } }
+.jr-jar.jr-seal { animation: jr-seal .4s var(--ease-snap); }
+@keyframes jr-seal { 40% { transform: scale(1.08, .94) translateY(3px); } }
+.jr-jar.jr-hint { animation: jr-hint 1s both; }
+@keyframes jr-hint { 15%, 50% { transform: translateY(-10px); box-shadow: 4px 4px 0 var(--ink), 0 0 0 5px var(--mustard); } }
+.jr-jar.jr-hop { animation: jr-hop .5s var(--ease-snap); }
+@keyframes jr-hop { 40% { transform: translateY(-18px) rotate(5deg); } }
+.jr-jar.jr-in { animation: jr-in .4s var(--ease-snap) both; }
+@keyframes jr-in { from { transform: translateY(40px) scale(.6); opacity: 0; } }
+.jr-jar.jr-new { animation: jr-in .45s var(--ease-snap); }
+.jr-blob { position: absolute; left: 0; top: 0; z-index: 4; background: var(--c); border: var(--line) solid var(--ink);
+  border-radius: 40% 40% 50% 50%; pointer-events: none; }
+.jr-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  background: var(--paper); border-top: var(--line) solid var(--ink); }
+.jr-foot .play-bar { width: min(100%, 400px); }
