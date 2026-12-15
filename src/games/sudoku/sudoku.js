@@ -51,19 +51,18 @@ export function mount(root, { exit }) {
   const wrap = h('div', { class: 'sd-wrap' }, h('div', { class: 'sd-frame' }, grid, printing));
 
   const padBtns = [...Array(9).keys()].map(n => h('button', { class: 'sd-key', onclick: () => tapKey(n + 1) }, h('span', {}, n + 1), h('small', {})));
-  const modeSeg = h('div', { class: 'seg sd-mode', role: 'group', 'aria-label': 'How to fill in' },
-    h('button', { 'data-mode': 'cell', onclick: () => setMode('cell') }, 'Square first'),
-    h('button', { 'data-mode': 'number', onclick: () => setMode('number') }, 'Number first'));
   const play = playBar([
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
     { id: 'erase', icon: 'eraser', label: 'Erase', onClick: () => erase() },
     { id: 'notes', icon: 'pencil', label: 'Notes', onClick: () => { notesMode = !notesMode; sfx.tap(); paintTools(); } },
+    // number-first: pick a number, then tap squares
+    { id: 'mode', icon: 'keypad', label: 'Num 1st', onClick: () => setMode(mode === 'number' ? 'cell' : 'number') },
     { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
   ]);
   const notesBtn = play.btns.notes;
   const pad = h('div', { class: 'sd-pad' }, ...padBtns);
-  root.append(bar, wrap, h('div', { class: 'sd-controls' }, levelSeg, play.el, modeSeg, pad));
+  root.append(bar, wrap, h('div', { class: 'sd-controls' }, levelSeg, play.el, pad));
 
   const save = () => { if (!G) return; store.set('save.sudoku', G.done ? null : G); store.set('save.sudoku.undo', G.done ? null : history.slice(-150)); store.set('save.sudoku.redo', G.done ? null : future.slice(-150)); };
   const state = () => JSON.stringify({ vals: G.vals, notes: G.notes, mistakes: G.mistakes });
@@ -103,9 +102,9 @@ export function mount(root, { exit }) {
     sfx.tap(); paint();
   }
   function setMode(m) {
-    if (m === mode) return;
     mode = m; armed = 0; store.set('sudoku.mode', m);
     sfx.tap(); paint();
+    toast(m === 'number' ? 'Number first: pick a number, then tap squares' : 'Square first: tap a square, then a number');
   }
 
   function input(n) {
@@ -264,7 +263,7 @@ export function mount(root, { exit }) {
     const left = Array(10).fill(9);
     G.vals.forEach((v, i) => { if (v && v === G.solution[i]) left[v]--; });
     padBtns.forEach((b, n) => { b.querySelector('small').textContent = left[n + 1] || ''; b.classList.toggle('done', !left[n + 1]); b.setAttribute('aria-pressed', mode === 'number' && armed === n + 1); });
-    [...modeSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+    play.btns.mode.setAttribute('aria-pressed', mode === 'number');
     grid.classList.toggle('picking', mode === 'number' && !!armed);
     paintStats(); paintTools(); paintLevel(G.level);
     paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done);
