@@ -169,6 +169,18 @@ const kit = {
     tone({ freq: jitter(320), type: 'sine', dur: 0.08, peak: 0.3, slideTo: 640 });
     chime(combo);
   },
+  // Ink Jars: ink glugging from one jar into another. The bubbles climb in
+  // pitch as the target fills, like a bottle filling up.
+  pour(n = 1, from = 0) {
+    const steps = 5 + n * 4;
+    const dur = 0.26 + n * 0.15;
+    for (let k = 0; k < steps; k++) {
+      const fill = from + (k / steps) * n;
+      burst({ t: k * dur / steps + Math.random() * 0.02, freq: 380 + fill * 190 + Math.random() * 90, q: 9, dur: 0.05, peak: 0.22 });
+    }
+    tone({ freq: jitter(150), type: 'sine', dur: 0.09, peak: 0.25, slideTo: 230 });
+    tone({ t: dur * 0.6, freq: jitter(220 + from * 40), type: 'sine', dur: 0.08, peak: 0.16, slideTo: 330 + from * 40 });
+  },
   park() { burst({ freq: 700, q: 2, dur: 0.07, peak: 0.4 }); tone({ freq: 196, type: 'triangle', dur: 0.1, peak: 0.18, slideTo: 150 }); },
   // a combo reaches a new word: a quick rising fanfare, a step higher each tier
   combo(tier = 0) {

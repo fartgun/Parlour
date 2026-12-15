@@ -38,8 +38,9 @@
 .jr-jar.jr-in { animation: jr-in .4s var(--ease-snap) both; }
 @keyframes jr-in { from { transform: translateY(40px) scale(.6); opacity: 0; } }
 .jr-jar.jr-new { animation: jr-in .45s var(--ease-snap); }
-.jr-blob { position: absolute; left: 0; top: 0; z-index: 4; background: var(--c); border: var(--line) solid var(--ink);
-  border-radius: 40% 40% 50% 50%; pointer-events: none; }
 .jr-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom));
   background: var(--paper); border-top: var(--line) solid var(--ink); }
 .jr-foot .play-bar { width: min(100%, 400px); }
+/* the stream of ink running from one jar into another */
+.jr-stream { position: absolute; z-index: 5; background: var(--c); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink);
+  border-radius: 3px; pointer-events: none; }
