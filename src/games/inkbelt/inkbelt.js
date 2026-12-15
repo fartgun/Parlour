@@ -1,0 +1,352 @@
+// Ink Belt: pots of ink ride a belt around a pixel picture and stamp out the
+// squares of their own colour. The rules live in belt.js (no DOM); this file
+// draws them and turns the belt's events into sound, motion and the odd buzz.
+import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { sfx, haptic } from '../../core/audio.js';
+import { store, fmtTime } from '../../core/store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { comboBanner, shatter } from '../mahjong/fx.js';
+import { INK_VARS, INK_NAMES, PICTURES } from './pictures.js';
+import { SIZE, STOP, STOPS, LEVELS, newGame, launch, step, canLaunch, onBelt, botPick, extraSlot } from './belt.js';
+
+const KEY = 'save.inkbelt';
+const SPAN = SIZE + 3.4;   // picture plus belt and pots on both sides, in cells
+const OFF = 1.7;           // where cell-unit 0 sits inside the board
+const SHOW = 3;            // pots shown per queue
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+const fresh = (level) => ({ ...newGame(level), parks: 0, run: 0, best: 0, started: false });
+
+export function mount(root, { exit }) {
+  let S = store.get(KEY) || fresh(store.get('inkbelt.level', 'easy'));
+  let closed = false, raf = 0, last = 0, cell = 24, danger = false, ended = false;
+
+  // ---------- DOM ----------
+  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
+    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
+  const { bar, stats } = topBar({ title: 'Ink Belt', onBack: exit,
+    actions: [actionBtn('bulb', 'Hint', () => hint()), actionBtn('redeal', 'New picture', () => confirmNew())] });
+  const strip = streakStrip('inkbelt');
+  bar.append(strip.el);
+
+  const track = h('div', { class: 'ib-track' });
+  const frame = h('div', { class: 'ib-frame' });
+  const board = h('div', { class: 'ib-board' }, track, frame);
+  const fx = h('div', { class: 'ib-fx' });
+  board.append(fx);
+  const area = h('div', { class: 'ib-area' }, board);
+  const tray = h('div', { class: 'ib-tray' });
+  const queues = h('div', { class: 'ib-queues' });
+  const play = h('div', { class: 'ib-play' }, area, h('div', { class: 'ib-lower' }, tray, queues));
+  root.append(bar, play, h('div', { class: 'sol-foot' }, levelSeg));
+  const combo = comboBanner(area);
+
+  let cellEls = [];
+  const potEls = new Map(); // pot id -> element
+
+  function potEl(p) {
+    let el = potEls.get(p.id);
+    if (!el) {
+      el = h('button', { class: 'ib-pot', 'data-id': p.id, 'aria-label': `${INK_NAMES[p.color]} pot` }, h('b', {}));
+      el.style.setProperty('--c', INK_VARS[p.color]);
+      if (p.color === 4) el.classList.add('dark');
+      el.addEventListener('animationend', () => el.classList.remove('hint', 'nope', 'land'));
+      potEls.set(p.id, el);
+    }
+    el.querySelector('b').textContent = p.ammo;
+    return el;
+  }
+
+  function buildPicture() {
+    frame.replaceChildren();
+    cellEls = S.grid.map((c, k) => {
+      const el = h('i', { class: 'ib-cell' });
+      el.style.left = (k % SIZE) * 100 / SIZE + '%';
+      el.style.top = Math.floor(k / SIZE) * 100 / SIZE + '%';
+      if (c >= 0) el.style.background = INK_VARS[c]; else el.hidden = true;
+      frame.append(el);
+      return el;
+    });
+  }
+
+  // tray slots and queues are rebuilt from state whenever they change
+  function paintTray() {
+    tray.replaceChildren(...S.tray.map((p, slot) => {
+      const s = h('div', { class: 'ib-slot' });
+      if (p) {
+        const el = potEl(p);
+        el.onclick = () => tapTray(slot);
+        s.append(el);
+      }
+      return s;
+    }));
+    const used = S.tray.filter(Boolean).length;
+    const nowDanger = used >= S.tray.length - 1 && used > 0;
+    tray.classList.toggle('danger', nowDanger);
+    if (nowDanger && !danger) haptic(25);
+    danger = nowDanger;
+  }
+  function paintQueues() {
+    queues.replaceChildren(...S.queues.map((qu, q) => {
+      const col = h('div', { class: 'ib-queue' + (qu.length ? '' : ' empty') });
+      col.addEventListener('pointerdown', (e) => { e.preventDefault(); tapQueue(q); });
+      qu.slice(0, SHOW).forEach((p, i) => { const el = potEl(p); el.onclick = null; el.classList.toggle('front', i === 0); col.append(el); });
+      if (qu.length > SHOW) col.append(h('span', { class: 'ib-more mono' }, `+${qu.length - SHOW}`));
+      return col;
+    }));
+  }
+  function paintStats() {
+    const left = S.grid.filter(c => c >= 0).length;
+    stats.innerHTML = `<span><b>time</b>${fmtTime(S.t)}</span><span><b>belt</b>${onBelt(S)}/${LEVELS[S.level].belt}</span><span><b>left</b>${left}</span>`;
+  }
+  function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === S.level)); }
+
+  // ---------- geometry ----------
+  function fit() {
+    const W = area.clientWidth, H = area.clientHeight;
+    cell = Math.max(10, Math.floor(Math.min(W - 8, H - 8) / SPAN));
+    board.style.width = board.style.height = cell * SPAN + 'px';
+    board.style.setProperty('--cell', cell + 'px');
+    const o = 0.95;
+    const t = (-o - 0.62 + OFF) * cell, sz = (SIZE + 2 * o + 1.24) * cell;
+    Object.assign(track.style, { left: t + 'px', top: t + 'px', width: sz + 'px', height: sz + 'px' });
+    Object.assign(frame.style, { left: OFF * cell + 'px', top: OFF * cell + 'px', width: SIZE * cell + 'px', height: SIZE * cell + 'px' });
+  }
+  const px = (u) => (u + OFF) * cell;
+  function stopXY(pos) {
+    const k = Math.floor(pos), f = pos - k;
+    const a = STOP[k % STOPS], b = STOP[(k + 1) % STOPS];
+    return { x: px(a.x + (b.x - a.x) * f), y: px(a.y + (b.y - a.y) * f) };
+  }
+  function placeBelt() {
+    for (const p of S.belt) {
+      const el = potEl(p), { x, y } = stopXY(p.pos);
+      el.style.transform = `translate(${x}px, ${y}px)`;
+    }
+    // pots waiting to get on queue up outside the start corner
+    S.gate.forEach((p, i) => {
+      const el = potEl(p), a = STOP[0];
+      el.style.transform = `translate(${px(a.x) - (i + 1) * cell * 0.7}px, ${px(a.y) + (i + 1) * cell * 0.45}px)`;
+    });
+  }
+  function adoptBeltEls() {
+    for (const p of [...S.belt, ...S.gate]) { const el = potEl(p); el.classList.add('on-belt'); el.onclick = null; board.append(el); }
+  }
+
+  // ---------- input ----------
+  function tapQueue(q) {
+    if (S.over) return;
+    if (!S.queues[q].length) return;
+    send({ q });
+  }
+  function tapTray(slot) {
+    if (S.over || !S.tray[slot]) return;
+    send({ slot });
+  }
+  function send(where) {
+    const from = where.q != null ? potEls.get(S.queues[where.q][0]?.id) : potEls.get(S.tray[where.slot]?.id);
+    if (!canLaunch(S)) {
+      sfx.nope(); toast('The belt is full');
+      if (from) { from.classList.remove('nope'); void from.offsetWidth; from.classList.add('nope'); }
+      return;
+    }
+    const r0 = from?.getBoundingClientRect();
+    const p = launch(S, where);
+    if (!p) return;
+    if (!S.started) { S.started = true; startLoop(); }
+    sfx.pick();
+    const el = potEl(p);
+    el.classList.add('on-belt'); el.classList.remove('front'); el.onclick = null;
+    board.append(el);
+    placeBelt();
+    // fly from where it was tapped
+    if (r0 && !calm.matches) {
+      const r1 = el.getBoundingClientRect();
+      el.animate([{ translate: `${r0.left - r1.left}px ${r0.top - r1.top}px` }, { translate: '0 0' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+    }
+    if (where.q != null) paintQueues(); else paintTray();
+    paintStats(); save();
+  }
+
+  // ---------- loop ----------
+  let lastStamp = 0;
+  function startLoop() {
+    if (raf || closed) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frameTick);
+  }
+  let saveClock = 0;
+  function frameTick(now) {
+    raf = 0;
+    if (closed) return;
+    // rAF's timestamp can be a touch older than the clock read when the loop
+    // started, so never step backwards
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);
+    const ev = step(S, dt);
+    ev.forEach(handle);
+    placeBelt();
+    saveClock += dt;
+    if (saveClock > 1) { saveClock = 0; save(); paintStats(); }
+    if (!S.over) raf = requestAnimationFrame(frameTick);
+    else paintStats();
+  }
+
+  function handle(e) {
+    if (e.kind === 'shot') {
+      const el = potEls.get(e.pot.id);
+      if (el) el.querySelector('b').textContent = e.pot.ammo;
+      const now = performance.now();
+      if (now - lastStamp > 30) { sfx.stamp(e.pot.shots = (e.pot.shots || 0) + 1); lastStamp = now; }
+      shoot(e.pot, e.cell);
+    } else if (e.kind === 'done') {
+      S.run++; S.best = Math.max(S.best, S.run);
+      combo.hit(S.run, { sound: sfx.potDone, buzz: false });
+      const el = potEls.get(e.pot.id);
+      potEls.delete(e.pot.id);
+      if (el) { el.classList.add('gone'); setTimeout(() => el.remove(), 300); }
+    } else if (e.kind === 'park') {
+      S.parks++; S.run = 0; combo.hide();
+      sfx.park();
+      const el = potEls.get(e.pot.id);
+      const r0 = el?.getBoundingClientRect();
+      el?.classList.remove('on-belt'); if (el) el.style.transform = '';
+      paintTray();
+      if (el && r0 && !calm.matches) {
+        const r1 = el.getBoundingClientRect();
+        el.animate([{ translate: `${r0.left - r1.left}px ${r0.top - r1.top}px` }, { translate: '0 0' }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      }
+    } else if (e.kind === 'cleared') {
+      setTimeout(() => { if (closed || S.won) return; sfx.peak(); haptic(30); toast(`All the ${INK_NAMES[e.color]} is gone`); }, 160);
+    } else if (e.kind === 'full') {
+      lose(e.pot);
+    } else if (e.kind === 'won') {
+      setTimeout(win, 450);
+    }
+    if (e.kind !== 'shot') paintStats();
+  }
+
+  // a blob of ink flies from the pot to the square, which then pops
+  function shoot(pot, k) {
+    const el = potEls.get(pot.id), c = cellEls[k];
+    const cx = (OFF + (k % SIZE) + 0.5) * cell, cy = (OFF + Math.floor(k / SIZE) + 0.5) * cell;
+    const pos = stopXY(pot.pos ?? STOPS - 0.01);
+    const done = () => {
+      c.classList.add('pop');
+      setTimeout(() => { c.hidden = true; c.classList.remove('pop'); }, 160);
+    };
+    if (calm.matches || !el) return done();
+    const blob = h('i', { class: 'ib-blob' });
+    blob.style.background = INK_VARS[pot.color];
+    fx.append(blob);
+    blob.animate([{ transform: `translate(${pos.x}px, ${pos.y}px) scale(.6)` }, { transform: `translate(${cx}px, ${cy}px) scale(1)` }],
+      { duration: 110, easing: 'cubic-bezier(.4,0,1,1)' }).finished.then(() => { blob.remove(); done(); }, () => blob.remove());
+  }
+
+  // ---------- endings ----------
+  function lose(pot) {
+    if (ended) return;
+    ended = true; combo.hide();
+    sfx.nope(); haptic(40);
+    tray.classList.remove('shake'); void tray.offsetWidth; tray.classList.add('shake');
+    const el = potEls.get(pot.id);
+    el?.classList.add('nope');
+    save();
+    setTimeout(() => {
+      const btns = [];
+      if (!S.extra) btns.push({ label: 'Extra slot', kind: 'btn--teal', onClick: () => rescue() });
+      btns.push({ label: 'New picture', kind: S.extra ? 'btn--teal' : '', onClick: () => newRound() });
+      btns.push({ label: 'Menu', onClick: exit });
+      modal({ owner: root, stamp: 'Tray full', title: 'No room to park.',
+        body: S.extra ? 'You already used the extra slot on this picture.' : 'You can add one extra slot to the tray, once per picture, and carry on.',
+        buttons: btns });
+    }, 500);
+  }
+  function rescue() {
+    if (!extraSlot(S)) return;
+    ended = false;
+    sfx.open();
+    const el = potEls.get(S.tray[S.tray.length - 1].id);
+    el?.classList.remove('on-belt'); if (el) el.style.transform = '';
+    paintTray(); save();
+    startLoop();
+  }
+
+  function win() {
+    if (closed) return;
+    ended = true; combo.hide();
+    const { rec, isBestTime, isFewest } = recordWin('inkbelt', S.level, S, { time: Math.round(S.t), fewest: S.parks });
+    save();
+    frame.classList.add('done');
+    sfx.win(); confetti(); haptic(40);
+    const r = frame.getBoundingClientRect(), b = board.getBoundingClientRect();
+    shatter(fx, r.left - b.left + r.width / 2, r.top - b.top + r.height / 2, 12, cell * 3);
+    setTimeout(() => modal({ owner: root,
+      stamp: isBestTime || isFewest ? 'New best' : 'Printed',
+      title: `${PICTURES[S.pic].name}, all stamped out.`,
+      body: h('div', {},
+        h('p', { class: 'mono' }, `${fmtTime(S.t)} · ${S.parks} parked · best run ${S.best}`),
+        h('p', {}, `Best (${LEVELS[S.level].label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} parked`),
+        h('p', { class: 'mono' }, streakLine(rec))),
+      buttons: [{ label: 'Next picture', kind: 'btn--teal', onClick: () => newRound() }, { label: 'Menu', onClick: exit }],
+    }), 900);
+  }
+
+  function newRound(level = S.level) {
+    cancelAnimationFrame(raf); raf = 0;
+    if (S.started && !S.won) recordLoss('inkbelt', S.level, S);
+    // a different picture from the last one
+    let pic; do { pic = Math.floor(Math.random() * PICTURES.length); } while (pic === S.pic && PICTURES.length > 1);
+    S = { ...newGame(level, pic), parks: 0, run: 0, best: 0, started: false };
+    ended = false; danger = false;
+    potEls.forEach(el => el.remove()); potEls.clear(); fx.replaceChildren();
+    combo.hide(); frame.classList.remove('done');
+    strip.paint(S.level); paintLevel();
+    render(); save();
+    sfx.shuffle();
+  }
+
+  function confirmNew() {
+    if (!S.started || S.over) return newRound();
+    modal({ owner: root, title: 'New picture?', body: 'This one will be thrown away.' + streakWarning('inkbelt', S.level), buttons: [
+      { label: 'New picture', kind: 'btn--tomato', onClick: () => newRound() },
+      { label: 'Keep going', dismiss: true },
+    ] });
+  }
+  function pickLevel(k) {
+    sfx.tap();
+    store.set('inkbelt.level', k);
+    if (k === S.level) return;
+    if (!S.started || S.over) return newRound(k);
+    modal({ owner: root, title: `Switch to ${LEVELS[k].label}?`, body: 'Changing difficulty starts a new picture.' + streakWarning('inkbelt', S.level), buttons: [
+      { label: 'Switch', kind: 'btn--tomato', onClick: () => newRound(k) },
+      { label: 'Cancel', dismiss: true, onClick: () => store.set('inkbelt.level', S.level) },
+    ] });
+  }
+
+  function hint() {
+    if (S.over) return;
+    sfx.tap();
+    const pick = botPick(S);
+    if (!pick) { toast(onBelt(S) ? 'Let the belt work for a moment' : 'Any pot will do'); return; }
+    const el = potEls.get(pick.p.id);
+    if (el) { el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
+  }
+
+  // ---------- save / render ----------
+  function save() { store.set(KEY, S.won ? null : S); }
+  function render() {
+    fit(); buildPicture(); paintTray(); paintQueues(); adoptBeltEls(); placeBelt(); paintStats();
+  }
+
+  const ro = new ResizeObserver(() => { fit(); placeBelt(); });
+  ro.observe(area);
+  paintLevel(); strip.paint(S.level);
+  requestAnimationFrame(() => {
+    render();
+    if (S.over && !S.won && S.lostPot) lose(S.lostPot);
+    else if (S.started && !S.over) startLoop();
+  });
+  if (!store.get(KEY)) save();
+
+  return () => { closed = true; cancelAnimationFrame(raf); ro.disconnect(); strip.dispose(); combo.hide(); save(); };
+}

@@ -15,6 +15,7 @@ const GAMES = [
   { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
+  { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -202,7 +203,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   return key ? getRecord(id, store.get(key, def)).streak : 0;
@@ -237,6 +238,19 @@ function artPeaks() {
       ${[0, 1, 2, 3, 4, 5].map(i => card(6 + i * 18, 52, 'var(--paper)')).join('')}
     </g>
     <path d="M60 23l4 5-4 5-4-5z" fill="var(--tomato)"/>
+  </svg>`;
+}
+function artInkBelt() {
+  // a loop of belt round a little pixel heart, with a pot riding it
+  const px = [[1,0],[2,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[1,2],[2,2],[3,2],[4,2],[5,2],[2,3],[3,3],[4,3],[3,4]];
+  return `<svg viewBox="0 0 120 90">
+    <rect x="22" y="8" width="76" height="74" rx="14" fill="none" stroke="var(--ink)" stroke-width="12"/>
+    <rect x="22" y="8" width="76" height="74" rx="14" fill="none" stroke="var(--paper)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".5"/>
+    <rect x="34" y="20" width="52" height="50" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
+    ${px.map(([x, y]) => `<rect x="${39 + x * 6}" y="${28 + y * 6}" width="6" height="6" fill="var(--tomato)" stroke="var(--ink)" stroke-width=".8"/>`).join('')}
+    <circle cx="98" cy="44" r="10" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5"/>
+    <rect x="93" y="31" width="10" height="5" rx="1.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+    <circle cx="70" cy="82" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2.5"/>
   </svg>`;
 }
 function artMines() {
