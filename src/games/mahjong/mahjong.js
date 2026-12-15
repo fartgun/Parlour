@@ -9,8 +9,8 @@ import { smashPair, comboBanner } from './fx.js';
 // hints per board (null = unlimited)
 const HINTS = { easy: null, medium: 8, hard: 4 };
 
-function newGame(level) {
-  return { level, ...newBoard(level), time: 0, started: false, done: false, shuffles: 0, combo: 0, hintsUsed: 0 };
+function newGame(level, last) {
+  return { level, ...newBoard(level, last), time: 0, started: false, done: false, shuffles: 0, combo: 0, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
@@ -22,7 +22,7 @@ export function mount(root, { exit }) {
   let tick = null;
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LAYOUTS).map(([k, v]) =>
-    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.name))));
+    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
   const play = playBar([
     { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
     { id: 'shuffle', icon: 'shuffle', label: 'Shuffle', onClick: () => shuffle() },
@@ -192,7 +192,7 @@ export function mount(root, { exit }) {
     const { rec, isBestTime, isFewest } = recordWin('mahjong', G.level, G, { time: G.time, fewest: G.shuffles });
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 300);
     setTimeout(() => modal({ owner: root,
-      stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Board cleared.',
+      stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: `${G.shape || 'Board'} cleared.`,
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.shuffles} shuffles`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
     }), 1000);
@@ -202,9 +202,9 @@ export function mount(root, { exit }) {
     clearInterval(tick);
     if (G.started && !G.done) recordLoss('mahjong', G.level, G);
     store.set('mahjong.level', level);
-    G = newGame(level); history = []; future = []; sel = null; combo.hide();
+    G = newGame(level, level === G.level ? G.shape : null); history = []; future = []; sel = null; combo.hide();
     strip.paint(level);
-    save(); build(); sfx.tiles();
+    save(); build(); sfx.tiles(); toast(G.shape);
     els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
   }
   function confirmNew() {
