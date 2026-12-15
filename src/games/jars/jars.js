@@ -39,7 +39,7 @@ export function mount(root, { exit }) {
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
     { id: 'extra', icon: 'jar', label: '+ Jar', onClick: () => addJar() },
   ]);
-  const { bar, stats } = topBar({ title: 'Ink Jars', onBack: exit, actions: [actionBtn('redeal', 'Restart level', () => confirmRestart())] });
+  const { bar, stats } = topBar({ title: 'Ink Jars', onBack: exit, game: 'jars', actions: [actionBtn('redeal', 'Restart level', () => confirmRestart())] });
   const strip = streakStrip('jars');
   bar.append(strip.el);
   const shelf = h('div', { class: 'jr-shelf' });

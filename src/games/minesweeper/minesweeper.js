@@ -31,7 +31,7 @@ export function mount(root, { exit }) {
   ]);
   const modeBtn = play.btns.mode;
   modeBtn.classList.add('is-flag');
-  const { bar, stats } = topBar({ title: 'Mines', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'Mines', onBack: exit, game: 'minesweeper', actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('minesweeper');
   bar.append(strip.el);
   const grid = h('div', { class: 'ms-grid' });

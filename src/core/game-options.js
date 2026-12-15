@@ -1,0 +1,90 @@
+// Each game's own options sheet, opened from the sliders button in its top
+// bar. Global things (theme, sound, vibration) stay on the Settings screen;
+// anything that only matters to one game lives here, next to the game.
+//
+// To give a game a switch: add a default for its key in core/settings.js
+// DEFAULTS, list it under the game's `toggles` below, and read it in the game
+// with setting(key). Every game also gets a short "How to play" and a link
+// to its records.
+import { h } from './ui.js';
+import { icon } from './icons.js';
+import { sfx } from './audio.js';
+import { setting, setSetting } from './settings.js';
+
+export const GAME_OPTIONS = {
+  spider: {
+    toggles: [
+      { key: 'spiderStrictDeal', title: 'Fill columns to deal', note: 'The classic rule: no dealing from the stock while a column is empty. Off lets you deal any time.' },
+    ],
+    rules: 'Build each column down by rank. Runs of one suit move together. Complete a run from King to Ace and it leaves the table; clear all eight to win. Tap the stock to deal a card onto every column.',
+  },
+  solitaire: {
+    rules: 'Build the four foundations up from Ace to King, one suit each. On the table, build down in alternating colours; only a King can fill an empty column. Draw 3 turns three cards at a time.',
+  },
+  peaks: {
+    rules: 'Play a card one rank above or below the pile to clear it. Every card played without turning the stock keeps the run going. Clear all three peaks to win. Medium lets King and Ace wrap round; Hard does not.',
+  },
+  freecell: {
+    rules: 'Every card is face up. Build the foundations up from Ace by suit. On the table, build down in alternating colours. The free cells each hold one card while you dig.',
+  },
+  mahjong: {
+    rules: 'Match two of a kind to clear them. A tile is free when nothing sits on it and its left or right side is open. Clear the board to win; shuffle if you get stuck.',
+  },
+  smash: {
+    rules: 'Tap any free tile to send it up to the tray. Two of a kind in the tray smash together. Fill the tray with tiles that don’t match and the round is lost. A combo only breaks on a tap that can’t go anywhere.',
+  },
+  inkbelt: {
+    rules: 'Tap an ink pot to send it once round the belt. At each stop it stamps out the first square it sees if that square is its colour. Pots with ink left park in the tray; if the tray is full, the game ends. Clear the picture to win.',
+  },
+  blocks: {
+    rules: 'Drag blocks onto the board. Fill a whole row or column to clear it; clears in a row build a combo. Reach the target to win, then keep going for a best score until nothing fits.',
+  },
+  jars: {
+    rules: 'Tap a jar, then another, to pour. Ink only pours onto the same colour or into an empty jar. Finish with every jar holding one colour. Every level can be solved.',
+  },
+  inkgram: {
+    rules: 'The numbers say how many filled squares run together in each row and column, in order, with gaps between runs. Fill the grid to match and a picture appears.',
+  },
+  sudoku: {
+    rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
+  },
+  minesweeper: {
+    rules: 'Dig a square to open it. A number counts the mines touching it. Switch to flagging to mark the mines you’ve found. Open every safe square to win; the first dig is always safe.',
+  },
+};
+
+// The options sheet: a printed card that rises from the bottom of the screen.
+export function openGameOptions(id, name) {
+  const opts = GAME_OPTIONS[id] || {};
+  const wrap = h('div', { class: 'modal-wrap sheet-wrap' });
+  const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+  const toggles = (opts.toggles || []).map(t => {
+    const btn = h('button', { class: 'switch', role: 'switch', 'aria-label': t.title });
+    const paint = () => btn.setAttribute('aria-checked', String(!!setting(t.key)));
+    btn.addEventListener('click', () => { setSetting(t.key, !setting(t.key)); paint(); sfx.tap(); });
+    paint();
+    return h('div', { class: 'set-row' },
+      h('div', { class: 'set-label' }, h('strong', {}, t.title), h('span', {}, t.note)), btn);
+  });
+
+  const sheet = h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': `${name} options` },
+    h('div', { class: 'sheet-head' },
+      h('h2', { class: 'ink-title' }, name),
+      h('button', { class: 'btn btn--icon', 'aria-label': 'Close options', html: icon.close, onclick: () => { sfx.tap(); close(); } })),
+    h('p', { class: 'set-head mono' }, 'Options'),
+    toggles.length ? toggles : h('p', { class: 'sheet-none' }, `No rule switches for ${name} yet. Sound, theme and vibration are in Settings on the home screen.`),
+    opts.rules ? h('p', { class: 'set-head mono' }, 'How to play') : null,
+    opts.rules ? h('p', { class: 'sheet-rules' }, opts.rules) : null,
+    h('div', { class: 'sheet-btns' },
+      h('button', { class: 'btn', onclick: () => { sfx.tap(); close(); location.hash = '#/stats/' + id; }, html: icon.chart + '<span>Records</span>' }),
+      h('button', { class: 'btn btn--teal', onclick: () => { sfx.tap(); close(); } }, 'Done')),
+  );
+  wrap.append(sheet);
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(wrap);
+  sfx.open();
+  return close;
+}

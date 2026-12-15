@@ -1,6 +1,7 @@
 import { icon } from './icons.js';
 import { sfx, soundOn, setSound } from './audio.js';
 import { onSetting } from './settings.js';
+import { openGameOptions } from './game-options.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export function h(tag, attrs = {}, ...kids) {
@@ -16,7 +17,9 @@ export function h(tag, attrs = {}, ...kids) {
 }
 
 // Shared top bar used by every game: back, title, stats slot, actions.
-export function topBar({ title, onBack, actions = [], sound = true }) {
+// Pass `game` (the game's id) to add the sliders button that opens that
+// game's own options sheet (see core/game-options.js).
+export function topBar({ title, onBack, actions = [], sound = true, game = null }) {
   const stats = h('div', { class: 'bar-stats mono' });
   const soundBtn = sound ? h('button', { class: 'btn btn--icon', 'aria-label': 'Toggle sound', 'data-sound': '' }) : null;
   if (soundBtn) {
@@ -27,7 +30,10 @@ export function topBar({ title, onBack, actions = [], sound = true }) {
     h('button', { class: 'btn btn--icon', 'aria-label': 'Back to games', onclick: () => { sfx.tap(); onBack(); }, html: icon.back }),
     h('h1', { class: 'bar-title ink-title' }, title),
     stats,
-    h('div', { class: 'bar-actions' }, ...actions, soundBtn),
+    h('div', { class: 'bar-actions' }, ...actions,
+      game ? h('button', { class: 'btn btn--icon', 'aria-label': 'Options', title: 'Options', 'data-options': '', html: icon.sliders,
+        onclick: () => { sfx.tap(); openGameOptions(game, title); } }) : null,
+      soundBtn),
   );
   return { bar, stats };
 }

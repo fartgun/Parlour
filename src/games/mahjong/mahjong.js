@@ -29,7 +29,7 @@ export function mount(root, { exit }) {
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
-  const { bar, stats } = topBar({ title: 'Mahjong', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'Mahjong', onBack: exit, game: 'mahjong', actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('mahjong');
   bar.append(strip.el);
   const board = h('div', { class: 'mj-board' });

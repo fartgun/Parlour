@@ -33,7 +33,7 @@ export function mount(root, { exit }) {
 
   const levelSeg = h('div', { class: 'seg seg--wide' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
-  const { bar, stats } = topBar({ title: 'Sudoku', onBack: exit, actions: [actionBtn('redeal', 'New puzzle', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'Sudoku', onBack: exit, game: 'sudoku', actions: [actionBtn('redeal', 'New puzzle', () => confirmNew())] });
   const strip = streakStrip('sudoku');
   bar.append(strip.el);
 

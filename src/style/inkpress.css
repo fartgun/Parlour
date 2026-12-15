@@ -80,6 +80,13 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* an app, not a page: nothing scrolls sideways, no scrollbars are drawn
+   (lists still scroll by touch, wheel and keys), and the browser doesn't
+   inflate text on its own */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+* { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
 body {
   background: var(--paper);
   color: var(--ink);

@@ -30,7 +30,7 @@ export function mount(root, { exit }) {
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
-  const { bar, stats } = topBar({ title: 'FreeCell', onBack: exit, actions: [actionBtn('redeal', 'New deal', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'FreeCell', onBack: exit, game: 'freecell', actions: [actionBtn('redeal', 'New deal', () => confirmNew())] });
   const strip = streakStrip('freecell');
   bar.append(strip.el);
   const board = h('div', { class: 'sol-board fc-board' });

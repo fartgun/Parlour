@@ -34,7 +34,7 @@ export function mount(root, { exit }) {
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
-  const { bar, stats } = topBar({ title: 'Peaks', onBack: exit,
+  const { bar, stats } = topBar({ title: 'Peaks', onBack: exit, game: 'peaks',
     actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('peaks');
   bar.append(strip.el);

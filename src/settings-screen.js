@@ -1,5 +1,6 @@
 // Settings screen: sound, volume, music, theme and vibration. Opened
-// from the gear on the hub. Every change saves at once and takes effect
+// from the gear on the hub. Options for a single game live in that game
+// (see core/game-options.js). Every change saves at once and takes effect
 // everywhere (see core/settings.js).
 import { h, topBar } from './core/ui.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
@@ -83,10 +84,7 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
-    h('section', { class: 'set-card panel' },
-      h('h2', { class: 'set-head mono' }, 'Games'),
-      row('Spider: fill columns to deal', 'The classic rule: no dealing from the stock while a column is empty. Off lets you deal any time.', toggle('spiderStrictDeal', 'Spider: fill columns to deal', () => sfx.tap()))),
-    h('p', { class: 'set-foot mono' }, 'Saved on this device.'),
+    h('p', { class: 'set-foot mono' }, 'Saved on this device. Rules for each game are in its own options.'),
   );
   paintSoundRows();
 
