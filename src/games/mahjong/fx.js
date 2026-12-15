@@ -125,12 +125,14 @@ export function comboBanner(host) {
     timer = setTimeout(() => el.classList.add('out'), 1600);
   };
   return {
-    // call at the moment of impact: sound, buzz, counter and voice together
-    hit(run) {
+    // call at the moment of impact: sound, buzz, counter and voice together.
+    // `sound` swaps the hit sound; `buzz: false` saves the buzz for new words,
+    // for games where a hit is an ordinary tap.
+    hit(run, { sound = sfx.match, buzz = true } = {}) {
       const t = tierOf(run), milestone = t >= 0 && tierInfo(t).at === run;
-      sfx.match(run - 1);
+      sound(run - 1);
       if (milestone) { sfx.combo(t); say(tierInfo(t).word, { pitch: 0.9 + Math.min(t, 9) * 0.08, rate: 1 + Math.min(t, 9) * 0.03 }); }
-      haptic(milestone ? 45 : Math.min(14 + run * 4, 36));
+      if (milestone) haptic(45); else if (buzz) haptic(Math.min(14 + run * 4, 36));
       if (run >= 2) show(run, milestone);
     },
     hide() { clearTimeout(timer); el.classList.remove('on', 'out', 'pump'); },

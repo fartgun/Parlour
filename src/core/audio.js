@@ -72,6 +72,22 @@ function tone({ t = 0, freq = 440, type = 'sine', dur = 0.15, peak = 0.3, slideT
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 const note = (semi, base = 523.25) => base * Math.pow(2, semi / 12);
 
+// The chime that climbs with a combo. It never tops out: it climbs the
+// pentatonic scale, and each time it runs out of scale it steps up a key and
+// starts again with a richer voicing, so a long run keeps rising.
+function chime(combo) {
+    const lap = Math.floor(combo / 10), step = combo % 10;
+    const key = (lap * 5) % 12;                 // up a fourth each lap, wrapping
+    const st = PENTA[step] + key - (key > 6 ? 12 : 0);
+    tone({ t: 0.05, freq: note(st, 392), type: 'triangle', dur: 0.3, peak: 0.2 });
+    tone({ t: 0.05, freq: note(st + 7, 392), type: 'sine', dur: 0.24, peak: 0.08 });
+    if (combo >= 1) tone({ t: 0.11, freq: note(st + 12, 392), type: 'triangle', dur: 0.26, peak: 0.12 });
+    if (lap >= 1) tone({ t: 0.08, freq: note(st + 4, 392), type: 'sine', dur: 0.28, peak: 0.07 }); // a third: brighter
+    if (lap >= 2) { // a little run of sparkles, a different pattern each match
+      const pat = [[0, 2, 4], [4, 2, 5], [1, 3, 5], [5, 4, 2]][combo % 4];
+      pat.forEach((d, i) => tone({ t: 0.16 + i * 0.045, freq: note(st + PENTA[d] + 12, 392), type: 'sine', dur: 0.1, peak: 0.06 }));
+    }
+}
 const kit = {
   // cards
   pick()  { burst({ freq: 3200, q: 0.8, dur: 0.045, peak: 0.25 }); },
@@ -120,20 +136,23 @@ const kit = {
     burst({ t: 0.012, freq: 2300, q: 5, dur: 0.04, peak: 0.55 });
     burst({ freq: 420, type: 'lowpass', q: 0.7, dur: 0.09, peak: 0.5 + c * 0.04 });
     tone({ freq: jitter(190 - c * 6), type: 'sine', dur: 0.12, peak: 0.45, slideTo: 70 });
-    const lap = Math.floor(combo / 10), step = combo % 10;
-    const key = (lap * 5) % 12;                 // up a fourth each lap, wrapping
-    const st = PENTA[step] + key - (key > 6 ? 12 : 0);
-    tone({ t: 0.05, freq: note(st, 392), type: 'triangle', dur: 0.3, peak: 0.2 });
-    tone({ t: 0.05, freq: note(st + 7, 392), type: 'sine', dur: 0.24, peak: 0.08 });
-    if (combo >= 1) tone({ t: 0.11, freq: note(st + 12, 392), type: 'triangle', dur: 0.26, peak: 0.12 });
-    if (lap >= 1) tone({ t: 0.08, freq: note(st + 4, 392), type: 'sine', dur: 0.28, peak: 0.07 }); // a third: brighter
-    if (lap >= 2) { // a little run of sparkles, a different pattern each match
-      const pat = [[0, 2, 4], [4, 2, 5], [1, 3, 5], [5, 4, 2]][combo % 4];
-      pat.forEach((d, i) => tone({ t: 0.16 + i * 0.045, freq: note(st + PENTA[d] + 12, 392), type: 'sine', dur: 0.1, peak: 0.06 }));
-    }
+    chime(combo);
     // shards skittering away
     for (let i = 0; i < 4 + Math.min(c, 4); i++)
       burst({ t: 0.05 + i * 0.03 + Math.random() * 0.03, freq: 3800 + Math.random() * 2600, q: 8, dur: 0.025, peak: 0.12 });
+  },
+  // Peaks: a card slapped onto the pile, with the combo chime on top
+  run(combo = 0) {
+    burst({ freq: 1500, q: 0.7, dur: 0.07, peak: 0.6 });
+    tone({ freq: jitter(150), type: 'sine', dur: 0.06, peak: 0.35, slideTo: 85 });
+    chime(combo);
+  },
+  // a peak's last card goes: a low thump under a bright two-note call
+  peak() {
+    burst({ freq: 300, type: 'lowpass', q: 0.6, dur: 0.22, peak: 0.8, sweepTo: 80 });
+    tone({ freq: 98, type: 'sine', dur: 0.3, peak: 0.5, slideTo: 55 });
+    tone({ t: 0.06, freq: note(19), type: 'triangle', dur: 0.2, peak: 0.16 });
+    tone({ t: 0.14, freq: note(24), type: 'triangle', dur: 0.32, peak: 0.16 });
   },
   // a combo reaches a new word: a quick rising fanfare, a step higher each tier
   combo(tier = 0) {
