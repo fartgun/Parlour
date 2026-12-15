@@ -328,3 +328,34 @@
 }
 .slider::-moz-range-thumb { width: 24px; height: 24px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 7px; box-shadow: var(--shadow-sm); }
 .slider:active::-webkit-slider-thumb { transform: translate(1px, 1px) rotate(4deg); box-shadow: none; }
+
+/* ---------- Play bar: in-play controls at the bottom, for thumbs ---------- */
+.play-bar { display: flex; gap: 8px; width: min(100%, 520px); }
+.play-btn {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 56px; padding: 7px 4px 6px;
+  flex-direction: column; justify-content: center; gap: 4px;
+}
+.play-btn .play-ico { display: grid; place-items: center; }
+.play-btn svg { width: 24px; height: 24px; }
+.play-label { font: 500 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.play-btn[aria-pressed="true"] { background: var(--mustard); color: #1d1b2e; }
+.play-btn.is-flag[aria-pressed="true"] { background: var(--tomato); color: var(--paper); }
+/* hints left: a small stamp pinned to the corner, a touch off straight */
+.play-badge {
+  position: absolute; top: -9px; right: -7px; min-width: 22px; height: 22px; padding: 0 5px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 500; line-height: 1;
+  background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 11px;
+  transform: rotate(6deg);
+}
+.play-badge[hidden] { display: none; }
+.play-btn.is-out { opacity: .5; box-shadow: none; }
+.play-btn.is-out .play-badge { background: var(--paper); color: var(--ink); }
+.play-btn:disabled { opacity: .4; }
+/* the game's foot: difficulty on top, play bar underneath where the thumb is */
+.game-foot { flex-direction: column; align-items: center; gap: 12px; }
+@media (max-height: 700px) {
+  .play-btn { min-height: 50px; padding: 5px 4px; gap: 3px; }
+  .game-foot { gap: 9px; }
+}
+/* lift toasts clear of the play bar */
+body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }

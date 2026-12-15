@@ -1,4 +1,4 @@
-import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
@@ -9,6 +9,8 @@ import { cardHTML, suitOf, rankOf, snap, placeCard } from '../solitaire/cards.js
 // hearts, 4 = the full set twice.
 const LEVELS = { 1: 'Easy', 2: 'Medium', 4: 'Hard' };
 const SUIT_SETS = { 1: [0], 2: [0, 1], 4: [0, 1, 2, 3] };
+// hints per deal (null = unlimited)
+const HINTS = { 1: null, 2: 10, 4: 5 };
 // smallest gap between fanned face-up cards, as a share of card height: just
 // enough to show the rank and suit
 const MIN_UP = 0.36;
@@ -25,26 +27,31 @@ function newState(suits) {
   piles.s = order; // 50 left = 5 deals
   const up = Array(104).fill(false);
   COLS.forEach(k => up[piles[k][piles[k].length - 1]] = true);
-  return { suits, faces, piles, up, moves: 0, time: 0, started: false, won: false };
+  return { suits, faces, piles, up, moves: 0, time: 0, started: false, won: false, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
   let S = store.get('save.spider') || newState(store.get('spider.suits', 1));
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (store.get('save.spider') && store.get('save.spider.undo')) || [];
+  let future = (store.get('save.spider') && store.get('save.spider.redo')) || [];
   let tick = null;
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([n, label]) =>
     h('button', { 'data-suits': n, onclick: () => pickLevel(+n) }, h('span', {}, label), h('small', { class: 'seg-sub' }, n === '1' ? '1 suit' : n + ' suits'))));
-  const undoBtn = actionBtn('undo', 'Undo', () => undo());
+  const play = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
+    { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
+  ]);
   const { bar, stats } = topBar({
     title: 'Spider', onBack: exit,
-    actions: [actionBtn('bulb', 'Hint', () => hint()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())],
+    actions: [actionBtn('redeal', 'New game', () => confirmNew())],
   });
   const strip = streakStrip('spider');
   bar.append(strip.el);
   const board = h('div', { class: 'sol-board compact' });
-  root.append(bar, board, h('div', { class: 'sol-foot' }, levelSeg));
+  root.append(bar, board, h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el));
 
   const slots = {};
   const slot = (key, cls = '') => { const el = h('div', { class: 'sol-slot ' + cls }); board.append(el); slots[key] = el; return el; };
@@ -67,8 +74,14 @@ export function mount(root, { exit }) {
   // ---------- rules ----------
   const top = (key) => { const p = S.piles[key]; return p[p.length - 1]; };
   const whereIs = (k) => { for (const key in S.piles) { const i = S.piles[key].indexOf(k); if (i >= 0) return [key, i]; } };
-  const save = () => { store.set('save.spider', S.won ? null : S); store.set('save.spider.undo', S.won ? null : history.slice(-150)); };
-  const snapshot = () => { history.push(JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves })); if (history.length > 300) history.shift(); };
+  const save = () => {
+    store.set('save.spider', S.won ? null : S);
+    store.set('save.spider.undo', S.won ? null : history.slice(-150));
+    store.set('save.spider.redo', S.won ? null : future.slice(-150));
+  };
+  const state = () => JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves });
+  // a new move starts a new future, so redo only replays what was undone
+  const snapshot = () => { history.push(state()); if (history.length > 300) history.shift(); future = []; };
 
   // a run can be lifted if every card below idx continues it in one suit
   function runOK(key, idx) {
@@ -144,10 +157,21 @@ export function mount(root, { exit }) {
   }
 
   function undo() {
-    if (!history.length) return;
-    const prev = JSON.parse(history.pop());
-    Object.assign(S, prev);
+    if (!history.length || S.won) return;
+    future.push(state());
+    Object.assign(S, JSON.parse(history.pop()));
+    lastHint = null;
     sfx.undo(); layout(); paintStats(); save();
+  }
+  function redo() {
+    if (!future.length || S.won) return;
+    history.push(state());
+    Object.assign(S, JSON.parse(future.pop()));
+    lastHint = null;
+    sfx.redo(); layout(); paintStats(); save();
+    // a redone move can finish the game, or a set that was undone mid-flight
+    COLS.forEach(checkComplete);
+    afterMove();
   }
 
   function afterMove() {
@@ -172,7 +196,7 @@ export function mount(root, { exit }) {
   function newGame(suits = S.suits) {
     clearInterval(tick);
     if (S.started && !S.won) recordLoss('spider', S.suits, S);
-    S = newState(suits); history = [];
+    S = newState(suits); history = []; future = [];
     store.set('spider.suits', suits);
     buildCards(); save(); paintStats(); paintLevel(); strip.paint(S.suits);
     dealAnimation();
@@ -229,7 +253,9 @@ export function mount(root, { exit }) {
   }
   let lastHint = null;
   function hint() {
-    sfx.tap();
+    if (S.won) return;
+    const left = hintsLeft(HINTS[S.suits], S.hintsUsed);
+    if (!left) return noHintsLeft(LEVELS[S.suits]);
     let m = findMoves()[0];
     const empties = COLS.filter(k => !S.piles[k].length);
     if (!m && empties.length && S.piles.s.length) {
@@ -240,13 +266,17 @@ export function mount(root, { exit }) {
     lastHint = m && { ...m, card: S.piles[m.from][m.idx] };
     if (!m) {
       if (S.piles.s.length) { flash(slots.s); pulseEl(cardEls[top('s')]); toast('Deal from the stock'); }
-      else toast('No moves left. Try undo.');
+      else { sfx.nope(); toast('No moves left. Try undo.'); return; }
+      spendHint();
       return;
     }
+    spendHint();
     S.piles[m.from].slice(m.idx).forEach(k => pulseEl(cardEls[k]));
     const t = top(m.to);
     setTimeout(() => t != null ? pulseEl(cardEls[t]) : flash(slots[m.to]), 250);
   }
+  // only a hint that shows something counts against the limit
+  function spendHint() { S.hintsUsed = (S.hintsUsed || 0) + 1; sfx.hint(); paintStats(); save(); }
   function pulseEl(el) { if (!el) return; el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
   function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 
@@ -320,7 +350,8 @@ export function mount(root, { exit }) {
 
   function paintStats() {
     stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span><span><b>deals</b>${S.piles.s.length / 10}</span>`;
-    undoBtn.disabled = !history.length;
+    paintUndoRedo(play.btns, history.length && !S.won, future.length && !S.won);
+    paintHint(play.btns.hint, hintsLeft(HINTS[S.suits], S.hintsUsed));
   }
   function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.suits === S.suits)); }
 

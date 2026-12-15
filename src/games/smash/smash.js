@@ -2,7 +2,7 @@
 // up to the tray; when two of a kind meet there they smash together. Fill the
 // tray with tiles that don't match and the round is lost. Tapping a tile just
 // to uncover the one beneath is fine: it waits in the tray for its partner.
-import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
@@ -14,14 +14,17 @@ const SLOTS = 4;
 const TRAY_TW = 46, TRAY_TH = 60, GAP = 8, PAD = 8; // tray tile size, px
 const FLY_MS = 190;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+// hints per board (null = unlimited)
+const HINTS = { easy: null, medium: 5, hard: 3 };
 
 function newGame(level) {
-  return { level, ...newBoard(level), tray: [], time: 0, started: false, done: false, failed: false, shuffles: 0, undos: 0, combo: 0, best: 0 };
+  return { level, ...newBoard(level), tray: [], time: 0, started: false, done: false, failed: false, shuffles: 0, undos: 0, combo: 0, best: 0, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
   let G = store.get('save.smash') || newGame(store.get('smash.level', 'easy'));
   let history = store.get('save.smash.undo') || [];
+  let future = store.get('save.smash.redo') || [];
   let tick = null;
   const landing = new Set();   // tiles flying up to the tray right now
   const trayEls = new Map();   // tile index -> element in the tray
@@ -29,9 +32,13 @@ export function mount(root, { exit }) {
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LAYOUTS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.name))));
-  const undoBtn = actionBtn('undo', 'Undo', () => undo());
-  const { bar, stats } = topBar({ title: 'Smash', onBack: exit, actions: [
-    actionBtn('bulb', 'Hint', () => hint()), actionBtn('shuffle', 'Shuffle', () => shuffle()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())] });
+  const play = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'shuffle', icon: 'shuffle', label: 'Shuffle', onClick: () => shuffle() },
+    { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
+    { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
+  ]);
+  const { bar, stats } = topBar({ title: 'Smash', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('smash');
   bar.append(strip.el);
   const tray = h('div', { class: 'sm-tray' }, ...Array.from({ length: SLOTS }, () => h('i', { class: 'sm-slot' })));
@@ -39,7 +46,7 @@ export function mount(root, { exit }) {
   [...tray.children].forEach((s, k) => { s.style.left = slotX(k) + 'px'; });
   const board = h('div', { class: 'mj-board' });
   const table = h('div', { class: 'mj-table' }, board);
-  root.append(bar, h('div', { class: 'sm-trayrow' }, tray), table, h('div', { class: 'mj-foot' }, levelSeg));
+  root.append(bar, h('div', { class: 'sm-trayrow' }, tray), table, h('div', { class: 'mj-foot game-foot' }, levelSeg, play.el));
   const combo = comboBanner(table);
 
   function slotX(k) { return PAD + k * (TRAY_TW + GAP); }
@@ -81,7 +88,11 @@ export function mount(root, { exit }) {
   }
 
   // ---------- play ----------
-  const save = () => { store.set('save.smash', G.done ? null : G); store.set('save.smash.undo', G.done ? null : history.slice(-200)); };
+  const save = () => {
+    store.set('save.smash', G.done ? null : G);
+    store.set('save.smash.undo', G.done ? null : history.slice(-200));
+    store.set('save.smash.redo', G.done ? null : future.slice(-200));
+  };
   const free = (i) => G.alive[i] && isFree(i, G.pos, G.alive);
   const key = (i) => matchKey(G.faces[i]);
 
@@ -92,9 +103,10 @@ export function mount(root, { exit }) {
   }
   function stopClock() { clearInterval(tick); tick = null; G.started = G.time > 0 || G.started; }
 
-  function tap(i) {
+  function tap(i, { redoing = false } = {}) {
     if (G.done || G.failed || !G.alive[i]) return;
     if (!free(i)) { sfx.nope(); haptic(4); wiggle(i); breakCombo(); return; }
+    if (!redoing) future = []; // a new move starts a new future
     if (!tick) { G.started = false; startClock(); }
     G.alive[i] = false;
     els[i].classList.add('gone', 'smashed');
@@ -197,6 +209,8 @@ export function mount(root, { exit }) {
   function undo() {
     if (!history.length || G.done || landing.size) return;
     const m = history.pop();
+    // taking back the tile that filled the tray: redoing it would only lose again
+    if (!G.failed) future.push({ i: m.i });
     G.alive[m.i] = true;
     els[m.i].classList.remove('gone', 'smashed');
     if (m.j == null) G.tray.splice(G.tray.indexOf(m.i), 1);
@@ -207,16 +221,28 @@ export function mount(root, { exit }) {
     sfx.undo(); paint(); renderTray(); paintStats(); save();
   }
 
+  // redo sends the same tile up again; the tray is just as it was, so it
+  // lands (and smashes) exactly as it did the first time
+  function redo() {
+    if (!future.length || G.done || G.failed || landing.size) return;
+    const { i } = future.pop();
+    sfx.redo();
+    tap(i, { redoing: true });
+  }
+
   function hint() {
     if (G.done || G.failed) return;
-    sfx.tap();
+    const left = hintsLeft(HINTS[G.level], G.hintsUsed);
+    if (!left) return noHintsLeft(LAYOUTS[G.level].label);
     const f = G.alive.map((_, i) => i).filter(free);
     // best: a free tile whose partner is already in the tray, then a free pair
     let pick = f.filter(i => G.tray.some(j => key(j) === key(i))).slice(0, 1);
     if (!pick.length) {
       outer: for (let x = 0; x < f.length; x++) for (let y = x + 1; y < f.length; y++) if (key(f[x]) === key(f[y])) { pick = [f[x], f[y]]; break outer; }
     }
-    if (!pick.length) { toast('No pair in sight. Tray a tile to dig deeper.'); return; }
+    if (!pick.length) { sfx.nope(); toast('No pair in sight. Tray a tile to dig deeper.'); return; }
+    G.hintsUsed = (G.hintsUsed || 0) + 1;
+    sfx.hint(); paint(); save();
     pick.forEach(i => { els[i].classList.remove('hint'); void els[i].offsetWidth; els[i].classList.add('hint'); });
   }
 
@@ -225,7 +251,7 @@ export function mount(root, { exit }) {
     const live = G.alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
     const faces = live.map(i => G.faces[i]).sort(() => Math.random() - 0.5);
     live.forEach((i, n) => G.faces[i] = faces[n]);
-    G.shuffles++; history = [];
+    G.shuffles++; history = []; future = [];
     sfx.tiles(); haptic(20);
     live.forEach((i, n) => {
       els[i].querySelector('.mj-face').innerHTML = tileSVG(G.faces[i]);
@@ -251,7 +277,7 @@ export function mount(root, { exit }) {
     clearInterval(tick); tick = null;
     if ((G.started || G.failed) && !G.done) recordLoss('smash', G.level, G);
     store.set('smash.level', level);
-    G = newGame(level); history = []; combo.hide();
+    G = newGame(level); history = []; future = []; combo.hide();
     strip.paint(level);
     save(); build(); sfx.tiles();
     els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
@@ -276,7 +302,8 @@ export function mount(root, { exit }) {
       if (!G.alive[i]) el.classList.add('smashed');
       el.classList.toggle('blocked', G.alive[i] && !free(i));
     });
-    undoBtn.disabled = !history.length;
+    paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done && !G.failed);
+    paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hintsUsed));
   }
   function paintStats() {
     const left = G.alive.filter(Boolean).length + G.tray.length;

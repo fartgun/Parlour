@@ -11,6 +11,7 @@ A personal, ad-free games collection built as an installable web app (PWA). It's
 ## Rules
 - Follow STYLE.md (Inkpress) for everything visual. It's the owner's personal art style, reused across projects, so avoid generic AI-looking UI: no gradients, blurred shadows, glassmorphism or emoji.
 - Every game needs difficulty settings, undo where it makes sense, best times and satisfying sound plus haptics on actions.
+- In-play controls (hint, undo, redo, shuffle, mode switches) go in the bottom thumb bar from `playBar()` in `ui.js`; the top bar keeps only back, new game and sound. Hints are limited per difficulty (`HINTS` in each game, `hintsUsed` in the save, `paintHint()` shows the count). Redo history is saved as `save.<id>.redo` beside `.undo` and is cleared by any new move.
 - Design for a phone held upright first.
 - When adding or renaming files, update the list in `sw.js` and bump `VERSION`.
 - Test with Playwright against `python3 -m http.server` (Pixel 7 emulation, service workers blocked).

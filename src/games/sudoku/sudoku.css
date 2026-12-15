@@ -39,9 +39,9 @@
 
 .sd-controls { display: grid; gap: 10px; justify-items: center; padding: 10px 10px max(12px, env(safe-area-inset-bottom));
   background: var(--paper); border-top: var(--line) solid var(--ink); }
-.sd-tools { display: flex; gap: 8px; }
-.sd-tool { padding: 8px 12px; font-size: 13px; }
-.sd-tool svg { width: 18px; height: 18px; }
+.sd-controls .play-bar { gap: 6px; }
+.sd-controls .play-btn { min-height: 50px; padding: 5px 2px; gap: 3px; }
+.sd-controls .play-label { font-size: 11px; letter-spacing: .03em; }
 .sd-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; width: min(100%, 520px); }
 .sd-key {
   appearance: none; border: var(--line) solid var(--ink); border-radius: 8px; background: var(--paper);

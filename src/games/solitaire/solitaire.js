@@ -1,4 +1,4 @@
-import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
@@ -6,6 +6,8 @@ import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap, placeCard } from
 
 const TAB = ['t0', 't1', 't2', 't3', 't4', 't5', 't6'];
 const FND = ['f0', 'f1', 'f2', 'f3'];
+// hints per deal by draw mode (null = unlimited)
+const HINTS = { 1: null, 3: 5 };
 
 function shuffled() {
   const a = [...Array(52).keys()];
@@ -21,13 +23,14 @@ function newState(draw) {
   piles.s = deck;
   const up = Array(52).fill(false);
   TAB.forEach(k => { const p = piles[k]; up[p[p.length - 1]] = true; });
-  return { piles, up, draw, moves: 0, time: 0, started: false, won: false };
+  return { piles, up, draw, moves: 0, time: 0, started: false, won: false, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
   let S = store.get('save.solitaire') || newState(store.get('solitaire.draw', 1));
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (store.get('save.solitaire') && store.get('save.solitaire.undo')) || [];
+  let future = (store.get('save.solitaire') && store.get('save.solitaire.redo')) || [];
   let tick = null;
   let auto = null;
   let closed = false; // set once the player leaves this screen
@@ -36,15 +39,19 @@ export function mount(root, { exit }) {
   const drawSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Draw mode' },
     h('button', { onclick: () => setDraw(1) }, 'Draw 1'),
     h('button', { onclick: () => setDraw(3) }, 'Draw 3'));
-  const undoBtn = actionBtn('undo', 'Undo', () => undo());
+  const play = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
+    { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
+  ]);
   const { bar, stats } = topBar({
     title: 'Solitaire', onBack: exit,
-    actions: [undoBtn, actionBtn('redeal', 'New game', () => confirmNew())],
+    actions: [actionBtn('redeal', 'New game', () => confirmNew())],
   });
   const strip = streakStrip('solitaire');
   bar.append(strip.el);
   const board = h('div', { class: 'sol-board' });
-  const foot = h('div', { class: 'sol-foot' }, drawSeg);
+  const foot = h('div', { class: 'sol-foot game-foot' }, drawSeg, play.el);
   root.append(bar, board, foot);
 
   const slots = {};
@@ -67,8 +74,14 @@ export function mount(root, { exit }) {
   // ---------- helpers ----------
   const top = (k) => { const p = S.piles[k]; return p[p.length - 1]; };
   const whereIs = (id) => { for (const k in S.piles) { const i = S.piles[k].indexOf(id); if (i >= 0) return [k, i]; } };
-  const save = () => { store.set('save.solitaire', S.won ? null : S); store.set('save.solitaire.undo', S.won ? null : history.slice(-150)); };
-  const snapshot = () => { history.push(JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves })); if (history.length > 300) history.shift(); };
+  const save = () => {
+    store.set('save.solitaire', S.won ? null : S);
+    store.set('save.solitaire.undo', S.won ? null : history.slice(-150));
+    store.set('save.solitaire.redo', S.won ? null : future.slice(-150));
+  };
+  const state = () => JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves });
+  // a new move starts a new future, so redo only replays what was undone
+  const snapshot = () => { history.push(state()); if (history.length > 300) history.shift(); future = []; };
 
   function canFound(id, k) {
     const t = top(k);
@@ -115,10 +128,10 @@ export function mount(root, { exit }) {
 
   function drawCards() {
     if (S.won || auto) return;
+    if (!S.piles.s.length && !S.piles.w.length) return;
     snapshot();
     startClock();
     if (!S.piles.s.length) {
-      if (!S.piles.w.length) { history.pop(); return; }
       S.piles.s = S.piles.w.reverse(); S.piles.w = [];
       S.piles.s.forEach(id => S.up[id] = false);
       sfx.shuffle();
@@ -133,13 +146,83 @@ export function mount(root, { exit }) {
   }
 
   function undo() {
-    if (auto || !history.length) return;
-    const prev = JSON.parse(history.pop());
-    Object.assign(S, prev);
-    S.won = false;
+    if (auto || S.won || !history.length) return;
+    future.push(state());
+    Object.assign(S, JSON.parse(history.pop()));
+    lastHint = null;
     sfx.undo();
     layout(); paintStats(); save();
   }
+  function redo() {
+    if (auto || S.won || !future.length) return;
+    history.push(state());
+    Object.assign(S, JSON.parse(future.pop()));
+    lastHint = null;
+    sfx.redo();
+    layout(); afterMove();
+  }
+
+  // ---------- hints ----------
+  // Moves worth making, best first: up to a foundation, turning over a
+  // face-down card, emptying a column for a King, playing the waste card.
+  // Shuffling a run between two equal spots is never suggested.
+  function findMoves() {
+    const out = [];
+    const seen = new Set(history.map(x => JSON.stringify(JSON.parse(x).piles)));
+    const after = (from, idx, to) => JSON.stringify({ ...S.piles, [from]: S.piles[from].slice(0, idx), [to]: [...S.piles[to], ...S.piles[from].slice(idx)] });
+    const sources = [...TAB, 'w'];
+    for (const from of sources) {
+      const p = S.piles[from];
+      if (!p.length) continue;
+      const first = from === 'w' ? p.length - 1 : p.findIndex(id => S.up[id]);
+      for (let idx = p.length - 1; idx >= first; idx--) {
+        const id = p[idx], isTop = idx === p.length - 1;
+        const under = p[idx - 1];
+        const opens = from !== 'w' && under != null && !S.up[under];
+        const empties = from !== 'w' && idx === 0;
+        if (isTop) {
+          const f = FND.find(fk => canFound(id, fk));
+          // aces and twos always go up; higher cards too when they turn something over or come off the waste
+          if (f) out.push({ from, idx, to: f, score: 10 + (opens ? 3 : 0) - rankOf(id) * 0.1 });
+        }
+        for (const to of TAB) {
+          if (to === from || !canTab(id, to)) continue;
+          const toEmpty = !S.piles[to].length;
+          let score;
+          if (from === 'w') score = 4;
+          else if (opens) score = 6 + idx * 0.1;
+          else if (empties && !toEmpty) score = 5; // frees a column for a King
+          else continue; // same spot, different column: no progress
+          if (toEmpty && from !== 'w' && !opens) continue;
+          if (seen.has(after(from, idx, to))) continue;
+          out.push({ from, idx, to, score: score - (toEmpty ? 1 : 0) });
+        }
+      }
+    }
+    return out.sort((a, b) => b.score - a.score);
+  }
+  let lastHint = null;
+  function hint() {
+    if (S.won || auto) return;
+    const left = hintsLeft(HINTS[S.draw], S.hintsUsed);
+    if (!left) return noHintsLeft('Draw ' + S.draw);
+    const m = findMoves()[0];
+    if (m) {
+      lastHint = { ...m, card: S.piles[m.from][m.idx] };
+      S.piles[m.from].slice(m.idx).forEach(id => pulse(id));
+      const t = top(m.to);
+      setTimeout(() => t != null ? pulse(t) : flash(slots[m.to]), 250);
+    } else if (S.piles.s.length || S.piles.w.length) {
+      lastHint = null;
+      flash(slots.s);
+      if (S.piles.s.length) pulse(top('s'));
+      toast(S.piles.s.length ? 'Draw from the stock' : 'Turn the waste back over');
+    } else { sfx.nope(); toast('No moves left. Try undo.'); return; }
+    S.hintsUsed = (S.hintsUsed || 0) + 1;
+    sfx.hint(); paintStats(); save();
+  }
+  function pulse(id) { const el = cardEls[id]; el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); }
+  function flash(el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 
   function afterMove() {
     paintStats(); save();
@@ -184,7 +267,7 @@ export function mount(root, { exit }) {
   function newGame(draw = S.draw) {
     clearInterval(tick); clearInterval(auto); auto = null;
     if (S.started && !S.won) recordLoss('solitaire', S.draw, S);
-    S = newState(draw); history = [];
+    S = newState(draw); history = []; future = []; lastHint = null;
     strip.paint(S.draw);
     board.classList.remove('is-won');
     save(); paintStats(); paintDraw();
@@ -218,7 +301,8 @@ export function mount(root, { exit }) {
   }
   function paintStats() {
     stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span>`;
-    undoBtn.disabled = !history.length;
+    paintUndoRedo(play.btns, history.length && !S.won, future.length && !S.won);
+    paintHint(play.btns.hint, hintsLeft(HINTS[S.draw], S.hintsUsed));
     slots.s.classList.toggle('is-empty', !S.piles.s.length);
     slots.s.classList.toggle('can-recycle', !S.piles.s.length && S.piles.w.length > 0);
   }
@@ -371,6 +455,8 @@ export function mount(root, { exit }) {
 
   function tapMove(k, idx) {
     const id = S.piles[k][idx];
+    // follow the hint's choice for this card when it has one
+    if (lastHint && lastHint.card === id && lastHint.from === k && lastHint.idx === idx && canMove(k, idx, lastHint.to)) return move(k, idx, lastHint.to);
     const isTop = idx === S.piles[k].length - 1;
     if (isTop && !k.startsWith('f')) {
       const f = FND.find(fk => canMove(k, idx, fk));
