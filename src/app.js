@@ -17,6 +17,7 @@ const GAMES = [
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
   { id: 'blocks', name: 'Blockprint', blurb: 'Drop blocks. Fill a line to clear it.', kind: 'Puzzles', tags: 'block blast puzzle line clear 8x8 tetris shapes combo', ink: 'var(--teal)', art: artBlocks, load: () => import('./games/blocks/blocks.js') },
+  { id: 'jars', name: 'Ink Jars', blurb: 'Pour until every jar is one colour.', kind: 'Puzzles', tags: 'water sort colour color ball sort liquid pour tubes bottles', ink: 'var(--lilac)', art: artJars, load: () => import('./games/jars/jars.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -204,7 +205,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   return key ? getRecord(id, store.get(key, def)).streak : 0;
@@ -310,6 +311,19 @@ function artBlocks() {
     <g stroke="var(--ink)" stroke-width="1.5">${cells}</g>
     <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">${sq(76, 4, 'var(--teal)')}${sq(76, -9, 'var(--teal)')}${sq(89, 4, 'var(--teal)')}</g>
     <path d="M82 20v6" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>`;
+}
+function artJars() {
+  // three jars, the middle one tipping ink into its neighbour
+  const jar = (x, inks, tilt = 0) => `<g transform="rotate(${tilt} ${x + 11} 50)">
+    ${inks.map((c, i) => `<rect x="${x + 2}" y="${70 - (i + 1) * 12}" width="18" height="12" fill="${c}"/>`).join('')}
+    <path d="M${x} 16v48a11 11 0 0 0 22 0V16" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="${x - 3}" y="12" width="28" height="6" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/></g>`;
+  return `<svg viewBox="0 0 120 90">
+    ${jar(18, ['var(--teal)', 'var(--tomato)', 'var(--teal)'])}
+    ${jar(50, ['var(--lilac)', 'var(--mustard)'], -14)}
+    ${jar(82, ['var(--mustard)', 'var(--mustard)', 'var(--mustard)', 'var(--mustard)'])}
+    <rect x="79" y="4" width="28" height="8" rx="3" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5"/>
   </svg>`;
 }
 function artSudoku() {
