@@ -46,7 +46,7 @@ export function mount(root, { exit }) {
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
   const { bar, stats } = topBar({
-    title: 'Spider', onBack: exit,
+    title: 'Spider', onBack: exit, game: 'spider',
     actions: [actionBtn('redeal', 'New game', () => confirmNew())],
   });
   const strip = streakStrip('spider');

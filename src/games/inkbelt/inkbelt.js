@@ -30,7 +30,7 @@ export function mount(root, { exit }) {
   // ---------- DOM ----------
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
-  const { bar, stats } = topBar({ title: 'Ink Belt', onBack: exit,
+  const { bar, stats } = topBar({ title: 'Ink Belt', onBack: exit, game: 'inkbelt',
     actions: [actionBtn('redeal', 'Restart level', () => confirmNew())] });
   const pbar = playBar([
     { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },

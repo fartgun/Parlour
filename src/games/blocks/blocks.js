@@ -33,7 +33,7 @@ export function mount(root, { exit }) {
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
-  const { bar, stats } = topBar({ title: 'Blockprint', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'Blockprint', onBack: exit, game: 'blocks', actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('blocks');
   bar.append(strip.el);
 

@@ -31,7 +31,7 @@ export function mount(root, { exit }) {
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
-  const { bar, stats } = topBar({ title: 'Inkgram', onBack: exit, actions: [actionBtn('redeal', 'Restart puzzle', () => confirmRestart())] });
+  const { bar, stats } = topBar({ title: 'Inkgram', onBack: exit, game: 'inkgram', actions: [actionBtn('redeal', 'Restart puzzle', () => confirmRestart())] });
   const strip = streakStrip('inkgram');
   bar.append(strip.el);
 
@@ -65,7 +65,8 @@ export function mount(root, { exit }) {
   function fit() {
     const N = n();
     const maxR = Math.max(...G.P.rows.map(c => c.length || 1)), maxC = Math.max(...G.P.cols.map(c => c.length || 1));
-    const W = field.clientWidth - 20, H = field.clientHeight - 20;
+    // room for the field's padding plus the frame's padding, border and shadow
+    const W = field.clientWidth - 36, H = field.clientHeight - 36;
     const s = Math.floor(Math.min(W / (N + maxR * .62 + .3), H / (N + maxC * .66 + .3), 46));
     puzzle.style.setProperty('--s', s + 'px');
     puzzle.style.setProperty('--rw', Math.ceil(maxR * s * .62 + s * .3) + 'px');

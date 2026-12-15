@@ -38,7 +38,7 @@ export function mount(root, { exit }) {
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
-  const { bar, stats } = topBar({ title: 'Smash', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'Smash', onBack: exit, game: 'smash', actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('smash');
   bar.append(strip.el);
   const tray = h('div', { class: 'sm-tray' }, ...Array.from({ length: SLOTS }, () => h('i', { class: 'sm-slot' })));
