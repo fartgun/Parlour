@@ -10,6 +10,7 @@ export const GAME_META = {
   solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Draw 1'], ['3', 'Draw 3']] },
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   smash:       { name: 'Tile Smash', fewest: 'undos',  levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  peaks:       { name: 'Peaks',     fewest: 'draws',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
