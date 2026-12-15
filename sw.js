@@ -16,6 +16,7 @@ const FILES = [
   'src/games/sudoku/sudoku.js', 'src/games/sudoku/generator.js', 'src/games/sudoku/sudoku.css',
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
   'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/smash.css',
+  'src/games/peaks/peaks.js', 'src/games/peaks/rules.js', 'src/games/peaks/peaks.css',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

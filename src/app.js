@@ -12,6 +12,7 @@ import { getRecord } from './core/stats.js';
 const GAMES = [
   { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one or three.', kind: 'Cards', tags: 'klondike patience card', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
+  { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
@@ -201,7 +202,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.draw', 1], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   return key ? getRecord(id, store.get(key, def)).streak : 0;
@@ -223,6 +224,19 @@ function artSolitaire() {
     </g>
     <path d="M74 30c-6-8-16-2-10 7l10 11 10-11c6-9-4-15-10-7z" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5" transform="rotate(9 74 43)"/>
     <path d="M38 34l8 10-8 10-8-10z" fill="var(--ink)" transform="rotate(-12 44 47) translate(2 0)"/>
+  </svg>`;
+}
+function artPeaks() {
+  // three little peaks of cards, the middle one with its summit card up
+  const card = (x, y, fill) => `<rect x="${x}" y="${y}" width="18" height="25" rx="3" fill="${fill}"/>`;
+  const peak = (cx, cy) => card(cx - 9, cy, 'var(--tomato)') + card(cx - 18, cy + 13, 'var(--tomato)') + card(cx, cy + 13, 'var(--tomato)');
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+      ${peak(26, 30)}${peak(94, 30)}
+      ${card(51, 18, 'var(--paper)')}${card(42, 31, 'var(--tomato)')}${card(60, 31, 'var(--tomato)')}
+      ${[0, 1, 2, 3, 4, 5].map(i => card(6 + i * 18, 52, 'var(--paper)')).join('')}
+    </g>
+    <path d="M60 23l4 5-4 5-4-5z" fill="var(--tomato)"/>
   </svg>`;
 }
 function artMines() {
