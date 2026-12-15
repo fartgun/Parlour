@@ -7,25 +7,30 @@ import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { comboBanner, shatter } from '../mahjong/fx.js';
 import { INK_VARS, INK_NAMES, PICTURES } from './pictures.js';
-import { SIZE, STOP, STOPS, LEVELS, newGame, launch, step, canLaunch, onBelt, botPick, extraSlot } from './belt.js';
+import { stops, LEVELS, newGame, launch, step, canLaunch, onBelt, botPick, extraSlot } from './belt.js';
 
 const KEY = 'save.inkbelt';
-const SPAN = SIZE + 3.4;   // picture plus belt and pots on both sides, in cells
-const OFF = 1.7;           // where cell-unit 0 sits inside the board
 const SHOW = 3;            // pots shown per queue
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-const fresh = (level) => ({ ...newGame(level), parks: 0, run: 0, best: 0, started: false });
+// Levels go on and on: each difficulty keeps its own level number, and the
+// pictures come round in order, each a little different every time.
+const nextNumber = (level) => store.get('inkbelt.next.' + level, 1);
+function fresh(level) {
+  const number = nextNumber(level);
+  return { ...newGame(level, (number - 1) % PICTURES.length, number), parks: 0, run: 0, best: 0, started: false };
+}
 
 export function mount(root, { exit }) {
-  let S = store.get(KEY) || fresh(store.get('inkbelt.level', 'easy'));
-  let closed = false, raf = 0, last = 0, cell = 24, danger = false, ended = false;
+  let S = store.get(KEY);
+  if (!S || !S.n) S = fresh(store.get('inkbelt.level', 'easy')); // saves from before levels grew are dropped
+  let closed = false, raf = 0, last = 0, cell = 24, pot = 30, danger = false, ended = false;
 
   // ---------- DOM ----------
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
   const { bar, stats } = topBar({ title: 'Ink Belt', onBack: exit,
-    actions: [actionBtn('bulb', 'Hint', () => hint()), actionBtn('redeal', 'New picture', () => confirmNew())] });
+    actions: [actionBtn('bulb', 'Hint', () => hint()), actionBtn('redeal', 'Restart level', () => confirmNew())] });
   const strip = streakStrip('inkbelt');
   bar.append(strip.el);
 
@@ -59,10 +64,11 @@ export function mount(root, { exit }) {
 
   function buildPicture() {
     frame.replaceChildren();
+    frame.style.setProperty('--n', S.n);
     cellEls = S.grid.map((c, k) => {
       const el = h('i', { class: 'ib-cell' });
-      el.style.left = (k % SIZE) * 100 / SIZE + '%';
-      el.style.top = Math.floor(k / SIZE) * 100 / SIZE + '%';
+      el.style.left = (k % S.n) * 100 / S.n + '%';
+      el.style.top = Math.floor(k / S.n) * 100 / S.n + '%';
       if (c >= 0) el.style.background = INK_VARS[c]; else el.hidden = true;
       frame.append(el);
       return el;
@@ -97,26 +103,39 @@ export function mount(root, { exit }) {
   }
   function paintStats() {
     const left = S.grid.filter(c => c >= 0).length;
-    stats.innerHTML = `<span><b>time</b>${fmtTime(S.t)}</span><span><b>belt</b>${onBelt(S)}/${LEVELS[S.level].belt}</span><span><b>left</b>${left}</span>`;
+    stats.innerHTML = `<span><b>level</b>${S.number}</span><span><b>time</b>${fmtTime(S.t)}</span><span><b>left</b>${left}</span>`;
   }
   function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === S.level)); }
 
   // ---------- geometry ----------
+  // The belt runs a fixed number of pixels outside the picture, wide enough
+  // for the pots, so the squares get all the room that's left.
+  let off = 30, margin = 50;
   function fit() {
-    const W = area.clientWidth, H = area.clientHeight;
-    cell = Math.max(10, Math.floor(Math.min(W - 8, H - 8) / SPAN));
-    board.style.width = board.style.height = cell * SPAN + 'px';
+    const W = area.clientWidth, H = area.clientHeight, side = Math.min(W - 8, H - 8);
+    for (const p of [30, 26]) {
+      pot = p;
+      const band = pot + 6;
+      off = band / 2 + 5;              // picture edge to belt centre
+      margin = off + band / 2 + 4;     // picture edge to board edge
+      cell = Math.max(6, Math.floor((side - 2 * margin) / S.n * 4) / 4);
+      if (cell >= 13) break;
+    }
+    const band = pot + 6, size = S.n * cell + 2 * margin;
+    board.style.width = board.style.height = size + 'px';
     board.style.setProperty('--cell', cell + 'px');
-    const o = 0.95;
-    const t = (-o - 0.62 + OFF) * cell, sz = (SIZE + 2 * o + 1.24) * cell;
-    Object.assign(track.style, { left: t + 'px', top: t + 'px', width: sz + 'px', height: sz + 'px' });
-    Object.assign(frame.style, { left: OFF * cell + 'px', top: OFF * cell + 'px', width: SIZE * cell + 'px', height: SIZE * cell + 'px' });
+    board.style.setProperty('--pot', pot + 'px');
+    const t = margin - off - band / 2, sz = S.n * cell + 2 * off + band;
+    Object.assign(track.style, { left: t + 'px', top: t + 'px', width: sz + 'px', height: sz + 'px', borderWidth: band + 'px', borderRadius: band + 'px' });
+    Object.assign(frame.style, { left: margin + 'px', top: margin + 'px', width: S.n * cell + 'px', height: S.n * cell + 'px' });
   }
-  const px = (u) => (u + OFF) * cell;
+  // cell units to pixels; the belt's -1 and n+1 lines sit `off` px outside
+  const px = (u) => u < 0 ? margin - off : u > S.n ? margin + S.n * cell + off : margin + u * cell;
   function stopXY(pos) {
-    const k = Math.floor(pos), f = pos - k;
-    const a = STOP[k % STOPS], b = STOP[(k + 1) % STOPS];
-    return { x: px(a.x + (b.x - a.x) * f), y: px(a.y + (b.y - a.y) * f) };
+    const st = stops(S.n), k = Math.floor(pos), f = pos - k;
+    const a = st[k % st.length], b = st[(k + 1) % st.length];
+    const ax = px(a.x), ay = px(a.y);
+    return { x: ax + (px(b.x) - ax) * f, y: ay + (px(b.y) - ay) * f };
   }
   function placeBelt() {
     for (const p of S.belt) {
@@ -125,8 +144,8 @@ export function mount(root, { exit }) {
     }
     // pots waiting to get on queue up outside the start corner
     S.gate.forEach((p, i) => {
-      const el = potEl(p), a = STOP[0];
-      el.style.transform = `translate(${px(a.x) - (i + 1) * cell * 0.7}px, ${px(a.y) + (i + 1) * cell * 0.45}px)`;
+      const el = potEl(p), a = stops(S.n)[0];
+      el.style.transform = `translate(${px(a.x) - (i + 1) * pot * 0.5}px, ${px(a.y) + (i + 1) * pot * 0.35}px)`;
     });
   }
   function adoptBeltEls() {
@@ -228,8 +247,8 @@ export function mount(root, { exit }) {
   // a blob of ink flies from the pot to the square, which then pops
   function shoot(pot, k) {
     const el = potEls.get(pot.id), c = cellEls[k];
-    const cx = (OFF + (k % SIZE) + 0.5) * cell, cy = (OFF + Math.floor(k / SIZE) + 0.5) * cell;
-    const pos = stopXY(pot.pos ?? STOPS - 0.01);
+    const cx = px((k % S.n) + 0.5), cy = px(Math.floor(k / S.n) + 0.5);
+    const pos = stopXY(pot.pos ?? stops(S.n).length - 0.01);
     const done = () => {
       c.classList.add('pop');
       setTimeout(() => { c.hidden = true; c.classList.remove('pop'); }, 160);
@@ -254,7 +273,7 @@ export function mount(root, { exit }) {
     setTimeout(() => {
       const btns = [];
       if (!S.extra) btns.push({ label: 'Extra slot', kind: 'btn--teal', onClick: () => rescue() });
-      btns.push({ label: 'New picture', kind: S.extra ? 'btn--teal' : '', onClick: () => newRound() });
+      btns.push({ label: 'Try again', kind: S.extra ? 'btn--teal' : '', onClick: () => newRound() });
       btns.push({ label: 'Menu', onClick: exit });
       modal({ owner: root, stamp: 'Tray full', title: 'No room to park.',
         body: S.extra ? 'You already used the extra slot on this picture.' : 'You can add one extra slot to the tray, once per picture, and carry on.',
@@ -275,6 +294,7 @@ export function mount(root, { exit }) {
     if (closed) return;
     ended = true; combo.hide();
     const { rec, isBestTime, isFewest } = recordWin('inkbelt', S.level, S, { time: Math.round(S.t), fewest: S.parks });
+    store.set('inkbelt.next.' + S.level, Math.max(nextNumber(S.level), S.number + 1));
     save();
     frame.classList.add('done');
     sfx.win(); confetti(); haptic(40);
@@ -282,21 +302,19 @@ export function mount(root, { exit }) {
     shatter(fx, r.left - b.left + r.width / 2, r.top - b.top + r.height / 2, 12, cell * 3);
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Printed',
-      title: `${PICTURES[S.pic].name}, all stamped out.`,
+      title: `Level ${S.number}: ${PICTURES[S.pic].name}, printed.`,
       body: h('div', {},
         h('p', { class: 'mono' }, `${fmtTime(S.t)} · ${S.parks} parked · best run ${S.best}`),
         h('p', {}, `Best (${LEVELS[S.level].label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} parked`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next picture', kind: 'btn--teal', onClick: () => newRound() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: `Level ${S.number + 1}`, kind: 'btn--teal', onClick: () => newRound() }, { label: 'Menu', onClick: exit }],
     }), 900);
   }
 
   function newRound(level = S.level) {
     cancelAnimationFrame(raf); raf = 0;
     if (S.started && !S.won) recordLoss('inkbelt', S.level, S);
-    // a different picture from the last one
-    let pic; do { pic = Math.floor(Math.random() * PICTURES.length); } while (pic === S.pic && PICTURES.length > 1);
-    S = { ...newGame(level, pic), parks: 0, run: 0, best: 0, started: false };
+    S = fresh(level);
     ended = false; danger = false;
     potEls.forEach(el => el.remove()); potEls.clear(); fx.replaceChildren();
     combo.hide(); frame.classList.remove('done');
@@ -307,8 +325,8 @@ export function mount(root, { exit }) {
 
   function confirmNew() {
     if (!S.started || S.over) return newRound();
-    modal({ owner: root, title: 'New picture?', body: 'This one will be thrown away.' + streakWarning('inkbelt', S.level), buttons: [
-      { label: 'New picture', kind: 'btn--tomato', onClick: () => newRound() },
+    modal({ owner: root, title: 'Restart this level?', body: 'You get a fresh set of pots for the same picture.' + streakWarning('inkbelt', S.level), buttons: [
+      { label: 'Restart', kind: 'btn--tomato', onClick: () => newRound() },
       { label: 'Keep going', dismiss: true },
     ] });
   }
@@ -317,7 +335,7 @@ export function mount(root, { exit }) {
     store.set('inkbelt.level', k);
     if (k === S.level) return;
     if (!S.started || S.over) return newRound(k);
-    modal({ owner: root, title: `Switch to ${LEVELS[k].label}?`, body: 'Changing difficulty starts a new picture.' + streakWarning('inkbelt', S.level), buttons: [
+    modal({ owner: root, title: `Switch to ${LEVELS[k].label}?`, body: 'Each difficulty keeps its own level, so this round ends.' + streakWarning('inkbelt', S.level), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newRound(k) },
       { label: 'Cancel', dismiss: true, onClick: () => store.set('inkbelt.level', S.level) },
     ] });
