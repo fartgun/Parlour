@@ -1,4 +1,4 @@
-import { h, topBar, actionBtn, modal, confetti } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hintsLeft, paintHint, noHintsLeft } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { icon } from '../../core/icons.js';
 import { store, fmtTime } from '../../core/store.js';
@@ -10,10 +10,12 @@ const LEVELS = {
   hard:   { label: 'Hard',   r: 30, c: 16, m: 99 }, // tall, so it suits a phone held upright
 };
 const LONG_PRESS = 320;
+// hints per field: each one digs a safe square for you (or points out a wrong flag)
+const HINTS = { easy: 5, medium: 3, hard: 2 };
 
 function blank(level) {
   const { r, c, m } = LEVELS[level];
-  return { level, r, c, m, mines: null, open: Array(r * c).fill(0), flag: Array(r * c).fill(0), time: 0, state: 'ready' };
+  return { level, r, c, m, mines: null, open: Array(r * c).fill(0), flag: Array(r * c).fill(0), time: 0, state: 'ready', hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
@@ -23,13 +25,18 @@ export function mount(root, { exit }) {
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
-  const modeBtn = h('button', { class: 'btn ms-mode', onclick: () => toggleMode() });
+  const play = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'mode', icon: 'shovel', label: 'Digging', onClick: () => toggleMode() },
+  ]);
+  const modeBtn = play.btns.mode;
+  modeBtn.classList.add('is-flag');
   const { bar, stats } = topBar({ title: 'Mines', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('minesweeper');
   bar.append(strip.el);
   const grid = h('div', { class: 'ms-grid' });
   const scroller = h('div', { class: 'ms-scroll' }, h('div', { class: 'ms-frame' }, grid));
-  const foot = h('div', { class: 'ms-foot' }, levelSeg, modeBtn);
+  const foot = h('div', { class: 'ms-foot game-foot' }, levelSeg, play.el);
   root.append(bar, scroller, foot);
 
   const N = (i) => {
@@ -121,6 +128,39 @@ export function mount(root, { exit }) {
     paint(i); paintStats(); save();
   }
 
+  // ---------- hints ----------
+  // A wrong flag gets pointed out first. Otherwise dig a safe square at the
+  // edge of what's open, preferring the one with the most open neighbours,
+  // which is usually the square a careful player could have worked out.
+  function hint() {
+    if (G.state === 'won' || G.state === 'lost') return;
+    if (G.state === 'ready') { sfx.tap(); toast('Dig anywhere. The first dig is always safe.'); return; }
+    if (!hintsLeft(HINTS[G.level], G.hintsUsed)) return noHintsLeft(LEVELS[G.level].label);
+    const all = [...Array(G.r * G.c).keys()];
+    const wrong = all.find(j => G.flag[j] && !G.mines[j]);
+    let target = null;
+    if (wrong == null) {
+      const safe = all.filter(j => !G.open[j] && !G.flag[j] && !G.mines[j]);
+      if (!safe.length) return;
+      const openAround = (j) => N(j).filter(n => G.open[n]).length;
+      target = safe.sort((a, b) => openAround(b) - openAround(a))[0];
+    }
+    G.hintsUsed = (G.hintsUsed || 0) + 1;
+    sfx.hint();
+    if (wrong != null) {
+      toast('That flag is wrong');
+      cells[wrong].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      mark(wrong);
+      paintStats(); save();
+      return;
+    }
+    cells[target].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    reveal(target);
+    mark(target);
+    paintStats();
+  }
+  function mark(j) { cells[j].classList.remove('hinted'); void cells[j].offsetWidth; cells[j].classList.add('hinted'); setTimeout(() => cells[j].classList.remove('hinted'), 1200); }
+
   function afterMove() {
     paintStats();
     const safeLeft = G.open.reduce((a, o, i) => a + (!o && !G.mines[i] ? 1 : 0), 0);
@@ -204,11 +244,13 @@ export function mount(root, { exit }) {
   function paintStats() {
     const left = G.m - G.flag.reduce((a, b) => a + b, 0);
     stats.innerHTML = `<span><b>mines</b>${left}</span><span><b>time</b>${fmtTime(G.time)}</span>`;
+    paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hintsUsed));
+    play.btns.hint.disabled = G.state === 'won' || G.state === 'lost';
   }
   function paintControls() {
     [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === G.level));
-    modeBtn.innerHTML = (flagMode ? icon.flag : icon.shovel) + `<span>${flagMode ? 'Flagging' : 'Digging'}</span>`;
-    modeBtn.classList.toggle('btn--tomato', flagMode);
+    setPlayBtn(modeBtn, { icon: flagMode ? 'flag' : 'shovel', label: flagMode ? 'Flagging' : 'Digging' });
+    modeBtn.setAttribute('aria-pressed', flagMode);
   }
   function pulse(list) { list.forEach(j => { cells[j].classList.remove('pulse'); void cells[j].offsetWidth; cells[j].classList.add('pulse'); }); }
 

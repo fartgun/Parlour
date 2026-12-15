@@ -1,10 +1,11 @@
-import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { icon } from '../../core/icons.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { generate, LEVELS } from './generator.js';
 
+// a hint fills in a square, so even Easy has a limit (per puzzle)
+const HINTS = { easy: 10, medium: 5, hard: 3, expert: 2 };
 const ROW = (i) => Math.floor(i / 9), COL = (i) => i % 9, BOX = (i) => Math.floor(ROW(i) / 3) * 3 + Math.floor(COL(i) / 3);
 const PEERS = [...Array(81).keys()].map(i => [...Array(81).keys()].filter(j => j !== i && (ROW(j) === ROW(i) || COL(j) === COL(i) || BOX(j) === BOX(i))));
 const UNITS = [
@@ -22,13 +23,13 @@ export function mount(root, { exit }) {
   let G = store.get('save.sudoku');
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (G && store.get('save.sudoku.undo')) || [];
+  let future = (G && store.get('save.sudoku.redo')) || [];
   let notesMode = false;
   let tick = null;
 
   const levelSeg = h('div', { class: 'seg seg--wide' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
-  const undoBtn = actionBtn('undo', 'Undo', () => undo());
-  const { bar, stats } = topBar({ title: 'Sudoku', onBack: exit, actions: [undoBtn, actionBtn('redeal', 'New puzzle', () => confirmNew())] });
+  const { bar, stats } = topBar({ title: 'Sudoku', onBack: exit, actions: [actionBtn('redeal', 'New puzzle', () => confirmNew())] });
   const strip = streakStrip('sudoku');
   bar.append(strip.el);
 
@@ -46,16 +47,21 @@ export function mount(root, { exit }) {
   const wrap = h('div', { class: 'sd-wrap' }, h('div', { class: 'sd-frame' }, grid, printing));
 
   const padBtns = [...Array(9).keys()].map(n => h('button', { class: 'sd-key', onclick: () => input(n + 1) }, h('span', {}, n + 1), h('small', {})));
-  const notesBtn = h('button', { class: 'btn sd-tool', onclick: () => { notesMode = !notesMode; sfx.tap(); paintTools(); } });
-  const tools = h('div', { class: 'sd-tools' },
-    h('button', { class: 'btn sd-tool', onclick: () => erase(), html: icon.eraser + '<span>Erase</span>' }),
-    notesBtn,
-    h('button', { class: 'btn sd-tool', onclick: () => hint(), html: icon.bulb + '<span>Hint</span>' }));
+  const play = playBar([
+    { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
+    { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
+    { id: 'erase', icon: 'eraser', label: 'Erase', onClick: () => erase() },
+    { id: 'notes', icon: 'pencil', label: 'Notes', onClick: () => { notesMode = !notesMode; sfx.tap(); paintTools(); } },
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+  ]);
+  const notesBtn = play.btns.notes;
   const pad = h('div', { class: 'sd-pad' }, ...padBtns);
-  root.append(bar, wrap, h('div', { class: 'sd-controls' }, tools, pad, levelSeg));
+  root.append(bar, wrap, h('div', { class: 'sd-controls' }, levelSeg, play.el, pad));
 
-  const save = () => { if (!G) return; store.set('save.sudoku', G.done ? null : G); store.set('save.sudoku.undo', G.done ? null : history.slice(-150)); };
-  const snapshot = () => { history.push(JSON.stringify({ vals: G.vals, notes: G.notes, mistakes: G.mistakes })); if (history.length > 400) history.shift(); };
+  const save = () => { if (!G) return; store.set('save.sudoku', G.done ? null : G); store.set('save.sudoku.undo', G.done ? null : history.slice(-150)); store.set('save.sudoku.redo', G.done ? null : future.slice(-150)); };
+  const state = () => JSON.stringify({ vals: G.vals, notes: G.notes, mistakes: G.mistakes });
+  // a new entry starts a new future, so redo only replays what was undone
+  const snapshot = () => { history.push(state()); if (history.length > 400) history.shift(); future = []; };
   const given = (i) => G.puzzle[i] !== 0;
   const locked = (i) => given(i) || G.vals[i] === G.solution[i];
 
@@ -110,6 +116,7 @@ export function mount(root, { exit }) {
 
   function hint() {
     if (!G || G.done) return;
+    if (!hintsLeft(HINTS[G.level], G.hints)) return noHintsLeft(LEVELS[G.level].label);
     let i = G.sel;
     if (locked(i)) {
       const empties = [...Array(81).keys()].filter(j => !locked(j));
@@ -121,14 +128,25 @@ export function mount(root, { exit }) {
     const keep = notesMode; notesMode = false;
     input(G.solution[i]);
     notesMode = keep;
-    toast(`Hint used · ${G.hints}`);
+    sfx.hint();
+    const left = hintsLeft(HINTS[G.level], G.hints);
+    toast(left ? `Hint used · ${left} left` : 'That was your last hint');
+    paint(); save();
   }
   const cands = (i) => { const used = new Set(PEERS[i].map(j => G.vals[j])); let c = 0; for (let d = 1; d <= 9; d++) if (!used.has(d)) c++; return c; };
 
   function undo() {
-    if (!history.length || G.done) return;
+    if (!G || !history.length || G.done) return;
+    future.push(state());
     Object.assign(G, JSON.parse(history.pop()));
     sfx.undo(); paint(); save();
+  }
+  function redo() {
+    if (!G || !future.length || G.done) return;
+    history.push(state());
+    Object.assign(G, JSON.parse(future.pop()));
+    sfx.redo(); paint(); save();
+    if (G.vals.every((v, j) => v === G.solution[j])) win();
   }
 
   // a ripple through each row/column/box you just completed
@@ -163,7 +181,7 @@ export function mount(root, { exit }) {
     paintLevel(level);
     // let the "printing" state draw before the generator blocks the thread
     setTimeout(() => {
-      G = newGame(level); history = [];
+      G = newGame(level); history = []; future = [];
       save();
       printing.classList.remove('on'); grid.classList.remove('fading');
       paint();
@@ -208,15 +226,16 @@ export function mount(root, { exit }) {
     G.vals.forEach((v, i) => { if (v && v === G.solution[i]) left[v]--; });
     padBtns.forEach((b, n) => { b.querySelector('small').textContent = left[n + 1] || ''; b.classList.toggle('done', !left[n + 1]); });
     paintStats(); paintTools(); paintLevel(G.level);
-    undoBtn.disabled = !history.length;
+    paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done);
+    paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hints));
   }
   function paintStats() {
     if (!G) return;
     stats.innerHTML = `<span><b>time</b>${fmtTime(G.time)}</span><span><b>mistakes</b>${G.mistakes}</span>`;
   }
   function paintTools() {
-    notesBtn.innerHTML = icon.pencil + `<span>Notes ${notesMode ? 'on' : 'off'}</span>`;
-    notesBtn.classList.toggle('btn--mustard', notesMode);
+    setPlayBtn(notesBtn, { label: notesMode ? 'Notes on' : 'Notes' });
+    notesBtn.setAttribute('aria-pressed', notesMode);
     pad.classList.toggle('notes', notesMode);
   }
   function paintLevel(level) { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === level)); }
@@ -234,7 +253,8 @@ export function mount(root, { exit }) {
       const r = ROW(G.sel), c = COL(G.sel);
       const [dr, dc] = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
       select(((r + dr + 9) % 9) * 9 + (c + dc + 9) % 9);
-    } else if ((e.ctrlKey || e.metaKey) && k === 'z') undo();
+    } else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (e.shiftKey && (k === 'z' || k === 'Z')))) redo();
+    else if ((e.ctrlKey || e.metaKey) && k === 'z') undo();
     else return;
     e.preventDefault();
   }

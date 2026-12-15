@@ -39,6 +39,44 @@ export function actionBtn(name, label, onClick, extra = '') {
   return h('button', { class: `btn btn--icon ${extra}`, 'aria-label': label, title: label, html: icon[name], onclick: onClick });
 }
 
+// Thumb bar at the bottom of a game screen for the controls you use while
+// playing (hint, undo, redo...): big printed buttons with an icon and a word.
+// items: [{ id, icon, label, onClick }]. Returns the bar and its buttons by id.
+export function playBar(items) {
+  const btns = {};
+  const el = h('nav', { class: 'play-bar', 'aria-label': 'Game controls' }, ...items.map(it => {
+    const b = h('button', { class: 'btn play-btn', 'data-id': it.id, 'aria-label': it.label, onclick: it.onClick },
+      h('span', { class: 'play-ico', html: icon[it.icon] }), h('span', { class: 'play-label' }, it.label));
+    btns[it.id] = b;
+    return b;
+  }));
+  return { el, btns };
+}
+export function setPlayBtn(btn, { icon: name, label }) {
+  if (name) btn.querySelector('.play-ico').innerHTML = icon[name];
+  if (label) { btn.querySelector('.play-label').textContent = label; btn.setAttribute('aria-label', label); }
+}
+
+// Hints are limited by difficulty. A game keeps `hintsUsed` in its save and
+// passes the limit for its level (null = unlimited). The count left shows as a
+// little stamp on the Hint button; at zero the button greys and says so.
+export function hintsLeft(limit, used = 0) { return limit == null ? Infinity : Math.max(0, limit - used); }
+export function paintHint(btn, left) {
+  let badge = btn.querySelector('.play-badge');
+  if (!badge) { badge = h('span', { class: 'play-badge mono' }); btn.append(badge); }
+  badge.hidden = left === Infinity;
+  badge.textContent = left;
+  btn.classList.toggle('is-out', left === 0);
+  btn.title = left === Infinity ? 'Hint' : `Hint: ${left} left`;
+}
+export function noHintsLeft(levelLabel) { sfx.nope(); toast(`No hints left on ${levelLabel}`); }
+
+// Undo/redo button state, shared so every game paints them the same way.
+export function paintUndoRedo(btns, canUndo, canRedo) {
+  if (btns.undo) btns.undo.disabled = !canUndo;
+  if (btns.redo) btns.redo.disabled = !canRedo;
+}
+
 // Modal "print card" that slaps onto the screen.
 export function modal({ stamp, title, body, buttons, owner }) {
   // a game's delayed card (win, stuck) must not pop up after leaving the game

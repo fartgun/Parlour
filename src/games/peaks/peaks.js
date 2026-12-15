@@ -2,7 +2,7 @@
 // the pile. Every card played without turning the stock keeps the run going,
 // and the run is a combo with climbing chimes and spoken words. Rules and the
 // solver live in rules.js; every deal is checked winnable before it's dealt.
-import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
@@ -11,28 +11,35 @@ import { comboBanner, shatter } from '../mahjong/fx.js';
 import { SLOTS, N, COVERS, ALL, LEVELS, PEAK_TOPS, isFree, fits, playable, solve, deal } from './rules.js';
 
 const KEY = 'save.peaks';
+// hints per deal (null = unlimited); each one comes from the solver, so they're strong
+const HINTS = { easy: null, medium: 5, hard: 3 };
 
 function newState(level) {
   const d = deal(level);
   return { level, peaks: d.peaks, stock: d.stock, sp: d.stock.length, waste: [d.waste], removed: 0,
-    time: 0, started: false, won: false, draws: 0, run: 0, best: 0 };
+    time: 0, started: false, won: false, draws: 0, run: 0, best: 0, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
   let S = store.get(KEY) || newState(store.get('peaks.level', 'easy'));
   let history = (store.get(KEY) && store.get(KEY + '.undo')) || [];
+  let future = (store.get(KEY) && store.get(KEY + '.redo')) || [];
   let tick = null, closed = false, stuckShown = false;
 
   // ---------- DOM ----------
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.sub))));
-  const undoBtn = actionBtn('undo', 'Undo', () => undo());
+  const pbar = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
+    { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
+  ]);
   const { bar, stats } = topBar({ title: 'Peaks', onBack: exit,
-    actions: [actionBtn('bulb', 'Hint', () => hint()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())] });
+    actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('peaks');
   bar.append(strip.el);
   const board = h('div', { class: 'sol-board pk-board' });
-  root.append(bar, board, h('div', { class: 'sol-foot' }, levelSeg));
+  root.append(bar, board, h('div', { class: 'sol-foot game-foot' }, levelSeg, pbar.el));
 
   const stockSlot = h('div', { class: 'sol-slot pk-stock-slot' });
   const wasteSlot = h('div', { class: 'sol-slot' });
@@ -56,8 +63,14 @@ export function mount(root, { exit }) {
   const wasteTop = () => S.waste[S.waste.length - 1];
   const faceUp = (i) => lv().open || COVERS[i].every(j => S.removed & (1 << j));
   const left = () => { let n = 0; for (let i = 0; i < N; i++) if (!(S.removed & (1 << i))) n++; return n; }; // cards still on the peaks
-  const save = () => { store.set(KEY, S.won ? null : S); store.set(KEY + '.undo', S.won ? null : history.slice(-150)); };
-  const snapshot = () => { history.push(JSON.stringify({ removed: S.removed, sp: S.sp, waste: S.waste, draws: S.draws, run: S.run, best: S.best })); if (history.length > 300) history.shift(); };
+  const save = () => {
+    store.set(KEY, S.won ? null : S);
+    store.set(KEY + '.undo', S.won ? null : history.slice(-150));
+    store.set(KEY + '.redo', S.won ? null : future.slice(-150));
+  };
+  const state = () => JSON.stringify({ removed: S.removed, sp: S.sp, waste: S.waste, draws: S.draws, run: S.run, best: S.best });
+  // a new move starts a new future, so redo only replays what was undone
+  const snapshot = () => { history.push(state()); if (history.length > 300) history.shift(); future = []; };
   function where(id) {
     const i = S.peaks.indexOf(id);
     if (i >= 0 && !(S.removed & (1 << i))) return { k: 'p', i };
@@ -123,10 +136,19 @@ export function mount(root, { exit }) {
 
   function undo() {
     if (!history.length || S.won) return;
+    future.push(state());
     Object.assign(S, JSON.parse(history.pop()));
     stuckShown = false; combo.hide();
     sfx.undo();
     layout(); paintStats(); save();
+  }
+  function redo() {
+    if (!future.length || S.won) return;
+    history.push(state());
+    Object.assign(S, JSON.parse(future.pop()));
+    combo.hide();
+    sfx.redo();
+    layout(); afterMove();
   }
 
   function afterMove() {
@@ -172,7 +194,7 @@ export function mount(root, { exit }) {
   function newGame(level = S.level) {
     clearInterval(tick);
     if (S.started && !S.won) recordLoss('peaks', S.level, S);
-    S = newState(level); history = []; stuckShown = false;
+    S = newState(level); history = []; future = []; stuckShown = false;
     combo.hide(); board.classList.remove('is-won');
     strip.paint(S.level); paintLevel(); paintStats(); save();
     dealAnimation();
@@ -201,15 +223,17 @@ export function mount(root, { exit }) {
   // first step, or says when undoing is the only way back to a win.
   function hint() {
     if (S.won) return;
-    sfx.tap();
+    if (!hintsLeft(HINTS[S.level], S.hintsUsed)) return noHintsLeft(lv().label);
     const line = solve({ peaks: S.peaks, stock: S.stock, removed: S.removed, sp: S.sp, waste: wasteTop(), wrap: lv().wrap });
     if (!line) {
       const p = playable(S.peaks, S.removed, wasteTop(), lv().wrap);
       if (p.length) pulse(S.peaks[p[0]]);
       else if (S.sp) pulse(S.stock[S.sp - 1]);
-      toast('No winning line from here. Try undo.');
+      sfx.nope(); toast('No winning line from here. Try undo.');
       return;
     }
+    S.hintsUsed = (S.hintsUsed || 0) + 1;
+    sfx.hint(); paintStats(); save();
     if (line[0] === -1) { pulse(S.stock[S.sp - 1]); toast('Turn a card'); }
     else pulse(S.peaks[line[0]]);
   }
@@ -218,7 +242,8 @@ export function mount(root, { exit }) {
   function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.level === S.level)); }
   function paintStats() {
     stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>run</b>${S.run}</span><span><b>left</b>${left()}</span>`;
-    undoBtn.disabled = !history.length || S.won;
+    paintUndoRedo(pbar.btns, history.length && !S.won, future.length && !S.won);
+    paintHint(pbar.btns.hint, hintsLeft(HINTS[S.level], S.hintsUsed));
     stockCount.textContent = S.sp ? `${S.sp} left` : 'empty';
     stockSlot.classList.toggle('is-empty', !S.sp);
   }

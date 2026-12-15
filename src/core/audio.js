@@ -104,6 +104,10 @@ const kit = {
     burst({ freq: 1600, q: 0.8, dur: 0.05, peak: 0.3 });
   },
   undo()  { burst({ freq: 1800, q: 1, dur: 0.1, peak: 0.25, sweepTo: 700 }); },
+  // the undo swish played forwards: a sweep up instead of down
+  redo()  { burst({ freq: 800, q: 1, dur: 0.1, peak: 0.25, sweepTo: 1900 }); },
+  // a hint: two soft rising pings, like a nudge
+  hint()  { tone({ freq: note(PENTA[4]), type: 'sine', dur: 0.12, peak: 0.12 }); tone({ t: 0.07, freq: note(PENTA[7]), type: 'sine', dur: 0.16, peak: 0.1 }); },
   // ui
   tap()   { burst({ freq: 4200, q: 2, dur: 0.02, peak: 0.25 }); tone({ freq: 900, dur: 0.03, peak: 0.08 }); },
   open()  { tone({ freq: 392, type: 'triangle', dur: 0.1, peak: 0.18, slideTo: 588 }); },

@@ -1,4 +1,4 @@
-import { h, topBar, actionBtn, modal, confetti, toast } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
@@ -6,27 +6,35 @@ import { tileSVG, matchKey } from './tiles.js';
 import { LAYOUTS, isFree, bestPair, assign, newBoard } from './board.js';
 import { smashPair, comboBanner } from './fx.js';
 
+// hints per board (null = unlimited)
+const HINTS = { easy: null, medium: 8, hard: 4 };
+
 function newGame(level) {
-  return { level, ...newBoard(level), time: 0, started: false, done: false, shuffles: 0, combo: 0 };
+  return { level, ...newBoard(level), time: 0, started: false, done: false, shuffles: 0, combo: 0, hintsUsed: 0 };
 }
 
 export function mount(root, { exit }) {
   let G = store.get('save.mahjong') || newGame(store.get('mahjong.level', 'easy'));
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (store.get('save.mahjong') && store.get('save.mahjong.undo')) || [];
+  let future = (store.get('save.mahjong') && store.get('save.mahjong.redo')) || [];
   let sel = null;
   let tick = null;
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LAYOUTS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), h('small', { class: 'seg-sub' }, v.name))));
-  const undoBtn = actionBtn('undo', 'Undo', () => undo());
-  const { bar, stats } = topBar({ title: 'Mahjong', onBack: exit, actions: [
-    actionBtn('bulb', 'Hint', () => hint()), actionBtn('shuffle', 'Shuffle', () => shuffle()), undoBtn, actionBtn('redeal', 'New game', () => confirmNew())] });
+  const play = playBar([
+    { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
+    { id: 'shuffle', icon: 'shuffle', label: 'Shuffle', onClick: () => shuffle() },
+    { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
+    { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
+  ]);
+  const { bar, stats } = topBar({ title: 'Mahjong', onBack: exit, actions: [actionBtn('redeal', 'New game', () => confirmNew())] });
   const strip = streakStrip('mahjong');
   bar.append(strip.el);
   const board = h('div', { class: 'mj-board' });
   const table = h('div', { class: 'mj-table' }, board);
-  root.append(bar, table, h('div', { class: 'mj-foot' }, levelSeg));
+  root.append(bar, table, h('div', { class: 'mj-foot game-foot' }, levelSeg, play.el));
 
   let els = [];
   function build() {
@@ -67,7 +75,11 @@ export function mount(root, { exit }) {
   }
 
   // ---------- play ----------
-  const save = () => { store.set('save.mahjong', G.done ? null : G); store.set('save.mahjong.undo', G.done ? null : history.slice(-200)); };
+  const save = () => {
+    store.set('save.mahjong', G.done ? null : G);
+    store.set('save.mahjong.undo', G.done ? null : history.slice(-200));
+    store.set('save.mahjong.redo', G.done ? null : future.slice(-200));
+  };
   const free = (i) => G.alive[i] && isFree(i, G.pos, G.alive);
   const same = (a, b) => matchKey(G.faces[a]) === matchKey(G.faces[b]);
 
@@ -89,8 +101,9 @@ export function mount(root, { exit }) {
 
   // A run of matches builds a combo that never times out; it only breaks
   // on an invalid tap (a blocked tile, or a second tile that doesn't match).
-  function match(a, b) {
+  function match(a, b, { redoing = false } = {}) {
     history.push([a, b]);
+    if (!redoing) future = []; // a new match starts a new future
     const run = G.combo = (G.combo || 0) + 1;
     const hit = smashPair(board, els[a], els[b], run);
     if (hit) [a, b].forEach(i => els[i].classList.add('smashed'));
@@ -129,7 +142,7 @@ export function mount(root, { exit }) {
     const faces = assign(G.pos, G.alive, pairs);
     if (!faces) { toast('No shuffle can fix this one. Undo a few moves.'); sfx.nope(); return; }
     live.forEach(i => G.faces[i] = faces[i]);
-    G.shuffles++; sel = null; history = [];
+    G.shuffles++; sel = null; history = []; future = [];
     sfx.tiles(); haptic(20);
     live.forEach((i, n) => {
       els[i].querySelector('.mj-face').innerHTML = tileSVG(G.faces[i]);
@@ -143,17 +156,30 @@ export function mount(root, { exit }) {
   function undo() {
     if (!history.length || G.done) return;
     const [a, b] = history.pop();
+    future.push([a, b]);
     G.alive[a] = true; G.alive[b] = true; sel = null;
     [a, b].forEach(i => els[i].classList.remove('gone', 'smashed'));
     breakCombo();
     sfx.undo(); paint(); paintStats(); save();
   }
 
+  // redo smashes the pair again, with the same juice as matching it by hand
+  function redo() {
+    if (!future.length || G.done) return;
+    const [a, b] = future.pop();
+    sel = null;
+    sfx.redo();
+    match(a, b, { redoing: true });
+  }
+
   function hint() {
     if (G.done) return;
-    sfx.tap();
     const m = movesLeft();
     if (!m.length) return stuck();
+    const left = hintsLeft(HINTS[G.level], G.hintsUsed);
+    if (!left) return noHintsLeft(LAYOUTS[G.level].label);
+    G.hintsUsed = (G.hintsUsed || 0) + 1;
+    sfx.hint(); paint(); save();
     // point at a pair that keeps the board clearable when we can find one
     const { pair, dead } = bestPair(G.pos, G.faces, G.alive);
     if (dead) toast('No way to clear from here. Undo or shuffle.');
@@ -176,7 +202,7 @@ export function mount(root, { exit }) {
     clearInterval(tick);
     if (G.started && !G.done) recordLoss('mahjong', G.level, G);
     store.set('mahjong.level', level);
-    G = newGame(level); history = []; sel = null; combo.hide();
+    G = newGame(level); history = []; future = []; sel = null; combo.hide();
     strip.paint(level);
     save(); build(); sfx.tiles();
     els.forEach((el, i) => { el.style.animationDelay = (G.pos[i].z * 120 + (G.pos[i].x + G.pos[i].y) * 8) + 'ms'; el.classList.add('drop'); });
@@ -201,7 +227,8 @@ export function mount(root, { exit }) {
       el.classList.toggle('blocked', G.alive[i] && !free(i));
       el.classList.toggle('sel', sel === i);
     });
-    undoBtn.disabled = !history.length;
+    paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done);
+    paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hintsUsed));
   }
   function paintStats() {
     const left = G.alive.filter(Boolean).length;

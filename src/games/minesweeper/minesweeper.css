@@ -51,7 +51,10 @@
   padding: 10px 12px max(12px, env(safe-area-inset-bottom));
   background: var(--paper); border-top: var(--line) solid var(--ink);
 }
-.ms-mode { min-width: 128px; justify-content: center; }
+/* a hint's square flashes mustard for a moment */
+.ms-cell.hinted { animation: ms-hinted 1.1s; }
+@keyframes ms-hinted { 20%, 60% { background: var(--mustard); color: #1d1b2e; box-shadow: 0 0 0 3px var(--ink); } }
+.ms-foot .play-bar { width: min(100%, 360px); }
 
 /* small phones: thinner margins so a 16-wide field fits without sideways scrolling */
 @media (max-width: 480px) {
