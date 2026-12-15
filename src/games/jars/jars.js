@@ -22,6 +22,14 @@ export function mount(root, { exit }) {
   const moving = new Set();
   let sel = null, tick = null, closed = false;
   const busy = () => moving.size > 0;
+  // undo, redo, hint and + Jar don't wait for a pour: it skips to its end first
+  function settled(fn) {
+    if (!busy()) return false;
+    queued = [];
+    field.getAnimations({ subtree: true }).forEach(an => { try { an.finish(); } catch { an.cancel(); } });
+    setTimeout(fn, 0);
+    return true;
+  }
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, v.label)));
@@ -86,19 +94,20 @@ export function mount(root, { exit }) {
     clearInterval(tick);
     tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
   }
-  let queued = [];
+  let queued = [], replaying = false;
   function tap(i) {
     if (G.state === 'won') return;
     // a tap on a jar that's pouring waits until it's back on the shelf
-    if (moving.has(i) || (sel != null && moving.has(sel))) { if (queued.length < 6) queued.push(i); return; }
+    // (and once one tap waits, later ones queue behind it to keep their order)
+    if (moving.has(i) || (queued.length && !replaying)) { if (queued.length < 8) queued.push(i); return; }
     if (sel == null) {
       if (!G.jars[i].length || done(G.jars[i]) && G.jars[i].length === CAP) { sfx.nope(); wobble(i); return; }
       sel = i; sfx.pick(); paintJars(); return;
     }
     if (sel === i) { sel = null; sfx.tap(); paintJars(); return; }
     if (!canPour(G.jars, sel, i)) {
-      // tapping another full jar just picks that one instead
-      if (G.jars[i].length && !(G.jars[i].length === CAP && done(G.jars[i]))) { sel = i; sfx.pick(); paintJars(); return; }
+      // can't pour there: put the lifted jar back down rather than picking up another
+      sel = null; paintJars();
       sfx.nope(); wobble(i); return;
     }
     const a = sel; sel = null;
@@ -128,11 +137,9 @@ export function mount(root, { exit }) {
         if (!anyMove()) { queued = []; return stuck(); }
       }
       // replay taps that waited, stopping at one that still has to wait
-      while (queued.length) {
-        const i = queued[0];
-        if (moving.has(i) || (sel != null && moving.has(sel))) break;
-        queued.shift(); tap(i);
-      }
+      replaying = true;
+      while (queued.length && !moving.has(queued[0])) tap(queued.shift());
+      replaying = false;
     });
   }
   const anyMove = () => G.jars.some((_, a) => G.jars.some((__, b) => canPour(G.jars, a, b)));
@@ -229,14 +236,16 @@ export function mount(root, { exit }) {
   }
 
   function undo() {
-    if (!G.undo.length || busy() || G.state === 'won') return;
+    if (settled(undo)) return;
+    if (!G.undo.length || G.state === 'won') return;
     G.redo.push(snap());
     Object.assign(G, G.undo.pop());
     if (G.jars.length < jarEls.length) build();
     sel = null; sfx.undo(); paintJars(); paintStats(); save();
   }
   function redo() {
-    if (!G.redo.length || busy() || G.state === 'won') return;
+    if (settled(redo)) return;
+    if (!G.redo.length || G.state === 'won') return;
     G.undo.push(snap());
     Object.assign(G, G.redo.pop());
     if (G.jars.length > jarEls.length) build();
@@ -244,7 +253,8 @@ export function mount(root, { exit }) {
     if (solved(G.jars)) win();
   }
   function addJar() {
-    if (G.extra || busy() || G.state === 'won') return;
+    if (settled(addJar)) return;
+    if (G.extra || G.state === 'won') return;
     G.undo.push(snap()); G.redo = [];
     G.jars = [...G.jars, []]; G.extra = true;
     sel = null; build();
@@ -253,7 +263,8 @@ export function mount(root, { exit }) {
   }
 
   function hint() {
-    if (G.state === 'won' || busy()) return;
+    if (settled(hint)) return;
+    if (G.state === 'won') return;
     if (!hintsLeft(HINTS[G.level], G.hintsUsed)) return noHintsLeft(LEVELS[G.level].label);
     const path = solve(G.jars, CAP, 80000);
     if (!path) { sfx.nope(); toast('No way out from here. Undo a few moves.'); return; }
