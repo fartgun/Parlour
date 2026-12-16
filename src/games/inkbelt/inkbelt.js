@@ -40,7 +40,8 @@ export function mount(root, { exit }) {
   bar.append(strip.el);
 
   const track = h('div', { class: 'ib-track' });
-  const frame = h('div', { class: 'ib-frame' });
+  const pic = h('canvas', { class: 'ib-pic' });
+  const frame = h('div', { class: 'ib-frame' }, pic);
   const board = h('div', { class: 'ib-board' }, track, frame);
   const fx = h('div', { class: 'ib-fx' });
   board.append(fx);
@@ -51,7 +52,6 @@ export function mount(root, { exit }) {
   root.append(bar, play, h('div', { class: 'sol-foot game-foot' }, levelSeg, pbar.el));
   const combo = comboBanner(area);
 
-  let cellEls = [];
   const potEls = new Map(); // pot id -> element
 
   function potEl(p) {
@@ -67,17 +67,37 @@ export function mount(root, { exit }) {
     return el;
   }
 
+  // The picture is one canvas drawn at the screen's own pixels, every square
+  // a whole number of them wide, so no seams or uneven lines at any size or zoom.
   function buildPicture() {
-    frame.replaceChildren();
     frame.style.setProperty('--n', S.n);
-    cellEls = S.grid.map((c, k) => {
-      const el = h('i', { class: 'ib-cell' });
-      el.style.left = (k % S.n) * 100 / S.n + '%';
-      el.style.top = Math.floor(k / S.n) * 100 / S.n + '%';
-      if (c >= 0) el.style.background = INK_VARS[c]; else el.hidden = true;
-      frame.append(el);
-      return el;
+    paintPicture();
+  }
+  function paintPicture() {
+    const dpr = devicePixelRatio || 1, cd = Math.round(cell * dpr), side = S.n * cd;
+    if (pic.width !== side) pic.width = pic.height = side;
+    const x = pic.getContext('2d'), css = getComputedStyle(frame);
+    const cols = INK_VARS.map(v => css.getPropertyValue(v.slice(4, -1)).trim());
+    const line = Math.max(1, Math.round(dpr / 2));
+    x.clearRect(0, 0, side, side);
+    S.grid.forEach((c, k) => {
+      if (c < 0) return;
+      const l = (k % S.n) * cd, t = Math.floor(k / S.n) * cd;
+      x.fillStyle = cols[c]; x.fillRect(l, t, cd, cd);
+      x.fillStyle = 'rgba(29,27,46,.2)';
+      x.fillRect(l, t, cd, line); x.fillRect(l, t + cd - line, cd, line);
+      x.fillRect(l, t + line, line, cd - 2 * line); x.fillRect(l + cd - line, t + line, line, cd - 2 * line);
     });
+  }
+  // a printed square pops off the canvas as a little tile of its own
+  function popCell(k, color) {
+    const cd = Math.round(cell * (devicePixelRatio || 1));
+    pic.getContext('2d').clearRect((k % S.n) * cd, Math.floor(k / S.n) * cd, cd, cd);
+    if (calm.matches) return;
+    const el = h('i', { class: 'ib-cell pop' });
+    Object.assign(el.style, { left: (k % S.n) * 100 / S.n + '%', top: Math.floor(k / S.n) * 100 / S.n + '%', background: INK_VARS[color] });
+    frame.append(el);
+    setTimeout(() => el.remove(), 170);
   }
 
   // tray slots and queues are rebuilt from state whenever they change
@@ -118,13 +138,13 @@ export function mount(root, { exit }) {
   // for the pots, so the squares get all the room that's left.
   let off = 30, margin = 50;
   function fit() {
-    const W = area.clientWidth, H = area.clientHeight, side = Math.min(W - 8, H - 8);
+    const W = area.clientWidth, H = area.clientHeight, side = Math.min(W - 8, H - 8), dpr = devicePixelRatio || 1;
     for (const p of [30, 26]) {
       pot = p;
       const band = pot + 6;
       off = band / 2 + 5;              // picture edge to belt centre
       margin = off + band / 2 + 4;     // picture edge to board edge
-      cell = Math.max(6, Math.floor((side - 2 * margin) / S.n * 4) / 4);
+      cell = Math.max(6, Math.floor((side - 2 * margin) / S.n * dpr) / dpr); // whole screen pixels
       if (cell >= 13) break;
     }
     const band = pot + 6, size = S.n * cell + 2 * margin;
@@ -134,6 +154,11 @@ export function mount(root, { exit }) {
     const t = margin - off - band / 2, sz = S.n * cell + 2 * off + band;
     Object.assign(track.style, { left: t + 'px', top: t + 'px', width: sz + 'px', height: sz + 'px', borderWidth: band + 'px', borderRadius: band + 'px' });
     Object.assign(frame.style, { left: margin + 'px', top: margin + 'px', width: S.n * cell + 'px', height: S.n * cell + 'px' });
+    // centring can land the picture between screen pixels; nudge it onto them
+    board.style.left = board.style.top = '0px';
+    const r = frame.getBoundingClientRect(), snap = (v) => (Math.round(v * dpr) - v * dpr) / dpr;
+    board.style.left = snap(r.left) + 'px'; board.style.top = snap(r.top) + 'px';
+    if (S.grid) paintPicture();
   }
   // cell units to pixels; the belt's -1 and n+1 lines sit `off` px outside
   const px = (u) => u < 0 ? margin - off : u > S.n ? margin + S.n * cell + off : margin + u * cell;
@@ -252,13 +277,10 @@ export function mount(root, { exit }) {
 
   // a blob of ink flies from the pot to the square, which then pops
   function shoot(pot, k) {
-    const el = potEls.get(pot.id), c = cellEls[k];
+    const el = potEls.get(pot.id);
     const cx = px((k % S.n) + 0.5), cy = px(Math.floor(k / S.n) + 0.5);
     const pos = stopXY(pot.pos ?? stops(S.n).length - 0.01);
-    const done = () => {
-      c.classList.add('pop');
-      setTimeout(() => { c.hidden = true; c.classList.remove('pop'); }, 160);
-    };
+    const done = () => popCell(k, pot.color);
     if (calm.matches || !el) return done();
     const blob = h('i', { class: 'ib-blob' });
     blob.style.background = INK_VARS[pot.color];
@@ -405,6 +427,15 @@ export function mount(root, { exit }) {
 
   const ro = new ResizeObserver(() => { fit(); placeBelt(); });
   ro.observe(area);
+  // zooming or moving to another screen changes how many pixels a square gets
+  let zoom;
+  const watchZoom = () => {
+    zoom?.removeEventListener('change', onZoom);
+    zoom = matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`);
+    zoom.addEventListener('change', onZoom);
+  };
+  function onZoom() { watchZoom(); fit(); placeBelt(); }
+  watchZoom();
   paintLevel(); strip.paint(S.level);
   requestAnimationFrame(() => {
     render();
@@ -413,5 +444,5 @@ export function mount(root, { exit }) {
   });
   if (!store.get(KEY)) save();
 
-  return () => { closed = true; cancelAnimationFrame(raf); ro.disconnect(); strip.dispose(); combo.hide(); save(); };
+  return () => { closed = true; cancelAnimationFrame(raf); ro.disconnect(); zoom.removeEventListener('change', onZoom); strip.dispose(); combo.hide(); save(); };
 }
