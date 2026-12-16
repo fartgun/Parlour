@@ -161,7 +161,9 @@ export function mount(root, { exit }) {
     const toX = rb.left + rb.width / 2 + (right ? -jw * .12 : jw * .12), toY = rb.top - jw * .55;
     const dx = toX - lipX, dy = toY - lipY;
     const tilt = right ? 74 : -74;
-    const pourMs = 260 + n * 150, T = 360 + pourMs + 300;
+    // lift and tip (LIFT), pour (pourMs), then set back down (DROP)
+    const LIFT = 240, DROP = 200;
+    const pourMs = 170 + n * 100, T = LIFT + pourMs + DROP;
     const at = (ms) => ms / T;
     A.style.transformOrigin = right ? '100% 0' : '0 0';
     A.style.zIndex = 6;
@@ -169,10 +171,10 @@ export function mount(root, { exit }) {
     const T0 = (x, y, r) => `translate(${x}px, ${y}px) rotate(${r}deg)`;
     const swing = A.animate([
       { transform: T0(0, -16, -4), easing: 'cubic-bezier(.3, 0, .2, 1)' },
-      { transform: T0(dx, dy - 8, tilt * .2), offset: at(220) },
-      { transform: T0(dx, dy, tilt), offset: at(360), easing: 'linear' },
-      { transform: T0(dx, dy, tilt + (right ? 8 : -8)), offset: at(360 + pourMs) },
-      { transform: T0(dx, dy - 10, tilt * .15), offset: at(360 + pourMs + 140), easing: 'cubic-bezier(.4, 0, .2, 1)' },
+      { transform: T0(dx, dy - 8, tilt * .2), offset: at(150) },
+      { transform: T0(dx, dy, tilt), offset: at(LIFT), easing: 'linear' },
+      { transform: T0(dx, dy, tilt + (right ? 8 : -8)), offset: at(LIFT + pourMs) },
+      { transform: T0(dx, dy - 10, tilt * .15), offset: at(LIFT + pourMs + 95), easing: 'cubic-bezier(.4, 0, .2, 1)' },
       { transform: T0(0, 0, 0) },
     ], { duration: T });
 
@@ -181,11 +183,11 @@ export function mount(root, { exit }) {
     inkEls(b, before);
     const srcSegs = [...A.querySelectorAll('.jr-seg')].slice(-n);
     srcSegs.reverse().forEach((el, k) => el.animate([{ height: segH + 'px' }, { height: '0px', borderTopWidth: '0px' }],
-      { duration: pourMs / n, delay: 360 + k * pourMs / n, fill: 'forwards', easing: 'linear' }));
+      { duration: pourMs / n, delay: LIFT + k * pourMs / n, fill: 'forwards', easing: 'linear' }));
     const box = B.querySelector('.jr-ink');
     const newSegs = Array.from({ length: n }, () => { const el = h('i', { class: `jr-seg jc-${colour}` }); el.style.height = '0px'; box.append(el); return el; });
     newSegs.forEach((el, k) => el.animate([{ height: '0px' }, { height: segH + 'px' }],
-      { duration: pourMs / n, delay: 400 + k * pourMs / n, fill: 'forwards', easing: 'linear' }));
+      { duration: pourMs / n, delay: LIFT + 30 + k * pourMs / n, fill: 'forwards', easing: 'linear' }));
 
     // the stream: from the lip down to the surface in the target
     const stream = h('i', { class: `jr-stream jc-${colour}` });
@@ -199,9 +201,9 @@ export function mount(root, { exit }) {
       { transform: 'scaleY(1)', transformOrigin: 'top', offset: .12 },
       { transform: 'scaleY(1)', transformOrigin: 'bottom', offset: .86 },
       { transform: 'scaleY(0)', transformOrigin: 'bottom' },
-    ], { duration: pourMs + 40, delay: 340, fill: 'both' });
+    ], { duration: pourMs + 30, delay: LIFT - 15, fill: 'both' });
     // splash ripples at the surface as it lands
-    setTimeout(() => { if (!closed) sfx.pour(n, before.length); }, 340);
+    setTimeout(() => { if (!closed) sfx.pour(n, before.length); }, LIFT - 15);
 
     const done = () => {
       stream.remove();
