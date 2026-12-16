@@ -173,7 +173,7 @@ const kit = {
   // pitch as the target fills, like a bottle filling up.
   pour(n = 1, from = 0) {
     const steps = 5 + n * 4;
-    const dur = 0.26 + n * 0.15;
+    const dur = 0.17 + n * 0.10; // matches pourMs in jars.js
     for (let k = 0; k < steps; k++) {
       const fill = from + (k / steps) * n;
       burst({ t: k * dur / steps + Math.random() * 0.02, freq: 380 + fill * 190 + Math.random() * 90, q: 9, dur: 0.05, peak: 0.22 });
