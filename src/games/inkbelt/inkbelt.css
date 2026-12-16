@@ -11,6 +11,7 @@
 .ib-frame { position: absolute; background: var(--paper);
   background-image: radial-gradient(rgba(29,27,46,.12) 18%, transparent 21%); background-size: var(--cell) var(--cell);
   box-shadow: 0 0 0 3px var(--paper), 0 0 0 5.5px var(--ink); }
+.ib-pic { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .ib-cell { position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--n));
   box-shadow: inset 0 0 0 .5px rgba(29,27,46,.25); }
 .ib-cell.pop { animation: ib-pop .16s var(--ease-out) forwards; z-index: 2; }
