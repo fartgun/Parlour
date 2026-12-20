@@ -29,7 +29,7 @@ const SPECIAL = {
   minesweeper: { key: 'mines.level' },
 };
 const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell']);
-export const DAILY_GAMES = ['spider', 'solitaire', 'peaks', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'sudoku', 'minesweeper'];
+export const DAILY_GAMES = ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper'];
 
 // ---- dates ---------------------------------------------------------------
 const pad = (n) => String(n).padStart(2, '0');
@@ -54,8 +54,8 @@ function rng(seed) {
   };
 }
 
-// Games go round in shuffled blocks of twelve, so each one comes up every
-// twelve days and never twice in a row.
+// Games go round in shuffled blocks (one of each), so each comes up once a
+// block and never twice in a row.
 function orderFor(block) {
   const r = rng(block * 7919 + 17), a = DAILY_GAMES.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }

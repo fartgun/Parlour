@@ -1,0 +1,36 @@
+/* Ink Pipes: turn the pieces until the ink reaches every one */
+.pp-field { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px; overflow: hidden;
+  background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
+.pp-frame { --s: 48px; padding: 6px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--ink); }
+.pp-grid { display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  background-image: linear-gradient(var(--paper-3) 1px, transparent 1px), linear-gradient(90deg, var(--paper-3) 1px, transparent 1px); background-size: var(--s) var(--s); }
+.pp-cell { all: unset; position: relative; width: var(--s); height: var(--s); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pp-cell:focus-visible { outline: 2px solid var(--tomato); outline-offset: -2px; }
+.pp-spin { width: 100%; height: 100%; transition: transform .16s var(--ease-snap); }
+.no-anim .pp-spin { transition: none; }
+.pp-spin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pp-spin path { fill: none; stroke-linecap: butt; }
+.pp-o { stroke: var(--ink); stroke-width: 34; }
+.pp-in { stroke: var(--paper); stroke-width: 18; transition: stroke .2s; }
+.pp-ho { fill: var(--ink); }
+.pp-hi { fill: var(--paper); transition: fill .2s; }
+.pp-well { fill: var(--paper); transition: fill .2s; }
+.pp-pot-o { fill: var(--ink); }
+.pp-pot { fill: var(--tomato); }
+.pp-pot-dot { fill: var(--paper); }
+.pp-cell.is-on .pp-in { stroke: var(--teal); }
+.pp-cell.is-on .pp-hi { fill: var(--teal); }
+.pp-cell.is-on .pp-well { fill: var(--mustard); }
+.pp-cell.is-src .pp-in { stroke: var(--tomato); }
+.pp-cell:active .pp-spin { scale: .94; }
+.pp-cell.pp-fill .pp-spin { animation: pp-fill .3s var(--ease-snap); }
+@keyframes pp-fill { 40% { scale: 1.18; } }
+.pp-cell.pp-hint { animation: pp-hint 1s; }
+@keyframes pp-hint { 10%, 60% { background: var(--mustard); } }
+.pp-cell.pp-in-anim { animation: pp-in .3s var(--ease-snap) both; }
+@keyframes pp-in { from { scale: .2; opacity: 0; } }
+.pp-cell.pp-wave .pp-spin { animation: pp-wave .4s var(--ease-snap) both; animation-delay: inherit; }
+@keyframes pp-wave { 40% { scale: 1.15; } }
+.pp-frame.is-won .pp-in { stroke: var(--teal); }
+.pp-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: var(--paper); border-top: var(--line) solid var(--ink); }
+.pp-foot .play-bar { width: min(100%, 400px); }

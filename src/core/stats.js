@@ -12,10 +12,13 @@ export const GAME_META = {
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   smash:       { name: 'Tile Smash', fewest: 'undos',  levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   peaks:       { name: 'Peaks',     fewest: 'draws',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  pyramid:     { name: 'Pyramid',   fewest: 'draws',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   inkbelt:     { name: 'Ink Belt',  fewest: 'parked',   levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   blocks:      { name: 'Blockprint', fewest: null,     levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   jars:        { name: 'Ink Jars', fewest: 'moves',   levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   inkgram:     { name: 'Inkgram',   fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  pipes:       { name: 'Ink Pipes', fewest: 'taps',     levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  words:       { name: 'Wordsearch', fewest: null,     levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
@@ -66,6 +69,7 @@ export function recordWin(game, level, state, { time, fewest = null }) {
   const isFewest = fewest != null && (rec.fewest == null || fewest < rec.fewest);
   if (isFewest) rec.fewest = fewest;
   put(game, level, rec);
+  winHooks.forEach(fn => fn({ game, level: String(level), time, fewest }));
   return { rec, isBestTime, isFewest, newBestStreak };
 }
 
@@ -96,6 +100,9 @@ export function streakLine(rec) {
 const listeners = new Set();
 // Hear about every record change: fn(game, level). Returns a stop function.
 export function onRecordChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+// Called after each counted win, once the record is saved (achievements).
+const winHooks = new Set();
+export const onWin = (fn) => winHooks.add(fn);
 
 // The counters strip shown under each game's top bar. Tapping it opens the
 // stats screen at that game.
