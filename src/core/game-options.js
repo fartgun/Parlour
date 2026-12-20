@@ -24,6 +24,9 @@ export const GAME_OPTIONS = {
   peaks: {
     rules: 'Play a card one rank above or below the pile to clear it. Every card played without turning the stock keeps the run going. Clear all three peaks to win. Medium lets King and Ace wrap round; Hard does not.',
   },
+  pyramid: {
+    rules: 'Take away two free cards whose ranks add up to 13: Queen and Ace, Jack and 2, 10 and 3, and so on. Kings go on their own. A card is free once nothing overlaps it. The top card of the pile counts too, so turn the stock when you run out of pairs. Clear the pyramid to win. Easy lets you go through the stock three times, Medium twice and Hard once.',
+  },
   freecell: {
     rules: 'Every card is face up. Build the foundations up from Ace by suit. On the table, build down in alternating colours. The free cells each hold one card while you dig.',
   },
@@ -44,6 +47,12 @@ export const GAME_OPTIONS = {
   },
   inkgram: {
     rules: 'The numbers say how many filled squares run together in each row and column, in order, with gaps between runs. Fill the grid to match and a picture appears.',
+  },
+  pipes: {
+    rules: 'Tap a piece to turn it a quarter clockwise. Ink runs from the red pot through every pipe that joins up. Turn the pieces until the ink reaches every piece and fills every well, with no pipe left open. Easy is 5 by 5, Medium 7 by 7 and Hard 9 by 9.',
+  },
+  words: {
+    rules: 'Every word in the list is hidden in the grid in a straight line. Drag across a word to ring it, or tap its first letter and then its last. Easy hides words across and down. Medium adds diagonals. Hard hides them every way, backwards too.',
   },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',

@@ -14,6 +14,7 @@ const GAMES = [
   { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one, or three on harder deals.', kind: 'Cards', tags: 'klondike patience card', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
   { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
+  { id: 'pyramid', name: 'Pyramid', blurb: 'Pairs that make 13. Kings go alone.', kind: 'Cards', tags: 'pyramid patience solitaire card thirteen 13 pairs', ink: 'var(--lilac)', art: artPyramid, load: () => import('./games/pyramid/pyramid.js') },
   { id: 'freecell', name: 'FreeCell', blurb: 'Every card face up. Every deal winnable.', kind: 'Cards', tags: 'free cell patience solitaire card', ink: 'var(--tomato)', art: artFreecell, load: () => import('./games/freecell/freecell.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
@@ -21,6 +22,8 @@ const GAMES = [
   { id: 'blocks', name: 'Blockprint', blurb: 'Drop blocks. Fill a line to clear it.', kind: 'Puzzles', tags: 'block blast puzzle line clear 8x8 tetris shapes combo', ink: 'var(--teal)', art: artBlocks, load: () => import('./games/blocks/blocks.js') },
   { id: 'jars', name: 'Ink Jars', blurb: 'Pour until every jar is one colour.', kind: 'Puzzles', tags: 'water sort colour color ball sort liquid pour tubes bottles', ink: 'var(--lilac)', art: artJars, load: () => import('./games/jars/jars.js') },
   { id: 'inkgram', name: 'Inkgram', blurb: 'Number clues. Fill the grid. Find the picture.', kind: 'Puzzles', tags: 'nonogram picross griddlers paint by numbers hanjie picture logic grid puzzle', ink: 'var(--moss)', art: artInkgram, load: () => import('./games/inkgram/inkgram.js') },
+  { id: 'pipes', name: 'Ink Pipes', blurb: 'Turn the pipes. Get ink to every one.', kind: 'Puzzles', tags: 'pipes plumber connect rotate net flow logic grid puzzle', ink: 'var(--teal)', art: artPipes, load: () => import('./games/pipes/pipes.js') },
+  { id: 'words', name: 'Wordsearch', blurb: 'A theme, a grid, the words hidden in it.', kind: 'Words', tags: 'word search wordsearch find letters hidden themes', ink: 'var(--mustard)', art: artWords, load: () => import('./games/words/words.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -209,7 +212,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -236,6 +239,46 @@ function artSolitaire() {
     </g>
     <path d="M74 30c-6-8-16-2-10 7l10 11 10-11c6-9-4-15-10-7z" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5" transform="rotate(9 74 43)"/>
     <path d="M38 34l8 10-8 10-8-10z" fill="var(--ink)" transform="rotate(-12 44 47) translate(2 0)"/>
+  </svg>`;
+}
+function artPyramid() {
+  // a little pyramid of cards, with a pair lifting off the bottom row
+  const card = (x, y, fill) => `<rect x="${x}" y="${y}" width="18" height="25" rx="3" fill="${fill}"/>`;
+  const rows = [[51, 10], [42, 22], [60, 22], [33, 34], [51, 34], [69, 34]];
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+      ${rows.map(([x, y], i) => card(x, y, i === 0 ? 'var(--paper)' : 'var(--lilac)')).join('')}
+      ${[0, 1, 2, 3].map(i => card(24 + i * 18, 48, 'var(--paper)')).join('')}
+      ${card(4, 54, 'var(--paper)')}${card(98, 54, 'var(--paper)')}
+    </g>
+    <text x="13" y="73" font-family="Bricolage" font-weight="800" font-size="12" text-anchor="middle" fill="var(--ink)">Q</text>
+    <text x="107" y="73" font-family="Bricolage" font-weight="800" font-size="12" text-anchor="middle" fill="var(--tomato)">A</text>
+    <path d="M60 15l4 5-4 5-4-5z" fill="var(--tomato)"/>
+  </svg>`;
+}
+function artPipes() {
+  // a pot feeding a bend of inked pipe, with one piece still turned away
+  const o = 'stroke="var(--ink)" stroke-width="16" fill="none"', i = (c) => `stroke="${c}" stroke-width="8" fill="none"`;
+  const pipe = 'M30 45H60V20M60 45H90V70M60 45V70';
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="2" fill="var(--paper)">
+      ${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${15 + c * 30}" y="${5 + r * 26}" width="30" height="26"/>`).join('')).join('')}
+    </g>
+    <path d="${pipe}" ${o}/><path d="${pipe}" ${i('var(--teal)')}/>
+    <path d="M30 70H40" ${o}/><path d="M30 70H40" ${i('var(--paper)')}/>
+    <rect x="18" y="34" width="22" height="22" rx="5" fill="var(--tomato)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="60" cy="20" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="90" cy="70" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="30" cy="70" r="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+  </svg>`;
+}
+function artWords() {
+  // a scrap of letter grid with one word ringed
+  const rows = ['PLUMQ', 'OAKEF', 'TRIAL', 'SNOWE'];
+  return `<svg viewBox="0 0 120 90">
+    <rect x="12" y="8" width="96" height="74" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="17" y="31" width="52" height="16" rx="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2"/>
+    ${rows.map((r, y) => [...r].map((ch, x) => `<text x="${26 + x * 17}" y="${26 + y * 17}" font-family="InkMono" font-weight="700" font-size="13" text-anchor="middle" fill="var(--ink)">${ch}</text>`).join('')).join('')}
   </svg>`;
 }
 function artPeaks() {
