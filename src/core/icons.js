@@ -26,6 +26,8 @@ export const icon = {
   // three sliders: a game's own options
   sliders: s('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
   search: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),
+  // a box with an arrow out of it: the iPhone Share button
+  share: s('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 10H6v10h12V10h-2"/>'),
   close: s('<path d="M6 6l12 12M18 6 6 18"/>'),
   star: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" stroke-linejoin="round"/>'),
   starFull: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" stroke-linejoin="round"/>'),
