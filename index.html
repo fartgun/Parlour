@@ -9,7 +9,7 @@
   <script>
     // set the theme before the first paint so there's no flash (see src/core/settings.js)
     try {
-      var DARK = ['night'], BG = { night: '#1c1a27', sweet: '#fdf0f2', forest: '#eef0de' };
+      var DARK = ['night', 'forest'], BG = { night: '#1c1a27', sweetpea: '#fbeef0', forest: '#1d2820' };
       var t = JSON.parse(localStorage.getItem('pp.theme') || '"paper"');
       t = { light: 'paper', dark: 'night' }[t] || t;
       if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper';
@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="src/style/inkpress.css">
   <link rel="stylesheet" href="src/style/app.css">
   <link rel="stylesheet" href="src/style/daily.css">
+  <link rel="stylesheet" href="src/style/friends.css">
   <link rel="stylesheet" href="src/games/solitaire/solitaire.css">
   <link rel="stylesheet" href="src/games/minesweeper/minesweeper.css">
   <link rel="stylesheet" href="src/games/sudoku/sudoku.css">

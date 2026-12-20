@@ -10,7 +10,8 @@ const DEFAULTS = {
   volume: 0.8,       // 0..1, applies to everything
   music: false,      // gentle ambient loop, off until the player turns it on
   theme: 'paper',    // a THEMES id, or 'auto' (Paper by day, Night when the device is dark)
-  vibration: true,   // buzz on satisfying moments, never on every tap
+  vibration: true,
+  cardBack: 'theme', // a BACKS id from core/cardbacks.js, or 'theme' for the theme's own   // buzz on satisfying moments, never on every tap
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };
 
@@ -35,10 +36,10 @@ export function onSetting(fn) { subs.add(fn); return () => subs.delete(fn); }
 // (the swatch is what the picker card shows), and if it's dark add its id to
 // the DARK list in index.html's first-paint script too.
 export const THEMES = [
-  { id: 'paper', name: 'Paper', note: 'The original print, with a cat', dark: false, bg: '#f3ebdd', swatch: ['#f3ebdd', '#1d1b2e', '#e8462b', '#0e7c7b', '#f2b134'] },
-  { id: 'night', name: 'Night', note: 'Dark paper, with an owl', dark: true, bg: '#1c1a27', swatch: ['#1c1a27', '#efe5d2', '#f0583c', '#16918f', '#f4bb45'] },
-  { id: 'sweet', name: 'Sweet', note: 'Pastel pinks, with a bunny', dark: false, bg: '#fdf0f2', swatch: ['#fdf0f2', '#4b2a44', '#ec6a92', '#4fae9f', '#ffc75f'] },
-  { id: 'forest', name: 'Forest', note: 'Pine, fern and a fox', dark: false, bg: '#eef0de', swatch: ['#eef0de', '#1f2e22', '#d8642c', '#3b7a4b', '#e3a83a'] },
+  { id: 'paper', name: 'Paper', note: 'The original print', dark: false, bg: '#f3ebdd', back: 'classic', swatch: ['#f3ebdd', '#1d1b2e', '#e8462b', '#0e7c7b', '#f2b134'] },
+  { id: 'night', name: 'Night', note: 'Same inks, dark paper', dark: true, bg: '#1c1a27', back: 'classic', swatch: ['#1c1a27', '#efe5d2', '#f0583c', '#16918f', '#f4bb45'] },
+  { id: 'sweetpea', name: 'Sweetpea', note: 'Pink paper, soft inks, bunnies', dark: false, bg: '#fbeef0', back: 'bunny', swatch: ['#fbeef0', '#4a2b4c', '#de4f80', '#b39ce6', '#f6c25b'] },
+  { id: 'forest', name: 'Forest', note: 'Pine dark, fern and foxes', dark: true, bg: '#1d2820', back: 'fox', swatch: ['#1d2820', '#efe5c9', '#e4683f', '#6aa15a', '#e9b64a'] },
 ];
 const LEGACY = { light: 'paper', dark: 'night' };
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');

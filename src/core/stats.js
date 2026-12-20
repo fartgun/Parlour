@@ -6,7 +6,7 @@ import { store, fmtTime } from './store.js';
 // Display info for the stats screen, so it can draw every game without
 // loading the game modules. `fewest` names the count where lower is better.
 export const GAME_META = {
-  spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['4', 'Hard']] },
+  spider:      { name: 'Spider',    fewest: 'moves',    levels: [['1', 'Easy'], ['2', 'Medium'], ['3', 'Tricky'], ['4', 'Hard']] },
   solitaire:   { name: 'Solitaire', fewest: 'moves',    levels: [['1', 'Easy'], ['3', 'Medium'], ['hard', 'Hard']] },
   freecell:    { name: 'FreeCell',  fewest: 'moves',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   mahjong:     { name: 'Mahjong',   fewest: 'shuffles', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },

@@ -8,9 +8,10 @@ import { icon } from './core/icons.js';
 import { current, describe, saveFile, backupCode, readBackup, restore, undoInfo, undoRestore, justRestored } from './core/backup.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
-import { critter } from './core/critters.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
 import { syncCard } from './core/sync.js';
+import { BACKS, isUnlocked, currentBack, themeBack, backSwatch } from './core/cardbacks.js';
+import { definitions } from './core/achievements.js';
 
 export function mount(root, { exit }) {
   const { bar } = topBar({ title: 'Settings', onBack: exit, sound: false });
@@ -48,14 +49,15 @@ export function mount(root, { exit }) {
 
   // theme picker: a little printed sample of each theme
   const themes = h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': 'Theme' });
-  const sample = ([bg, ink, a, b, c], id) => h('span', { class: 'theme-sample', style: `--bg:${bg};--fg:${ink};--a:${a};--b:${b};--c:${c}` },
-    id ? h('i', { class: 'ts-critter', style: `--paper:${bg};--ink:${ink};--tomato:${a};--teal:${b};--mustard:${c}`, html: critter(id) }) : null,
+  const sample = ([bg, ink, a, b, c]) => h('span', { class: 'theme-sample', style: `--bg:${bg};--fg:${ink};--a:${a};--b:${b};--c:${c}` },
     h('i', { class: 'ts-tile' }, h('i', { class: 'ts-art' }), h('i', { class: 'ts-line' }), h('i', { class: 'ts-line ts-line--short' })),
     h('i', { class: 'ts-dots' }, h('i'), h('i'), h('i')));
+  const [paper, night, ...extra] = THEMES;
   const choices = [
-    ...THEMES.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch, t.id) })),
-    { id: 'auto', name: 'Auto', note: `${THEMES[0].name} or ${THEMES[1].name}, following your device`,
-      art: h('span', { class: 'theme-split' }, sample(THEMES[0].swatch), sample(THEMES[1].swatch)) },
+    ...[paper, night].map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch) })),
+    { id: 'auto', name: 'Auto', note: `${paper.name} or ${night.name}, following your device`,
+      art: h('span', { class: 'theme-split' }, sample(paper.swatch), sample(night.swatch)) },
+    ...extra.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch) })),
   ];
   const paintTheme = () => themes.querySelectorAll('.theme-card').forEach(b => {
     const on = b.dataset.t === themeChoice();
@@ -66,6 +68,30 @@ export function mount(root, { exit }) {
     onclick: () => { if (themeChoice() === c.id) return; setSetting('theme', c.id); paintTheme(); sfx.flip(); haptic(12); },
   }, c.art, h('strong', {}, c.name), h('span', { class: 'theme-note' }, c.note), h('span', { class: 'stamp theme-on' }, 'On'))));
   paintTheme();
+
+  // card backs: the animals, some earned with badges
+  const backs = h('div', { class: 'cb-grid', role: 'radiogroup', 'aria-label': 'Card back' });
+  const badges = Object.fromEntries(definitions().map(a => [a.id, a]));
+  const choiceOf = () => setting('cardBack') === 'theme' ? 'theme' : currentBack().id;
+  const paintBacks = () => {
+    const on = choiceOf();
+    backs.replaceChildren(...[{ id: 'theme', name: 'Theme' }, ...BACKS].map(b => {
+      const auto = b.id === 'theme', open = auto || isUnlocked(b);
+      const badge = b.badge && badges[b.badge];
+      return h('button', {
+        class: 'cb-card' + (open ? '' : ' is-locked'), role: 'radio', 'aria-checked': String(on === b.id),
+        'aria-label': open ? `${b.name} card back` : `${b.name} card back, locked`,
+        onclick: () => {
+          if (!open) { sfx.nope(); toast(`Earn “${badge.name}”: ${badge.desc.toLowerCase()}`); return; }
+          if (on === b.id) return;
+          setSetting('cardBack', b.id); paintBacks(); sfx.flip(); haptic(12);
+        },
+      }, h('span', { class: 'cb-frame', html: backSwatch(auto ? themeBack() : b) + (open ? '' : icon.lock) }),
+        h('span', { class: 'cb-name mono' }, b.name));
+    }));
+  };
+  paintBacks();
+  const offBacks = onSetting((key) => { if (key === 'theme') paintBacks(); });
 
   const soundRows = h('div', { class: 'set-group' });
   const paintSoundRows = () => soundRows.classList.toggle('is-off', !setting('sound'));
@@ -101,7 +127,11 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Theme'),
       themes,
-      h('p', { class: 'set-more mono' }, 'Each theme has its own animal.')),
+      h('p', { class: 'set-more mono' }, 'More themes on the way.')),
+    h('section', { class: 'set-card panel' },
+      h('h2', { class: 'set-head mono' }, 'Card backs'),
+      backs,
+      h('p', { class: 'set-more mono' }, 'Locked animals come with badges. Tap one to see which.')),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
@@ -116,7 +146,7 @@ export function mount(root, { exit }) {
 
   // keep in step if something else changes a setting (e.g. a game's mute button)
   const off = onSetting((key) => { if (key === 'sound') { paintSoundRows(); main.querySelector('[aria-label="Sound"]')?.setAttribute('aria-checked', String(setting('sound'))); } });
-  return () => { off(); offInstall(); };
+  return () => { off(); offInstall(); offBacks(); };
 }
 
 // ---- Progress: backup and restore (see core/backup.js) ----------------------

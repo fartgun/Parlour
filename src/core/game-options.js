@@ -11,12 +11,17 @@ import { icon } from './icons.js';
 import { sfx } from './audio.js';
 import { setting, setSetting } from './settings.js';
 
+// A mounted game can add its own section to the sheet (Spider lists its
+// replays): sheetExtras[id] = (close) => elements. The game removes it when
+// it unmounts.
+export const sheetExtras = {};
+
 export const GAME_OPTIONS = {
   spider: {
     toggles: [
       { key: 'spiderStrictDeal', title: 'Fill columns to deal', note: 'The classic rule: no dealing from the stock while a column is empty. Off lets you deal any time.' },
     ],
-    rules: 'Build each column down by rank. Runs of one suit move together. Complete a run from King to Ace and it leaves the table; clear all eight to win. Tap the stock to deal a card onto every column.',
+    rules: 'Build each column down by rank. Runs of one suit move together. Complete a run from King to Ace and it leaves the table; clear all eight to win. Tap the stock to deal a card onto every column. Easy deals one suit, Medium two, Tricky three and Hard all four. Every win is kept as a replay you can watch from this sheet.',
   },
   solitaire: {
     rules: 'Build the four foundations up from Ace to King, one suit each. On the table, build down in alternating colours; only a King can fill an empty column. Easy turns one card at a time from the stock and Medium three. Hard turns three and lets you go through the stock only three times.',
@@ -93,6 +98,7 @@ export function openGameOptions(id, name) {
       h('button', { class: 'btn btn--icon', 'aria-label': 'Close options', html: icon.close, onclick: () => { sfx.tap(); close(); } })),
     h('p', { class: 'set-head mono' }, 'Options'),
     toggles.length ? toggles : h('p', { class: 'sheet-none' }, `No rule switches for ${name} yet. Sound, theme and vibration are in Settings on the home screen.`),
+    sheetExtras[id] ? sheetExtras[id](close) : null,
     opts.rules ? h('p', { class: 'set-head mono' }, 'How to play') : null,
     opts.rules ? h('p', { class: 'sheet-rules' }, opts.rules) : null,
     h('div', { class: 'sheet-btns' },
