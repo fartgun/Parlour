@@ -100,6 +100,15 @@ export function backMark(b) {
     <g style="fill:${a.body};stroke:${I};stroke-width:2.4;stroke-linejoin:round">${a.sil}</g>
     ${a.art()}</svg></div>`;
 }
+// Just the animal, printed twice, with no card round it (core/critters.js).
+export function animalSVG(id, cls = '') {
+  const a = ANIMALS[id];
+  if (!a) return '';
+  return `<svg class="${cls}" viewBox="2 2 58 58" aria-hidden="true">
+    <g transform="translate(2.6 2.6)" style="fill:${a.ghost};opacity:.9">${a.sil}</g>
+    <g style="fill:${a.body};stroke:${I};stroke-width:2.4;stroke-linejoin:round">${a.sil}</g>
+    ${a.art()}</svg>`;
+}
 export const backHTML = (b = currentBack()) => `<div class="face back cb-${b.id}" style="--cb:${b.ink}">${backMark(b)}</div>`;
 
 // A small standalone card back, for the Settings picker and unlock slips.

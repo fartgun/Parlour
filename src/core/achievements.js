@@ -23,6 +23,9 @@ const GAME_NAMES = {
   blocks:      ['Lines cleared', 'Heavy press', 'Blockprint regular'],
   jars:        ['Sorted', 'Steady hand', 'Jars regular'],
   inkgram:     ['First picture', 'Big picture', 'Inkgram regular'],
+  typetray:    ['First word', 'Seven letters', 'Tray regular'],
+  merge:       ['First double', 'Two thousand', 'Doubles regular'],
+  kakuro:      ['Adds up', 'Big sums', 'Kakuro regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
@@ -30,6 +33,8 @@ const GAME_NAMES = {
 // a feat of its own. `fewest` in the records is that count.
 const FLAWLESS = {
   sudoku:  ['Clean grid', 'Solve a Sudoku with no mistakes'],
+  kakuro:  ['Sharp sums', 'Solve a Kakuro with no mistakes'],
+  typetray: ['Own words', 'Clear a Type Tray without a hint'],
   inkgram: ['Steady pen', 'Solve an Inkgram with no mistakes'],
   mahjong: ['No reshuffle', 'Clear a Mahjong board without a shuffle'],
   smash:   ['No take-backs', 'Win Tile Smash without an undo'],

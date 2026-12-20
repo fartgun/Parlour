@@ -31,7 +31,14 @@ const SPECIAL = {
   minesweeper: { key: 'mines.level' },
 };
 const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell']);
-export const DAILY_GAMES = ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper'];
+// The rotation grows in eras so adding games never changes a date that has
+// already been played: each era starts on a fresh day with its own list.
+// To add games, append an era starting a day or two after the change ships.
+const ERAS = [
+  { from: '2026-01-01', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper'] },
+  { from: '2026-12-22', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro'] },
+];
+export const DAILY_GAMES = ERAS[ERAS.length - 1].games;
 
 // ---- dates ---------------------------------------------------------------
 const pad = (n) => String(n).padStart(2, '0');
@@ -58,16 +65,28 @@ function rng(seed) {
 
 // Games go round in shuffled blocks (one of each), so each comes up once a
 // block and never twice in a row.
-function orderFor(block) {
-  const r = rng(block * 7919 + 17), a = DAILY_GAMES.slice();
+const eraStart = (e) => indexOf(ERAS[e].from);
+const eraOf = (i) => { let e = 0; while (e + 1 < ERAS.length && i >= eraStart(e + 1)) e++; return e; };
+const blockCache = new Map();
+function orderFor(e, block) {
+  const key = e + ':' + block;
+  if (blockCache.has(key)) return blockCache.get(key);
+  // the first era keeps its original seeds, so old dates never change
+  const r = rng(block * 7919 + 17 + e * 104729), a = ERAS[e].games.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  if (block > 0 && a[0] === orderFor(block - 1).at(-1)) [a[0], a[1]] = [a[1], a[0]];
+  const before = block > 0 ? orderFor(e, block - 1).at(-1) : e > 0 ? gameOn(eraStart(e) - 1) : null;
+  if (before && a[0] === before) [a[0], a[1]] = [a[1], a[0]];
+  blockCache.set(key, a);
   return a;
+}
+function gameOn(i) {
+  const e = eraOf(i), n = ERAS[e].games.length, k = i - eraStart(e);
+  return orderFor(e, Math.floor(k / n))[k % n];
 }
 
 export function challengeFor(key) {
-  const i = indexOf(key), n = DAILY_GAMES.length;
-  const game = orderFor(Math.floor(i / n))[i % n];
+  const i = indexOf(key);
+  const game = gameOn(i);
   const level = WEEK[dateOf(key).getDay()];
   const sp = SPECIAL[game] || {};
   return {

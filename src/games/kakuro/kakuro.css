@@ -1,0 +1,49 @@
+/* Kakuro: number runs that add up to their clues */
+.kk-field { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 12px; overflow: hidden;
+  background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
+.kk-frame { --s: 40px; position: relative; padding: 3px; background: var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--teal); }
+.kk-grid { display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s); gap: 1.5px; transition: opacity .15s;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.kk-grid.fading { opacity: .2; }
+.kk-grid > :first-child { border-top-left-radius: 7px; }
+.kk-printing { position: absolute; inset: 0; display: grid; place-items: center; color: var(--paper); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.kk-printing.on { opacity: 1; }
+
+/* clue squares: ink, split corner to corner, across top right, down bottom left */
+.kk-clue { position: relative; background: var(--ink); color: var(--paper); overflow: hidden; }
+.kk-clue.is-blank { background: color-mix(in srgb, var(--ink) 86%, var(--paper)); background-image: radial-gradient(color-mix(in srgb, var(--paper) 22%, transparent) 22%, transparent 26%); background-size: 6px 6px; }
+.kk-clue svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kk-clue path { stroke: color-mix(in srgb, var(--paper) 45%, var(--ink)); stroke-width: .5; vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+.kk-clue b { position: absolute; font: 700 calc(var(--s) * .3)/1 var(--font-mono); letter-spacing: -.04em; }
+.kk-a { top: 9%; right: 9%; }
+.kk-d { bottom: 9%; left: 9%; }
+.kk-clue.is-on b { color: var(--mustard); }
+
+.kk-cell { appearance: none; border: 0; margin: 0; padding: 0; background: var(--paper); color: var(--teal); cursor: pointer; position: relative;
+  display: grid; place-items: center; font: 700 calc(var(--s) * .56)/1 var(--font-mono); min-width: 0; min-height: 0; touch-action: manipulation; }
+.kk-cell.is-run { background: color-mix(in srgb, var(--mustard) 28%, var(--paper)); }
+.kk-cell.is-sel { background: var(--mustard); box-shadow: inset 0 0 0 3px var(--ink); z-index: 1; }
+.kk-cell.is-right { color: var(--teal); }
+.kk-cell.is-sel.is-right { color: #0b4d4b; }
+.kk-cell.is-wrong { color: var(--tomato); text-decoration: line-through 2px; }
+.kk-notes { padding: 6%; }
+.kk-notes i { font-size: calc(var(--s) * .2); }
+.kk-cell.is-sel .kk-notes i { color: #4a4660; }
+.kk-cell.kk-in { animation: kk-in .3s var(--ease-snap) both; }
+@keyframes kk-in { from { scale: .3; opacity: 0; } }
+.kk-cell.kk-pop { animation: kk-pop .3s var(--ease-snap); }
+@keyframes kk-pop { 40% { scale: 1.3; } }
+.kk-cell.kk-bump { animation: kk-bump .3s; }
+@keyframes kk-bump { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+.kk-cell.kk-wave { animation: kk-wave .45s var(--ease-snap); }
+@keyframes kk-wave { 40% { background: var(--teal); color: var(--paper); scale: .86; } }
+.kk-cell.kk-hint { animation: kk-hint .9s; }
+@keyframes kk-hint { 20%, 60% { background: var(--lilac); } }
+
+.kk-controls { gap: 8px; }
+.kk-info { margin: 0; min-height: 15px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.kk-pad .sd-key { padding: 10px 0; }
+.kk-key.is-out { opacity: .32; }
+[data-tone="dark"] .kk-cell.is-run { background: color-mix(in srgb, var(--mustard) 34%, var(--paper)); }
+[data-tone="dark"] .kk-clue { background: #0f0e16; color: var(--ink); }
+[data-tone="dark"] .kk-clue path { stroke: #4a4660; }

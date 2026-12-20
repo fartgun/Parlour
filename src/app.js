@@ -8,6 +8,7 @@ import { dailyBanner } from './daily.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
+import { critter } from './core/critters.js';
 import { startFriends } from './core/friends.js';
 
 // ---- Game registry -------------------------------------------------------
@@ -28,6 +29,9 @@ const GAMES = [
   { id: 'inkgram', name: 'Inkgram', blurb: 'Number clues. Fill the grid. Find the picture.', kind: 'Puzzles', tags: 'nonogram picross griddlers paint by numbers hanjie picture logic grid puzzle', ink: 'var(--moss)', art: artInkgram, load: () => import('./games/inkgram/inkgram.js') },
   { id: 'pipes', name: 'Ink Pipes', blurb: 'Turn the pipes. Get ink to every one.', kind: 'Puzzles', tags: 'pipes plumber connect rotate net flow logic grid puzzle', ink: 'var(--teal)', art: artPipes, load: () => import('./games/pipes/pipes.js') },
   { id: 'words', name: 'Wordsearch', blurb: 'A theme, a grid, the words hidden in it.', kind: 'Words', tags: 'word search wordsearch find letters hidden themes', ink: 'var(--mustard)', art: artWords, load: () => import('./games/words/words.js') },
+  { id: 'typetray', name: 'Type Tray', blurb: 'Spell words from a tray of letters.', kind: 'Words', tags: 'word anagram spell letters dictionary wheel connect scramble vocabulary', ink: 'var(--tomato)', art: artTypeTray, load: () => import('./games/typetray/typetray.js') },
+  { id: 'merge', name: 'Doubles', blurb: 'Slide the board. Equal numbers merge.', kind: 'Puzzles', tags: 'merge numbers 2048 slide swipe tiles double combine', ink: 'var(--mustard)', art: artMerge, load: () => import('./games/merge/merge.js') },
+  { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -168,7 +172,7 @@ function hub() {
 
   root.replaceChildren(h('main', { class: 'hub' },
     h('header', { class: 'hub-head' },
-      h('h1', { class: 'ink-title hub-title' }, 'Parlour'),
+      h('h1', { class: 'ink-title hub-title' }, 'Parlour', h('span', { class: 'hub-critter', html: critter() })),
       h('div', { class: 'hub-row' },
         h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
         h('div', { class: 'hub-btns' },
@@ -253,7 +257,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -332,6 +336,44 @@ function artWords() {
     <rect x="12" y="8" width="96" height="74" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
     <rect x="17" y="31" width="52" height="16" rx="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2"/>
     ${rows.map((r, y) => [...r].map((ch, x) => `<text x="${26 + x * 17}" y="${26 + y * 17}" font-family="InkMono" font-weight="700" font-size="13" text-anchor="middle" fill="var(--ink)">${ch}</text>`).join('')).join('')}
+  </svg>`;
+}
+function artTypeTray() {
+  // a ring of type blocks with a word inked across them
+  const at = (k, n) => { const a = -Math.PI / 2 + k / n * Math.PI * 2; return [60 + 30 * Math.cos(a), 45 + 30 * Math.sin(a)]; };
+  const letters = ['T', 'R', 'A', 'Y', 'S'];
+  const pts = [0, 1, 2, 3].map(k => at(k, 5).map(v => v.toFixed(1)).join(',')).join(' ');
+  return `<svg viewBox="0 0 120 90">
+    <circle cx="60" cy="45" r="41" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <polyline points="${pts}" fill="none" stroke="var(--tomato)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    ${letters.map((ch, k) => { const [x, y] = at(k, 5); return `<rect x="${x - 10}" y="${y - 10}" width="20" height="20" rx="4" fill="${k < 4 ? 'var(--ink)' : 'var(--mustard)'}" stroke="var(--ink)" stroke-width="2.5"/>
+      <text x="${x}" y="${y + 5}" font-family="Bricolage" font-weight="800" font-size="14" text-anchor="middle" fill="${k < 4 ? 'var(--paper)' : 'var(--ink)'}">${ch}</text>`; }).join('')}
+  </svg>`;
+}
+function artMerge() {
+  // two 4s sliding together into an 8
+  const tile = (x, y, f, t, tc = 'var(--ink)') => `<rect x="${x}" y="${y}" width="28" height="28" rx="5" fill="${f}" stroke="var(--ink)" stroke-width="2.5"/>
+    <text x="${x + 14}" y="${y + 20}" font-family="Bricolage" font-weight="800" font-size="16" text-anchor="middle" fill="${tc}">${t}</text>`;
+  return `<svg viewBox="0 0 120 90">
+    <rect x="14" y="6" width="92" height="78" rx="9" fill="var(--ink)"/>
+    ${tile(20, 12, 'var(--paper)', '2')}${tile(76, 12, 'var(--mustard)', '8')}
+    ${tile(20, 50, 'var(--tomato)', '4', 'var(--paper)')}${tile(48, 50, 'var(--tomato)', '4', 'var(--paper)')}
+    <path d="M84 56h12M90 50l6 6-6 6" stroke="var(--paper)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function artKakuro() {
+  // a corner of a cross-sum grid: clue squares split corner to corner
+  const C = 22, x0 = 27, y0 = 4;
+  const clue = (r, c, a, d) => `<rect x="${x0 + c * C}" y="${y0 + r * C}" width="${C}" height="${C}" fill="var(--ink)"/>
+    <path d="M${x0 + c * C} ${y0 + r * C}l${C} ${C}" stroke="var(--paper)" stroke-width="1" opacity=".5"/>
+    ${a ? `<text x="${x0 + c * C + C - 3}" y="${y0 + r * C + 9}" font-family="InkMono" font-size="8" text-anchor="end" fill="var(--paper)">${a}</text>` : ''}
+    ${d ? `<text x="${x0 + c * C + 3}" y="${y0 + r * C + C - 3}" font-family="InkMono" font-size="8" fill="var(--paper)">${d}</text>` : ''}`;
+  const cell = (r, c, v, f = 'var(--paper)') => `<rect x="${x0 + c * C}" y="${y0 + r * C}" width="${C}" height="${C}" fill="${f}" stroke="var(--ink)" stroke-width="1.5"/>
+    ${v ? `<text x="${x0 + c * C + C / 2}" y="${y0 + r * C + 16}" font-family="InkMono" font-weight="700" font-size="13" text-anchor="middle" fill="var(--teal)">${v}</text>` : ''}`;
+  return `<svg viewBox="0 0 120 90">
+    ${clue(0, 0)}${clue(0, 1, 0, 16)}${clue(0, 2, 0, 4)}${clue(1, 0, 9, 0)}${clue(2, 0, 11, 0)}${clue(3, 0, 0, 0)}${clue(0, 3, 0, 0)}
+    ${cell(1, 1, 7)}${cell(1, 2, 2, 'var(--mustard)')}${cell(2, 1, 9)}${cell(2, 2, '')}${clue(1, 3, 0, 0)}${clue(3, 1)}${clue(3, 2)}${clue(2, 3)}
+    <rect x="${x0}" y="${y0}" width="${4 * C}" height="${4 * C}" fill="none" stroke="var(--ink)" stroke-width="3" rx="3"/>
   </svg>`;
 }
 function artPeaks() {

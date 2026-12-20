@@ -59,6 +59,15 @@ export const GAME_OPTIONS = {
   words: {
     rules: 'Every word in the list is hidden in the grid in a straight line. Drag across a word to ring it, or tap its first letter and then its last. Easy hides words across and down. Medium adds diagonals. Hard hides them every way, backwards too.',
   },
+  typetray: {
+    rules: 'Drag across the letter blocks to spell a word and let go to set it, or tap the blocks one by one and then the tick in the middle. Each block is used once per word. Find every word on the board to win; other real words count as bonus words. Easy is 5 letters, Medium 6, Hard 7 with words of 4 letters or more. A hint prints the next letter of a word.',
+  },
+  merge: {
+    rules: 'Swipe (or use the arrow keys) to slide every tile as far as it goes. Two equal tiles that meet merge into their double. A new 2 or 4 lands after every slide. Make the target tile to win, then keep going for a best score until the board locks up. Easy is 5 by 5 to 512, Medium 4 by 4 to 1024 and Hard 4 by 4 to 2048, with fewer undos.',
+  },
+  kakuro: {
+    rules: 'Fill each white square with a digit from 1 to 9. The number in a clue square is the sum of the run of white squares to its right (top number) or below it (bottom number). A run never uses the same digit twice. Every puzzle has one answer. On Easy, digits that can’t fit the selected square are dimmed.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

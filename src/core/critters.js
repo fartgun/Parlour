@@ -1,0 +1,14 @@
+// A little printed animal that keeps you company: it sits by the Parlour
+// title on the hub and peeks over the top of win and loss cards. It's the
+// animal on your card backs when you've picked one, otherwise the theme's
+// own: a cat on Paper, an owl on Night, a bunny on Sweetpea, a fox on
+// Forest. The drawings are the card-back animals (core/cardbacks.js).
+import { currentTheme } from './settings.js';
+import { currentBack, animalSVG } from './cardbacks.js';
+
+const FOR_THEME = { paper: 'cat', night: 'owl', sweetpea: 'bunny', forest: 'fox' };
+export function critterName() {
+  const back = currentBack();
+  return back.id !== 'classic' ? back.id : FOR_THEME[currentTheme().id] || 'cat';
+}
+export const critter = () => animalSVG(critterName(), 'critter critter--' + critterName());

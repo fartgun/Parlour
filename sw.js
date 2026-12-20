@@ -2,14 +2,14 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v27';
+const VERSION = 'parlour-v28';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/bricolage.woff2', 'assets/fonts/dmmono.woff2',
   'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css', 'src/style/friends.css',
   'src/core/audio.js', 'src/core/store.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js', 'src/core/settings.js', 'src/core/game-options.js', 'src/core/install.js', 'src/core/achievements.js', 'src/core/backup.js',
-  'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/friends.js', 'src/friends-screen.js',
+  'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/critters.js', 'src/core/friends.js', 'src/friends-screen.js',
   'src/stats-screen.js', 'src/achievements-screen.js', 'src/settings-screen.js',
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/solitaire.css',
   'src/games/minesweeper/minesweeper.js', 'src/games/minesweeper/minesweeper.css',
@@ -25,6 +25,9 @@ const FILES = [
   'src/games/freecell/freecell.js', 'src/games/freecell/rules.js', 'src/games/freecell/freecell.css',
   'src/games/pipes/pipes.js', 'src/games/pipes/rules.js', 'src/games/pipes/pipes.css',
   'src/games/words/words.js', 'src/games/words/rules.js', 'src/games/words/lists.js', 'src/games/words/words.css',
+  'src/games/typetray/typetray.js', 'src/games/typetray/rules.js', 'src/games/typetray/words.js', 'src/games/typetray/typetray.css',
+  'src/games/merge/merge.js', 'src/games/merge/rules.js', 'src/games/merge/merge.css',
+  'src/games/kakuro/kakuro.js', 'src/games/kakuro/rules.js', 'src/games/kakuro/kakuro.css',
   'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
 ];
 self.addEventListener('install', (e) => {
