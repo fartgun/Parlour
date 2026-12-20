@@ -62,9 +62,19 @@ function loadBackend() {
       }),
       // fires when another device writes (not for our own writes)
       watch: (uid, cb) => fs.onSnapshot(ref(uid), (s) => { if (!s.metadata.hasPendingWrites) cb(); }, () => {}),
+      // plain documents by path, for friends and leaderboards (core/friends.js)
+      get: async (path) => { const s = await fs.getDoc(fs.doc(db, path)); return s.exists() ? s.data() : null; },
+      put: (path, data) => fs.setDoc(fs.doc(db, path), { ...data, at: fs.serverTimestamp() }),
+      del: (path) => fs.deleteDoc(fs.doc(db, path)),
+      list: async (path) => (await fs.getDocs(fs.collection(db, path))).docs.map(d => ({ id: d.id, ...d.data() })),
+      watchDoc: (path, cb) => fs.onSnapshot(fs.doc(db, path), (s) => cb(s.exists() ? s.data() : null), () => {}),
     };
   })().catch((e) => { loading = null; throw e; });
 }
+
+// The loaded backend and who's signed in, for other cloud features
+// (friends and leaderboards). Null while signed out.
+export const cloud = () => (state.user && backend ? { backend, user: state.user } : null);
 
 // ---- Reading this device's progress ----------------------------------------------
 function readLocal() {

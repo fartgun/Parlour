@@ -8,6 +8,7 @@ import { dailyBanner } from './daily.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
+import { startFriends } from './core/friends.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -172,6 +173,7 @@ function hub() {
         h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
         h('div', { class: 'hub-btns' },
           h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
+          h('button', { class: 'btn btn--icon hub-gear hub-friends', 'aria-label': 'Friends', title: 'Friends', onclick: () => { sfx.tap(); location.hash = '#/friends'; }, html: icon.friends }),
           h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
@@ -205,6 +207,14 @@ async function route() {
   if (id === 'achievements' || id.startsWith('achievements/')) {
     document.title = 'Achievements · Parlour';
     const mod = await import('./achievements-screen.js');
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
+    return;
+  }
+  if (id === 'friends' || id.startsWith('friends/')) {
+    document.title = 'Friends · Parlour';
+    const mod = await import('./friends-screen.js');
     const stage = h('div', { class: 'stage' });
     root.replaceChildren(stage);
     unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
@@ -260,6 +270,7 @@ route();
 // Cloud sync: when another device's progress arrives, redraw the screens
 // that show it. A game in play is left alone (it keeps saving its own state).
 startSync();
+startFriends();
 window.addEventListener('parlour:synced', () => {
   const id = location.hash.replace(/^#\/?/, '');
   if (!id || ['stats', 'achievements', 'daily'].includes(id) || /^(stats|achievements)\//.test(id)) {

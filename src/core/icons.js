@@ -26,6 +26,7 @@ export const icon = {
   // three sliders: a game's own options
   sliders: s('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
   // a rosette with two ribbon tails: achievements
+  friends: s('<circle cx="9" cy="8.5" r="3.3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M16 14.6a5 5 0 0 1 5.5 5.4"/>'),
   award: s('<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-2.5 5 2.5-1.5-7"/>'),
   search: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),
   // a box with an arrow out of it: the iPhone Share button
@@ -41,6 +42,7 @@ export const icon = {
   stepBack: s('<path d="M6 5v14"/><path d="M18 5v14l-9-7z" fill="currentColor"/>'),
   stepFwd: s('<path d="M18 5v14"/><path d="M6 5v14l9-7z" fill="currentColor"/>'),
   gauge: s('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),
+  lock: s('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   close: s('<path d="M6 6l12 12M18 6 6 18"/>'),
   star: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" stroke-linejoin="round"/>'),
   starFull: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" stroke-linejoin="round"/>'),

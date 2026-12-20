@@ -319,6 +319,30 @@
 }
 .set-more { font-size: 11px; color: var(--ink-soft); margin: 6px 0 14px; letter-spacing: .04em; }
 
+/* card back picker (core/cardbacks.js) */
+.cb-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 8px; padding: 10px 0 6px; }
+.cb-card {
+  appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer;
+  display: grid; justify-items: center; gap: 5px; touch-action: manipulation; min-width: 0;
+}
+.cb-frame { position: relative; display: block; width: 100%; max-width: 64px; border-radius: 8px; transition: transform .08s; }
+.cb-card:active .cb-frame { transform: translate(2px, 2px); }
+.cb-swatch {
+  --cw: 56px; position: relative; display: block; aspect-ratio: 5 / 7; overflow: hidden;
+  background-color: var(--cb); border: 2px solid var(--ink); border-radius: 7px; box-shadow: 2px 2px 0 var(--ink);
+  background-image: radial-gradient(rgba(29,27,46,.28) 30%, transparent 33%); background-size: 6px 6px;
+}
+.cb-card[aria-checked="true"] .cb-swatch { border-color: var(--tomato); box-shadow: 3px 3px 0 var(--tomato); }
+.cb-card[aria-checked="true"] .cb-name { color: var(--tomato); }
+.cb-name { font-size: 10.5px; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-card.is-locked .cb-swatch { opacity: .35; filter: grayscale(1); border-style: dashed; box-shadow: none; }
+.cb-card.is-locked .cb-name { color: var(--ink-soft); }
+.cb-frame > svg {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 4px;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 50%;
+}
+@media (max-width: 360px) { .cb-grid { gap: 8px 5px; } .cb-name { font-size: 9.5px; } }
+
 /* ---------- Dark themes: game colours that aren't tokens ---------- */
 [data-tone="dark"] .sd-cell.peer { background: var(--paper-3); }
 [data-tone="dark"] .sd-cell.same { background: #5b4a22; }
@@ -468,6 +492,7 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 .ach-text strong { font: 800 16px/1.15 var(--font-display); }
 .ach-text span { font-size: 13px; line-height: 1.3; color: var(--ink-soft); }
 .ach-item:not(.is-got) .ach-text strong { color: var(--ink-soft); }
+.ach-text .ach-gift { font-style: normal; font-size: 11px; color: var(--teal); letter-spacing: .03em; }
 .ach-date { flex: none; font-size: 11px; color: var(--ink-soft); text-align: right; }
 .ach-prog { flex: none; width: 58px; display: grid; gap: 4px; font-size: 12px; text-align: right; }
 @media (max-width: 360px) {
@@ -494,6 +519,7 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 .ach-slip-text b { font-weight: 500; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--tomato); }
 .ach-slip-text strong { font: 800 19px/1.1 var(--font-display); }
 .ach-slip-text span { font-size: 13px; color: var(--ink-soft); line-height: 1.3; }
+.ach-slip-text .ach-slip-gift { font-style: normal; font-size: 11px; color: var(--teal); letter-spacing: .04em; margin-top: 2px; }
 
 /* ---------- Progress backup (settings-screen.js, core/backup.js) ---------- */
 .set-btns { display: flex; flex-wrap: wrap; gap: 10px; }

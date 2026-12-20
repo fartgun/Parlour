@@ -14,6 +14,8 @@ import { h, topBar, modal, toast, setRedealOverride } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import { store, setStoreScope, fmtTime } from './core/store.js';
 import { getRecord, onRecordChange } from './core/stats.js';
+import { friendsOn, friendList, onFriends, refresh as refreshFriends } from './core/friends.js';
+import { syncState } from './core/sync.js';
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 864e5;
@@ -82,6 +84,7 @@ export function challengeFor(key) {
 // ---- progress --------------------------------------------------------------
 // daily.log: { 'YYYY-MM-DD': { time, late } } for every finished day
 const log = () => store.get('daily.log', {});
+export const dailyLog = log;
 export function dailyStreak() {
   const L = log();
   let i = indexOf(todayKey());
@@ -238,6 +241,24 @@ export function mount(root, { exit, games, focus }) {
         h('button', { class: 'btn ' + (done ? '' : 'btn--tomato ') + 'dl-play', onclick: done ? again : play }, done ? 'Play again' : going ? 'Resume' : 'Play')));
   }
 
+  // how friends did on the picked date (only once you've added some)
+  function friendsCard() {
+    if (!syncState().user || !friendList().length) return null;
+    const rows = friendsOn(picked);
+    const mine = log()[picked];
+    return h('section', { class: 'dl-friends panel' },
+      h('header', { class: 'dl-friends-head' },
+        h('h3', { class: 'set-head mono' }, 'Friends on this day'),
+        h('button', { class: 'st-clear', onclick: () => { sfx.tap(); location.hash = '#/friends'; } }, 'Leaderboards')),
+      h('ul', { class: 'dl-friends-list' }, ...rows.map(r => {
+        const beat = mine && !r.none && !mine.late && !r.late ? (mine.time < r.main ? 'you won' : mine.time > r.main ? 'they won' : 'tie') : '';
+        return h('li', { class: r.none ? 'is-none' : '' },
+          h('span', { class: 'dl-fname' }, r.name),
+          beat ? h('span', { class: 'dl-fbeat mono' + (beat === 'you won' ? ' is-win' : '') }, beat) : null,
+          h('strong', { class: 'mono' }, r.none ? 'not yet' : fmtTime(r.main) + (r.late ? ' late' : '')));
+      })));
+  }
+
   function calendar() {
     const y = month.getFullYear(), m = month.getMonth();
     const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
@@ -269,11 +290,13 @@ export function mount(root, { exit, games, focus }) {
   }
 
   function paint() {
-    main.replaceChildren(counters(), card(), calendar(),
+    main.replaceChildren(...[counters(), card(), friendsCard(), calendar()].filter(Boolean),
       h('p', { class: 'st-foot mono' }, 'A new challenge every day: easy early in the week, hard at the weekend. Only days done on the day count towards the streak.'));
   }
   paint();
-  return () => {};
+  const offFriends = onFriends(() => paint());
+  if (syncState().user && friendList().length) refreshFriends().catch(() => {});
+  return () => { offFriends(); };
 }
 
 const chevron = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;

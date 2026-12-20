@@ -45,7 +45,7 @@
   box-shadow: 2px 2px 0 rgba(29,27,46,.75); overflow: hidden;
 }
 .card.dragging .face { box-shadow: 6px 7px 0 rgba(29,27,46,.55); }
-.back { transform: rotateY(180deg); background-color: var(--tomato);
+.back { transform: rotateY(180deg); background-color: var(--cb, var(--tomato));
   background-image: radial-gradient(rgba(29,27,46,.28) 30%, transparent 33%);
   background-size: calc(var(--cw) * .11) calc(var(--cw) * .11);
 }
@@ -55,6 +55,13 @@
     radial-gradient(circle at 50% 50%, var(--mustard) 0 18%, var(--ink) 18% 22%, transparent 22%),
     repeating-linear-gradient(45deg, transparent 0 5px, rgba(243,235,221,.25) 5px 7px);
 }
+
+/* animal backs (core/cardbacks.js): a paper frame with the portrait inside.
+   Dark themes print the animals with their own inks swapped back, so a bunny
+   stays a cream bunny with dark eyes instead of turning black. */
+[data-tone="dark"] { --cb-ink: var(--paper); --cb-light: var(--ink); }
+.back-mark.is-art { background: none; display: grid; place-items: center; border-color: var(--cb-light, var(--paper)); }
+.back-mark.is-art svg { width: 108%; max-height: 108%; flex: none; overflow: visible; }
 
 .front { background: var(--paper); color: var(--ink); fill: var(--ink); }
 .front.s-heart, .front.s-diamond { color: var(--tomato); fill: var(--tomato); }
