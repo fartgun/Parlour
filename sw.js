@@ -2,12 +2,12 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v19';
+const VERSION = 'parlour-v20';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/bricolage.woff2', 'assets/fonts/dmmono.woff2',
-  'src/app.js', 'src/style/inkpress.css', 'src/style/app.css',
+  'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css',
   'src/core/audio.js', 'src/core/store.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js', 'src/core/settings.js', 'src/core/game-options.js',
   'src/stats-screen.js', 'src/settings-screen.js',
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/solitaire.css',

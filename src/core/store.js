@@ -1,12 +1,27 @@
 // Tiny namespaced localStorage helper: saves games in progress and stats.
 const NS = 'pp.';
+
+// A scope redirects some keys somewhere else for a while. The daily
+// challenge uses it so a game's save, level and records for the day live
+// apart from the player's own game. `map(key)` returns the key to use (or
+// the same key), and `preset` gives a value for a redirected key that has
+// nothing saved yet.
+let scope = null;
+export function setStoreScope(s) { scope = s; }
+const real = (key) => (scope && scope.map(key)) || key;
+
 export const store = {
   get(key, fallback = null) {
-    try { const v = localStorage.getItem(NS + key); return v == null ? fallback : JSON.parse(v); }
+    const k = real(key);
+    try {
+      const v = localStorage.getItem(NS + k);
+      if (v == null) return k !== key && scope.preset && key in scope.preset ? scope.preset[key] : fallback;
+      return JSON.parse(v);
+    }
     catch { return fallback; }
   },
-  set(key, val) { try { localStorage.setItem(NS + key, JSON.stringify(val)); } catch { /* full */ } },
-  del(key) { localStorage.removeItem(NS + key); },
+  set(key, val) { try { localStorage.setItem(NS + real(key), JSON.stringify(val)); } catch { /* full */ } },
+  del(key) { localStorage.removeItem(NS + real(key)); },
 };
 
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

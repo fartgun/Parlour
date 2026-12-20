@@ -41,7 +41,12 @@ function paintSound(btn) { btn.innerHTML = soundOn() ? icon.sound : icon.mute; }
 // every speaker button on screen follows the sound setting, wherever it changed
 onSetting((key) => { if (key === 'sound') document.querySelectorAll('[data-sound]').forEach(paintSound); });
 
+// While a daily challenge is open, the new-game button restarts the day's
+// deal instead of dealing a different one.
+let redealOverride = null;
+export function setRedealOverride(fn) { redealOverride = fn; }
 export function actionBtn(name, label, onClick, extra = '') {
+  if (name === 'redeal' && redealOverride) { const fn = redealOverride; label = 'Restart this deal'; onClick = () => fn(); }
   return h('button', { class: `btn btn--icon ${extra}`, 'aria-label': label, title: label, html: icon[name], onclick: onClick });
 }
 

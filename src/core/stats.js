@@ -94,6 +94,8 @@ export function streakLine(rec) {
 }
 
 const listeners = new Set();
+// Hear about every record change: fn(game, level). Returns a stop function.
+export function onRecordChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 // The counters strip shown under each game's top bar. Tapping it opens the
 // stats screen at that game.
