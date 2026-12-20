@@ -4,7 +4,7 @@ import { h, topBar } from './core/ui.js';
 import { sfx } from './core/audio.js';
 import { GAME_META } from './core/stats.js';
 import { progress, evaluate, seal, inkFor } from './core/achievements.js';
-import { backForBadge } from './core/cardbacks.js';
+import { giftLine } from './core/cardbacks.js';
 
 const fmtDate = (iso) => {
   const d = new Date(iso), thisYear = d.getFullYear() === new Date().getFullYear();
@@ -33,7 +33,7 @@ export function mount(root, { exit, games, focus }) {
     return h('li', { class: 'ach-item' + (a.at ? ' is-got' : '') },
       h('span', { class: 'ach-seal', html: seal(a, ink, !a.at) }),
       h('span', { class: 'ach-text' }, h('strong', {}, a.name), h('span', {}, a.desc),
-        backForBadge(a.id) ? h('em', { class: 'ach-gift mono' }, `Unlocks the ${backForBadge(a.id).name} card back`) : null),
+        giftLine(a.id) ? h('em', { class: 'ach-gift mono' }, giftLine(a.id)) : null),
       right);
   };
 

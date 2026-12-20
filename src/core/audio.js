@@ -2,7 +2,7 @@
 // so there are no audio files and each play is slightly different (pitch
 // and timing jitter), which keeps repeated actions from sounding robotic.
 
-import { setting, setSetting, onSetting } from './settings.js';
+import { setting, setSetting, onSetting, currentTheme } from './settings.js';
 
 let ctx = null;
 let master = null;
@@ -48,12 +48,12 @@ function env(g, t, a, peak, dur) {
 }
 
 // short filtered noise burst: the basis of papery / clicky sounds
-function burst({ t = 0, freq = 2000, q = 1, type = 'bandpass', dur = 0.06, peak = 0.5, sweepTo }) {
+function burst({ t = 0, freq = 2000, q = 1, type = 'bandpass', dur = 0.06, peak = 0.5, sweepTo, a = 0.002 }) {
   const c = ac(); const now = c.currentTime + t;
   const n = noise(); const f = c.createBiquadFilter(); const g = c.createGain();
   f.type = type; f.frequency.setValueAtTime(jitter(freq), now); f.Q.value = q;
   if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, now + dur);
-  env(g, now, 0.002, peak, dur);
+  env(g, now, a, peak, dur);
   n.connect(f).connect(g).connect(master);
   n.start(now, Math.random()); n.stop(now + dur + 0.05);
 }
@@ -79,6 +79,7 @@ function chime(combo) {
     const lap = Math.floor(combo / 10), step = combo % 10;
     const key = (lap * 5) % 12;                 // up a fourth each lap, wrapping
     const st = PENTA[step] + key - (key > 6 ? 12 : 0);
+    accent(combo);
     tone({ t: 0.05, freq: note(st, 392), type: 'triangle', dur: 0.3, peak: 0.2 });
     tone({ t: 0.05, freq: note(st + 7, 392), type: 'sine', dur: 0.24, peak: 0.08 });
     if (combo >= 1) tone({ t: 0.11, freq: note(st + 12, 392), type: 'triangle', dur: 0.26, peak: 0.12 });
@@ -88,6 +89,84 @@ function chime(combo) {
       pat.forEach((d, i) => tone({ t: 0.16 + i * 0.045, freq: note(st + PENTA[d] + 12, 392), type: 'sine', dur: 0.1, peak: 0.06 }));
     }
 }
+// ---- Theme sound packs ----------------------------------------------------
+// Each theme can add its own small touch on top of the house sounds: an
+// accent on every satisfying moment (a card home, a match, a run) and a
+// flourish after the win fanfare. Paper and Night keep the plain kit.
+// Settings > Sound > Theme sounds turns them off.
+function wobble({ t = 0, freq = 440, slideTo, dur = 0.4, peak = 0.06, rate = 6, depth = 12, type = 'sine' }) {
+  const c = ac(); const now = c.currentTime + t;
+  const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, now);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+  lfo.frequency.value = rate; lg.gain.value = depth;
+  lfo.connect(lg).connect(o.frequency);
+  env(g, now, 0.04, peak, dur);
+  o.connect(g).connect(master);
+  o.start(now); lfo.start(now); o.stop(now + dur + 0.05); lfo.stop(now + dur + 0.05);
+}
+const chirp = (t, f = 2600) => { tone({ t, freq: jitter(f, .08), slideTo: f * 1.5, dur: 0.05, peak: 0.07 }); tone({ t: t + 0.06, freq: jitter(f * 1.2, .08), slideTo: f * 1.7, dur: 0.045, peak: 0.05 }); };
+const bubble = (t, f = 320) => tone({ t, freq: jitter(f, .2), slideTo: f * 2.6, dur: 0.07, peak: 0.12 });
+const jingle = (t, n = 3) => { for (let i = 0; i < n; i++) burst({ t: t + i * 0.035 + Math.random() * 0.015, freq: 6500 + Math.random() * 2500, q: 14, dur: 0.07, peak: 0.12 }); };
+const box = (t, semi, p = 0.07) => { tone({ t, freq: note(semi, 1046.5), dur: 0.35, peak: p }); tone({ t, freq: note(semi + 12, 1046.5), dur: 0.12, peak: p * 0.3 }); };
+const pluck = (t, semi, p = 0.12) => { tone({ t, freq: note(semi, 392), type: 'triangle', dur: 0.28, peak: p, a: 0.002 }); tone({ t, freq: note(semi + 12, 392), dur: 0.1, peak: p * 0.4 }); };
+const sweet = { // music box twinkles: Sweetpea and Candy
+  accent(s) { box(0.06, PENTA[(s + 4) % PENTA.length]); },
+  win() { [0, 4, 7, 12, 16, 19, 24].forEach((st, i) => box(0.55 + i * 0.09, st, 0.06)); },
+};
+const PACKS = {
+  sweetpea: sweet, candy: sweet,
+  forest: { // birdsong
+    accent() { if (Math.random() < 0.7) chirp(0.06, 2400 + Math.random() * 900); },
+    win() { for (let i = 0; i < 6; i++) chirp(0.5 + i * 0.13 + Math.random() * 0.05, 2200 + Math.random() * 1400); },
+  },
+  dragon: { // a puff of fire, and a roar to finish
+    accent() { burst({ t: 0.04, freq: 500, type: 'lowpass', q: 0.8, dur: 0.16, peak: 0.22, sweepTo: 2200 }); },
+    win() {
+      burst({ t: 0.5, freq: 300, type: 'lowpass', q: 1.2, dur: 1.1, peak: 0.55, sweepTo: 1400, a: 0.12 });
+      wobble({ t: 0.5, freq: 110, slideTo: 70, dur: 1, peak: 0.12, rate: 23, depth: 18, type: 'sawtooth' });
+    },
+  },
+  ocean: { // bubbles, and a wave rolling in
+    accent() { bubble(0.05); if (Math.random() < 0.5) bubble(0.11, 420); },
+    win() {
+      burst({ t: 0.45, freq: 700, type: 'lowpass', q: 0.5, dur: 1.6, peak: 0.3, sweepTo: 250, a: 0.6 });
+      for (let i = 0; i < 7; i++) bubble(0.5 + i * 0.09 + Math.random() * 0.04, 280 + i * 40);
+    },
+  },
+  space: { // laser blips and a warp sweep
+    accent(s) { tone({ t: 0.04, freq: 1800 + s * 60, type: 'square', dur: 0.08, peak: 0.035, slideTo: 500 }); },
+    win() {
+      tone({ t: 0.5, freq: 180, dur: 0.7, peak: 0.1, slideTo: 2400 });
+      for (let i = 0; i < 6; i++) tone({ t: 0.7 + i * 0.07, freq: note(PENTA[i + 3], 1046.5), type: 'square', dur: 0.05, peak: 0.03 });
+    },
+  },
+  snow: { // sleigh bells
+    accent() { jingle(0.05, 3); },
+    win() { for (let i = 0; i < 4; i++) jingle(0.5 + i * 0.16, 4); },
+  },
+  blossom: { // a koto pluck
+    accent(s) { pluck(0.05, PENTA[(s + 2) % PENTA.length]); },
+    win() { [24, 21, 19, 16, 14, 12].forEach((st, i) => pluck(0.55 + i * 0.1, st, 0.1)); },
+  },
+  autumn: { // dry leaves and a woody knock
+    accent() { burst({ t: 0.04, freq: 4200, type: 'highpass', q: 0.7, dur: 0.12, peak: 0.08 }); tone({ t: 0.04, freq: jitter(520), type: 'triangle', dur: 0.06, peak: 0.08 }); },
+    win() {
+      for (let i = 0; i < 8; i++) burst({ t: 0.5 + i * 0.06 + Math.random() * 0.04, freq: 3600 + Math.random() * 2000, type: 'highpass', q: 0.7, dur: 0.1, peak: 0.07 });
+      [0, 4, 7, 12].forEach((st, i) => tone({ t: 0.55 + i * 0.1, freq: note(st, 261.6), type: 'triangle', dur: 0.12, peak: 0.12 }));
+    },
+  },
+  halloween: { // a ghostly oooo
+    accent() { wobble({ t: 0.05, freq: jitter(620), slideTo: 440, dur: 0.3, peak: 0.045 }); },
+    win() {
+      wobble({ t: 0.5, freq: 520, slideTo: 330, dur: 0.9, peak: 0.07, rate: 5, depth: 20 });
+      [0, 3, 7].forEach((st) => tone({ t: 0.55, freq: note(st - 12, 440), type: 'triangle', dur: 0.9, peak: 0.06, a: 0.08 }));
+    },
+  },
+};
+const pack = () => (setting('themeSounds') ? PACKS[currentTheme().id] : null);
+const accent = (step = 0) => pack()?.accent?.(step);
+
 const kit = {
   // cards
   pick()  { burst({ freq: 3200, q: 0.8, dur: 0.045, peak: 0.25 }); },
@@ -102,6 +181,7 @@ const kit = {
     tone({ freq: note(s), type: 'triangle', dur: 0.22, peak: 0.22 });
     tone({ freq: note(s + 12), type: 'sine', dur: 0.12, peak: 0.08 });
     burst({ freq: 1600, q: 0.8, dur: 0.05, peak: 0.3 });
+    accent(step);
   },
   undo()  { burst({ freq: 1800, q: 1, dur: 0.1, peak: 0.25, sweepTo: 700 }); },
   // the undo swish played forwards: a sweep up instead of down
@@ -196,7 +276,9 @@ const kit = {
   // win: a rising pentatonic run then a sparkle
   win() {
     [0, 2, 4, 5, 7, 9].forEach((st, i) => tone({ t: i * 0.08, freq: note(PENTA[st]), type: 'triangle', dur: 0.3, peak: 0.2 }));
-    for (let i = 0; i < 10; i++) tone({ t: 0.5 + i * 0.05, freq: note(PENTA[5 + (i % 6)], 1046.5), dur: 0.12, peak: 0.06 });
+    const p = pack();
+    if (p?.win) p.win();
+    else for (let i = 0; i < 10; i++) tone({ t: 0.5 + i * 0.05, freq: note(PENTA[5 + (i % 6)], 1046.5), dur: 0.12, peak: 0.06 });
   },
 };
 

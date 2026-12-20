@@ -11,6 +11,7 @@ const DEFAULTS = {
   music: false,      // gentle ambient loop, off until the player turns it on
   theme: 'paper',    // a THEMES id, or 'auto' (Paper by day, Night when the device is dark)
   vibration: true,
+  themeSounds: true, // each theme's own touch on matches and wins (core/audio.js)
   cardBack: 'theme', // a BACKS id from core/cardbacks.js, or 'theme' for the theme's own   // buzz on satisfying moments, never on every tap
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };
@@ -34,14 +35,40 @@ export function onSetting(fn) { subs.add(fn); return () => subs.delete(fn); }
 // A theme is a set of Inkpress colour tokens in inkpress.css under
 // :root[data-theme="<id>"]. To add one: add its tokens there, list it here
 // (the swatch is what the picker card shows), and if it's dark add its id to
-// the DARK list in index.html's first-paint script too.
+// the DARK list in index.html's first-paint script too. `back` is its card
+// back and companion animal (core/cardbacks.js), `sound` its sound pack
+// (core/audio.js). A `season` theme can only be used in its season, and a
+// `badge` theme once that badge is earned; index.html's first-paint script
+// repeats both rules, so keep them in step.
 export const THEMES = [
   { id: 'paper', name: 'Paper', note: 'The original print', dark: false, bg: '#f3ebdd', back: 'classic', swatch: ['#f3ebdd', '#1d1b2e', '#e8462b', '#0e7c7b', '#f2b134'] },
   { id: 'night', name: 'Night', note: 'Same inks, dark paper', dark: true, bg: '#1c1a27', back: 'classic', swatch: ['#1c1a27', '#efe5d2', '#f0583c', '#16918f', '#f4bb45'] },
   { id: 'sweetpea', name: 'Sweetpea', note: 'Pink paper, soft inks, bunnies', dark: false, bg: '#fbeef0', back: 'bunny', swatch: ['#fbeef0', '#4a2b4c', '#de4f80', '#b39ce6', '#f6c25b'] },
   { id: 'forest', name: 'Forest', note: 'Pine dark, fern and foxes', dark: true, bg: '#1d2820', back: 'fox', swatch: ['#1d2820', '#efe5c9', '#e4683f', '#6aa15a', '#e9b64a'] },
   { id: 'dragon', name: 'Dragon', note: 'Jewel dark, ember, gold and dragons', dark: true, bg: '#2a1621', back: 'dragon', swatch: ['#2a1621', '#f5e4c3', '#f2663a', '#2fa58a', '#f2c14e'] },
+  { id: 'ocean', name: 'Ocean', note: 'Deep navy, coral and an octopus', dark: true, bg: '#10263a', back: 'octopus', swatch: ['#10263a', '#f4e8d2', '#ff6f59', '#3cc4b0', '#f2c46d'] },
+  { id: 'candy', name: 'Candy', note: 'Mint, bubblegum, lemon, a unicorn', dark: false, bg: '#eefaf4', back: 'unicorn', swatch: ['#eefaf4', '#3b2d5c', '#f2589a', '#b9a4ff', '#ffd84d'] },
+  { id: 'space', name: 'Space', note: 'Neon on black, a cat in a helmet', dark: true, bg: '#0f0e1d', back: 'spacecat', badge: 'streak-3', swatch: ['#0f0e1d', '#eae6ff', '#ff4f9a', '#22c7d6', '#ffd447'] },
+  { id: 'snow', name: 'Snow', note: 'Icy paper, berries and a penguin', dark: false, bg: '#eef4f8', back: 'penguin', season: 'winter', swatch: ['#eef4f8', '#1f2b3d', '#d23a4c', '#2f7d63', '#8fa8e0'] },
+  { id: 'blossom', name: 'Cherry blossom', note: 'Blossom pink and a red panda', dark: false, bg: '#fdf7f4', back: 'redpanda', season: 'spring', swatch: ['#fdf7f4', '#2b2230', '#d6456b', '#f2a7bd', '#5f9a6e'] },
+  { id: 'autumn', name: 'Autumn', note: 'Pumpkin, rust and a squirrel', dark: false, bg: '#f6ead6', back: 'squirrel', season: 'autumn', swatch: ['#f6ead6', '#3a2418', '#c8481f', '#e9a23b', '#6b7d3a'] },
+  { id: 'halloween', name: 'Halloween', note: 'Pumpkin, slime and a bat', dark: true, bg: '#1c1426', back: 'bat', season: 'halloween', swatch: ['#1c1426', '#f3e7d3', '#f47b20', '#8bd448', '#a77bdb'] },
 ];
+
+// Seasons, northern hemisphere. Halloween runs a week either side of 31 Oct.
+export const SEASONS = {
+  winter:    { name: 'winter', when: 'December to February', open: (m) => m === 11 || m <= 1 },
+  spring:    { name: 'spring', when: 'March to May', open: (m) => m >= 2 && m <= 4 },
+  autumn:    { name: 'autumn', when: 'September to November', open: (m) => m >= 8 && m <= 10 },
+  halloween: { name: 'Halloween', when: '24 October to 7 November', open: (m, d) => (m === 9 && d >= 24) || (m === 10 && d <= 7) },
+};
+// Why a theme can't be used right now: null when it can.
+export function themeLock(t, now = new Date()) {
+  if (!t) return null;
+  if (t.season && !SEASONS[t.season].open(now.getMonth(), now.getDate())) return { season: SEASONS[t.season] };
+  if (t.badge && !(read('ach') || {})[t.badge]) return { badge: t.badge };
+  return null;
+}
 const LEGACY = { light: 'paper', dark: 'night' };
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 export function themeChoice() {
@@ -51,7 +78,9 @@ export function themeChoice() {
 export function currentTheme() {
   const t = themeChoice();
   const id = t === 'auto' ? (darkQuery?.matches ? 'night' : 'paper') : t;
-  return THEMES.find(x => x.id === id) || THEMES[0];
+  const th = THEMES.find(x => x.id === id) || THEMES[0];
+  // out of season or not earned yet: the plain theme of the same tone
+  return themeLock(th) ? THEMES[th.dark ? 1 : 0] : th;
 }
 export const isDark = () => currentTheme().dark;
 // index.html sets the theme before first paint (no flash); this keeps it in

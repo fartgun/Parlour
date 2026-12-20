@@ -6,7 +6,7 @@
 // Each animal is drawn twice, like a riso print: a flat ghost copy in a
 // second ink nudged off-register, then the outlined animal on top. Colours
 // are theme tokens, so every back reprints itself in the current theme.
-import { setting, onSetting, currentTheme } from './settings.js';
+import { setting, onSetting, currentTheme, THEMES, themeLock } from './settings.js';
 import { store } from './store.js';
 
 // --cb-ink / --cb-light stay dark-on-light in every theme (see solitaire.css)
@@ -65,6 +65,41 @@ const ANIMALS = {
     sil: '<path d="M19 22Q15 12 7 8q12 1 16 11zM41 22q4-10 12-14-12 1-16 11zM13 31 3 25l4 12zM47 31l10-6-4 12zM25 17l5-8 5 8z"/><path d="M30 15q16 0 18 15 1 10-4 14-4 10-14 10T16 44q-5-4-4-14 2-15 18-15z"/>',
     art: () => `<path d="M19 22Q15 12 7 8q12 1 16 11zM41 22q4-10 12-14-12 1-16 11z" style="fill:var(--mustard);stroke:${I};stroke-width:2;stroke-linejoin:round"/><path d="M27 23l3-4 3 4M27 28l3-3.5 3 3.5" style="fill:none;stroke:var(--mustard);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>${eye(22.5, 32, 2.8)}${eye(37.5, 32, 2.8)}${cheeks(39, 14)}<ellipse cx="30" cy="45.5" rx="9" ry="6.5" style="fill:${P};stroke:${I};stroke-width:2"/><ellipse cx="27" cy="43.5" rx="1.2" ry="1.7" style="fill:${I}"/><ellipse cx="33" cy="43.5" rx="1.2" ry="1.7" style="fill:${I}"/><path d="M26 48.3q4 2.8 8 0" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/><path d="M41.5 49.5q6-.5 8.5-6 2 5-1.5 8.5 3-.3 4.5-2.5.5 6-6.5 6.5-4 .3-5-6.5z" style="fill:var(--tomato);stroke:${I};stroke-width:1.6;stroke-linejoin:round"/><path d="M44 51.5q2.5-.5 3.5-2.5" style="fill:none;stroke:var(--mustard);stroke-width:1.6;stroke-linecap:round"/>`,
   },
+  octopus: {
+    body: 'var(--tomato)', ghost: 'var(--mustard)',
+    sil: '<ellipse cx="30" cy="24" rx="17" ry="16"/><path d="M14 30Q13 44 6 49q8 3 12-6 1 9 6 11 4-3 2-11 3 11 8 11 3-3 0-11 4 10 8 11 4-3 0-11 5 9 12 6-7-5-8-19z"/>',
+    art: () => `<circle cx="22" cy="14" r="2.4" style="fill:${P};opacity:.55"/><circle cx="38" cy="16" r="1.6" style="fill:${P};opacity:.55"/>${eye(23.5, 26, 2.8)}${eye(36.5, 26, 2.8)}${cheeks(31.5, 12)}${smile(31.5, 3)}<circle cx="11" cy="46" r="1.1" style="fill:${P}"/><circle cx="23" cy="48" r="1.1" style="fill:${P}"/><circle cx="31" cy="49" r="1.1" style="fill:${P}"/><circle cx="39" cy="48" r="1.1" style="fill:${P}"/><circle cx="49" cy="46" r="1.1" style="fill:${P}"/>`,
+  },
+  unicorn: {
+    body: P, ghost: 'var(--tomato)',
+    sil: '<path d="M18 20 15 7l9 8zM42 20l3-13-9 8z"/><path d="M30 14q15 0 15 16 0 10-5 16-4 8-10 8t-10-8q-5-6-5-16 0-16 15-16z"/>',
+    art: () => `<path d="M27 16 30 1l3 15z" style="fill:var(--mustard);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/><path d="M28 11.5l4-1.5M28.6 7.5l2.8-1" style="stroke:${I};stroke-width:1.2;stroke-linecap:round"/><circle cx="21" cy="17" r="4" style="fill:var(--lilac);stroke:${I};stroke-width:1.6"/><circle cx="17.5" cy="22" r="3.2" style="fill:var(--tomato);stroke:${I};stroke-width:1.6"/><circle cx="24.5" cy="14.5" r="2.6" style="fill:var(--tomato);stroke:${I};stroke-width:1.6"/>${eye(23.5, 30)}${eye(36.5, 30)}${cheeks(37, 12)}<ellipse cx="30" cy="45" rx="9" ry="7" style="fill:var(--lilac);stroke:${I};stroke-width:2"/><ellipse cx="27" cy="43.5" rx="1.1" ry="1.6" style="fill:${I}"/><ellipse cx="33" cy="43.5" rx="1.1" ry="1.6" style="fill:${I}"/>${smile(47.5, 2.4)}`,
+  },
+  spacecat: {
+    body: P, ghost: 'var(--tomato)',
+    sil: '<circle cx="30" cy="32" r="22"/>',
+    art: () => `<path d="M43 14l4-8" style="stroke:${I};stroke-width:2;stroke-linecap:round"/><circle cx="47.5" cy="5.5" r="2.8" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/><circle cx="30" cy="33" r="16" style="fill:var(--teal-deep);stroke:${I};stroke-width:2"/><path d="M21 33 21 23l7 6zM39 33l0-10-7 6z" style="fill:var(--mustard);stroke:${I};stroke-width:1.5;stroke-linejoin:round"/><ellipse cx="30" cy="37" rx="11" ry="9" style="fill:var(--mustard);stroke:${I};stroke-width:1.5"/>${eye(26, 36, 1.9)}${eye(34, 36, 1.9)}<path d="M29 39h2l-1 1.2z" style="fill:var(--tomato);stroke:${I};stroke-width:.8;stroke-linejoin:round"/>${smile(41, 1.8)}<path d="M18.5 27q3-7 10-9" style="fill:none;stroke:${P};stroke-width:2.4;stroke-linecap:round;opacity:.85"/><circle cx="10.5" cy="34" r="2" style="fill:var(--teal);stroke:${I};stroke-width:1.2"/><circle cx="49.5" cy="34" r="2" style="fill:var(--teal);stroke:${I};stroke-width:1.2"/>`,
+  },
+  penguin: {
+    body: I, ghost: 'var(--teal)',
+    sil: '<ellipse cx="30" cy="35" rx="19" ry="19"/>',
+    art: () => `<path d="M30 24q6-6 11 0 5 8 1 18-4 9-12 9t-12-9q-4-10 1-18 5-6 11 0z" style="fill:${P}"/>${eye(24.5, 33)}${eye(35.5, 33)}${cheeks(39, 11)}<path d="M27 37.5h6L30 42z" style="fill:var(--mustard);stroke:${I};stroke-width:1.4;stroke-linejoin:round"/><path d="M12 25Q30 4 48 25q-18-4-36 0z" style="fill:var(--tomato);stroke:${I};stroke-width:2;stroke-linejoin:round"/><path d="M12.5 24.5q17.5-4 35 0" style="fill:none;stroke:${P};stroke-width:2.2;stroke-dasharray:2.4 2"/><circle cx="30" cy="9" r="4.2" style="fill:${P};stroke:${I};stroke-width:1.8"/>`,
+  },
+  redpanda: {
+    body: 'var(--tomato)', ghost: 'var(--mustard)',
+    sil: '<path d="M10 9q-3 13 6 16l6-9q-5-8-12-7zM50 9q3 13-6 16l-6-9q5-8 12-7z"/><ellipse cx="30" cy="35" rx="21" ry="17"/>',
+    art: () => `<path d="M13 13q-1 7 3 9l3-5q-3-4-6-4zM47 13q1 7-3 9l-3-5q3-4 6-4z" style="fill:${P};opacity:.9"/><ellipse cx="21" cy="27" rx="4.2" ry="2.4" style="fill:${P}"/><ellipse cx="39" cy="27" rx="4.2" ry="2.4" style="fill:${P}"/><path d="M14 38q-3 6 3 10 6 0 9-4zM46 38q3 6-3 10-6 0-9-4z" style="fill:${P}"/>${eye(22.5, 33)}${eye(37.5, 33)}<path d="M21 36q0 4-3 6M39 36q0 4 3 6" style="fill:none;stroke:${I};stroke-width:1.6;stroke-linecap:round;opacity:.5"/><ellipse cx="30" cy="43" rx="7.5" ry="5.5" style="fill:${P};stroke:${I};stroke-width:1.8"/><ellipse cx="30" cy="41" rx="2.6" ry="1.9" style="fill:${I}"/>${smile(44.5, 2.2)}`,
+  },
+  squirrel: {
+    body: 'var(--tomato)', ghost: 'var(--mustard)',
+    sil: '<path d="M40 55q18-3 15-24-2-17-14-20 8 10 3 21-4 9-4 23z"/><path d="M14 22 13 7l10 10zM40 22l1-15-10 10z"/><ellipse cx="27" cy="35" rx="16" ry="15"/>',
+    art: () => `<path d="M46 47q6-7 4-17-1-7-5-11" style="fill:none;stroke:${P};stroke-width:2;stroke-linecap:round;opacity:.6"/><path d="M13 7l-1-4M41 7l1-4" style="stroke:${I};stroke-width:1.6;stroke-linecap:round"/>${eye(21, 33)}${eye(33, 33)}${cheeks(39.5, 9.5)}<ellipse cx="27" cy="42" rx="7.5" ry="5.5" style="fill:${P};stroke:${I};stroke-width:1.8"/><ellipse cx="27" cy="40" rx="2.4" ry="1.7" style="fill:${I}"/><path d="M25.5 44.5h3v2.6h-3z" style="fill:${P};stroke:${I};stroke-width:1"/>`,
+  },
+  bat: {
+    body: 'var(--lilac)', ghost: 'var(--tomato)',
+    sil: '<path d="M30 27 4 17q5 7 2 13 7-2 8 4 5-4 8 2zM30 27l26-10q-5 7-2 13-7-2-8 4-5-4-8 2z"/><path d="M21 22 19 8l9 8zM39 22l2-14-9 8z"/><circle cx="30" cy="31" r="12"/>',
+    art: () => `<path d="M21.5 18.5 20.5 12l4 4zM38.5 18.5l1-6.5-4 4z" style="fill:var(--tomato);opacity:.75"/>${eye(25.5, 30)}${eye(34.5, 30)}${cheeks(35, 8.5)}${smile(35.5, 2.4)}<path d="M26.8 37.2l1 2.4 1-2.4M31.2 37.2l1 2.4 1-2.4" style="fill:${P};stroke:${I};stroke-width:1;stroke-linejoin:round"/>`,
+  },
   deer: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
     sil: '<ellipse cx="12" cy="27" rx="8" ry="4.5" transform="rotate(20 12 27)"/><ellipse cx="48" cy="27" rx="8" ry="4.5" transform="rotate(-20 48 27)"/><path d="M30 18q13 0 13 14 0 11-7 18-3 4-6 4t-6-4q-7-7-7-18 0-14 13-14z"/>',
@@ -84,13 +119,38 @@ export const BACKS = [
   { id: 'frog', name: 'Frog', ink: 'var(--lilac)', badge: 'days-7' },
   { id: 'bear', name: 'Bear', ink: 'var(--teal)', badge: 'streak-5' },
   { id: 'deer', name: 'Deer', ink: 'var(--teal-deep)', badge: 'sampler' },
+  // the animals of the newer themes: free with their theme, seasonal or
+  // earned the same way as it (see THEMES in core/settings.js)
+  { id: 'octopus', name: 'Octopus', ink: 'var(--teal)', theme: 'ocean' },
+  { id: 'unicorn', name: 'Unicorn', ink: 'var(--lilac)', theme: 'candy' },
+  { id: 'spacecat', name: 'Space cat', ink: 'var(--teal-deep)', theme: 'space' },
+  { id: 'penguin', name: 'Penguin', ink: 'var(--lilac)', theme: 'snow' },
+  { id: 'redpanda', name: 'Red panda', ink: 'var(--teal)', theme: 'blossom' },
+  { id: 'squirrel', name: 'Squirrel', ink: 'var(--mustard)', theme: 'autumn' },
+  { id: 'bat', name: 'Bat', ink: 'var(--mustard)', theme: 'halloween' },
 ];
 const byId = Object.fromEntries(BACKS.map(b => [b.id, b]));
 
 // Read the badge list straight from the store (achievements.js imports this
 // file for its unlock slip, so importing it back would be circular).
-export const isUnlocked = (b) => !b.badge || !!store.get('ach', {})[b.badge];
-export const backForBadge = (badgeId) => BACKS.find(b => b.badge === badgeId) || null;
+// Why a back can't be used right now (null when it can): its badge isn't
+// earned yet, or its theme is out of season or not earned yet.
+export function backLock(b) {
+  if (b.theme) return themeLock(THEMES.find(t => t.id === b.theme));
+  return b.badge && !store.get('ach', {})[b.badge] ? { badge: b.badge } : null;
+}
+export const isUnlocked = (b) => !backLock(b);
+// What a badge unlocks, for the unlock slip and the achievements screen.
+export function giftsFor(badgeId) {
+  return [
+    ...THEMES.filter(t => t.badge === badgeId).map(t => `the ${t.name} theme`),
+    ...BACKS.filter(b => b.badge === badgeId || (b.theme && THEMES.find(t => t.id === b.theme)?.badge === badgeId)).map(b => `the ${b.name} card back`),
+  ];
+}
+export const giftLine = (badgeId) => {
+  const g = giftsFor(badgeId);
+  return g.length ? 'Unlocks ' + (g.length > 1 ? g.slice(0, -1).join(', ') + ' and ' + g.at(-1) : g[0]) : '';
+};
 export const themeBack = () => byId[currentTheme().back] || byId.classic;
 export function currentBack() {
   const b = byId[setting('cardBack')];

@@ -321,6 +321,18 @@
 }
 .set-more { font-size: 11px; color: var(--ink-soft); margin: 6px 0 14px; letter-spacing: .04em; }
 
+/* locked themes: out of season, or waiting on a badge */
+.theme-art { display: block; position: relative; }
+.theme-card.is-locked .theme-sample, .theme-card.is-locked .theme-split { opacity: .35; filter: grayscale(1); }
+.theme-card.is-locked { border-style: dashed; box-shadow: none; }
+.theme-card.is-locked strong { color: var(--ink-soft); }
+.theme-lock {
+  position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; padding: 4px; display: block;
+  background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 50%;
+}
+.theme-lock svg { display: block; width: 100%; height: 100%; }
+.theme-season { font-size: 10px; color: var(--teal); letter-spacing: .03em; }
+
 /* card back picker (core/cardbacks.js) */
 .cb-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; padding: 10px 0 6px; }
 .cb-card {
@@ -336,7 +348,7 @@
 }
 .cb-card[aria-checked="true"] .cb-swatch { border-color: var(--tomato); box-shadow: 3px 3px 0 var(--tomato); }
 .cb-card[aria-checked="true"] .cb-name { color: var(--tomato); }
-.cb-name { font-size: 10px; letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-name { font-size: 10px; line-height: 1.15; letter-spacing: -.02em; max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 .cb-card.is-locked .cb-swatch { opacity: .35; filter: grayscale(1); border-style: dashed; box-shadow: none; }
 .cb-card.is-locked .cb-name { color: var(--ink-soft); }
 .cb-frame > svg {
