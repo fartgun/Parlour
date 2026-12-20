@@ -21,6 +21,7 @@ const GAMES = [
   { id: 'blocks', name: 'Blockprint', blurb: 'Drop blocks. Fill a line to clear it.', kind: 'Puzzles', tags: 'block blast puzzle line clear 8x8 tetris shapes combo', ink: 'var(--teal)', art: artBlocks, load: () => import('./games/blocks/blocks.js') },
   { id: 'jars', name: 'Ink Jars', blurb: 'Pour until every jar is one colour.', kind: 'Puzzles', tags: 'water sort colour color ball sort liquid pour tubes bottles', ink: 'var(--lilac)', art: artJars, load: () => import('./games/jars/jars.js') },
   { id: 'inkgram', name: 'Inkgram', blurb: 'Number clues. Fill the grid. Find the picture.', kind: 'Puzzles', tags: 'nonogram picross griddlers paint by numbers hanjie picture logic grid puzzle', ink: 'var(--moss)', art: artInkgram, load: () => import('./games/inkgram/inkgram.js') },
+  { id: 'pipes', name: 'Ink Pipes', blurb: 'Turn the pipes. Get ink to every one.', kind: 'Puzzles', tags: 'pipes plumber connect rotate net flow logic grid puzzle', ink: 'var(--teal)', art: artPipes, load: () => import('./games/pipes/pipes.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -208,7 +209,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -250,6 +251,22 @@ function artPyramid() {
     <text x="13" y="73" font-family="Bricolage" font-weight="800" font-size="12" text-anchor="middle" fill="var(--ink)">Q</text>
     <text x="107" y="73" font-family="Bricolage" font-weight="800" font-size="12" text-anchor="middle" fill="var(--tomato)">A</text>
     <path d="M60 15l4 5-4 5-4-5z" fill="var(--tomato)"/>
+  </svg>`;
+}
+function artPipes() {
+  // a pot feeding a bend of inked pipe, with one piece still turned away
+  const o = 'stroke="var(--ink)" stroke-width="16" fill="none"', i = (c) => `stroke="${c}" stroke-width="8" fill="none"`;
+  const pipe = 'M30 45H60V20M60 45H90V70M60 45V70';
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="2" fill="var(--paper)">
+      ${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${15 + c * 30}" y="${5 + r * 26}" width="30" height="26"/>`).join('')).join('')}
+    </g>
+    <path d="${pipe}" ${o}/><path d="${pipe}" ${i('var(--teal)')}/>
+    <path d="M30 70H40" ${o}/><path d="M30 70H40" ${i('var(--paper)')}/>
+    <rect x="18" y="34" width="22" height="22" rx="5" fill="var(--tomato)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="60" cy="20" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="90" cy="70" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="30" cy="70" r="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
   </svg>`;
 }
 function artPeaks() {

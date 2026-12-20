@@ -48,6 +48,9 @@ export const GAME_OPTIONS = {
   inkgram: {
     rules: 'The numbers say how many filled squares run together in each row and column, in order, with gaps between runs. Fill the grid to match and a picture appears.',
   },
+  pipes: {
+    rules: 'Tap a piece to turn it a quarter clockwise. Ink runs from the red pot through every pipe that joins up. Turn the pieces until the ink reaches every piece and fills every well, with no pipe left open. Easy is 5 by 5, Medium 7 by 7 and Hard 9 by 9.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

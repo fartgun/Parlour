@@ -17,6 +17,7 @@ export const GAME_META = {
   blocks:      { name: 'Blockprint', fewest: null,     levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   jars:        { name: 'Ink Jars', fewest: 'moves',   levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   inkgram:     { name: 'Inkgram',   fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  pipes:       { name: 'Ink Pipes', fewest: 'taps',     levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
