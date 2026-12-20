@@ -23,6 +23,7 @@ const FILES = [
   'src/games/pyramid/pyramid.js', 'src/games/pyramid/rules.js', 'src/games/pyramid/pyramid.css',
   'src/games/freecell/freecell.js', 'src/games/freecell/rules.js', 'src/games/freecell/freecell.css',
   'src/games/pipes/pipes.js', 'src/games/pipes/rules.js', 'src/games/pipes/pipes.css',
+  'src/games/words/words.js', 'src/games/words/rules.js', 'src/games/words/lists.js', 'src/games/words/words.css',
   'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
 ];
 self.addEventListener('install', (e) => {

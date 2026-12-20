@@ -22,6 +22,7 @@ const GAMES = [
   { id: 'jars', name: 'Ink Jars', blurb: 'Pour until every jar is one colour.', kind: 'Puzzles', tags: 'water sort colour color ball sort liquid pour tubes bottles', ink: 'var(--lilac)', art: artJars, load: () => import('./games/jars/jars.js') },
   { id: 'inkgram', name: 'Inkgram', blurb: 'Number clues. Fill the grid. Find the picture.', kind: 'Puzzles', tags: 'nonogram picross griddlers paint by numbers hanjie picture logic grid puzzle', ink: 'var(--moss)', art: artInkgram, load: () => import('./games/inkgram/inkgram.js') },
   { id: 'pipes', name: 'Ink Pipes', blurb: 'Turn the pipes. Get ink to every one.', kind: 'Puzzles', tags: 'pipes plumber connect rotate net flow logic grid puzzle', ink: 'var(--teal)', art: artPipes, load: () => import('./games/pipes/pipes.js') },
+  { id: 'words', name: 'Wordsearch', blurb: 'A theme, a grid, the words hidden in it.', kind: 'Words', tags: 'word search wordsearch find letters hidden themes', ink: 'var(--mustard)', art: artWords, load: () => import('./games/words/words.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -209,7 +210,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -267,6 +268,15 @@ function artPipes() {
     <circle cx="60" cy="20" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
     <circle cx="90" cy="70" r="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
     <circle cx="30" cy="70" r="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+  </svg>`;
+}
+function artWords() {
+  // a scrap of letter grid with one word ringed
+  const rows = ['PLUMQ', 'OAKEF', 'TRIAL', 'SNOWE'];
+  return `<svg viewBox="0 0 120 90">
+    <rect x="12" y="8" width="96" height="74" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="17" y="31" width="52" height="16" rx="8" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2"/>
+    ${rows.map((r, y) => [...r].map((ch, x) => `<text x="${26 + x * 17}" y="${26 + y * 17}" font-family="InkMono" font-weight="700" font-size="13" text-anchor="middle" fill="var(--ink)">${ch}</text>`).join('')).join('')}
   </svg>`;
 }
 function artPeaks() {

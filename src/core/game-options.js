@@ -51,6 +51,9 @@ export const GAME_OPTIONS = {
   pipes: {
     rules: 'Tap a piece to turn it a quarter clockwise. Ink runs from the red pot through every pipe that joins up. Turn the pieces until the ink reaches every piece and fills every well, with no pipe left open. Easy is 5 by 5, Medium 7 by 7 and Hard 9 by 9.',
   },
+  words: {
+    rules: 'Every word in the list is hidden in the grid in a straight line. Drag across a word to ring it, or tap its first letter and then its last. Easy hides words across and down. Medium adds diagonals. Hard hides them every way, backwards too.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
