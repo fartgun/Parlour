@@ -24,6 +24,9 @@ export const GAME_OPTIONS = {
   peaks: {
     rules: 'Play a card one rank above or below the pile to clear it. Every card played without turning the stock keeps the run going. Clear all three peaks to win. Medium lets King and Ace wrap round; Hard does not.',
   },
+  pyramid: {
+    rules: 'Take away two free cards whose ranks add up to 13: Queen and Ace, Jack and 2, 10 and 3, and so on. Kings go on their own. A card is free once nothing overlaps it. The top card of the pile counts too, so turn the stock when you run out of pairs. Clear the pyramid to win. Easy lets you go through the stock three times, Medium twice and Hard once.',
+  },
   freecell: {
     rules: 'Every card is face up. Build the foundations up from Ace by suit. On the table, build down in alternating colours. The free cells each hold one card while you dig.',
   },

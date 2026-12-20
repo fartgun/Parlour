@@ -1,0 +1,6 @@
+/* Pyramid: reuses the Solitaire table and cards (solitaire.css) and the
+   Peaks pile sizes (peaks.css) */
+.py-board .card.py-sel .card-inner { translate: 0 -6px; }
+.py-board .card.py-sel .front { background-color: var(--mustard); box-shadow: 3px 4px 0 var(--ink); }
+.py-done-slot { border-style: solid; border-color: rgba(243,235,221,.15); }
+.py-board .sol-slot.is-empty { opacity: .35; }

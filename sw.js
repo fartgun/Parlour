@@ -2,7 +2,7 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v19';
+const VERSION = 'parlour-v20';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -20,6 +20,7 @@ const FILES = [
   'src/games/inkbelt/inkbelt.js', 'src/games/inkbelt/belt.js', 'src/games/inkbelt/pictures.js', 'src/games/inkbelt/scenes.js', 'src/games/inkbelt/inkbelt.css',
   'src/games/blocks/blocks.js', 'src/games/blocks/rules.js', 'src/games/blocks/blocks.css',
   'src/games/jars/jars.js', 'src/games/jars/rules.js', 'src/games/jars/jars.css',
+  'src/games/pyramid/pyramid.js', 'src/games/pyramid/rules.js', 'src/games/pyramid/pyramid.css',
   'src/games/freecell/freecell.js', 'src/games/freecell/rules.js', 'src/games/freecell/freecell.css',
   'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
 ];
