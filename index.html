@@ -9,7 +9,7 @@
   <script>
     // set the theme before the first paint so there's no flash (see src/core/settings.js)
     try {
-      var DARK = ['night'], BG = { night: '#1c1a27' };
+      var DARK = ['night', 'forest'], BG = { night: '#1c1a27', sweetpea: '#fbeef0', forest: '#1d2820' };
       var t = JSON.parse(localStorage.getItem('pp.theme') || '"paper"');
       t = { light: 'paper', dark: 'night' }[t] || t;
       if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper';
