@@ -494,3 +494,15 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 .ach-slip-text b { font-weight: 500; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--tomato); }
 .ach-slip-text strong { font: 800 19px/1.1 var(--font-display); }
 .ach-slip-text span { font-size: 13px; color: var(--ink-soft); line-height: 1.3; }
+
+/* ---------- Cloud sync (Settings) ---------- */
+.sync-note { font-size: 12.5px; line-height: 1.4; color: var(--ink-soft); margin: 0 0 14px; padding-top: 12px; border-top: 1.5px dashed var(--ink); }
+.sync-who { font-size: 15px !important; color: var(--ink) !important; overflow-wrap: anywhere; }
+.sync-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--ink-soft); }
+.sync-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); background: var(--teal); }
+.sync-status[data-status="syncing"] .sync-dot, .sync-status[data-status="loading"] .sync-dot { background: var(--mustard); animation: sync-blink .8s steps(2) infinite; }
+.sync-status[data-status="offline"] .sync-dot { background: var(--paper-2); }
+.sync-status[data-status="error"] .sync-dot { background: var(--tomato); }
+@keyframes sync-blink { 50% { background: var(--paper); } }
+.sync-err { margin: 0 0 12px; font-size: 12.5px; color: var(--tomato); }
+.sync-btns { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 4px; }

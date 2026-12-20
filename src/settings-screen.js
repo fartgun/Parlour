@@ -6,6 +6,7 @@ import { h, topBar } from './core/ui.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
+import { syncCard } from './core/sync.js';
 
 export function mount(root, { exit }) {
   const { bar } = topBar({ title: 'Settings', onBack: exit, sound: false });
@@ -99,6 +100,7 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
+    syncCard(),
     appCard,
     h('p', { class: 'set-foot mono' }, 'Saved on this device. Rules for each game are in its own options.'),
   );

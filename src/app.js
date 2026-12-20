@@ -7,6 +7,7 @@ import { getRecord } from './core/stats.js';
 import { dailyBanner } from './daily.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
+import { startSync } from './core/sync.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -255,6 +256,17 @@ function hubStreak(id) {
 
 window.addEventListener('hashchange', route);
 route();
+
+// Cloud sync: when another device's progress arrives, redraw the screens
+// that show it. A game in play is left alone (it keeps saving its own state).
+startSync();
+window.addEventListener('parlour:synced', () => {
+  const id = location.hash.replace(/^#\/?/, '');
+  if (!id || ['stats', 'achievements', 'daily'].includes(id) || /^(stats|achievements)\//.test(id)) {
+    if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
+    route();
+  }
+});
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -10,6 +10,12 @@ let scope = null;
 export function setStoreScope(s) { scope = s; }
 const real = (key) => (scope && scope.map(key)) || key;
 
+// Cloud sync (core/sync.js) listens for writes so it knows what changed and
+// when. Takes the full key without `pp.`.
+const writeHooks = new Set();
+export const onStoreWrite = (fn) => { writeHooks.add(fn); return () => writeHooks.delete(fn); };
+export const noteWrite = (key) => writeHooks.forEach(fn => fn(key));
+
 export const store = {
   get(key, fallback = null) {
     const k = real(key);
@@ -20,8 +26,12 @@ export const store = {
     }
     catch { return fallback; }
   },
-  set(key, val) { try { localStorage.setItem(NS + real(key), JSON.stringify(val)); } catch { /* full */ } },
-  del(key) { localStorage.removeItem(NS + real(key)); },
+  set(key, val) {
+    const k = real(key);
+    try { localStorage.setItem(NS + k, JSON.stringify(val)); } catch { /* full */ }
+    noteWrite(k);
+  },
+  del(key) { const k = real(key); localStorage.removeItem(NS + k); noteWrite(k); },
 };
 
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
