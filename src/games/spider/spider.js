@@ -1,26 +1,27 @@
-import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
+import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
+import { icon } from '../../core/icons.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { setting } from '../../core/settings.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, snap, placeCard } from '../solitaire/cards.js';
+import { sheetExtras } from '../../core/game-options.js';
+import { facesFor, buildFrames, COLS, MAX, listReplays, addReplay } from './replay.js';
 
 // Spider: 104 cards (two decks' worth). Each physical card k has a face
 // (0..51) that depends on difficulty: 1 suit = all spades, 2 = spades and
-// hearts, 4 = the full set twice.
-const LEVELS = { 1: 'Easy', 2: 'Medium', 4: 'Hard' };
-const SUIT_SETS = { 1: [0], 2: [0, 1], 4: [0, 1, 2, 3] };
+// hearts, 3 adds diamonds, 4 = the full set twice.
+const LEVELS = { 1: 'Easy', 2: 'Medium', 3: 'Tricky', 4: 'Hard' };
 // hints per deal (null = unlimited)
-const HINTS = { 1: null, 2: 10, 4: 5 };
+const HINTS = { 1: null, 2: 10, 3: 7, 4: 5 };
+// replay speeds: [label, milliseconds per move]
+const SPEEDS = [['1x', 700], ['2x', 350], ['4x', 160]];
 // smallest gap between fanned face-up cards, as a share of card height: just
 // enough to show the rank and suit
 const MIN_UP = 0.36;
-const COLS = [...Array(10).keys()].map(i => 't' + i);
 
 function newState(suits) {
-  const set = SUIT_SETS[suits];
-  const faces = [];
-  for (let n = 0; n < 8; n++) { const s = set[n % set.length]; for (let r = 0; r < 13; r++) faces.push(s * 13 + r); }
+  const faces = facesFor(suits);
   const order = [...Array(104).keys()];
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const piles = { s: [], done: [] };
@@ -28,7 +29,9 @@ function newState(suits) {
   piles.s = order; // 50 left = 5 deals
   const up = Array(104).fill(false);
   COLS.forEach(k => up[piles[k][piles[k].length - 1]] = true);
-  return { suits, faces, piles, up, moves: 0, time: 0, started: false, won: false, hintsUsed: 0 };
+  // the opening layout and the move log become the replay once it's won
+  const start = JSON.parse(JSON.stringify(piles));
+  return { suits, faces, piles, up, moves: 0, time: 0, started: false, won: false, hintsUsed: 0, start, log: [], logRedo: [] };
 }
 
 export function mount(root, { exit }) {
@@ -37,6 +40,8 @@ export function mount(root, { exit }) {
   let history = (store.get('save.spider') && store.get('save.spider.undo')) || [];
   let future = (store.get('save.spider') && store.get('save.spider.redo')) || [];
   let tick = null;
+  // the replay being watched, if any (see watch() below)
+  let R = null, speedIdx = 0;
 
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(LEVELS).map(([n, label]) =>
     h('button', { 'data-suits': n, onclick: () => pickLevel(+n) }, h('span', {}, label), h('small', { class: 'seg-sub' }, n === '1' ? '1 suit' : n + ' suits'))));
@@ -52,7 +57,17 @@ export function mount(root, { exit }) {
   const strip = streakStrip('spider');
   bar.append(strip.el);
   const board = h('div', { class: 'sol-board compact' });
-  root.append(bar, board, h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el));
+  const watchBar = playBar([
+    { id: 'back', icon: 'stepBack', label: 'Back', onClick: () => stepBack() },
+    { id: 'play', icon: 'play', label: 'Play', onClick: () => playPause() },
+    { id: 'step', icon: 'stepFwd', label: 'Step', onClick: () => { pause(); stepFwd(); } },
+    { id: 'speed', icon: 'gauge', label: SPEEDS[0][0], onClick: () => changeSpeed() },
+    { id: 'done', icon: 'close', label: 'Done', onClick: () => { sfx.tap(); stopWatching(); } },
+  ]);
+  // only in the page while a replay is on
+  watchBar.el.classList.add('watch-bar'); watchBar.el.setAttribute('aria-label', 'Replay controls');
+  const foot = h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el);
+  root.append(bar, board, foot);
 
   const slots = {};
   const slot = (key, cls = '') => { const el = h('div', { class: 'sol-slot ' + cls }); board.append(el); slots[key] = el; return el; };
@@ -76,13 +91,17 @@ export function mount(root, { exit }) {
   const top = (key) => { const p = S.piles[key]; return p[p.length - 1]; };
   const whereIs = (k) => { for (const key in S.piles) { const i = S.piles[key].indexOf(k); if (i >= 0) return [key, i]; } };
   const save = () => {
+    if (R) return; // a replay on screen is never saved over the real game
     store.set('save.spider', S.won ? null : S);
     store.set('save.spider.undo', S.won ? null : history.slice(-150));
     store.set('save.spider.redo', S.won ? null : future.slice(-150));
   };
   const state = () => JSON.stringify({ piles: S.piles, up: S.up, moves: S.moves });
   // a new move starts a new future, so redo only replays what was undone
-  const snapshot = () => { history.push(state()); if (history.length > 300) history.shift(); future = []; };
+  const snapshot = () => { history.push(state()); if (history.length > 300) history.shift(); future = []; if (S.log) S.logRedo = []; };
+  // the log keeps one entry per move, so undo and redo can trim and restore it
+  // by the move count (saves from before replays have no log and skip this)
+  const logMove = (act) => { if (S.log) S.log.push(act); };
 
   // a run can be lifted if every card below idx continues it in one suit
   function runOK(key, idx) {
@@ -107,6 +126,7 @@ export function mount(root, { exit }) {
 
   function move(from, idx, to) {
     snapshot(); startClock();
+    logMove(`${COLS.indexOf(from)},${idx},${COLS.indexOf(to)}`);
     const moving = S.piles[from].splice(idx);
     S.piles[to].push(...moving);
     S.moves++;
@@ -130,14 +150,17 @@ export function mount(root, { exit }) {
     const set = p.splice(start);
     S.piles.done.push(...set.slice().reverse()); // King ends up face-up on the pile
     flipTop(key);
-    // fly the set home Ace first, chiming up the scale
-    set.slice().reverse().forEach((k, i) => {
+    flyHome(set.slice().reverse());
+    haptic(30);
+    layout();
+  }
+  // fly a finished set home Ace first, chiming up the scale (call before layout)
+  function flyHome(cards) {
+    cards.forEach((k, i) => {
       cardEls[k].style.transitionDelay = i * 45 + 'ms';
       setTimeout(() => sfx.score(Math.floor(i / 1.3)), i * 45);
     });
-    haptic(30);
-    layout();
-    setTimeout(() => set.forEach(k => cardEls[k].style.transitionDelay = ''), 13 * 45 + 300);
+    setTimeout(() => cards.forEach(k => cardEls[k].style.transitionDelay = ''), cards.length * 45 + 300);
   }
 
   function deal() {
@@ -149,7 +172,7 @@ export function mount(root, { exit }) {
       COLS.filter(k => !S.piles[k].length).forEach(k => flash(slots[k]));
       return;
     }
-    snapshot(); startClock();
+    snapshot(); startClock(); logMove('d');
     const dealt = [];
     COLS.forEach(k => { const c = S.piles.s.pop(); S.up[c] = true; S.piles[k].push(c); dealt.push(c); });
     S.moves++;
@@ -162,6 +185,7 @@ export function mount(root, { exit }) {
     if (!history.length || S.won) return;
     future.push(state());
     Object.assign(S, JSON.parse(history.pop()));
+    if (S.log) (S.logRedo ||= []).push(S.log.splice(S.moves));
     lastHint = null;
     sfx.undo(); layout(); paintStats(); save();
   }
@@ -169,6 +193,7 @@ export function mount(root, { exit }) {
     if (!future.length || S.won) return;
     history.push(state());
     Object.assign(S, JSON.parse(future.pop()));
+    if (S.log && S.logRedo?.length) S.log.push(...S.logRedo.pop());
     lastHint = null;
     sfx.redo(); layout(); paintStats(); save();
     // a redone move can finish the game, or a set that was undone mid-flight
@@ -186,12 +211,15 @@ export function mount(root, { exit }) {
     clearInterval(tick); S.won = true; save();
     const { rec, isBestTime, isFewest } = recordWin('spider', S.suits, S, { time: S.time, fewest: S.moves });
     save();
+    const kept = S.start && S.log ? addReplay({ suits: S.suits, time: S.time, moves: S.moves, start: S.start, log: S.log }) : null;
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Web spun.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`),
         h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() },
+        kept ? { label: 'Watch replay', onClick: () => watch(kept) } : null,
+        { label: 'Menu', onClick: exit }].filter(Boolean),
     }), 1400);
   }
 
@@ -204,6 +232,7 @@ export function mount(root, { exit }) {
     dealAnimation();
   }
   function confirmNew() {
+    if (R) stopWatching();
     if (!S.started || S.won) return newGame();
     modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep playing', dismiss: true }] });
@@ -351,6 +380,7 @@ export function mount(root, { exit }) {
   }
 
   function paintStats() {
+    if (R) return paintWatch();
     stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span><span><b>deals</b>${S.piles.s.length / 10}</span>`;
     paintUndoRedo(play.btns, history.length && !S.won, future.length && !S.won);
     paintHint(play.btns.hint, hintsLeft(HINTS[S.suits], S.hintsUsed));
@@ -360,7 +390,7 @@ export function mount(root, { exit }) {
   // ---------- input ----------
   let drag = null;
   function onDown(e, k) {
-    if (e.button > 0 || S.won) return;
+    if (e.button > 0 || S.won || R) return;
     const [key, idx] = whereIs(k);
     if (key === 's') { e.preventDefault(); deal(); return; }
     if (key === 'done') return;
@@ -426,6 +456,85 @@ export function mount(root, { exit }) {
   }
   function shake(k) { const el = cardEls[k]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
+  // ---------- replays ----------
+  // Watching swaps the live game out for the replay's deal and puts playback
+  // controls in the thumb bar; Done swaps the game back exactly as it was.
+  const clonePiles = (piles) => Object.fromEntries(Object.entries(piles).map(([k, v]) => [k, v.slice()]));
+  function watch(rep) {
+    let frames;
+    try { frames = buildFrames(rep); } catch { sfx.nope(); toast('This replay can’t be played'); return; }
+    if (R) { pause(); S = R.live; }
+    else { clearInterval(tick); save(); }
+    drag = null; lastHint = null;
+    R = { rep, frames, i: 0, live: S, timer: null };
+    S = { suits: rep.suits, faces: facesFor(rep.suits), piles: clonePiles(frames[0].piles), up: frames[0].up.slice(), moves: 0, time: rep.time, won: true, started: false };
+    root.classList.add('is-replay'); foot.append(watchBar.el);
+    buildCards(); paintStats();
+    requestAnimationFrame(() => { dealAnimation(); setTimeout(() => { if (R && R.rep === rep && !R.timer && R.i === 0) playPause(); }, 1100); });
+  }
+  function stopWatching() {
+    if (!R) return;
+    pause();
+    S = R.live; R = null;
+    root.classList.remove('is-replay'); watchBar.el.remove();
+    buildCards();
+    board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim'));
+    paintStats(); paintLevel();
+    if (S.started && !S.won) { S.started = false; startClock(); }
+  }
+  function showFrame(i, dir) {
+    const f = R.frames[i], before = S.piles.done.length;
+    S.piles = clonePiles(f.piles); S.up = f.up.slice(); S.moves = i; R.i = i;
+    if (dir > 0) {
+      f.act === 'd' ? sfx.deal() : sfx.place();
+      haptic(4);
+      if (S.piles.done.length > before) flyHome(S.piles.done.slice(before));
+    } else if (dir < 0) sfx.undo();
+    layout(); paintStats();
+  }
+  const lastFrame = () => R.frames.length - 1;
+  function stepFwd() {
+    if (!R) return;
+    if (R.i >= lastFrame()) { pause(); sfx.nope(); return; }
+    showFrame(R.i + 1, 1);
+    if (R.i === lastFrame()) { pause(); setTimeout(() => { if (!R) return; sfx.win(); confetti(40); haptic(30); }, 700); }
+  }
+  function stepBack() { if (!R) return; pause(); if (R.i > 0) showFrame(R.i - 1, -1); else sfx.nope(); }
+  function playPause() {
+    if (!R) return;
+    if (R.timer) { pause(); sfx.tap(); return; }
+    if (R.i >= lastFrame()) showFrame(0, 0);
+    R.timer = setInterval(stepFwd, SPEEDS[speedIdx][1]);
+    sfx.tap(); paintWatch();
+  }
+  function pause() { if (R?.timer) { clearInterval(R.timer); R.timer = null; paintWatch(); } }
+  function changeSpeed() {
+    speedIdx = (speedIdx + 1) % SPEEDS.length; sfx.tap();
+    if (R?.timer) { clearInterval(R.timer); R.timer = setInterval(stepFwd, SPEEDS[speedIdx][1]); }
+    paintWatch();
+  }
+  function paintWatch() {
+    if (!R) return;
+    stats.innerHTML = `<span><b>replay</b>${R.i}/${lastFrame()}</span><span><b>${LEVELS[R.rep.suits].toLowerCase()}</b>${fmtTime(R.rep.time)}</span>`;
+    setPlayBtn(watchBar.btns.play, R.timer ? { icon: 'pause', label: 'Pause' } : { icon: 'play', label: 'Play' });
+    setPlayBtn(watchBar.btns.speed, { label: SPEEDS[speedIdx][0] });
+    watchBar.btns.back.disabled = R.i === 0;
+    watchBar.btns.step.disabled = R.i >= lastFrame();
+  }
+  // the options sheet lists the kept replays
+  sheetExtras.spider = (close) => {
+    const list = listReplays();
+    const when = (iso) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    return [
+      h('p', { class: 'set-head mono' }, 'Replays'),
+      list.length ? h('div', { class: 'replay-list' }, ...list.map(r => h('button', { class: 'btn replay-row', onclick: () => { sfx.tap(); close(); watch(r); } },
+        h('span', { class: 'replay-ico', html: icon.play }),
+        h('span', { class: 'replay-name' }, h('strong', {}, `${LEVELS[r.suits]} · ${r.suits} suit${r.suits === 1 ? '' : 's'}`),
+          h('span', { class: 'mono' }, `${fmtTime(r.time)} · ${r.moves} moves · ${when(r.at)}`)))))
+        : h('p', { class: 'sheet-none' }, `Win a deal and it’s kept here to watch back, move by move. The last ${MAX} wins are kept.`),
+    ];
+  };
+
   // ---------- go ----------
   let seen = false; // first callback fires on observe(); the deal handles that one
   const ro = new ResizeObserver(() => { if (!seen) { seen = true; return; } board.classList.add('no-anim'); measure(); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
@@ -437,5 +546,9 @@ export function mount(root, { exit }) {
     if (fresh) { save(); dealAnimation(); }
     else { board.classList.add('no-anim'); layout(); requestAnimationFrame(() => board.classList.remove('no-anim')); if (S.started) { S.started = false; startClock(); } }
   });
-  return () => { clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
+  return () => {
+    if (R) { pause(); S = R.live; R = null; root.classList.remove('is-replay'); }
+    if (sheetExtras.spider) delete sheetExtras.spider;
+    clearInterval(tick); ro.disconnect(); strip.dispose(); save();
+  };
 }
