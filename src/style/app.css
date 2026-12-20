@@ -494,3 +494,16 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 .ach-slip-text b { font-weight: 500; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--tomato); }
 .ach-slip-text strong { font: 800 19px/1.1 var(--font-display); }
 .ach-slip-text span { font-size: 13px; color: var(--ink-soft); line-height: 1.3; }
+
+/* ---------- Progress backup (settings-screen.js, core/backup.js) ---------- */
+.set-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.set-btns .btn { flex: 1 1 0; justify-content: center; white-space: nowrap; }
+.set-row .btn svg { width: 18px; height: 18px; flex: none; }
+.set-sum { font-size: 12px; line-height: 1.5; color: var(--ink-soft); margin: 6px 0 2px; letter-spacing: .02em; }
+.modal-body p { margin: 0 0 8px; line-height: 1.4; }
+.code-box {
+  display: block; width: 100%; height: 132px; resize: none; margin: 6px 0 2px; padding: 10px 12px;
+  font-size: 12px; line-height: 1.4; word-break: break-all; color: var(--ink); background: var(--paper-2, var(--paper));
+  border: var(--line) solid var(--ink); border-radius: var(--radius); outline: none;
+}
+.code-box:focus { border-color: var(--teal); box-shadow: 3px 3px 0 var(--teal); }

@@ -1,8 +1,11 @@
-// Settings screen: sound, volume, music, theme and vibration. Opened
+// Settings screen: sound, volume, music, theme, vibration and progress
+// backups. Opened
 // from the gear on the hub. Options for a single game live in that game
 // (see core/game-options.js). Every change saves at once and takes effect
 // everywhere (see core/settings.js).
-import { h, topBar } from './core/ui.js';
+import { h, topBar, modal, toast } from './core/ui.js';
+import { icon } from './core/icons.js';
+import { current, describe, saveFile, backupCode, readBackup, restore, undoInfo, undoRestore, justRestored } from './core/backup.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
@@ -99,12 +102,119 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
+    progressCard(row),
     appCard,
-    h('p', { class: 'set-foot mono' }, 'Saved on this device. Rules for each game are in its own options.'),
+    h('p', { class: 'set-foot mono' }, 'Saved on this device. Back up under Progress to carry it to another. Rules for each game are in its own options.'),
   );
   paintSoundRows();
+  const just = justRestored();
+  if (just) setTimeout(() => { toast(just === 'undo' ? 'Restore undone' : 'Progress restored'); haptic([18, 60, 28]); }, 300);
 
   // keep in step if something else changes a setting (e.g. a game's mute button)
   const off = onSetting((key) => { if (key === 'sound') { paintSoundRows(); main.querySelector('[aria-label="Sound"]')?.setAttribute('aria-checked', String(setting('sound'))); } });
   return () => { off(); offInstall(); };
+}
+
+// ---- Progress: backup and restore (see core/backup.js) ----------------------
+const when = (d) => d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const tally = (s) => [plural(s.inPlay, 'game in play', 'games in play'), plural(s.wins, 'win'), plural(s.badges, 'badge'), plural(s.dailies, 'daily', 'dailies')];
+const andList = (xs) => xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1);
+
+const fail = (e) => { sfx.nope(); modal({ title: 'Can’t restore', body: e.message, buttons: [{ label: 'OK', dismiss: true }] }); };
+
+function progressCard(row) {
+  const btns = (...b) => h('div', { class: 'set-btns' }, ...b);
+  const btn = (ico, label, onClick, cls = '') => h('button', { class: 'btn ' + cls, onclick: onClick, html: icon[ico] + `<span>${label}</span>` });
+  const fileIn = h('input', { type: 'file', accept: '.json,application/json,text/plain', hidden: true });
+
+  async function load(text) {
+    let b;
+    try { b = await readBackup(text); } catch (e) { return fail(e); }
+    confirmRestore(b);
+  }
+  fileIn.addEventListener('change', async () => {
+    const f = fileIn.files[0]; fileIn.value = '';
+    if (f) load(await f.text());
+  });
+
+  const summary = h('p', { class: 'set-sum mono' }, 'On this device: ' + tally(current()).join(' · '));
+
+  const undo = undoInfo();
+  return h('section', { class: 'set-card panel' },
+    h('h2', { class: 'set-head mono' }, 'Progress'),
+    summary,
+    row('Back up', 'Save your games in play, records, streaks, badges and dailies to a file, or copy them as a code you can send yourself.',
+      btns(
+        btn('download', 'Save file', async () => { sfx.tap(); if (await saveFile()) { sfx.score(4); toast('Backup saved'); } }, 'btn--teal'),
+        btn('copy', 'Copy code', async () => { sfx.tap(); copyCode(); })),
+      'set-row--stack'),
+    row('Restore', 'Load a backup from another device. It replaces the progress here.',
+      btns(
+        btn('upload', 'Open file', () => { sfx.tap(); fileIn.click(); }),
+        btn('pencil', 'Paste code', () => { sfx.tap(); pasteSheet(load); })),
+      'set-row--stack'),
+    undo ? row('Undo restore', `Put back what was here before your last restore: ${andList(tally(undo))}.`,
+      btn('undo', 'Put back', () => {
+        sfx.tap();
+        modal({ stamp: 'Undo', title: 'Put it back?', body: 'The restored progress is replaced by what this device had before.', buttons: [
+          { label: 'Cancel', dismiss: true },
+          { label: 'Put back', kind: 'btn--tomato', onClick: () => { undoRestore(); haptic(18); setTimeout(() => location.reload(), 150); } },
+        ] });
+      })) : null,
+    fileIn);
+}
+
+function confirmRestore(b) {
+  const s = current(), them = describe(b);
+  modal({
+    stamp: 'Restore', title: 'Replace progress?',
+    body: h('div', {},
+      h('p', {}, `This backup was made ${when(them.saved)} and has ${andList(tally(them))}.`),
+      h('p', {}, `It replaces what’s on this device now (${andList(tally(s))}). You can undo it from Settings.`)),
+    buttons: [
+      { label: 'Keep mine', dismiss: true },
+      { label: 'Replace', kind: 'btn--tomato', onClick: () => {
+        try { restore(b); } catch (e) { return fail(e); }
+        haptic(18); setTimeout(() => location.reload(), 150);
+      } },
+    ],
+  });
+}
+
+// A printed sheet with a big box for the code. `code` given: show it to copy
+// by hand (when the clipboard isn't allowed). No code: a box to paste into.
+function codeSheet({ title, note, code, go }) {
+  const wrap = h('div', { class: 'modal-wrap sheet-wrap' });
+  const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const box = h('textarea', { class: 'code-box mono', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': title, placeholder: code ? null : 'PARLOUR1.…' });
+  if (code) { box.value = code; box.readOnly = true; }
+  const goBtn = h('button', { class: 'btn btn--teal', onclick: () => { sfx.tap(); if (go(box.value) !== false) close(); } }, code ? 'Done' : 'Restore');
+  if (!code) { goBtn.disabled = true; box.addEventListener('input', () => { goBtn.disabled = !box.value.trim(); }); }
+  wrap.append(h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': title },
+    h('div', { class: 'sheet-head' },
+      h('h2', { class: 'ink-title' }, title),
+      h('button', { class: 'btn btn--icon', 'aria-label': 'Close', html: icon.close, onclick: () => { sfx.tap(); close(); } })),
+    h('p', { class: 'sheet-rules' }, note),
+    box,
+    h('div', { class: 'sheet-btns' },
+      code ? null : h('button', { class: 'btn', onclick: () => { sfx.tap(); close(); } }, 'Cancel'),
+      goBtn)));
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(wrap);
+  sfx.open();
+  if (code) { box.focus(); box.select(); } else setTimeout(() => box.focus(), 50);
+}
+
+async function copyCode() {
+  const code = await backupCode();
+  try { await navigator.clipboard.writeText(code); sfx.score(4); toast('Code copied'); }
+  catch {
+    codeSheet({ title: 'Your code', note: 'Copy all of this and paste it into Restore on your other device.', code, go: () => {} });
+  }
+}
+function pasteSheet(load) {
+  codeSheet({ title: 'Paste code', note: 'Paste the code you copied on your other device. You’ll see what it holds before anything changes.', go: (text) => { load(text); } });
 }
