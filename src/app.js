@@ -15,7 +15,7 @@ import { startFriends } from './core/friends.js';
 // and add an entry here. `kind` becomes a filter chip on the hub, and
 // `tags` are extra words the hub search matches (other names for the game).
 const GAMES = [
-  { id: 'spider', name: 'Spider', blurb: 'One, two or four suits.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
+  { id: 'spider', name: 'Spider', blurb: 'One to four suits, with replays.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one, or three on harder deals.', kind: 'Cards', tags: 'klondike patience card', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
   { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
   { id: 'pyramid', name: 'Pyramid', blurb: 'Pairs that make 13. Kings go alone.', kind: 'Cards', tags: 'pyramid patience solitaire card thirteen 13 pairs', ink: 'var(--lilac)', art: artPyramid, load: () => import('./games/pyramid/pyramid.js') },

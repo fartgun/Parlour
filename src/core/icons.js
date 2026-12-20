@@ -36,6 +36,12 @@ export const icon = {
   upload: s('<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
   // two overlapping sheets: copy a code
   copy: s('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  // replay controls: play, pause, step back/forward, speed
+  play: s('<path d="M8 5v14l11-7z" fill="currentColor"/>'),
+  pause: s('<path d="M8 5v14M16 5v14"/>'),
+  stepBack: s('<path d="M6 5v14"/><path d="M18 5v14l-9-7z" fill="currentColor"/>'),
+  stepFwd: s('<path d="M18 5v14"/><path d="M6 5v14l9-7z" fill="currentColor"/>'),
+  gauge: s('<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>'),
   lock: s('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   close: s('<path d="M6 6l12 12M18 6 6 18"/>'),
   star: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" stroke-linejoin="round"/>'),

@@ -88,6 +88,14 @@ function mergeDailyLog(mine = {}, theirs = {}) {
   return out;
 }
 
+// Replays [{ id, at, ... }], newest first: every replay from both sides,
+// newest first, cut to the same number the game keeps.
+function mergeReplays(mine, theirs, max = 10) {
+  const seen = new Set();
+  return [...mine, ...theirs].filter(r => r && r.id && !seen.has(r.id) && seen.add(r.id))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, max);
+}
+
 // Both devices changed `key`. Values are JSON strings (undefined = deleted).
 // Returns { value, mine } where `mine` says the result is this device's value
 // as it stands (so nothing local needs rewriting).
@@ -101,6 +109,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if (key === 'ach' && isObj(m) && isObj(t)) v = mergeBadges(m, t);
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if (key === 'daily.log' && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
+  else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
   else if (/(^|\.)best(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
   else return newest();
   const value = JSON.stringify(v);
