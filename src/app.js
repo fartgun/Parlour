@@ -4,6 +4,7 @@ import './core/settings.js';
 import { store } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
+import { installCard } from './core/install.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -164,6 +165,7 @@ function hub() {
         h('div', { class: 'hub-btns' },
           h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
+    installCard(),
     h('div', { class: 'hub-tools' }, search, chips),
     results,
     h('footer', { class: 'hub-foot mono' }, 'printed in inkpress'),
