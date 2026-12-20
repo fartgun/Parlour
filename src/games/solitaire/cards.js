@@ -1,6 +1,8 @@
 // Inkpress playing cards. Custom suit shapes (not font glyphs) so the deck
 // looks the same on every device, with a riso "ghost" print behind pips.
 
+import { backHTML } from '../../core/cardbacks.js';
+
 export const SUITS = ['spade', 'heart', 'diamond', 'club'];
 export const RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 export const suitOf = (id) => Math.floor(id / 13);
@@ -54,6 +56,6 @@ export function cardHTML(id) {
       <div class="idx"><span class="rk">${rk}</span>${suitSvg(suit, 'pip')}</div>
       ${center}
     </div>
-    <div class="face back"><div class="back-mark"></div></div>
+    ${backHTML()}
   </div>`;
 }
