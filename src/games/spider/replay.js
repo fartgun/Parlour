@@ -7,7 +7,9 @@
 // The last MAX wins are kept in `pp.spider.replays`, newest first; cloud
 // sync merges the lists from two devices (core/sync-merge.js).
 import { store } from '../../core/store.js';
-import { suitOf, rankOf } from '../solitaire/cards.js';
+// same as cards.js, kept here so this file has no browser-only imports
+const suitOf = (id) => Math.floor(id / 13);
+const rankOf = (id) => (id % 13) + 1;
 
 export const SUIT_SETS = { 1: [0], 2: [0, 1], 3: [0, 1, 2], 4: [0, 1, 2, 3] };
 export const COLS = [...Array(10).keys()].map(i => 't' + i);
