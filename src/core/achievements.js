@@ -8,6 +8,7 @@ import { h } from './ui.js';
 import { sfx, haptic } from './audio.js';
 import { store } from './store.js';
 import { GAME_META, getRecord, onWin } from './stats.js';
+import { backForBadge } from './cardbacks.js';
 
 // Names for each game's three badges: first win, win on the top level,
 // and 25 wins. A game missing here still gets badges with plain names.
@@ -174,7 +175,8 @@ function next() {
     h('span', { class: 'ach-slip-text' },
       h('b', { class: 'mono' }, 'Achievement'),
       h('strong', {}, a.name),
-      h('span', {}, a.desc)));
+      h('span', {}, a.desc),
+      backForBadge(a.id) ? h('em', { class: 'ach-slip-gift mono' }, `New card back: ${backForBadge(a.id).name}`) : null));
   document.body.append(slip);
   sfx.score(4); setTimeout(() => sfx.score(8), 110);
   haptic(18);

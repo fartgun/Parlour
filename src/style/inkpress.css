@@ -76,6 +76,39 @@
   --mustard: #f4bb45;
   --lilac: #a99ce0;
 }
+/* Sweetpea: the cutesy one. Blush paper, plum ink instead of black,
+   raspberry, lavender and butter inks, and rounder corners. */
+:root[data-theme="sweetpea"] {
+  --paper: #fbeef0;
+  --paper-2: #f5dfe5;
+  --paper-3: #ebcad4;
+  --ink: #4a2b4c;
+  --ink-soft: #876a8b;
+  --tomato: #de4f80;
+  --teal: #3f8d85;
+  --teal-deep: #5f5197;
+  --mustard: #f6c25b;
+  --lilac: #b39ce6;
+  --moss: #82b46c;
+  --radius: 14px;
+  --radius-lg: 24px;
+}
+/* Forest: printed on deep pine. Birch-cream ink, mushroom-cap orange,
+   fern green, amber and foxglove; the card tables are moss. */
+:root[data-theme="forest"] {
+  color-scheme: dark;
+  --paper: #1d2820;
+  --paper-2: #25332a;
+  --paper-3: #314236;
+  --ink: #efe5c9;
+  --ink-soft: #a9b49a;
+  --tomato: #e4683f;
+  --teal: #6aa15a;
+  --teal-deep: #183424;
+  --mustard: #e9b64a;
+  --lilac: #b6a5da;
+  --moss: #8fb35a;
+}
 :root[data-tone="dark"] body::after { mix-blend-mode: screen; filter: invert(1); opacity: .07; }
 
 * { box-sizing: border-box; }
