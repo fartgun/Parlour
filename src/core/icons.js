@@ -28,6 +28,8 @@ export const icon = {
   // a rosette with two ribbon tails: achievements
   award: s('<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-2.5 5 2.5-1.5-7"/>'),
   search: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),
+  // a box with an arrow out of it: the iPhone Share button
+  share: s('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 10H6v10h12V10h-2"/>'),
   close: s('<path d="M6 6l12 12M18 6 6 18"/>'),
   star: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" stroke-linejoin="round"/>'),
   starFull: s('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor" stroke-linejoin="round"/>'),

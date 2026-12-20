@@ -412,6 +412,33 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 .sheet-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; padding-top: 14px; border-top: 1.5px dashed var(--ink); }
 .sheet-btns .btn { gap: 6px; }
 
+/* ---------- Install card (core/install.js) ---------- */
+.install {
+  display: flex; align-items: center; gap: 12px; margin: -8px 0 22px; padding: 12px 10px 12px 12px;
+  box-shadow: 4px 4px 0 var(--tomato); animation: tile-in .35s var(--ease-snap) both;
+}
+.install.out { animation: install-out .18s ease-in forwards; }
+@keyframes install-out { to { opacity: 0; transform: translateY(-6px) scale(.97); } }
+.install-icon { width: 44px; height: 44px; flex: none; border: var(--line) solid var(--ink); border-radius: 11px; }
+.install-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.install-text strong { font: 800 18px/1.1 var(--font-display); letter-spacing: -.02em; }
+.install-text > span { font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+.install-steps b { color: var(--ink); font-weight: 700; white-space: nowrap; }
+.install-share { display: inline-flex; vertical-align: -3px; color: var(--ink); }
+.install-share svg { width: 17px; height: 17px; }
+.install-go { flex: none; padding: 9px 12px; }
+.install-close {
+  appearance: none; border: 0; background: none; color: var(--ink-soft); cursor: pointer;
+  flex: none; align-self: flex-start; display: flex; padding: 4px; margin: -4px -2px 0 -6px;
+}
+.install-close svg { width: 18px; height: 18px; }
+@media (max-width: 360px) {
+  .install { gap: 10px; }
+  .install-icon { width: 36px; height: 36px; border-radius: 9px; }
+  .install-text strong { font-size: 16px; }
+}
+.set-card .install-steps { font-size: 14px; line-height: 1.45; color: var(--ink-soft); }
+
 /* ---------- Achievements ---------- */
 .hub-ach { position: relative; }
 .hub-ach .play-badge { top: -8px; right: -9px; min-width: 20px; height: 20px; font-size: 11px; }
