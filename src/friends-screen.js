@@ -9,7 +9,7 @@ import { fmtTime } from './core/store.js';
 import { syncAvailable, syncState, onSyncState, signIn, warmSync } from './core/sync.js';
 import {
   friendsState, onFriends, startFriendsNow, refresh, watchFriends, addFriend, removeFriend, rename,
-  board, friendList, showCode, tidyCode, weekStart, shiftDay, NAME_MAX,
+  board, friendList, showCode, tidyCode, weekStart, shiftDay, NAME_MAX, headToHead,
 } from './core/friends.js';
 import { challengeFor, todayKey, dailyLog } from './daily.js';
 
@@ -67,7 +67,7 @@ export function mount(root, { exit, games, focus }) {
     const rows = board(tab);
     const list = h('ol', { class: 'fr-board' }, ...rows.map((r) => {
       let main, sub = '';
-      if (tab === 'day') { main = r.none ? '–' : fmtTime(r.main); sub = r.none ? 'not yet' : r.late ? 'late' : ''; }
+      if (tab === 'day') { main = r.none ? '–' : fmtTime(r.main); sub = r.none ? (r.playing ? 'racing now' : 'not yet') : r.late ? 'late' : ''; }
       else if (tab === 'week') { main = String(r.main); sub = r.main ? fmtTime(r.total) + ' total' : 'none yet'; }
       else { main = String(r.main); sub = 'best ' + r.best; }
       return h('li', { class: 'fr-row' + (r.me ? ' is-me' : '') + (r.rank === 1 && rows.length > 1 ? ' is-top' : '') + (r.none ? ' is-none' : '') },
@@ -146,13 +146,21 @@ export function mount(root, { exit, games, focus }) {
       h('p', { class: 'fr-hint' }, 'Adding someone puts you on their board too.'));
   }
 
+  // "you 5 · 3 them" over every daily you've both finished
+  function h2hLine(uid) {
+    const t = headToHead(uid), n = t.w + t.l + t.t;
+    if (!n) return h('span', { class: 'fr-sub mono' }, 'no dailies head to head yet');
+    return h('span', { class: 'fr-sub mono fr-h2h' + (t.w > t.l ? ' is-up' : t.w < t.l ? ' is-down' : '') },
+      `you ${t.w} · ${t.l} them` + (t.t ? ` · ${t.t} tied` : ''));
+  }
+
   function listView() {
     const list = friendList();
     if (!list.length) return null;
     return h('section', { class: 'fr-card panel' },
-      h('h2', { class: 'set-head mono' }, 'Friends · ' + list.length),
+      h('h2', { class: 'set-head mono' }, 'Friends · head to head'),
       h('ul', { class: 'fr-list' }, ...list.map(f => h('li', {},
-        h('span', {}, f.name),
+        h('span', { class: 'fr-list-name' }, f.name, h2hLine(f.uid)),
         h('button', { class: 'st-clear', onclick: () => {
           sfx.tap();
           modal({ owner: main, title: 'Remove ' + f.name + '?', body: 'They leave your boards. You stay on theirs until they remove you.', buttons: [

@@ -14,7 +14,7 @@ import { h, topBar, modal, toast, setRedealOverride } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import { store, setStoreScope, fmtTime } from './core/store.js';
 import { getRecord, onRecordChange } from './core/stats.js';
-import { friendsOn, friendList, onFriends, refresh as refreshFriends } from './core/friends.js';
+import { friendsOn, friendList, onFriends, refresh as refreshFriends, raceOn, watchFriends, finished } from './core/friends.js';
 import { syncState } from './core/sync.js';
 
 const EPOCH = Date.UTC(2026, 0, 1);
@@ -116,7 +116,7 @@ export function dailySummary() {
   const L = log();
   return { done: Object.keys(L).length, streak: dailyStreak(), best: store.get('daily.best', 0), today: L[todayKey()] || null };
 }
-const inProgress = (c) => !!JSON.parse(localStorage.getItem(`pp.daily.${c.key}.save.${c.game}`) || 'null');
+export const inProgress = (c) => !!JSON.parse(localStorage.getItem(`pp.daily.${c.key}.save.${c.game}`) || 'null');
 
 function complete(c, time) {
   const L = log();
@@ -173,11 +173,74 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   const strip = h('button', { class: 'streak-strip daily-strip mono', 'aria-label': 'Open daily challenges', onclick: () => { sfx.tap(); location.hash = '#/daily'; } });
   function paintStrip(pop = false) {
     const done = log()[c.key];
+    const race = raceCell(done);
     strip.innerHTML =
       `<span class="ss-cell"><b>daily</b><em>${shortDate(c.key)}</em></span>` +
-      `<span class="ss-cell"><b>level</b><em>${c.label}</em></span>` +
+      (race || `<span class="ss-cell"><b>level</b><em>${c.label}</em></span>`) +
       `<span class="ss-cell${done ? ' is-hot' : ''}${pop ? ' pop' : ''}"><b>${done ? 'done' : 'streak'}</b><em>${done ? fmtTime(done.time) : dailyStreak()}</em></span>`;
   }
+  // ---- head to head: friends race the same deal ----
+  // The level cell becomes "vs <friend>": the fastest friend who finished
+  // (the time to beat), otherwise whoever's playing it now.
+  const racing = () => syncState().user && friendList().length;
+  const esc = (s) => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  // the game's own clock, from its top bar
+  function clock() {
+    for (const s of stage.querySelectorAll('.bar-stats span')) {
+      if (s.querySelector('b')?.textContent.trim() !== 'time') continue;
+      const m = /(\d+):(\d\d)/.exec(s.textContent);
+      if (m) return +m[1] * 60 + +m[2];
+    }
+    return null;
+  }
+  function rival() {
+    const rows = raceOn(c.key);
+    const fin = rows.filter(r => r.time != null).sort((a, b) => a.time - b.time);
+    return fin[0] || rows.find(r => r.state === 'playing') || null;
+  }
+  function raceCell(done) {
+    if (!racing()) return '';
+    const r = rival();
+    if (!r) return '';
+    const name = esc(r.name.split(' ')[0].slice(0, 9).toLowerCase());
+    if (r.time == null) return `<span class="ss-cell race-cell is-live"><b>vs ${name}</b><em>racing</em></span>`;
+    if (done) {
+      const d = done.time - r.time;
+      return `<span class="ss-cell race-cell ${d < 0 ? 'is-ahead' : d > 0 ? 'is-behind' : ''}"><b>vs ${name}</b><em>${d < 0 ? 'won' : d > 0 ? 'lost' : 'tie'}</em></span>`;
+    }
+    const now = clock();
+    const ahead = now == null || now < r.time;
+    return `<span class="ss-cell race-cell ${ahead ? 'is-ahead' : 'is-behind'}"><b>vs ${name}</b><em>${fmtTime(r.time)}</em></span>`;
+  }
+  // tick, so the cell turns once you pass their time
+  let lastAhead = null;
+  const tick = setInterval(() => {
+    if (!strip.isConnected || !racing() || log()[c.key]) return;
+    const r = rival(), now = clock();
+    if (!r || r.time == null || now == null) return;
+    const ahead = now < r.time;
+    if (ahead !== lastAhead) { if (lastAhead === true) { sfx.nope(); haptic(25); toast(`Past ${r.name}’s ${fmtTime(r.time)}`); } lastAhead = ahead; paintStrip(); }
+  }, 1000);
+  // a friend finishing while you play
+  const unwatch = racing() ? watchFriends((f, before, after) => {
+    const was = before?.days?.[c.key], is = after?.days?.[c.key];
+    if (finished(is) && !finished(was) && strip.isConnected) {
+      sfx.flip(); haptic(15);
+      if (!log()[c.key]) toast(`${after.name} finished in ${fmtTime(is[0])}`);
+    }
+    if (strip.isConnected) paintStrip();
+  }) : () => {};
+  if (racing()) refreshFriends().then(() => strip.isConnected && paintStrip()).catch(() => {});
+
+  // how you did against friends, for the done toast
+  function verdict(mine) {
+    const fin = raceOn(c.key).filter(r => r.time != null);
+    if (!fin.length) return racing() ? 'first to finish' : '';
+    const beat = fin.filter(r => mine < r.time), lost = fin.filter(r => mine > r.time).sort((a, b) => a.time - b.time);
+    if (!lost.length) { const near = beat.sort((a, b) => a.time - b.time)[0]; return near ? `beat ${near.name} by ${fmtTime(near.time - mine)}` : `tied with ${fin[0].name}`; }
+    return `${lost[0].name} won by ${fmtTime(mine - lost[0].time)}`;
+  }
+
   paintStrip();
   const theirs = stage.querySelector('.streak-strip');
   if (theirs) theirs.after(strip); else stage.querySelector('.bar')?.append(strip);
@@ -189,16 +252,18 @@ export async function mountDailyGame(root, key, { games, rerun }) {
     if (complete(c, r.bestTime ?? 0)) {
       paintStrip(true);
       const late = log()[c.key].late;
+      const vs = verdict(log()[c.key].time);
       setTimeout(() => {
         if (!strip.isConnected) return;
         haptic([20, 40, 30]);
-        toast(late ? `${shortDate(c.key)} done` : `Daily done · streak ${dailyStreak()}`);
+        if (/^beat|first/.test(vs)) sfx.score(6);
+        toast((late ? `${shortDate(c.key)} done` : `Daily done · streak ${dailyStreak()}`) + (vs ? ' · ' + vs : ''));
       }, 900);
     }
   });
 
   return () => {
-    stop();
+    stop(); clearInterval(tick); unwatch();
     try { cleanup?.(); } finally {
       setStoreScope(null); setRedealOverride(null); Math.random = random;
     }
@@ -274,7 +339,7 @@ export function mount(root, { exit, games, focus }) {
         return h('li', { class: r.none ? 'is-none' : '' },
           h('span', { class: 'dl-fname' }, r.name),
           beat ? h('span', { class: 'dl-fbeat mono' + (beat === 'you won' ? ' is-win' : '') }, beat) : null,
-          h('strong', { class: 'mono' }, r.none ? 'not yet' : fmtTime(r.main) + (r.late ? ' late' : '')));
+          h('strong', { class: 'mono' }, r.none ? (r.playing ? 'racing now' : 'not yet') : fmtTime(r.main) + (r.late ? ' late' : '')));
       })));
   }
 

@@ -65,6 +65,13 @@
 .fr-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1.5px dashed var(--paper-3); font-weight: 700; }
 .fr-list li:first-child { border-top: 0; }
 .fr-list li span { min-width: 0; overflow-wrap: anywhere; }
+.fr-list-name { display: grid; gap: 3px; }
+.fr-h2h.is-up { color: var(--teal); font-weight: 700; }
+.fr-h2h.is-down { color: var(--tomato); font-weight: 700; }
+/* in a daily: the race cell */
+.race-cell.is-ahead em { color: var(--teal); }
+.race-cell.is-behind em { color: var(--tomato); }
+.race-cell.is-live em { color: var(--ink-soft); }
 
 /* on the daily screen */
 .dl-friends { padding: 10px 14px 12px; margin-bottom: 18px; }
