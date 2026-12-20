@@ -76,6 +76,36 @@
   --mustard: #f4bb45;
   --lilac: #a99ce0;
 }
+/* Sweet: pastel inks on pink paper, softer plum outlines, rounder corners. */
+:root[data-theme="sweet"] {
+  --paper: #fdf0f2;
+  --paper-2: #f8dfe5;
+  --paper-3: #efc9d3;
+  --ink: #4b2a44;
+  --ink-soft: #8a6580;
+  --tomato: #ec6a92;
+  --teal: #4fae9f;
+  --teal-deep: #2e766c;
+  --mustard: #ffc75f;
+  --lilac: #b49cf0;
+  --moss: #86bb6f;
+  --radius: 13px;
+  --radius-lg: 24px;
+}
+/* Forest: pine ink on pale sage paper, with fox orange, fern and acorn. */
+:root[data-theme="forest"] {
+  --paper: #eef0de;
+  --paper-2: #dfe4c8;
+  --paper-3: #ccd4b1;
+  --ink: #1f2e22;
+  --ink-soft: #55654f;
+  --tomato: #d8642c;
+  --teal: #3b7a4b;
+  --teal-deep: #234a2e;
+  --mustard: #e3a83a;
+  --lilac: #9b86c0;
+  --moss: #7c9a36;
+}
 :root[data-tone="dark"] body::after { mix-blend-mode: screen; filter: invert(1); opacity: .07; }
 
 * { box-sizing: border-box; }

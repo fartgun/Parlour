@@ -8,6 +8,7 @@ import { icon } from './core/icons.js';
 import { current, describe, saveFile, backupCode, readBackup, restore, undoInfo, undoRestore, justRestored } from './core/backup.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
+import { critter } from './core/critters.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
 import { syncCard } from './core/sync.js';
 
@@ -47,11 +48,12 @@ export function mount(root, { exit }) {
 
   // theme picker: a little printed sample of each theme
   const themes = h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': 'Theme' });
-  const sample = ([bg, ink, a, b, c]) => h('span', { class: 'theme-sample', style: `--bg:${bg};--fg:${ink};--a:${a};--b:${b};--c:${c}` },
+  const sample = ([bg, ink, a, b, c], id) => h('span', { class: 'theme-sample', style: `--bg:${bg};--fg:${ink};--a:${a};--b:${b};--c:${c}` },
+    id ? h('i', { class: 'ts-critter', style: `--paper:${bg};--ink:${ink};--tomato:${a};--teal:${b};--mustard:${c}`, html: critter(id) }) : null,
     h('i', { class: 'ts-tile' }, h('i', { class: 'ts-art' }), h('i', { class: 'ts-line' }), h('i', { class: 'ts-line ts-line--short' })),
     h('i', { class: 'ts-dots' }, h('i'), h('i'), h('i')));
   const choices = [
-    ...THEMES.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch) })),
+    ...THEMES.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch, t.id) })),
     { id: 'auto', name: 'Auto', note: `${THEMES[0].name} or ${THEMES[1].name}, following your device`,
       art: h('span', { class: 'theme-split' }, sample(THEMES[0].swatch), sample(THEMES[1].swatch)) },
   ];
@@ -99,7 +101,7 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Theme'),
       themes,
-      h('p', { class: 'set-more mono' }, 'More themes on the way.')),
+      h('p', { class: 'set-more mono' }, 'Each theme has its own animal.')),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),

@@ -35,8 +35,10 @@ export function onSetting(fn) { subs.add(fn); return () => subs.delete(fn); }
 // (the swatch is what the picker card shows), and if it's dark add its id to
 // the DARK list in index.html's first-paint script too.
 export const THEMES = [
-  { id: 'paper', name: 'Paper', note: 'The original print', dark: false, bg: '#f3ebdd', swatch: ['#f3ebdd', '#1d1b2e', '#e8462b', '#0e7c7b', '#f2b134'] },
-  { id: 'night', name: 'Night', note: 'Same inks, dark paper', dark: true, bg: '#1c1a27', swatch: ['#1c1a27', '#efe5d2', '#f0583c', '#16918f', '#f4bb45'] },
+  { id: 'paper', name: 'Paper', note: 'The original print, with a cat', dark: false, bg: '#f3ebdd', swatch: ['#f3ebdd', '#1d1b2e', '#e8462b', '#0e7c7b', '#f2b134'] },
+  { id: 'night', name: 'Night', note: 'Dark paper, with an owl', dark: true, bg: '#1c1a27', swatch: ['#1c1a27', '#efe5d2', '#f0583c', '#16918f', '#f4bb45'] },
+  { id: 'sweet', name: 'Sweet', note: 'Pastel pinks, with a bunny', dark: false, bg: '#fdf0f2', swatch: ['#fdf0f2', '#4b2a44', '#ec6a92', '#4fae9f', '#ffc75f'] },
+  { id: 'forest', name: 'Forest', note: 'Pine, fern and a fox', dark: false, bg: '#eef0de', swatch: ['#eef0de', '#1f2e22', '#d8642c', '#3b7a4b', '#e3a83a'] },
 ];
 const LEGACY = { light: 'paper', dark: 'night' };
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');

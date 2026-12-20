@@ -1,0 +1,57 @@
+/* Type Tray: spell words from a tray of letter blocks */
+.tt-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 12px 8px; overflow: hidden;
+  background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
+/* the words to find: rows of empty letter boxes that fill as you find them */
+.tt-board { --b: 22px; position: relative; flex: 1 1 0; min-height: 60px; width: min(100%, 560px); display: flex; flex-wrap: wrap; align-content: safe center; justify-content: center; gap: calc(var(--b) * .32) calc(var(--b) * .5); overflow: hidden; }
+.tt-word { display: flex; gap: 3px; padding: 3px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; box-shadow: 2px 2px 0 var(--ink); }
+.tt-word i { width: var(--b); height: var(--b); display: grid; place-items: center; font: 800 calc(var(--b) * .62)/1 var(--font-display); font-style: normal;
+  background: var(--paper-2); border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 3px; color: var(--ink); }
+.tt-word.is-found { background: var(--teal); }
+.tt-word.is-found i { background: var(--paper); border-color: var(--ink); }
+.tt-word i.is-hint { background: var(--mustard); color: #1d1b2e; }
+.tt-word.tt-stamp { animation: tt-stamp .32s var(--ease-snap); }
+@keyframes tt-stamp { 40% { scale: 1.16; rotate: -3deg; } }
+.tt-word.tt-flash { animation: tt-flash .8s; }
+@keyframes tt-flash { 15%, 55% { background: var(--mustard); } }
+
+/* the composing stick: the word being spelled */
+.tt-stick { flex: none; min-height: 40px; display: flex; gap: 3px; align-items: center; justify-content: center; }
+.tt-stick span { min-width: 30px; height: 36px; padding: 0 4px; display: grid; place-items: center; font: 800 22px/1 var(--font-display); color: var(--paper);
+  background: var(--ink); border-radius: 5px; animation: tt-drop .14s var(--ease-snap); }
+@keyframes tt-drop { from { translate: 0 -6px; opacity: 0; } }
+.tt-stick.tt-shake { animation: tt-shake .3s; }
+@keyframes tt-shake { 20% { translate: -6px 0; } 40% { translate: 5px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
+
+/* the tray: wooden type blocks round a circle */
+.tt-ring { --r: min(250px, 72vw, 31dvh); position: relative; flex: none; width: var(--r); height: var(--r); border-radius: 50%;
+  background: var(--paper); border: var(--line) solid var(--ink); box-shadow: 4px 4px 0 var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; }
+.tt-lines { position: absolute; inset: 0; pointer-events: none; }
+.tt-lines svg { width: 100%; height: 100%; overflow: visible; }
+.tt-lines polyline { fill: none; stroke: var(--tomato); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.tt-block { appearance: none; position: absolute; left: var(--x); top: var(--y); width: calc(var(--r) * .25); height: calc(var(--r) * .25); translate: -50% -50%;
+  padding: 0; border: var(--line) solid var(--ink); border-radius: 10px; background: var(--mustard); color: #1d1b2e; box-shadow: var(--shadow-sm); cursor: pointer; touch-action: none; }
+.tt-block span { font: 800 calc(var(--r) * .13)/1 var(--font-display); pointer-events: none; }
+.tt-block.is-on { background: var(--ink); color: var(--paper); box-shadow: none; translate: calc(-50% + 2px) calc(-50% + 2px); }
+.tt-block.tt-press { animation: tt-press .16s var(--ease-snap); }
+@keyframes tt-press { 50% { scale: 1.12; } }
+.tt-block.tt-hop { animation: tt-hop .3s var(--ease-snap); }
+@keyframes tt-hop { 40% { scale: 1.15; background: var(--teal); color: #f3ebdd; } }
+.tt-block.tt-in { animation: tt-in .3s var(--ease-snap) both; }
+@keyframes tt-in { from { scale: .2; opacity: 0; } }
+.tt-enter { appearance: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: calc(var(--r) * .24); height: calc(var(--r) * .24); border-radius: 50%;
+  border: var(--line) solid var(--ink); background: var(--paper-2); color: var(--ink-soft); display: grid; place-items: center; cursor: pointer; padding: 0; opacity: .5;
+  transition: background .12s, opacity .12s; }
+.tt-enter svg { width: 55%; height: 55%; }
+.tt-enter.is-ready { background: var(--teal); color: #f3ebdd; opacity: 1; box-shadow: var(--shadow-sm); }
+.tt-enter.is-ready:active { translate: calc(-50% + 2px) calc(-50% + 2px); box-shadow: none; }
+
+/* short phones: a smaller tray and stick leave room for the words */
+@media (max-height: 640px) {
+  .tt-ring { --r: min(250px, 72vw, 27dvh); }
+  .tt-field { gap: 5px; padding-top: 8px; }
+  .tt-stick { min-height: 30px; }
+  .tt-stick span { min-width: 24px; height: 28px; font-size: 18px; }
+}
+.tt-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: var(--paper); border-top: var(--line) solid var(--ink); }
+.tt-foot .play-bar { width: min(100%, 400px); }
+[data-tone="dark"] .tt-stick span { color: #1d1b2e; }

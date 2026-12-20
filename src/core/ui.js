@@ -2,6 +2,7 @@ import { icon } from './icons.js';
 import { sfx, soundOn, setSound } from './audio.js';
 import { onSetting } from './settings.js';
 import { openGameOptions } from './game-options.js';
+import { critter } from './critters.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export function h(tag, attrs = {}, ...kids) {
@@ -94,7 +95,8 @@ export function modal({ stamp, title, body, buttons, owner }) {
   if (owner && !owner.isConnected) return () => {};
   const wrap = h('div', { class: 'modal-wrap' });
   const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); };
-  const card = h('div', { class: 'modal panel' },
+  const card = h('div', { class: 'modal panel' + (stamp ? ' has-critter' : '') },
+    stamp ? h('span', { class: 'modal-critter', html: critter() }) : null,
     stamp ? h('span', { class: 'stamp', style: 'color: var(--tomato)' }, stamp) : null,
     h('h2', { class: 'ink-title' }, title),
     body ? h('div', { class: 'modal-body' }, body) : null,

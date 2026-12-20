@@ -2,7 +2,7 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v24';
+const VERSION = 'parlour-v25';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -25,6 +25,9 @@ const FILES = [
   'src/games/freecell/freecell.js', 'src/games/freecell/rules.js', 'src/games/freecell/freecell.css',
   'src/games/pipes/pipes.js', 'src/games/pipes/rules.js', 'src/games/pipes/pipes.css',
   'src/games/words/words.js', 'src/games/words/rules.js', 'src/games/words/lists.js', 'src/games/words/words.css',
+  'src/games/typetray/typetray.js', 'src/games/typetray/rules.js', 'src/games/typetray/words.js', 'src/games/typetray/typetray.css',
+  'src/games/merge/merge.js', 'src/games/merge/rules.js', 'src/games/merge/merge.css',
+  'src/games/kakuro/kakuro.js', 'src/games/kakuro/rules.js', 'src/games/kakuro/kakuro.css',
   'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
 ];
 self.addEventListener('install', (e) => {
