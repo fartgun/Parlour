@@ -9,6 +9,7 @@ import { current, describe, saveFile, backupCode, readBackup, restore, undoInfo,
 import { sfx, haptic, canVibrate } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
+import { syncCard } from './core/sync.js';
 
 export function mount(root, { exit }) {
   const { bar } = topBar({ title: 'Settings', onBack: exit, sound: false });
@@ -102,6 +103,7 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
+    syncCard(),
     progressCard(row),
     appCard,
     h('p', { class: 'set-foot mono' }, 'Saved on this device. Back up under Progress to carry it to another. Rules for each game are in its own options.'),
