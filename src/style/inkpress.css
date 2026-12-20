@@ -109,6 +109,22 @@
   --lilac: #b6a5da;
   --moss: #8fb35a;
 }
+/* Dragon: a dragon's hoard. Deep garnet paper, parchment-gold ink, ember
+   orange, jade, gold and amethyst; the card tables are wine dark. */
+:root[data-theme="dragon"] {
+  color-scheme: dark;
+  --paper: #2a1621;
+  --paper-2: #351d2a;
+  --paper-3: #452637;
+  --ink: #f5e4c3;
+  --ink-soft: #c4a9a6;
+  --tomato: #f2663a;
+  --teal: #2fa58a;
+  --teal-deep: #4a1a2c;
+  --mustard: #f2c14e;
+  --lilac: #b98fe0;
+  --moss: #7cbf6a;
+}
 :root[data-tone="dark"] body::after { mix-blend-mode: screen; filter: invert(1); opacity: .07; }
 
 * { box-sizing: border-box; }

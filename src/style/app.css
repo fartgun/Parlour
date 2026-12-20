@@ -103,7 +103,9 @@
   transform: translateX(-50%) rotate(-1.5deg);
   background: var(--ink); color: var(--paper); font-size: 13px; padding: 10px 14px;
   border-radius: var(--radius); box-shadow: 3px 3px 0 var(--tomato);
-  animation: toast-in .3s var(--ease-snap) both; white-space: nowrap; pointer-events: none;
+  animation: toast-in .3s var(--ease-snap) both; pointer-events: none;
+  /* short ones sit on one line, long ones wrap rather than run off a phone */
+  width: max-content; max-width: min(420px, calc(100vw - 32px)); text-align: center; line-height: 1.4; text-wrap: balance;
 }
 .toast.out { animation: fade .2s reverse both; }
 @keyframes toast-in { from { transform: translate(-50%, 30px) rotate(4deg); opacity: 0; } }
@@ -320,7 +322,7 @@
 .set-more { font-size: 11px; color: var(--ink-soft); margin: 6px 0 14px; letter-spacing: .04em; }
 
 /* card back picker (core/cardbacks.js) */
-.cb-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 8px; padding: 10px 0 6px; }
+.cb-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 8px; padding: 10px 0 6px; }
 .cb-card {
   appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer;
   display: grid; justify-items: center; gap: 5px; touch-action: manipulation; min-width: 0;
@@ -334,14 +336,14 @@
 }
 .cb-card[aria-checked="true"] .cb-swatch { border-color: var(--tomato); box-shadow: 3px 3px 0 var(--tomato); }
 .cb-card[aria-checked="true"] .cb-name { color: var(--tomato); }
-.cb-name { font-size: 10.5px; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-name { font-size: 10px; letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-card.is-locked .cb-swatch { opacity: .35; filter: grayscale(1); border-style: dashed; box-shadow: none; }
 .cb-card.is-locked .cb-name { color: var(--ink-soft); }
 .cb-frame > svg {
   position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 4px;
   background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 50%;
 }
-@media (max-width: 360px) { .cb-grid { gap: 8px 5px; } .cb-name { font-size: 9.5px; } }
+@media (max-width: 380px) { .cb-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* ---------- Dark themes: game colours that aren't tokens ---------- */
 [data-tone="dark"] .sd-cell.peer { background: var(--paper-3); }

@@ -1,6 +1,6 @@
 // Card backs: the print on the back of every playing card (Spider,
 // Klondike, FreeCell, Pyramid, Peaks). Classic is the original tomato
-// back; the rest are little animal portraits. Bunny and Fox are free, the
+// back; the rest are little animal portraits. Bunny, Fox and Dragon are free, the
 // others unlock with a badge (see core/achievements.js). The `cardBack`
 // setting holds a back id, or 'theme' to use the one the theme suggests.
 // Each animal is drawn twice, like a riso print: a flat ghost copy in a
@@ -60,6 +60,11 @@ const ANIMALS = {
     sil: '<circle cx="15" cy="17" r="8"/><circle cx="45" cy="17" r="8"/><circle cx="30" cy="35" r="19"/>',
     art: () => `<circle cx="15" cy="17" r="3.6" style="fill:var(--tomato);opacity:.7"/><circle cx="45" cy="17" r="3.6" style="fill:var(--tomato);opacity:.7"/>${eye(22.5, 31)}${eye(37.5, 31)}<ellipse cx="30" cy="42" rx="9" ry="7" style="fill:${P};stroke:${I};stroke-width:2"/><ellipse cx="30" cy="39.5" rx="3.4" ry="2.4" style="fill:${I}"/><path d="M30 42v2.5" style="stroke:${I};stroke-width:1.6;stroke-linecap:round"/>${smile(44.5, 2.4)}${cheeks(38, 15)}`,
   },
+  dragon: {
+    body: 'var(--teal)', ghost: 'var(--mustard)',
+    sil: '<path d="M19 22Q15 12 7 8q12 1 16 11zM41 22q4-10 12-14-12 1-16 11zM13 31 3 25l4 12zM47 31l10-6-4 12zM25 17l5-8 5 8z"/><path d="M30 15q16 0 18 15 1 10-4 14-4 10-14 10T16 44q-5-4-4-14 2-15 18-15z"/>',
+    art: () => `<path d="M19 22Q15 12 7 8q12 1 16 11zM41 22q4-10 12-14-12 1-16 11z" style="fill:var(--mustard);stroke:${I};stroke-width:2;stroke-linejoin:round"/><path d="M27 23l3-4 3 4M27 28l3-3.5 3 3.5" style="fill:none;stroke:var(--mustard);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>${eye(22.5, 32, 2.8)}${eye(37.5, 32, 2.8)}${cheeks(39, 14)}<ellipse cx="30" cy="45.5" rx="9" ry="6.5" style="fill:${P};stroke:${I};stroke-width:2"/><ellipse cx="27" cy="43.5" rx="1.2" ry="1.7" style="fill:${I}"/><ellipse cx="33" cy="43.5" rx="1.2" ry="1.7" style="fill:${I}"/><path d="M26 48.3q4 2.8 8 0" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/><path d="M41.5 49.5q6-.5 8.5-6 2 5-1.5 8.5 3-.3 4.5-2.5.5 6-6.5 6.5-4 .3-5-6.5z" style="fill:var(--tomato);stroke:${I};stroke-width:1.6;stroke-linejoin:round"/><path d="M44 51.5q2.5-.5 3.5-2.5" style="fill:none;stroke:var(--mustard);stroke-width:1.6;stroke-linecap:round"/>`,
+  },
   deer: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
     sil: '<ellipse cx="12" cy="27" rx="8" ry="4.5" transform="rotate(20 12 27)"/><ellipse cx="48" cy="27" rx="8" ry="4.5" transform="rotate(-20 48 27)"/><path d="M30 18q13 0 13 14 0 11-7 18-3 4-6 4t-6-4q-7-7-7-18 0-14 13-14z"/>',
@@ -72,6 +77,7 @@ export const BACKS = [
   { id: 'classic', name: 'Classic', ink: 'var(--tomato)' },
   { id: 'bunny', name: 'Bunny', ink: 'var(--lilac)' },
   { id: 'fox', name: 'Fox', ink: 'var(--teal)' },
+  { id: 'dragon', name: 'Dragon', ink: 'var(--tomato)' },
   { id: 'cat', name: 'Cat', ink: 'var(--tomato)', badge: 'first-win' },
   { id: 'owl', name: 'Owl', ink: 'var(--teal-deep)', badge: 'night-owl' },
   { id: 'hedgehog', name: 'Hedgehog', ink: 'var(--mustard)', badge: 'wins-10' },
