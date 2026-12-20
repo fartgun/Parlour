@@ -4,6 +4,7 @@ import './core/settings.js';
 import { store } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
+import { setGameInks, unlocked } from './core/achievements.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -23,6 +24,8 @@ const GAMES = [
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
+
+setGameInks(Object.fromEntries(GAMES.map(g => [g.id, g.ink])));
 
 const root = $('#app');
 let unmount = null;
@@ -163,6 +166,8 @@ function hub() {
         h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
         h('div', { class: 'hub-btns' },
           h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
+          h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
+            Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
     h('div', { class: 'hub-tools' }, search, chips),
     results,
@@ -187,6 +192,14 @@ async function route() {
     const stage = h('div', { class: 'stage' });
     root.replaceChildren(stage);
     unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
+    return;
+  }
+  if (id === 'achievements' || id.startsWith('achievements/')) {
+    document.title = 'Achievements · Parlour';
+    const mod = await import('./achievements-screen.js');
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
     return;
   }
   if (id === 'stats' || id.startsWith('stats/')) {
