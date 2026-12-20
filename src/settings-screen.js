@@ -7,10 +7,10 @@ import { h, topBar, modal, toast } from './core/ui.js';
 import { icon } from './core/icons.js';
 import { current, describe, saveFile, backupCode, readBackup, restore, undoInfo, undoRestore, justRestored } from './core/backup.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
-import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
+import { setting, setSetting, onSetting, THEMES, themeChoice, themeLock, currentTheme } from './core/settings.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
 import { syncCard } from './core/sync.js';
-import { BACKS, isUnlocked, currentBack, themeBack, backSwatch } from './core/cardbacks.js';
+import { BACKS, backLock, currentBack, themeBack, backSwatch } from './core/cardbacks.js';
 import { definitions } from './core/achievements.js';
 
 export function mount(root, { exit }) {
@@ -52,37 +52,59 @@ export function mount(root, { exit }) {
   const sample = ([bg, ink, a, b, c]) => h('span', { class: 'theme-sample', style: `--bg:${bg};--fg:${ink};--a:${a};--b:${b};--c:${c}` },
     h('i', { class: 'ts-tile' }, h('i', { class: 'ts-art' }), h('i', { class: 'ts-line' }), h('i', { class: 'ts-line ts-line--short' })),
     h('i', { class: 'ts-dots' }, h('i'), h('i'), h('i')));
+  const badges = Object.fromEntries(definitions().map(a => [a.id, a]));
+  // what to say about something that can't be picked yet
+  const earn = (id) => `Earn “${badges[id].name}”: ${badges[id].desc.toLowerCase()}`;
+  const lockNote = (lock) => lock.season ? `Here ${lock.season.when}` : `Earn “${badges[lock.badge].name}”`;
   const [paper, night, ...extra] = THEMES;
   const choices = [
     ...[paper, night].map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch) })),
     { id: 'auto', name: 'Auto', note: `${paper.name} or ${night.name}, following your device`,
       art: h('span', { class: 'theme-split' }, sample(paper.swatch), sample(night.swatch)) },
-    ...extra.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch) })),
+    ...extra.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch), theme: t })),
   ];
+  // a chosen theme that's out of season shows its stand-in (Paper or Night) as on
+  const shownChoice = () => { const t = themeChoice(); return themeLock(THEMES.find(x => x.id === t)) ? currentTheme().id : t; };
   const paintTheme = () => themes.querySelectorAll('.theme-card').forEach(b => {
-    const on = b.dataset.t === themeChoice();
+    const on = b.dataset.t === shownChoice();
     b.setAttribute('aria-checked', String(on));
   });
-  choices.forEach(c => themes.append(h('button', {
-    class: 'theme-card', role: 'radio', 'data-t': c.id,
-    onclick: () => { if (themeChoice() === c.id) return; setSetting('theme', c.id); paintTheme(); sfx.flip(); haptic(12); },
-  }, c.art, h('strong', {}, c.name), h('span', { class: 'theme-note' }, c.note), h('span', { class: 'stamp theme-on' }, 'On'))));
+  choices.forEach(c => {
+    const lock = themeLock(c.theme);
+    themes.append(h('button', {
+      class: 'theme-card' + (lock ? ' is-locked' : ''), role: 'radio', 'data-t': c.id,
+      'aria-label': lock ? `${c.name} theme, locked` : null,
+      onclick: () => {
+        if (lock) {
+          sfx.nope();
+          return toast(lock.season ? `${c.name} is a ${lock.season.name} theme. It’s here ${lock.season.when}.` : earn(lock.badge));
+        }
+        if (shownChoice() === c.id) return; setSetting('theme', c.id); paintTheme(); sfx.flip(); haptic(12);
+      },
+    }, h('span', { class: 'theme-art' }, c.art, lock ? h('span', { class: 'theme-lock', html: icon.lock }) : null),
+      h('strong', {}, c.name),
+      h('span', { class: 'theme-note' }, lock ? lockNote(lock) : c.note),
+      c.theme?.season && !lock ? h('span', { class: 'theme-season mono' }, `Until ${({ winter: 'March', spring: 'June', autumn: 'December', halloween: '8 November' })[c.theme.season]}`) : null,
+      h('span', { class: 'stamp theme-on' }, 'On')));
+  });
   paintTheme();
 
   // card backs: the animals, some earned with badges
   const backs = h('div', { class: 'cb-grid', role: 'radiogroup', 'aria-label': 'Card back' });
-  const badges = Object.fromEntries(definitions().map(a => [a.id, a]));
   const choiceOf = () => setting('cardBack') === 'theme' ? 'theme' : currentBack().id;
   const paintBacks = () => {
     const on = choiceOf();
     backs.replaceChildren(...[{ id: 'theme', name: 'Theme' }, ...BACKS].map(b => {
-      const auto = b.id === 'theme', open = auto || isUnlocked(b);
-      const badge = b.badge && badges[b.badge];
+      const auto = b.id === 'theme', lock = auto ? null : backLock(b), open = !lock;
       return h('button', {
         class: 'cb-card' + (open ? '' : ' is-locked'), role: 'radio', 'aria-checked': String(on === b.id),
         'aria-label': open ? `${b.name} card back` : `${b.name} card back, locked`,
         onclick: () => {
-          if (!open) { sfx.nope(); toast(`Earn “${badge.name}”: ${badge.desc.toLowerCase()}`); return; }
+          if (!open) {
+            sfx.nope();
+            const th = THEMES.find(t => t.id === b.theme);
+            return toast(lock.season ? `The ${b.name} comes with the ${th.name} theme, here ${lock.season.when}.` : earn(lock.badge));
+          }
           if (on === b.id) return;
           setSetting('cardBack', b.id); paintBacks(); sfx.flip(); haptic(12);
         },
@@ -103,6 +125,7 @@ export function mount(root, { exit }) {
   soundRows.append(
     row('Volume', 'Effects, music and spoken combos.', h('div', { class: 'set-vol' }, vol, volOut), 'set-row--stack'),
     row('Music', 'A gentle ambient tune while you play.', toggle('music', 'Music', on => { if (on) sfx.open(); else sfx.tap(); })),
+    row('Theme sounds', 'Each theme adds its own touch to matches and wins: birdsong in Forest, a roar in Dragon, sleigh bells in Snow.', toggle('themeSounds', 'Theme sounds', on => { sfx.tap(); if (on) sfx.win(); })),
   );
 
   // install as an app: only while there's something to offer (not once installed)
@@ -127,11 +150,11 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Theme'),
       themes,
-      h('p', { class: 'set-more mono' }, 'More themes on the way.')),
+      h('p', { class: 'set-more mono' }, 'Seasonal themes come and go with the time of year. Tap a locked one to see when.')),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Card backs'),
       backs,
-      h('p', { class: 'set-more mono' }, 'Locked animals come with badges. Tap one to see which.')),
+      h('p', { class: 'set-more mono' }, 'Locked animals come with badges or seasons. Tap one to see when.')),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
