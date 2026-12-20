@@ -6,6 +6,7 @@ import { icon } from '../../core/icons.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, newTray, judgeWord, shuffle } from './rules.js';
 
 const KEY = 'save.typetray';
@@ -195,6 +196,7 @@ export function mount(root, { exit }) {
         if (wordEls.has(word)) restart(wordEls.get(word), 'tt-flash');
       } else {
         G.bonus.push(word);
+        noteFeat('typetray.bonus', G.bonus.length); noteFeat('typetray.bonusTotal', 1, 'add');
         sfx.score(2); sfx.pencil();
         toast(`Bonus word: ${word.toUpperCase()}`);
       }

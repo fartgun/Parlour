@@ -5,6 +5,7 @@ import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paint
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, val, slide, spawn, canMove, bestSlide } from './rules.js';
 
 const KEY = 'save.merge';
@@ -148,6 +149,7 @@ export function mount(root, { exit }) {
 
   function after() {
     if (G.score > best()) store.set('merge.best.' + G.level, G.score);
+    noteFeat('merge.tile', Math.max(...G.tiles.map(t => t.e))); noteFeat('merge.score', G.score);
     const T = LEVELS[G.level].target;
     if (!G.reached && G.tiles.some(t => t.e >= T)) reach();
     if (!canMove(G.tiles, G.n)) { setTimeout(over, SLIDE_MS + 300); G.state = 'over'; }
@@ -156,6 +158,7 @@ export function mount(root, { exit }) {
 
   function reach() {
     G.reached = true;
+    if (!G.undosUsed) noteFeat('merge.clean', 1);
     const { rec, isBestTime } = recordWin('merge', G.level, G, { time: G.time, fewest: G.moves });
     strip.paint(G.level);
     const T = val(LEVELS[G.level].target);

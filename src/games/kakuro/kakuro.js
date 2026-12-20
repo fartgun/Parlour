@@ -5,6 +5,7 @@ import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hint
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, newPuzzle, cluesOf, combosFor } from './rules.js';
 
 const KEY = 'save.kakuro';
@@ -210,6 +211,7 @@ export function mount(root, { exit }) {
   function win() {
     G.done = true; clearInterval(tick); save();
     const { rec, isBestTime, isFewest } = recordWin('kakuro', G.level, G, { time: G.time, fewest: G.mistakes });
+    if (G.level === 'hard' && !G.hints) noteFeat('kakuro.unaided', 1);
     paint();
     const n = G.n;
     cells.forEach((c, j) => { if (G.white[j]) setTimeout(() => restart(c, 'kk-wave'), (Math.floor(j / n) + j % n) * 35); });

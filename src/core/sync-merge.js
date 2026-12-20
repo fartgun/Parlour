@@ -107,6 +107,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   if (m === undefined || t === undefined) return newest(); // one side deleted it
   if (/(^|\.)record\./.test(key) && isObj(m) && isObj(t)) v = mergeRecords(isObj(b) ? b : {}, m, t, mineNewer);
   else if (key === 'ach' && isObj(m) && isObj(t)) v = mergeBadges(m, t);
+  else if (key === 'ach.feats' && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if (key === 'daily.log' && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);

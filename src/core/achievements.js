@@ -23,6 +23,9 @@ const GAME_NAMES = {
   blocks:      ['Lines cleared', 'Heavy press', 'Blockprint regular'],
   jars:        ['Sorted', 'Steady hand', 'Jars regular'],
   inkgram:     ['First picture', 'Big picture', 'Inkgram regular'],
+  pyramid:     ['Thirteen', 'One pass', 'Pyramid regular'],
+  pipes:       ['Ink flowing', 'Waterworks', 'Pipes regular'],
+  words:       ['First find', 'Every which way', 'Wordsearch regular'],
   typetray:    ['First word', 'Seven letters', 'Tray regular'],
   merge:       ['First double', 'Two thousand', 'Doubles regular'],
   kakuro:      ['Adds up', 'Big sums', 'Kakuro regular'],
@@ -67,8 +70,41 @@ function snapshot() {
     gamesTop: ids.filter(id => games[id].topWon).length,
     gameCount: ids.length,
     days: store.get('ach.days', []).length,
+    feats: feats(),
   };
 }
+
+// Moments a game reports itself, for badges records can't show: the most
+// bonus words in one tray, the biggest tile made, and so on. Kept under
+// `pp.ach.feats` as { key: number }; 'max' keeps the best, 'add' counts up.
+const feats = () => store.get('ach.feats', {});
+export function noteFeat(key, value, how = 'max') {
+  const f = feats(), old = f[key] || 0;
+  const next = how === 'add' ? old + value : Math.max(old, value);
+  if (next === old) return;
+  f[key] = next;
+  store.set('ach.feats', f);
+  const fresh = evaluate();
+  fresh.forEach(a => queue.push(a));
+  if (fresh.length && !showing) setTimeout(showNext, 500);
+}
+// best time on one level of a game, from its records (Infinity if none)
+const bestTime = (game, level) => getRecord(game, level).bestTime ?? Infinity;
+
+// Badges for one game beyond the usual three, shown in that game's group.
+const SPECIALS = [
+  { group: 'typetray', id: 'typetray-hoard', mark: '+5', name: 'Word hoard', desc: 'Find 5 bonus words in one Type Tray', goal: 5, value: s => s.feats['typetray.bonus'] || 0 },
+  { group: 'typetray', id: 'typetray-lexicon', mark: '+50', name: 'Lexicon', desc: 'Find 50 bonus words in all', goal: 50, value: s => s.feats['typetray.bonusTotal'] || 0 },
+  { group: 'typetray', id: 'typetray-quick', mark: '<2m', name: 'Quick study', desc: 'Clear a Hard Type Tray in under two minutes', test: () => bestTime('typetray', 'hard') < 120 },
+  { group: 'merge', id: 'merge-4096', mark: '4096', name: 'Off the chart', desc: 'Make a 4096 tile in Doubles', test: s => (s.feats['merge.tile'] || 0) >= 12 },
+  { group: 'merge', id: 'merge-score', mark: '20k', name: 'High scorer', desc: 'Score 20,000 in one game of Doubles', goal: 20000, value: s => s.feats['merge.score'] || 0 },
+  { group: 'merge', id: 'merge-clean', mark: '0', name: 'No regrets', desc: 'Reach the target in Doubles without an undo', test: s => !!s.feats['merge.clean'] },
+  { group: 'kakuro', id: 'kakuro-quick', mark: '<5m', name: 'Mental arithmetic', desc: 'Solve a Medium Kakuro in under five minutes', test: () => bestTime('kakuro', 'medium') < 300 },
+  { group: 'kakuro', id: 'kakuro-unaided', mark: 'HRD', name: 'Unaided', desc: 'Solve a Hard Kakuro without a hint', test: s => !!s.feats['kakuro.unaided'] },
+  { group: 'words', id: 'words-quick', mark: '<3m', name: 'Sharp eyes', desc: 'Clear a Hard Wordsearch in under three minutes', test: () => bestTime('words', 'hard') < 180 },
+  { group: 'pipes', id: 'pipes-quick', mark: '<2m', name: 'Plumber', desc: 'Connect a Hard Ink Pipes board in under two minutes', test: () => bestTime('pipes', 'hard') < 120 },
+  { group: 'pyramid', id: 'pyramid-quick', mark: '<2m', name: 'Steep climb', desc: 'Clear a Pyramid in under two minutes', test: () => ['easy', 'medium', 'hard'].some(l => bestTime('pyramid', l) < 120) },
+];
 
 // Every badge. `group` is 'all' or a game id. `goal` + `value` give a
 // progress count; `test` is for yes/no badges. `ev` is the win that just
@@ -98,6 +134,7 @@ export function definitions() {
     list.push({ group: id, id: id + '-top', mark: 'TOP', name: top, desc: `Win ${meta.name} on ${topLabel}`, goal: 1, value: s => s.games[id].topWon });
     list.push({ group: id, id: id + '-regular', mark: String(REGULAR), name: regular, desc: `Win ${REGULAR} games of ${meta.name}`, goal: REGULAR, value: s => s.games[id].won });
     if (FLAWLESS[id]) list.push({ group: id, id: id + '-flawless', mark: '0', name: FLAWLESS[id][0], desc: FLAWLESS[id][1], test: s => s.games[id].flawless });
+    list.push(...SPECIALS.filter(a => a.group === id));
   }
   return list;
 }
@@ -141,7 +178,7 @@ onWin(({ game, level, time }) => {
   if (!days.includes(dayKey(at))) store.set('ach.days', [...days, dayKey(at)]);
   const fresh = evaluate({ game, level, time, at });
   fresh.forEach(a => queue.push(a));
-  if (fresh.length && !showing) setTimeout(next, 700);
+  if (fresh.length && !showing) setTimeout(showNext, 700);
 });
 
 // ---- The rosette badge ------------------------------------------------------
@@ -171,7 +208,7 @@ export function seal(a, ink, locked = false) {
 // ---- Unlock slip: slaps down from the top, one badge at a time -------------
 const queue = [];
 let showing = false;
-function next() {
+function showNext() {
   const a = queue.shift();
   if (!a) { showing = false; return; }
   showing = true;
@@ -187,7 +224,7 @@ function next() {
   haptic(18);
   setTimeout(() => {
     slip.classList.add('out');
-    setTimeout(() => { slip.remove(); next(); }, 220);
+    setTimeout(() => { slip.remove(); showNext(); }, 220);
   }, 2600);
 }
 
