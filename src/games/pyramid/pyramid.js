@@ -281,7 +281,7 @@ export function mount(root, { exit }) {
     const step = 0.44; // rows overlap so each card's rank strip still shows
     // seven cards across the bottom row; the stock and pile below
     const byW = (W - pad * 2) / (ROWS + 0.6);
-    const byH = (H - pad * 2 - 90) / (1.42 * (1 + (ROWS - 1) * step + 1.15));
+    const byH = (H - pad * 2 - 64) / (1.42 * (1 + (ROWS - 1) * step + 1.15));
     const w = Math.floor(Math.min(byW, byH, 92));
     const ch = Math.round(w * 1.42);
     const rs = Math.round(ch * step);
@@ -289,7 +289,7 @@ export function mount(root, { exit }) {
     const pyrH = rs * (ROWS - 1) + ch;
     const bw = Math.floor(Math.min(w * 1.15, (W - pad * 2) / 4.4));
     const bh = Math.round(bw * 1.42);
-    const gap = Math.max(54, Math.min(110, H - pad * 2 - pyrH - bh - 24));
+    const gap = Math.max(40, Math.min(110, H - pad * 2 - pyrH - bh - 24));
     const total = pyrH + gap + bh + 22;
     const top = Math.max(pad, (H - total) * 0.4);
     const pw = ROWS * w + (ROWS - 1) * gapX;

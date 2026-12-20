@@ -29,13 +29,12 @@ export function mount(root, { exit }) {
   const strip = streakStrip('words');
   bar.append(strip.el);
 
-  const theme = h('div', { class: 'ws-theme' });
   const rings = h('div', { class: 'ws-rings' });
   const letters = h('div', { class: 'ws-letters' });
   const board = h('div', { class: 'ws-board' }, rings, letters);
   const frame = h('div', { class: 'ws-frame' }, board);
   const list = h('ul', { class: 'ws-list' });
-  const field = h('div', { class: 'ws-field' }, theme, frame, list);
+  const field = h('div', { class: 'ws-field' }, frame, list);
   root.append(bar, field, h('div', { class: 'ws-foot game-foot' }, levelSeg, play.el));
 
   const live = () => G.state === 'ready' || G.state === 'playing';
@@ -50,12 +49,11 @@ export function mount(root, { exit }) {
     letters.replaceChildren(...cells);
     chips = G.words.map(w => h('li', { class: 'ws-word' }, w.word));
     list.replaceChildren(...chips);
-    theme.innerHTML = `<span class="mono">theme</span><strong class="ink-title">${G.theme}</strong>`;
     fit(); paintAll(); paintStats(); paintLevel();
   }
   function fit() {
     const W = field.clientWidth - 28;
-    const H = field.clientHeight - theme.offsetHeight - list.offsetHeight - 48;
+    const H = field.clientHeight - list.offsetHeight - 40;
     const s = Math.floor(Math.min(W / G.n, H / G.n, 46));
     frame.style.setProperty('--s', s + 'px');
     paintRings();
@@ -83,7 +81,7 @@ export function mount(root, { exit }) {
     paintRings();
   }
   function paintStats() {
-    stats.innerHTML = `<span><b>time</b>${fmtTime(G.time)}</span><span><b>found</b>${G.found.length}/${G.words.length}</span>`;
+    stats.innerHTML = `<span><b>theme</b>${G.theme}</span><span><b>time</b>${fmtTime(G.time)}</span><span><b>found</b>${G.found.length}/${G.words.length}</span>`;
     paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hintsUsed));
     play.btns.hint.disabled = !live();
   }

@@ -1,9 +1,6 @@
 /* Wordsearch: ring the hidden words */
 .ws-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 12px 14px; overflow: hidden;
   background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
-.ws-theme { display: flex; align-items: baseline; gap: 10px; }
-.ws-theme span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
-.ws-theme strong { font-size: 24px; line-height: 1; }
 .ws-frame { --s: 30px; padding: 6px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--ink); flex: none; }
 .ws-board { position: relative; width: calc(var(--n) * var(--s)); height: calc(var(--n) * var(--s)); }
 .ws-rings { position: absolute; inset: 0; pointer-events: none; }
@@ -33,4 +30,4 @@
 @keyframes ws-chip { 10%, 50% { background: var(--mustard); } }
 .ws-foot { display: flex; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: var(--paper); border-top: var(--line) solid var(--ink); }
 .ws-foot .play-bar { width: min(100%, 400px); }
-@media (max-height: 640px) { .ws-field { gap: 8px; padding: 8px 10px; } .ws-word { font-size: 11px; padding: 4px 6px; } .ws-theme strong { font-size: 20px; } }
+@media (max-height: 640px) { .ws-field { gap: 8px; padding: 8px 10px; } .ws-word { font-size: 11px; padding: 4px 6px; } 
