@@ -9,19 +9,29 @@
 // - profiles/<uid>/inbox/<from>  "from added you", so adding works both ways.
 // - codes/<CODE>            friend code -> uid. Created once, never changed.
 //
+// A day in `days` is [seconds, state]: state 0 done on the day, 1 done
+// later, 2 playing it right now (seconds 0). The "playing" mark is how a
+// friend sees you're racing them.
+//
 // On this device:
 // - `friends`        [{ uid, name }] the people you've added (syncs between
 //                    your own devices like any other key)
 // - `friends.cache`  { uid, me, people } the last profiles seen, so boards
 //                    show at once and offline (device-only)
+// - `h2h`            { uid: { date: 'w'|'l'|'t' } } every daily you and a
+//                    friend have both finished, so the tally outlives the
+//                    few weeks a profile carries (syncs)
 import { store, onStoreWrite } from './store.js';
 import { cloud, onSyncState } from './sync.js';
-import { dailyLog, dailyStreak, todayKey } from '../daily.js';
+import { dailyLog, dailyStreak, todayKey, challengeFor, inProgress } from '../daily.js';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 const CODE_LEN = 8;
 const KEEP_DAYS = 35; // dailies a profile carries: enough for this week and the calendar's month
 export const NAME_MAX = 20;
+const PLAYING = 2;
+export const finished = (r) => !!r && r[1] !== PLAYING;
+export const playing = (r) => !!r && r[1] === PLAYING;
 
 // ---- small helpers ------------------------------------------------------------
 const pad = (n) => String(n).padStart(2, '0');
@@ -54,6 +64,8 @@ function emit(patch = {}) { Object.assign(state, patch); subs.forEach(fn => fn(f
 function myDays() {
   const L = dailyLog(), from = shiftDay(todayKey(), -(KEEP_DAYS - 1)), out = {};
   for (const [k, v] of Object.entries(L)) if (k >= from) out[k] = [Math.round(v.time || 0), v.late ? 1 : 0];
+  const today = todayKey();
+  if (!out[today] && inProgress(challengeFor(today))) out[today] = [0, PLAYING];
   return out;
 }
 function myProfile(me) {
@@ -76,7 +88,13 @@ async function publish() {
   sent = sig;
 }
 let pubTimer = null;
-const publishSoon = (ms = 1500) => { clearTimeout(pubTimer); pubTimer = setTimeout(() => publish().catch(() => {}), ms); };
+let pubAt = 0;
+const publishSoon = (ms = 1500) => {
+  if (pubTimer && pubAt <= Date.now() + ms) return; // one's already due sooner
+  clearTimeout(pubTimer);
+  pubAt = Date.now() + ms;
+  pubTimer = setTimeout(() => { pubTimer = null; publish().catch(() => {}); }, ms);
+};
 
 async function claimCode(c) {
   for (let i = 0; i < 6; i++) {
@@ -141,18 +159,22 @@ export async function refresh() {
   for (const f of list) { const n = ch.people[f.uid]?.name; if (n && n !== f.name) { f.name = n; renamed = true; } }
   if (renamed) setFriends(list);
   saveCache(ch);
+  tally();
   emit();
   return added;
 }
 
-// Live updates while a board is on screen.
-export function watchFriends() {
+// Live updates while a board or a daily is on screen. `onChange(friend,
+// before, after)` hears each new profile, so a race can say "Rosie finished".
+export function watchFriends(onChange) {
   const c = cloud();
   if (!c?.backend.watchDoc) return () => {};
   const offs = friendList().map(f => c.backend.watchDoc('profiles/' + f.uid, (p) => {
     const ch = cache(c.user.uid);
+    const before = ch.people[f.uid];
     ch.people[f.uid] = p ? { ...p, at: timeOf(p.at) } : null;
-    saveCache(ch); emit();
+    saveCache(ch); tally(); emit();
+    onChange?.(f, before, ch.people[f.uid]);
   }));
   return () => offs.forEach(off => off?.());
 }
@@ -202,6 +224,42 @@ export async function rename(name) {
   return true;
 }
 
+// ---- head to head ----------------------------------------------------------------------
+// Every daily you and a friend both finished: faster wins. Kept in `h2h` so
+// the tally outlives the few weeks a profile carries.
+function tally() {
+  if (!cache().me) return;
+  const mine = myDays(), all = store.get('h2h', {});
+  let changed = false;
+  for (const f of friendList()) {
+    const days = cache().people[f.uid]?.days;
+    if (!days) continue;
+    for (const [d, r] of Object.entries(days)) {
+      const m = mine[d];
+      if (!finished(r) || !finished(m)) continue;
+      const res = m[0] < r[0] ? 'w' : m[0] > r[0] ? 'l' : 't';
+      if ((all[f.uid] || {})[d] !== res) { (all[f.uid] ||= {})[d] = res; changed = true; }
+    }
+  }
+  if (changed) store.set('h2h', all);
+}
+export function headToHead(uid) {
+  const out = { w: 0, l: 0, t: 0 };
+  for (const r of Object.values(store.get('h2h', {})[uid] || {})) out[r]++;
+  return out;
+}
+
+// The race on one date: each friend's state against your time `mine`
+// (seconds so far, or your finished time). Rows: { uid, name, state, time,
+// gap } with state done|late|playing|waiting.
+export function raceOn(day) {
+  const ch = cache();
+  return friendList().map((f) => {
+    const p = ch.people[f.uid], r = p?.days?.[day];
+    return { uid: f.uid, name: p?.name || f.name, state: finished(r) ? (r[1] ? 'late' : 'done') : playing(r) ? 'playing' : 'waiting', time: finished(r) ? r[0] : null };
+  });
+}
+
 // ---- leaderboards ------------------------------------------------------------------------
 // Everyone on the board: you first, then friends with a profile.
 function players() {
@@ -228,13 +286,13 @@ export function weekStart(key = todayKey()) {
 export function board(kind, day = todayKey()) {
   const rows = players().map((p) => {
     if (kind === 'day') {
-      const r = p.days[day];
-      return { ...p, none: !r, score: r ? [0, r[1], r[0]] : [1, 0, 0], main: r ? r[0] : null, late: r ? !!r[1] : false };
+      const r = p.days[day], f = finished(r);
+      return { ...p, none: !f, playing: playing(r), score: f ? [0, r[1], r[0]] : [1, playing(r) ? 0 : 1, 0], main: f ? r[0] : null, late: f ? !!r[1] : false };
     }
     if (kind === 'week') {
       const from = weekStart(day);
       let n = 0, t = 0;
-      for (let i = 0; i < 7; i++) { const r = p.days[shiftDay(from, i)]; if (r) { n++; t += r[0]; } }
+      for (let i = 0; i < 7; i++) { const r = p.days[shiftDay(from, i)]; if (finished(r)) { n++; t += r[0]; } }
       return { ...p, none: !n, score: [-n, t], main: n, total: t };
     }
     const s = liveStreak(p);
@@ -264,7 +322,11 @@ export function startFriends() {
     was = uid && cloud() ? uid : null;
   });
   // a daily done here, or on your other device, goes up to friends
-  onStoreWrite((key) => { if (key === 'daily.log' || key === 'daily.best') publishSoon(); });
+  onStoreWrite((key) => {
+    if (key === 'daily.log' || key === 'daily.best') { publishSoon(); setTimeout(tally, 100); }
+    // started today's daily: friends see you're racing
+    else if (key.startsWith('daily.' + todayKey() + '.save.')) publishSoon(3000);
+  });
   window.addEventListener('parlour:synced', (e) => {
     const keys = e.detail?.keys || [];
     if (keys.some(k => k.startsWith('daily.'))) publishSoon();
