@@ -40,6 +40,7 @@ export const THEMES = [
   { id: 'night', name: 'Night', note: 'Same inks, dark paper', dark: true, bg: '#1c1a27', back: 'classic', swatch: ['#1c1a27', '#efe5d2', '#f0583c', '#16918f', '#f4bb45'] },
   { id: 'sweetpea', name: 'Sweetpea', note: 'Pink paper, soft inks, bunnies', dark: false, bg: '#fbeef0', back: 'bunny', swatch: ['#fbeef0', '#4a2b4c', '#de4f80', '#b39ce6', '#f6c25b'] },
   { id: 'forest', name: 'Forest', note: 'Pine dark, fern and foxes', dark: true, bg: '#1d2820', back: 'fox', swatch: ['#1d2820', '#efe5c9', '#e4683f', '#6aa15a', '#e9b64a'] },
+  { id: 'dragon', name: 'Dragon', note: 'Jewel dark, ember, gold and dragons', dark: true, bg: '#2a1621', back: 'dragon', swatch: ['#2a1621', '#f5e4c3', '#f2663a', '#2fa58a', '#f2c14e'] },
 ];
 const LEGACY = { light: 'paper', dark: 'night' };
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
