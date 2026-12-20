@@ -98,6 +98,8 @@ export function streakLine(rec) {
 }
 
 const listeners = new Set();
+// Hear about every record change: fn(game, level). Returns a stop function.
+export function onRecordChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 // Called after each counted win, once the record is saved (achievements).
 const winHooks = new Set();
 export const onWin = (fn) => winHooks.add(fn);

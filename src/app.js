@@ -4,6 +4,7 @@ import './core/settings.js';
 import { store } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
+import { dailyBanner } from './daily.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 
@@ -173,6 +174,7 @@ function hub() {
           h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
+    dailyBanner(GAMES),
     installCard(),
     h('div', { class: 'hub-tools' }, search, chips),
     results,
@@ -213,6 +215,21 @@ async function route() {
     const stage = h('div', { class: 'stage' });
     root.replaceChildren(stage);
     unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
+    return;
+  }
+  if (id === 'daily' || id.startsWith('daily/')) {
+    const mod = await import('./daily.js');
+    const day = id.split('/')[1];
+    if (day && mod.isDayKey(day) && day <= mod.todayKey()) {
+      const c = mod.challengeFor(day);
+      document.title = 'Daily ' + GAMES.find(g => g.id === c.game).name + ' · Parlour';
+      unmount = await mod.mountDailyGame(root, day, { games: GAMES, rerun: route });
+      return;
+    }
+    document.title = 'Daily · Parlour';
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: day });
     return;
   }
   const game = GAMES.find(g => g.id === id && !g.soon);

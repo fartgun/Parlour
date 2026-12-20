@@ -1,0 +1,287 @@
+// Daily challenge: one game and difficulty a day, the same deal for that
+// date on any device, with its own streak. Every date since 1 Jan 2026 has
+// a challenge, so missed days can be played from the calendar (they count
+// as done, but only a day done on the day keeps the streak going).
+//
+// A daily runs the ordinary game module. While it's open:
+// - the game's save, level and records are redirected to `daily.<date>.*`
+//   (store scope), so it never touches the player's own game or streaks;
+// - Math.random is seeded from the date, so the deal is the same every time;
+// - numbered games (Ink Jars, Inkgram, Ink Belt, FreeCell) get a deal number
+//   made from the date;
+// - the new-game button restarts the same deal.
+import { h, topBar, modal, toast, setRedealOverride } from './core/ui.js';
+import { sfx, haptic } from './core/audio.js';
+import { store, setStoreScope, fmtTime } from './core/store.js';
+import { getRecord, onRecordChange } from './core/stats.js';
+
+const EPOCH = Date.UTC(2026, 0, 1);
+const DAY = 864e5;
+const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+// Monday and Tuesday are easy, midweek medium, weekends hard
+const WEEK = ['hard', 'easy', 'easy', 'medium', 'medium', 'medium', 'hard'];
+
+// How each game is told its level: the key it keeps the level under, the
+// value to put there, and the level its records file a win under.
+const SPECIAL = {
+  spider: { key: 'spider.suits', set: { easy: 1, medium: 2, hard: 4 }, rec: { easy: '1', medium: '2', hard: '4' } },
+  solitaire: { key: 'solitaire.mode', also: ['solitaire.draw'], rec: { easy: '1', medium: '3', hard: 'hard' } },
+  minesweeper: { key: 'mines.level' },
+};
+const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell']);
+export const DAILY_GAMES = ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper'];
+
+// ---- dates ---------------------------------------------------------------
+const pad = (n) => String(n).padStart(2, '0');
+export const todayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parts = (key) => key.split('-').map(Number);
+const indexOf = (key) => { const [y, m, d] = parts(key); return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / DAY); };
+const keyOf = (i) => { const d = new Date(EPOCH + i * DAY); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const dateOf = (key) => { const [y, m, d] = parts(key); return new Date(y, m - 1, d); };
+export const isDayKey = (s) => /^\d{4}-\d\d-\d\d$/.test(s) && indexOf(s) >= 0 && keyOf(indexOf(s)) === s;
+const longDate = (key) => dateOf(key).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDate = (key) => dateOf(key).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+
+// mulberry32: small, fast, seedable
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Games go round in shuffled blocks (one of each), so each comes up once a
+// block and never twice in a row.
+function orderFor(block) {
+  const r = rng(block * 7919 + 17), a = DAILY_GAMES.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (block > 0 && a[0] === orderFor(block - 1).at(-1)) [a[0], a[1]] = [a[1], a[0]];
+  return a;
+}
+
+export function challengeFor(key) {
+  const i = indexOf(key), n = DAILY_GAMES.length;
+  const game = orderFor(Math.floor(i / n))[i % n];
+  const level = WEEK[dateOf(key).getDay()];
+  const sp = SPECIAL[game] || {};
+  return {
+    key, game, level, label: LEVEL_NAMES[level],
+    seed: (i + 1) * 2654435761 >>> 0,
+    // deal numbers well past anything played normally, one per date
+    number: 1000 + i,
+    levelKey: sp.key || game + '.level',
+    levelValue: sp.set ? sp.set[level] : level,
+    recLevel: sp.rec ? sp.rec[level] : level,
+  };
+}
+
+// ---- progress --------------------------------------------------------------
+// daily.log: { 'YYYY-MM-DD': { time, late } } for every finished day
+const log = () => store.get('daily.log', {});
+export function dailyStreak() {
+  const L = log();
+  let i = indexOf(todayKey());
+  if (!L[keyOf(i)]) i--; // today not done yet: the streak still stands from yesterday
+  let n = 0;
+  while (i >= 0 && L[keyOf(i)] && !L[keyOf(i)].late) { n++; i--; }
+  return n;
+}
+export function dailySummary() {
+  const L = log();
+  return { done: Object.keys(L).length, streak: dailyStreak(), best: store.get('daily.best', 0), today: L[todayKey()] || null };
+}
+const inProgress = (c) => !!JSON.parse(localStorage.getItem(`pp.daily.${c.key}.save.${c.game}`) || 'null');
+
+function complete(c, time) {
+  const L = log();
+  if (L[c.key]) return false;
+  L[c.key] = { time, late: c.key !== todayKey() };
+  store.set('daily.log', L);
+  store.set('daily.best', Math.max(store.get('daily.best', 0), dailyStreak()));
+  return true;
+}
+
+// Old days' saves are dropped once the day is done, to keep storage small.
+function tidy() {
+  const L = log();
+  for (let k = localStorage.length - 1; k >= 0; k--) {
+    const m = /^pp\.daily\.(\d{4}-\d\d-\d\d)\./.exec(localStorage.key(k) || '');
+    if (m && L[m[1]]) localStorage.removeItem(localStorage.key(k));
+  }
+}
+function wipeSave(c) {
+  for (let k = localStorage.length - 1; k >= 0; k--) {
+    const name = localStorage.key(k) || '';
+    if (name === `pp.daily.${c.key}.save.${c.game}` || name.startsWith(`pp.daily.${c.key}.save.${c.game}.`)) localStorage.removeItem(name);
+  }
+}
+
+// ---- playing a daily -------------------------------------------------------
+export async function mountDailyGame(root, key, { games, rerun }) {
+  const c = challengeFor(key);
+  const g = games.find(x => x.id === c.game);
+  const sp = SPECIAL[c.game] || {};
+  const prefix = `daily.${c.key}.`;
+  const own = new Set([c.levelKey, ...(sp.also || [])]);
+  const map = (k) => (k === 'save.' + c.game || k.startsWith('save.' + c.game + '.') || k === 'record.' + c.game || own.has(k)
+    || (NUMBERED.has(c.game) && k.startsWith(c.game + '.next.'))) ? prefix + k : null;
+  const preset = { [c.levelKey]: c.levelValue };
+  if (NUMBERED.has(c.game)) for (const lv of Object.keys(LEVEL_NAMES)) preset[`${c.game}.next.${lv}`] = c.number;
+
+  const mod = await g.load();
+  const random = Math.random;
+  Math.random = rng(c.seed);
+  setStoreScope({ map, preset });
+  setRedealOverride(() => {
+    sfx.tap();
+    modal({ owner: stage, title: 'Restart this deal?', body: 'Same deal, back to the start. The daily only counts on ' + c.label + '.', buttons: [
+      { label: 'Restart', kind: 'btn--tomato', onClick: () => { wipeSave(c); rerun(); } },
+      { label: 'Keep going', dismiss: true }] });
+  });
+
+  const stage = h('div', { class: 'stage is-daily' });
+  root.replaceChildren(stage);
+  const cleanup = mod.mount(stage, { exit: () => { location.hash = '#/daily'; } });
+
+  // the day's strip in place of the game's own streak strip
+  const strip = h('button', { class: 'streak-strip daily-strip mono', 'aria-label': 'Open daily challenges', onclick: () => { sfx.tap(); location.hash = '#/daily'; } });
+  function paintStrip(pop = false) {
+    const done = log()[c.key];
+    strip.innerHTML =
+      `<span class="ss-cell"><b>daily</b><em>${shortDate(c.key)}</em></span>` +
+      `<span class="ss-cell"><b>level</b><em>${c.label}</em></span>` +
+      `<span class="ss-cell${done ? ' is-hot' : ''}${pop ? ' pop' : ''}"><b>${done ? 'done' : 'streak'}</b><em>${done ? fmtTime(done.time) : dailyStreak()}</em></span>`;
+  }
+  paintStrip();
+  const theirs = stage.querySelector('.streak-strip');
+  if (theirs) theirs.after(strip); else stage.querySelector('.bar')?.append(strip);
+
+  const stop = onRecordChange((game, lv) => {
+    if (game !== c.game || (lv != null && lv !== c.recLevel)) return;
+    const r = getRecord(c.game, c.recLevel);
+    if (!r.won) return;
+    if (complete(c, r.bestTime ?? 0)) {
+      paintStrip(true);
+      const late = log()[c.key].late;
+      setTimeout(() => {
+        if (!strip.isConnected) return;
+        haptic([20, 40, 30]);
+        toast(late ? `${shortDate(c.key)} done` : `Daily done · streak ${dailyStreak()}`);
+      }, 900);
+    }
+  });
+
+  return () => {
+    stop();
+    try { cleanup?.(); } finally {
+      setStoreScope(null); setRedealOverride(null); Math.random = random;
+    }
+  };
+}
+
+// ---- the hub's banner ------------------------------------------------------
+export function dailyBanner(games) {
+  const c = challengeFor(todayKey());
+  const g = games.find(x => x.id === c.game);
+  const done = log()[c.key];
+  const streak = dailyStreak();
+  return h('button', { class: 'daily-banner panel' + (done ? ' is-done' : ''), style: `--tile-ink:${g.ink}`, 'aria-label': `Daily challenge: ${g.name}, ${c.label}`,
+    onclick: () => { sfx.tap(); location.hash = '#/daily'; } },
+    h('span', { class: 'db-art', html: g.art() }),
+    h('span', { class: 'db-text' },
+      h('span', { class: 'db-label mono' }, 'Daily · ' + shortDate(c.key)),
+      h('strong', { class: 'db-name' }, g.name),
+      h('span', { class: 'db-sub mono' }, c.label + (streak ? ` · streak ${streak}` : ''))),
+    done ? h('span', { class: 'stamp db-stamp' }, 'Done')
+      : h('span', { class: 'stamp db-stamp db-stamp--go' }, inProgress(c) ? 'Resume' : 'Play'));
+}
+
+// ---- the daily screen ------------------------------------------------------
+export function mount(root, { exit, games, focus }) {
+  tidy();
+  const today = todayKey();
+  let picked = focus && isDayKey(focus) && indexOf(focus) <= indexOf(today) ? focus : today;
+  let month = dateOf(picked); month.setDate(1);
+
+  const { bar } = topBar({ title: 'Daily', onBack: exit });
+  const main = h('main', { class: 'dl' });
+  root.append(bar, main);
+
+  function counters() {
+    const s = dailySummary();
+    const counter = (label, value, cls = '') => h('div', { class: 'st-count ' + cls }, h('b', { class: 'mono' }, label), h('strong', {}, String(value)));
+    return h('section', { class: 'st-top dl-top' },
+      counter('streak', s.streak, s.streak ? 'is-hot' : ''),
+      counter('best streak', Math.max(s.best, s.streak)),
+      counter('days done', s.done));
+  }
+
+  function card() {
+    const c = challengeFor(picked);
+    const g = games.find(x => x.id === c.game);
+    const done = log()[c.key];
+    const going = !done && inProgress(c);
+    const play = () => { sfx.tap(); location.hash = '#/daily/' + c.key; };
+    const again = () => { sfx.tap(); wipeSave(c); location.hash = '#/daily/' + c.key; };
+    return h('section', { class: 'dl-card panel', style: `--tile-ink:${g.ink}` },
+      h('div', { class: 'dl-art', html: g.art() }),
+      h('div', { class: 'dl-info' },
+        h('span', { class: 'dl-date mono' }, (c.key === today ? 'Today · ' : '') + longDate(c.key)),
+        h('h2', { class: 'dl-name ink-title' }, g.name),
+        h('div', { class: 'dl-meta' },
+          h('span', { class: 'stamp dl-level dl-level--' + c.level }, c.label),
+          h('span', { class: 'dl-state mono' }, done ? `done in ${fmtTime(done.time)}${done.late ? ' · late' : ''}` : going ? 'in progress' : 'not started')),
+        h('button', { class: 'btn ' + (done ? '' : 'btn--tomato ') + 'dl-play', onclick: done ? again : play }, done ? 'Play again' : going ? 'Resume' : 'Play')));
+  }
+
+  function calendar() {
+    const y = month.getFullYear(), m = month.getMonth();
+    const first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+    const lead = (first.getDay() + 6) % 7; // weeks start on Monday
+    const L = log();
+    const canBack = indexOf(todayKey(first)) > 0;
+    const canNext = new Date(y, m + 1, 1) <= dateOf(today);
+    const nav = (dir) => { sfx.tap(); month = new Date(y, m + dir, 1); paint(); };
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push(h('span', { class: 'dl-day is-blank' }));
+    for (let d = 1; d <= days; d++) {
+      const key = todayKey(new Date(y, m, d));
+      const future = indexOf(key) > indexOf(today), before = indexOf(key) < 0;
+      const rec = L[key];
+      const cls = ['dl-day', rec ? (rec.late ? 'is-late' : 'is-done') : '', key === today ? 'is-today' : '', key === picked ? 'is-picked' : '', future || before ? 'is-off' : ''].filter(Boolean).join(' ');
+      cells.push(h('button', { class: cls, disabled: future || before, 'aria-label': longDate(key) + (rec ? ', done' : ''), 'aria-pressed': String(key === picked),
+        onclick: () => { sfx.tap(); picked = key; paint(); } }, h('span', {}, String(d))));
+    }
+    return h('section', { class: 'dl-cal panel' },
+      h('header', { class: 'dl-cal-head' },
+        h('button', { class: 'btn btn--icon', 'aria-label': 'Previous month', disabled: !canBack, onclick: () => nav(-1), html: chevron(-1) }),
+        h('h3', { class: 'dl-month' }, first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })),
+        h('button', { class: 'btn btn--icon', 'aria-label': 'Next month', disabled: !canNext, onclick: () => nav(1), html: chevron(1) })),
+      h('div', { class: 'dl-week mono', 'aria-hidden': 'true' }, ...['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => h('span', {}, d))),
+      h('div', { class: 'dl-grid' }, ...cells),
+      h('p', { class: 'dl-key mono' },
+        h('span', { class: 'dl-dot is-done' }), 'on the day ',
+        h('span', { class: 'dl-dot is-late' }), 'caught up later'));
+  }
+
+  function paint() {
+    main.replaceChildren(counters(), card(), calendar(),
+      h('p', { class: 'st-foot mono' }, 'A new challenge every day: easy early in the week, hard at the weekend. Only days done on the day count towards the streak.'));
+  }
+  paint();
+  return () => {};
+}
+
+const chevron = (dir) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${dir < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+
+// a line for the stats screen
+export function dailyStatsCard() {
+  const s = dailySummary();
+  return h('button', { class: 'st-daily panel', onclick: () => { sfx.tap(); location.hash = '#/daily'; } },
+    h('strong', { class: 'st-name' }, 'Daily'),
+    h('span', { class: 'mono' }, `streak ${s.streak} · best ${Math.max(s.best, s.streak)} · ${s.done} done`));
+}

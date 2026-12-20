@@ -4,6 +4,7 @@ import { h, topBar, modal, toast } from './core/ui.js';
 import { sfx } from './core/audio.js';
 import { fmtTime } from './core/store.js';
 import { GAME_META, getRecord, clearRecords, winPct } from './core/stats.js';
+import { dailyStatsCard } from './daily.js';
 import { progress } from './core/achievements.js';
 import { icon } from './core/icons.js';
 
@@ -28,6 +29,7 @@ export function mount(root, { exit, games, focus }) {
         counter('win rate', played ? Math.round(100 * won / played) + '%' : '–'),
         counter('hot streak', hot, hot ? 'is-hot' : ''),
         counter('best streak', bestStreak)),
+      dailyStatsCard(),
       achLink(),
       ...games.filter(g => GAME_META[g.id]).map(g => gameCard(g)),
       h('p', { class: 'st-foot mono' }, 'Kept on this device. A loss, or leaving a started game for a new one, ends the streak.'),
