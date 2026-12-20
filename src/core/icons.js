@@ -25,6 +25,8 @@ export const icon = {
   gear: s('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
   // three sliders: a game's own options
   sliders: s('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
+  // a rosette with two ribbon tails: achievements
+  award: s('<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-2.5 5 2.5-1.5-7"/>'),
   search: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),
   // a box with an arrow out of it: the iPhone Share button
   share: s('<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M8 10H6v10h12V10h-2"/>'),

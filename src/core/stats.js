@@ -69,6 +69,7 @@ export function recordWin(game, level, state, { time, fewest = null }) {
   const isFewest = fewest != null && (rec.fewest == null || fewest < rec.fewest);
   if (isFewest) rec.fewest = fewest;
   put(game, level, rec);
+  winHooks.forEach(fn => fn({ game, level: String(level), time, fewest }));
   return { rec, isBestTime, isFewest, newBestStreak };
 }
 
@@ -97,6 +98,9 @@ export function streakLine(rec) {
 }
 
 const listeners = new Set();
+// Called after each counted win, once the record is saved (achievements).
+const winHooks = new Set();
+export const onWin = (fn) => winHooks.add(fn);
 
 // The counters strip shown under each game's top bar. Tapping it opens the
 // stats screen at that game.

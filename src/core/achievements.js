@@ -1,0 +1,190 @@
+// Achievements: badges earned across every game, kept on this device under
+// `pp.ach` ({ id: date unlocked }). Almost all of them are worked out from
+// the records in stats.js, so wins from before this existed still count.
+// A few depend on the moment of a win (time of day, a long game) and the
+// days you won on (`pp.ach.days`). Games need no code of their own: every
+// game already calls recordWin(), and stats.js tells us through onWin().
+import { h } from './ui.js';
+import { sfx, haptic } from './audio.js';
+import { store } from './store.js';
+import { GAME_META, getRecord, onWin } from './stats.js';
+
+// Names for each game's three badges: first win, win on the top level,
+// and 25 wins. A game missing here still gets badges with plain names.
+const GAME_NAMES = {
+  spider:      ['First web', 'Four suits', 'Spider regular'],
+  solitaire:   ['Kings home', 'Three passes', 'Klondike regular'],
+  peaks:       ['First summit', 'High altitude', 'Peaks regular'],
+  freecell:    ['Cells cleared', 'Three cells', 'FreeCell regular'],
+  mahjong:     ['First pair', 'Tall stacks', 'Mahjong regular'],
+  smash:       ['Smashed it', 'Tight tray', 'Smash regular'],
+  inkbelt:     ['First print', 'Full belt', 'Belt regular'],
+  blocks:      ['Lines cleared', 'Heavy press', 'Blockprint regular'],
+  jars:        ['Sorted', 'Steady hand', 'Jars regular'],
+  inkgram:     ['First picture', 'Big picture', 'Inkgram regular'],
+  sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
+  minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
+};
+// Games where a win with nothing to count (no mistakes, no shuffles...) is
+// a feat of its own. `fewest` in the records is that count.
+const FLAWLESS = {
+  sudoku:  ['Clean grid', 'Solve a Sudoku with no mistakes'],
+  inkgram: ['Steady pen', 'Solve an Inkgram with no mistakes'],
+  mahjong: ['No reshuffle', 'Clear a Mahjong board without a shuffle'],
+  smash:   ['No take-backs', 'Win Tile Smash without an undo'],
+  inkbelt: ['Never parked', 'Finish an Ink Belt picture without parking a pot'],
+};
+const REGULAR = 25;
+
+// Totals the badges are worked out from.
+function snapshot() {
+  const games = {};
+  let won = 0, bestStreak = 0, fastest = Infinity;
+  for (const [id, meta] of Object.entries(GAME_META)) {
+    const g = { won: 0, topWon: 0, flawless: false };
+    const top = meta.levels[meta.levels.length - 1][0];
+    for (const [lv] of meta.levels) {
+      const r = getRecord(id, lv);
+      g.won += r.won;
+      if (lv === top) g.topWon = r.won;
+      if (r.won && r.fewest === 0) g.flawless = true;
+      bestStreak = Math.max(bestStreak, r.bestStreak);
+      if (r.won && r.bestTime != null) fastest = Math.min(fastest, r.bestTime);
+    }
+    games[id] = g;
+    won += g.won;
+  }
+  const ids = Object.keys(games);
+  return {
+    games, won, bestStreak, fastest,
+    gamesWon: ids.filter(id => games[id].won).length,
+    gamesTop: ids.filter(id => games[id].topWon).length,
+    gameCount: ids.length,
+    days: store.get('ach.days', []).length,
+  };
+}
+
+// Every badge. `group` is 'all' or a game id. `goal` + `value` give a
+// progress count; `test` is for yes/no badges. `ev` is the win that just
+// happened, if any: { game, level, time, at }.
+export function definitions() {
+  const list = [];
+  const add = (a) => list.push({ group: 'all', ...a });
+  add({ id: 'first-win', mark: '1st', name: 'Ink on paper', desc: 'Win any game', goal: 1, value: s => s.won });
+  for (const [n, name] of [[10, 'Warming up'], [50, 'Regular'], [100, 'Centurion'], [250, 'Devoted'], [500, 'Parlour legend']])
+    add({ id: 'wins-' + n, mark: String(n), name, desc: `Win ${n} games in all`, goal: n, value: s => s.won });
+  for (const [n, name] of [[3, 'Hat trick'], [5, 'On a roll'], [10, 'Unstoppable'], [20, 'Twenty straight']])
+    add({ id: 'streak-' + n, mark: 'x' + n, name, desc: `Win ${n} in a row at one game and level`, goal: n, value: s => s.bestStreak });
+  add({ id: 'sampler', mark: '4', name: 'Sampler', desc: 'Win four different games', goal: 4, value: s => s.gamesWon });
+  add({ id: 'full-house', mark: 'ALL', name: 'Full house', desc: 'Win every game at least once', goal: s => s.gameCount, value: s => s.gamesWon });
+  add({ id: 'hard-copy', mark: 'TOP', name: 'Hard copy', desc: 'Win every game on its hardest level', goal: s => s.gameCount, value: s => s.gamesTop });
+  add({ id: 'quick-draw', mark: '<1m', name: 'Quick draw', desc: 'Win any game in under a minute', test: s => s.fastest < 60 });
+  add({ id: 'long-sitting', mark: '30m', name: 'Long sitting', desc: 'Win a game that took half an hour or more', test: (s, ev) => ev && ev.time >= 1800 });
+  add({ id: 'night-owl', mark: '2am', name: 'Night owl', desc: 'Win a game between midnight and 5 AM', test: (s, ev) => ev && ev.at.getHours() < 5 });
+  add({ id: 'early-bird', mark: '6am', name: 'Early bird', desc: 'Win a game between 5 and 7 AM', test: (s, ev) => ev && ev.at.getHours() >= 5 && ev.at.getHours() < 7 });
+  add({ id: 'days-7', mark: '7d', name: 'Regular visitor', desc: 'Win on seven different days', goal: 7, value: s => s.days });
+  add({ id: 'days-30', mark: '30d', name: 'Part of the furniture', desc: 'Win on thirty different days', goal: 30, value: s => s.days });
+
+  for (const [id, meta] of Object.entries(GAME_META)) {
+    const [first, top, regular] = GAME_NAMES[id] || [`First ${meta.name}`, `${meta.name} on top`, `${meta.name} regular`];
+    const topLabel = meta.levels[meta.levels.length - 1][1];
+    list.push({ group: id, id: id + '-first', mark: '1st', name: first, desc: `Win a game of ${meta.name}`, goal: 1, value: s => s.games[id].won });
+    list.push({ group: id, id: id + '-top', mark: 'TOP', name: top, desc: `Win ${meta.name} on ${topLabel}`, goal: 1, value: s => s.games[id].topWon });
+    list.push({ group: id, id: id + '-regular', mark: String(REGULAR), name: regular, desc: `Win ${REGULAR} games of ${meta.name}`, goal: REGULAR, value: s => s.games[id].won });
+    if (FLAWLESS[id]) list.push({ group: id, id: id + '-flawless', mark: '0', name: FLAWLESS[id][0], desc: FLAWLESS[id][1], test: s => s.games[id].flawless });
+  }
+  return list;
+}
+
+const goalOf = (a, s) => typeof a.goal === 'function' ? a.goal(s) : a.goal;
+const met = (a, s, ev) => a.test ? !!a.test(s, ev) : a.value(s) >= goalOf(a, s);
+
+// What the screen shows for each badge.
+export function progress() {
+  const s = snapshot(), got = unlocked();
+  return definitions().map(a => ({
+    ...a, at: got[a.id] || null,
+    goal: a.test ? null : goalOf(a, s),
+    value: a.test ? null : Math.min(a.value(s), goalOf(a, s)),
+  }));
+}
+
+export const unlocked = () => store.get('ach', {});
+
+// Unlock whatever is now earned. Returns the badges that are new.
+export function evaluate(ev = null) {
+  const got = unlocked(), s = snapshot(), fresh = [];
+  for (const a of definitions()) {
+    if (got[a.id] || !met(a, s, ev)) continue;
+    got[a.id] = new Date().toISOString();
+    fresh.push(a);
+  }
+  if (fresh.length) store.set('ach', got);
+  return fresh;
+}
+
+// First run: quietly unlock what past wins have already earned, so nobody
+// gets a pile of slips at once.
+if (store.get('ach') == null) { store.set('ach', {}); evaluate(); }
+
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+onWin(({ game, level, time }) => {
+  const at = new Date();
+  const days = store.get('ach.days', []);
+  if (!days.includes(dayKey(at))) store.set('ach.days', [...days, dayKey(at)]);
+  const fresh = evaluate({ game, level, time, at });
+  fresh.forEach(a => queue.push(a));
+  if (fresh.length && !showing) setTimeout(next, 700);
+});
+
+// ---- The rosette badge ------------------------------------------------------
+const INKS = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)'];
+export function inkFor(a, gameInk) { return gameInk || INKS[[...a.id].reduce((n, c) => n + c.charCodeAt(0), 0) % INKS.length]; }
+
+// A scalloped seal with two ribbon tails, and the badge's mark printed on it
+// twice, the second copy nudged off-register.
+export function seal(a, ink, locked = false) {
+  const pts = [];
+  for (let i = 0; i < 32; i++) {
+    const r = i % 2 ? 19 : 22, t = (i / 32) * Math.PI * 2;
+    pts.push(`${(24 + r * Math.sin(t)).toFixed(2)},${(22 - r * Math.cos(t)).toFixed(2)}`);
+  }
+  const fill = locked ? 'var(--paper-2)' : ink;
+  const small = a.mark.length > 2;
+  const fs = small ? 10.5 : 14;
+  return `<svg class="seal${locked ? ' is-locked' : ''}" viewBox="0 0 48 56" aria-hidden="true">
+    <path d="M14 34 9 54l7-4 5 5 4-18M34 34l5 20-7-4-5 5-4-18" fill="${fill}" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+    <polygon points="${pts.join(' ')}" fill="${fill}" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"${locked ? ' stroke-dasharray="3 3"' : ''}/>
+    <circle cx="24" cy="22" r="13" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+    ${locked ? '' : `<text x="25.2" y="${22 + fs * .36 + .8}" text-anchor="middle" font-family="InkMono, monospace" font-weight="700" font-size="${fs}" fill="var(--tomato)">${a.mark}</text>`}
+    <text x="24" y="${22 + fs * .36}" text-anchor="middle" font-family="InkMono, monospace" font-weight="700" font-size="${fs}" fill="var(--ink)" opacity="${locked ? .35 : 1}">${a.mark}</text>
+  </svg>`;
+}
+
+// ---- Unlock slip: slaps down from the top, one badge at a time -------------
+const queue = [];
+let showing = false;
+function next() {
+  const a = queue.shift();
+  if (!a) { showing = false; return; }
+  showing = true;
+  const slip = h('div', { class: 'ach-slip panel', role: 'status' },
+    h('span', { class: 'ach-slip-seal', html: seal(a, inkFor(a, gameInk(a))) }),
+    h('span', { class: 'ach-slip-text' },
+      h('b', { class: 'mono' }, 'Achievement'),
+      h('strong', {}, a.name),
+      h('span', {}, a.desc)));
+  document.body.append(slip);
+  sfx.score(4); setTimeout(() => sfx.score(8), 110);
+  haptic(18);
+  setTimeout(() => {
+    slip.classList.add('out');
+    setTimeout(() => { slip.remove(); next(); }, 220);
+  }, 2600);
+}
+
+// tile inks, filled in by app.js so slips match the hub tiles
+const gameInks = {};
+export function setGameInks(map) { Object.assign(gameInks, map); }
+const gameInk = (a) => a.group !== 'all' ? gameInks[a.group] : null;
