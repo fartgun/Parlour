@@ -5,6 +5,7 @@
 import { h, topBar } from './core/ui.js';
 import { sfx, haptic, canVibrate } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice } from './core/settings.js';
+import { installControl, installMode, onInstallChange } from './core/install.js';
 
 export function mount(root, { exit }) {
   const { bar } = topBar({ title: 'Settings', onBack: exit, sound: false });
@@ -72,6 +73,20 @@ export function mount(root, { exit }) {
     row('Music', 'A gentle ambient tune while you play.', toggle('music', 'Music', on => { if (on) sfx.open(); else sfx.tap(); })),
   );
 
+  // install as an app: only while there's something to offer (not once installed)
+  const appCard = h('section', { class: 'set-card panel' });
+  const paintApp = () => {
+    const mode = installMode();
+    appCard.hidden = !mode;
+    if (!mode) return appCard.replaceChildren();
+    appCard.replaceChildren(h('h2', { class: 'set-head mono' }, 'App'),
+      mode === 'ios'
+        ? row('Add to Home Screen', null, installControl(), 'set-row--stack')
+        : row('Install Parlour', 'Opens full screen like a real app, and works offline.', installControl()));
+  };
+  paintApp();
+  const offInstall = onInstallChange(paintApp);
+
   main.append(
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Sound'),
@@ -84,11 +99,12 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
+    appCard,
     h('p', { class: 'set-foot mono' }, 'Saved on this device. Rules for each game are in its own options.'),
   );
   paintSoundRows();
 
   // keep in step if something else changes a setting (e.g. a game's mute button)
   const off = onSetting((key) => { if (key === 'sound') { paintSoundRows(); main.querySelector('[aria-label="Sound"]')?.setAttribute('aria-checked', String(setting('sound'))); } });
-  return () => off();
+  return () => { off(); offInstall(); };
 }
