@@ -321,7 +321,7 @@ export function mount(root, { exit }) {
   function win() {
     if (closed) return;
     ended = true; combo.hide();
-    const { rec, isBestTime, isFewest } = recordWin('inkbelt', S.level, S, { time: Math.round(S.t), fewest: S.parks });
+    const { rec, isBestTime, isFewest } = recordWin('inkbelt', S.level, S, { time: Math.floor(S.t), fewest: S.parks });
     store.set('inkbelt.next.' + S.level, Math.max(nextNumber(S.level), S.number + 1));
     save();
     frame.classList.add('done');
