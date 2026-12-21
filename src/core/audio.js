@@ -448,19 +448,146 @@ function syncMusic() {
 }
 export const musicPlaying = () => !!timer;
 
+// ---- Nature sounds ---------------------------------------------------------
+// A soft bed of rain, running water, waves, wind, a crackling fire or a
+// night full of crickets, all made from filtered noise (no recordings).
+// It sits quietly under the music and the effects and can play without the
+// music. "Theme" picks the one that suits the theme; the player can also
+// pick one. Pauses while the app is in the background, like the music.
+export const NATURE = [
+  { id: 'rain', name: 'Rain' }, { id: 'stream', name: 'Stream' }, { id: 'waves', name: 'Waves' },
+  { id: 'wind', name: 'Wind' }, { id: 'fire', name: 'Fire' }, { id: 'night', name: 'Night' },
+];
+const NATURE_FOR = {
+  paper: 'rain', night: 'rain', sweetpea: 'stream', forest: 'stream', dragon: 'fire', ocean: 'waves',
+  candy: 'stream', space: 'wind', snow: 'wind', blossom: 'stream', autumn: 'rain', halloween: 'night',
+  valentine: 'fire', sunset: 'waves', gold: 'fire',
+};
+export const natureFor = (themeId) => NATURE.find(n => n.id === NATURE_FOR[themeId]) || NATURE[0];
+const natureId = () => { const k = setting('natureKind'); return k === 'theme' ? NATURE_FOR[currentTheme().id] || 'rain' : k; };
+
+let nat = null; // { id, out, stops: [], timer, next }
+function loopNoise() { const s = noise(); s.loop = true; return s; }
+// a continuous layer: looping noise through filters into a gain
+function layer(out, filters, level) {
+  const c = ac(), src = loopNoise(), g = c.createGain();
+  g.gain.value = level;
+  let node = src;
+  const fs = filters.map(([type, freq, q = 0.7]) => { const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; node.connect(f); node = f; return f; });
+  node.connect(g).connect(out);
+  src.start(c.currentTime, Math.random());
+  nat.stops.push(src);
+  return { g, fs };
+}
+// slow wobble on a parameter
+function lfo(param, rate, depth) {
+  const c = ac(), o = c.createOscillator(), g = c.createGain();
+  o.frequency.value = rate; g.gain.value = depth; o.connect(g).connect(param); o.start();
+  nat.stops.push(o);
+}
+// one short sound on the nature bus (drops, crackles, crickets, birds)
+function blip({ t, freq, q = 1, type = 'bandpass', dur = 0.03, peak = 0.1 }) {
+  const c = ac(), n = noise(), f = c.createBiquadFilter(), g = c.createGain();
+  f.type = type; f.frequency.value = freq; f.Q.value = q;
+  env(g, t, 0.002, peak, dur);
+  n.connect(f).connect(g).connect(nat.out);
+  n.start(t, Math.random()); n.stop(t + dur + 0.05);
+}
+function ping({ t, freq, slideTo, dur = 0.05, peak = 0.03, type = 'sine' }) {
+  const c = ac(), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  env(g, t, 0.004, peak, dur);
+  o.connect(g).connect(nat.out); o.start(t); o.stop(t + dur + 0.05);
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+// what each soundscape is made of: steady layers, plus events every so often
+const SCAPES = {
+  rain: {
+    start(out) { layer(out, [['highpass', 500], ['lowpass', 5200]], 0.09); layer(out, [['lowpass', 320]], 0.05); },
+    tick(t) { for (let i = 0; i < 5; i++) if (Math.random() < 0.7) blip({ t: t + rnd(0, 0.25), freq: rnd(2500, 6500), q: 3, dur: 0.012, peak: rnd(0.02, 0.06) }); },
+  },
+  stream: {
+    start(out) {
+      const a = layer(out, [['bandpass', 900, 0.6]], 0.14); lfo(a.fs[0].frequency, 0.13, 260); lfo(a.g.gain, 0.21, 0.04);
+      const b = layer(out, [['lowpass', 260]], 0.08); lfo(b.g.gain, 0.07, 0.03); // the fall behind it
+    },
+    tick(t) {
+      if (Math.random() < 0.5) ping({ t: t + rnd(0, 0.25), freq: rnd(300, 700), slideTo: rnd(800, 1400), dur: rnd(0.03, 0.06), peak: 0.018 });
+      if (currentTheme().id === 'forest' && Math.random() < 0.03) { const f = rnd(2200, 3400), t0 = t + rnd(0, 0.2); for (let i = 0; i < 3; i++) ping({ t: t0 + i * 0.09, freq: f, slideTo: f * 1.4, dur: 0.05, peak: 0.02 }); }
+    },
+  },
+  waves: {
+    start(out) { const a = layer(out, [['lowpass', 900]], 0.02); nat.wave = a; layer(out, [['lowpass', 180]], 0.04); },
+    tick(t) {
+      if (t < (nat.nextWave || 0)) return;
+      const g = nat.wave.g.gain, f = nat.wave.fs[0].frequency, len = rnd(6, 10);
+      g.setTargetAtTime(rnd(0.16, 0.24), t, len * 0.18); g.setTargetAtTime(0.02, t + len * 0.45, len * 0.2);
+      f.setTargetAtTime(rnd(1300, 1800), t, len * 0.2); f.setTargetAtTime(600, t + len * 0.45, len * 0.25);
+      nat.nextWave = t + len;
+    },
+  },
+  wind: {
+    start(out) { const a = layer(out, [['bandpass', 500, 1.2]], 0.11); lfo(a.fs[0].frequency, 0.05, 220); lfo(a.g.gain, 0.09, 0.05); layer(out, [['lowpass', 200]], 0.04); },
+    tick() {},
+  },
+  fire: {
+    start(out) { const a = layer(out, [['lowpass', 220]], 0.09); lfo(a.g.gain, 0.3, 0.025); layer(out, [['bandpass', 1200, 0.8]], 0.015); },
+    tick(t) { for (let i = 0; i < 3; i++) if (Math.random() < 0.45) blip({ t: t + rnd(0, 0.25), freq: rnd(1800, 5000), q: 1.5, type: 'highpass', dur: rnd(0.004, 0.012), peak: rnd(0.05, 0.16) }); },
+  },
+  night: {
+    start(out) { const a = layer(out, [['bandpass', 400, 1]], 0.05); lfo(a.g.gain, 0.06, 0.02); },
+    tick(t) {
+      if (t < (nat.nextChirp || 0)) return;
+      const f = rnd(4200, 4800);
+      for (let i = 0; i < 4; i++) ping({ t: t + i * 0.06, freq: f, dur: 0.035, peak: 0.012 });
+      nat.nextChirp = t + rnd(0.7, 1.6);
+    },
+  },
+};
+function startNature(id) {
+  const c = ac();
+  const out = c.createGain();
+  out.gain.setValueAtTime(0.0001, c.currentTime);
+  out.gain.linearRampToValueAtTime(0.55, c.currentTime + 2.5);
+  out.connect(master);
+  nat = { id, out, stops: [] };
+  SCAPES[id].start(out);
+  const tick = () => SCAPES[id].tick(c.currentTime + 0.1);
+  tick(); nat.timer = setInterval(tick, 250);
+}
+function stopNature() {
+  if (!nat) return;
+  const { out, stops, timer } = nat, c = ctx;
+  clearInterval(timer);
+  out.gain.cancelScheduledValues(c.currentTime);
+  out.gain.setValueAtTime(out.gain.value, c.currentTime);
+  out.gain.linearRampToValueAtTime(0, c.currentTime + 1);
+  setTimeout(() => { stops.forEach(s => { try { s.stop(); } catch { /* already stopped */ } }); out.disconnect(); }, 1200);
+  nat = null;
+}
+function syncNature() {
+  const want = enabled && setting('nature') && unlocked && !document.hidden ? natureId() : null;
+  if (nat && nat.id === want) return;
+  stopNature();
+  if (want && SCAPES[want]) startNature(want);
+}
+export const naturePlaying = () => nat?.id || null;
+
 onSetting((key, v) => {
   if (key === 'sound') { enabled = v; if (v && unlocked) ac(); else if (!v) window.speechSynthesis?.cancel(); }
   if (key === 'volume') { volume = v; if (master) master.gain.setTargetAtTime(gainFor(v), ctx.currentTime, 0.03); }
   if (key === 'vibration') buzzOn = v;
   if (key === 'sound' || key === 'music') syncMusic();
+  if (key === 'sound' || key === 'nature' || key === 'natureKind' || key === 'theme') syncNature();
 });
-document.addEventListener('visibilitychange', syncMusic);
+document.addEventListener('visibilitychange', () => { syncMusic(); syncNature(); });
 
 // unlock audio on first gesture (mobile browsers require this)
 const unlock = () => {
   unlocked = true;
   if (enabled) ac();
-  syncMusic();
+  syncMusic(); syncNature();
   window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock);
 };
 window.addEventListener('pointerdown', unlock);

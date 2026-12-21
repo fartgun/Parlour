@@ -6,7 +6,7 @@
 import { h, topBar, modal, toast } from './core/ui.js';
 import { icon } from './core/icons.js';
 import { current, describe, saveFile, backupCode, readBackup, restore, undoInfo, undoRestore, justRestored } from './core/backup.js';
-import { sfx, haptic, canVibrate } from './core/audio.js';
+import { sfx, haptic, canVibrate, NATURE, natureFor } from './core/audio.js';
 import { setting, setSetting, onSetting, THEMES, themeChoice, themeLock, currentTheme } from './core/settings.js';
 import { installControl, installMode, onInstallChange } from './core/install.js';
 import { syncCard } from './core/sync.js';
@@ -114,7 +114,7 @@ export function mount(root, { exit }) {
     }));
   };
   paintBacks();
-  const offBacks = onSetting((key) => { if (key === 'theme') paintBacks(); });
+  const offBacks = onSetting((key) => { if (key === 'theme') { paintBacks(); paintKinds(); } });
 
   const soundRows = h('div', { class: 'set-group' });
   const paintSoundRows = () => soundRows.classList.toggle('is-off', !setting('sound'));
@@ -123,9 +123,24 @@ export function mount(root, { exit }) {
     ? 'A short buzz for matches, combos, finished runs, wins and mistakes. Never on every tap.'
     : 'This browser or device can’t vibrate (desktops and iPhones), so this only applies on Android.';
 
+  // nature sounds: which one, as a row of chips
+  const kinds = h('div', { class: 'nature-kinds', role: 'radiogroup', 'aria-label': 'Nature sound' });
+  const paintKinds = () => {
+    const on = setting('natureKind');
+    kinds.replaceChildren(...[{ id: 'theme', name: `Theme · ${natureFor(document.documentElement.dataset.theme).name}` }, ...NATURE].map(n =>
+      h('button', { class: 'chip', role: 'radio', 'aria-pressed': String(on === n.id), 'aria-checked': String(on === n.id),
+        onclick: () => { if (setting('natureKind') === n.id) return; setSetting('natureKind', n.id); if (!setting('nature')) { setSetting('nature', true); paintNature(); } paintKinds(); sfx.tap(); } }, n.name)));
+  };
+  const natureToggle = toggle('nature', 'Nature sounds', () => { paintKinds(); sfx.tap(); });
+  const paintNature = () => natureToggle.setAttribute('aria-checked', String(!!setting('nature')));
+  paintKinds();
+
   soundRows.append(
     row('Volume', 'Effects, music and spoken combos.', h('div', { class: 'set-vol' }, vol, volOut), 'set-row--stack'),
     row('Music', 'A gentle ambient tune while you play.', toggle('music', 'Music', on => { if (on) sfx.open(); else sfx.tap(); })),
+    row('Nature sounds', 'Soft rain, a stream, waves, wind, a crackling fire or crickets at night, under everything else. Plays with or without the music.',
+      h('div', {}, natureToggle), ''),
+    h('div', { class: 'set-row set-row--chips' }, kinds),
     row('Theme sounds', 'Each theme adds its own touch to matches and wins, and gives the music its own mood: birdsong in Forest, a roar in Dragon, sleigh bells in Snow.', toggle('themeSounds', 'Theme sounds', on => { sfx.tap(); if (on) sfx.win(); })),
   );
 

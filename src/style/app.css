@@ -587,3 +587,8 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 @keyframes amb-sway { from { translate: -14px 0; } to { translate: 14px 0; } }
 @keyframes amb-twinkle { 0%, 100% { opacity: .1; scale: .6; } 50% { opacity: .7; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .ambient { display: none; } }
+
+/* nature sound picker */
+.set-row--chips { padding-top: 0; border-top: 0 !important; }
+.nature-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.nature-kinds .chip { font-size: 14px; padding: 7px 12px; }
