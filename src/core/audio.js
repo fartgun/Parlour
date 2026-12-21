@@ -115,7 +115,7 @@ const sweet = { // music box twinkles: Sweetpea and Candy
   win() { [0, 4, 7, 12, 16, 19, 24].forEach((st, i) => box(0.55 + i * 0.09, st, 0.06)); },
 };
 const PACKS = {
-  sweetpea: sweet, candy: sweet,
+  sweetpea: sweet, candy: sweet, valentine: sweet,
   forest: { // birdsong
     accent() { if (Math.random() < 0.7) chirp(0.06, 2400 + Math.random() * 900); },
     win() { for (let i = 0; i < 6; i++) chirp(0.5 + i * 0.13 + Math.random() * 0.05, 2200 + Math.random() * 1400); },
@@ -339,6 +339,29 @@ export function setSound(on) { setSetting('sound', on); }
 const BEAT = 0.92;                       // seconds, about 65 bpm
 const CHORDS = [0, -3, -7, -5];          // I  vi  IV  V, from C
 const MEL = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+// Each theme gives the tune its own mood when theme sounds are on: tempo,
+// chords, the scale the melody walks, the pad's voicing and filter, and the
+// bell's overtones ([ratio, wave, level]) and ring time.
+const PLAIN = { beat: BEAT, chords: CHORDS, mel: MEL, pad: [0, 7, 12, 16], lp: 700, base: 523.25,
+  bell: [[1, 'sine', 1], [2.01, 'sine', 0.18], [3, 'triangle', 0.06]], ring: 2.2 };
+const MINOR = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
+const MOODS = {
+  sweetpea: { beat: 0.78, base: 1046.5, bell: [[1, 'sine', 1], [4, 'sine', 0.12], [3, 'sine', 0.05]], ring: 1.4 },
+  candy:    { beat: 0.7, base: 1046.5, bell: [[1, 'sine', 1], [4, 'sine', 0.12], [3, 'sine', 0.05]], ring: 1.3 },
+  forest:   { beat: 1.0, pad: [0, 7, 12], lp: 600, bell: [[1, 'sine', 1], [2, 'sine', 0.05]], ring: 1.6 },
+  dragon:   { beat: 1.05, chords: [0, -2, -4, -2], mel: MINOR, pad: [0, 7, 12, 19], lp: 520, base: 392, bell: [[1, 'triangle', 1], [2, 'sine', 0.2]], ring: 2.4 },
+  ocean:    { beat: 1.2, chords: [0, -5, -3, -7], lp: 480, bell: [[1, 'sine', 1], [1.5, 'sine', 0.08]], ring: 2.8 },
+  space:    { beat: 1.1, chords: [0, -4, -2, -5], pad: [0, 7, 14, 19], lp: 1200, bell: [[1, 'triangle', 1], [2, 'square', 0.04]], ring: 2.6 },
+  snow:     { beat: 0.85, base: 784, bell: [[1, 'sine', 1], [2.76, 'sine', 0.2], [5.4, 'sine', 0.08]], ring: 1.8 },
+  blossom:  { beat: 0.95, chords: [0, -4, -7, -2], mel: [0, 1, 5, 7, 8, 12, 13, 17, 19, 20], pad: [0, 7, 12], bell: [[1, 'triangle', 1], [2, 'sine', 0.1]], ring: 0.9 },
+  autumn:   { beat: 1.0, lp: 600, bell: [[1, 'triangle', 1], [2, 'sine', 0.1]], ring: 1.6 },
+  halloween:{ beat: 1.1, chords: [-3, -7, -5, -8], mel: MINOR.map(x => x - 3), pad: [0, 7, 12, 15], lp: 650, bell: [[1, 'triangle', 1], [2.4, 'sine', 0.12]], ring: 2.6 },
+  valentine:{ beat: 1.0, pad: [0, 4, 7, 11], bell: [[1, 'sine', 1], [2, 'sine', 0.12]], ring: 2.4 },
+  sunset:   { beat: 1.0, pad: [0, 4, 7, 14], lp: 650 },
+  gold:     { beat: 0.95, pad: [0, 7, 11, 16], bell: [[1, 'sine', 1], [3, 'sine', 0.1], [5, 'sine', 0.04]] },
+};
+const mood = () => ({ ...PLAIN, ...(setting('themeSounds') ? MOODS[currentTheme().id] : null) });
+let M = PLAIN;
 let bus = null, timer = null, nextBeat = 0, beatNo = 0, melIdx = 4;
 
 function musicBus() {
@@ -346,7 +369,7 @@ function musicBus() {
   if (!bus) {
     bus = c.createGain(); bus.gain.value = 0;
     // a short tape echo gives it room without a reverb file
-    const dly = c.createDelay(1); dly.delayTime.value = BEAT * 0.75;
+    const dly = c.createDelay(2); dly.delayTime.value = BEAT * 0.75;
     const fb = c.createGain(); fb.gain.value = 0.28;
     const tone = c.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 1800;
     bus.connect(master);
@@ -356,14 +379,14 @@ function musicBus() {
 }
 function pad(t, root, dur) {
   const c = ac();
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = M.lp;
   const g = c.createGain();
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(0.06, t + 1.6);
   g.gain.setValueAtTime(0.06, t + dur - 0.4);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.8);
   lp.connect(g).connect(bus);
-  [0, 7, 12, 16].forEach((st, i) => {
+  M.pad.forEach((st, i) => {
     const o = c.createOscillator();
     o.type = i ? 'sine' : 'triangle';
     o.frequency.value = note(root + st, 130.81);
@@ -373,33 +396,34 @@ function pad(t, root, dur) {
 }
 function bell(t, semi, peak) {
   const c = ac();
-  const f = note(semi, 523.25);
-  [[1, 'sine', peak], [2.01, 'sine', peak * 0.18], [3, 'triangle', peak * 0.06]].forEach(([m, type, p]) => {
+  const f = note(semi, M.base);
+  M.bell.map(([m, type, lv]) => [m, type, peak * lv]).forEach(([m, type, p]) => {
     const o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.value = f * m;
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(p, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + (m === 1 ? 2.2 : 0.9));
-    o.connect(g).connect(bus); o.start(t); o.stop(t + 2.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (m === 1 ? M.ring : Math.min(0.9, M.ring)));
+    o.connect(g).connect(bus); o.start(t); o.stop(t + M.ring + 0.2);
   });
 }
 function scheduleMusic() {
   const c = ac();
   while (nextBeat < c.currentTime + 1.2) {
     const bar = Math.floor(beatNo / 8), beat = beatNo % 8;
-    const root = CHORDS[bar % CHORDS.length];
-    if (beat === 0) pad(nextBeat, root, BEAT * 8);
+    if (beat === 0 && bar % 4 === 0) M = mood(); // a theme change lands at the next phrase
+    const root = M.chords[bar % M.chords.length];
+    if (beat === 0) pad(nextBeat, root, M.beat * 8);
     // the melody: a random walk, landing on a chord tone at the top of a bar
     const play = beat === 0 ? 0.9 : beat % 2 ? 0.28 : 0.55;
     if (Math.random() < play) {
-      melIdx = Math.max(0, Math.min(MEL.length - 1, melIdx + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
-      let semi = MEL[melIdx];
-      if (beat === 0) semi = [0, 4, 7, 12, 16].map(x => x + ((root + 12) % 12)).reduce((a, b) => Math.abs(b - semi) < Math.abs(a - semi) ? b : a);
+      melIdx = Math.max(0, Math.min(M.mel.length - 1, melIdx + [-2, -1, -1, 1, 1, 2, 0][Math.floor(Math.random() * 7)]));
+      let semi = M.mel[melIdx];
+      if (beat === 0) semi = M.pad.filter(x => x < 17).concat([12]).map(x => x + ((root + 12) % 12)).reduce((a, b) => Math.abs(b - semi) < Math.abs(a - semi) ? b : a);
       const swing = beat % 2 ? 0.04 : 0;
       bell(nextBeat + swing + Math.random() * 0.015, semi, beat === 0 ? 0.07 : 0.05);
-      if (beat === 6 && Math.random() < 0.3) bell(nextBeat + BEAT / 2, semi + 2, 0.035);
+      if (beat === 6 && Math.random() < 0.3) bell(nextBeat + M.beat / 2, semi + 2, 0.035);
     }
-    nextBeat += BEAT; beatNo++;
+    nextBeat += M.beat; beatNo++;
   }
 }
 let unlocked = false;
@@ -408,7 +432,7 @@ function syncMusic() {
   if (wantMusic()) {
     if (timer) return;
     const c = ac(), b = musicBus();
-    nextBeat = c.currentTime + 0.1; beatNo = 0;
+    nextBeat = c.currentTime + 0.1; beatNo = 0; M = mood();
     b.gain.cancelScheduledValues(c.currentTime);
     b.gain.setValueAtTime(b.gain.value, c.currentTime);
     b.gain.linearRampToValueAtTime(1, c.currentTime + 2.5);

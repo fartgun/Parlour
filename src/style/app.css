@@ -571,3 +571,19 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 .modal-critter { position: absolute; top: -40px; right: 22px; width: 60px; height: 60px; rotate: 7deg; pointer-events: none; }
 .modal-critter .critter { animation: critter-peek .45s .15s var(--ease-snap) both; }
 @keyframes critter-peek { from { translate: 0 45%; opacity: 0; } }
+
+/* ---------- Moving touches behind the hub (core/ambient.js) ---------- */
+.ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.ambient + .hub { position: relative; z-index: 1; }
+.amb { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); display: block; opacity: .55; }
+.amb svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.amb--fall { top: -30px; animation: amb-fall var(--d) linear var(--dl) infinite; }
+.amb--fall svg { animation: amb-sway 3.2s ease-in-out var(--dl) infinite alternate; }
+.amb--rise { top: auto; bottom: -30px; animation: amb-rise var(--d) linear var(--dl) infinite; }
+.amb--rise svg { animation: amb-sway 2.6s ease-in-out var(--dl) infinite alternate; }
+.amb--twinkle { animation: amb-twinkle var(--d) ease-in-out var(--dl) infinite; }
+@keyframes amb-fall { from { transform: translateY(0) rotate(var(--r)); } to { transform: translateY(calc(100dvh + 60px)) rotate(calc(var(--r) + 300deg)); } }
+@keyframes amb-rise { from { transform: translateY(0); } to { transform: translateY(calc(-100dvh - 60px)); } }
+@keyframes amb-sway { from { translate: -14px 0; } to { translate: 14px 0; } }
+@keyframes amb-twinkle { 0%, 100% { opacity: .1; scale: .6; } 50% { opacity: .7; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .ambient { display: none; } }

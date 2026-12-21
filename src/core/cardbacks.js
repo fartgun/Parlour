@@ -100,6 +100,11 @@ const ANIMALS = {
     sil: '<path d="M30 27 4 17q5 7 2 13 7-2 8 4 5-4 8 2zM30 27l26-10q-5 7-2 13-7-2-8 4-5-4-8 2z"/><path d="M21 22 19 8l9 8zM39 22l2-14-9 8z"/><circle cx="30" cy="31" r="12"/>',
     art: () => `<path d="M21.5 18.5 20.5 12l4 4zM38.5 18.5l1-6.5-4 4z" style="fill:var(--tomato);opacity:.75"/>${eye(25.5, 30)}${eye(34.5, 30)}${cheeks(35, 8.5)}${smile(35.5, 2.4)}<path d="M26.8 37.2l1 2.4 1-2.4M31.2 37.2l1 2.4 1-2.4" style="fill:${P};stroke:${I};stroke-width:1;stroke-linejoin:round"/>`,
   },
+  lovebirds: {
+    body: 'var(--moss)', ghost: 'var(--tomato)',
+    sil: '<circle cx="19" cy="36" r="13"/><circle cx="41" cy="36" r="13"/>',
+    art: () => `<circle cx="41" cy="36" r="13" style="fill:var(--lilac);stroke:${I};stroke-width:2.4"/><path d="M15 24q1-6 6-6-2 3-1 6M41 24q1-6 6-6-2 3-1 6" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/>${eye(16, 34)}${eye(44, 34)}<path d="M28 36l5 2.5-5 2.5zM32 36l-5 2.5 5 2.5" style="fill:var(--mustard);stroke:${I};stroke-width:1.4;stroke-linejoin:round"/><circle cx="12" cy="40.5" r="3" style="fill:var(--tomato);opacity:.7"/><circle cx="48" cy="40.5" r="3" style="fill:var(--tomato);opacity:.7"/><path d="M30 21C30 21 23 16.5 23 12.3 23 10 24.8 8.5 26.8 8.5 28.4 8.5 29.5 9.5 30 10.5 30.5 9.5 31.6 8.5 33.2 8.5 35.2 8.5 37 10 37 12.3 37 16.5 30 21 30 21z" style="fill:var(--tomato);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/>`,
+  },
   deer: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
     sil: '<ellipse cx="12" cy="27" rx="8" ry="4.5" transform="rotate(20 12 27)"/><ellipse cx="48" cy="27" rx="8" ry="4.5" transform="rotate(-20 48 27)"/><path d="M30 18q13 0 13 14 0 11-7 18-3 4-6 4t-6-4q-7-7-7-18 0-14 13-14z"/>',
@@ -128,6 +133,7 @@ export const BACKS = [
   { id: 'redpanda', name: 'Red panda', ink: 'var(--teal)', theme: 'blossom' },
   { id: 'squirrel', name: 'Squirrel', ink: 'var(--mustard)', theme: 'autumn' },
   { id: 'bat', name: 'Bat', ink: 'var(--mustard)', theme: 'halloween' },
+  { id: 'lovebirds', name: 'Lovebirds', ink: 'var(--lilac)', theme: 'valentine' },
 ];
 const byId = Object.fromEntries(BACKS.map(b => [b.id, b]));
 
