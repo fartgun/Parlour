@@ -85,7 +85,7 @@ export function mount(root, { exit }) {
     }, h('span', { class: 'theme-art' }, c.art, lock ? h('span', { class: 'theme-lock', html: icon.lock }) : null),
       h('strong', {}, c.name),
       h('span', { class: 'theme-note' }, lock ? lockNote(lock) : c.note),
-      c.theme?.season && !lock ? h('span', { class: 'theme-season mono' }, `Until ${({ winter: 'March', spring: 'June', autumn: 'December', halloween: '8 November' })[c.theme.season]}`) : null,
+      c.theme?.season && !lock ? h('span', { class: 'theme-season mono' }, `Until ${({ winter: 'March', spring: 'June', autumn: 'December', halloween: '8 November', valentine: '22 February' })[c.theme.season]}`) : null,
       h('span', { class: 'stamp theme-on' }, 'On')));
   });
   paintTheme();
@@ -126,7 +126,7 @@ export function mount(root, { exit }) {
   soundRows.append(
     row('Volume', 'Effects, music and spoken combos.', h('div', { class: 'set-vol' }, vol, volOut), 'set-row--stack'),
     row('Music', 'A gentle ambient tune while you play.', toggle('music', 'Music', on => { if (on) sfx.open(); else sfx.tap(); })),
-    row('Theme sounds', 'Each theme adds its own touch to matches and wins: birdsong in Forest, a roar in Dragon, sleigh bells in Snow.', toggle('themeSounds', 'Theme sounds', on => { sfx.tap(); if (on) sfx.win(); })),
+    row('Theme sounds', 'Each theme adds its own touch to matches and wins, and gives the music its own mood: birdsong in Forest, a roar in Dragon, sleigh bells in Snow.', toggle('themeSounds', 'Theme sounds', on => { sfx.tap(); if (on) sfx.win(); })),
   );
 
   // install as an app: only while there's something to offer (not once installed)
@@ -151,7 +151,8 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Theme'),
       themes,
-      h('p', { class: 'set-more mono' }, 'Seasonal themes appear in their season. Tap a locked one to see how to earn it.')),
+      h('p', { class: 'set-more mono' }, 'Seasonal themes appear in their season. Tap a locked one to see how to earn it.'),
+      row('Moving touches', 'Snow, leaves, bubbles, embers or stars drifting behind the games list, to suit the theme.', toggle('ambient', 'Moving touches', () => sfx.tap()))),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Card backs'),
       backs,

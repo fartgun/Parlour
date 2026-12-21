@@ -11,7 +11,8 @@ const DEFAULTS = {
   music: false,      // gentle ambient loop, off until the player turns it on
   theme: 'paper',    // a THEMES id, or 'auto' (Paper by day, Night when the device is dark)
   vibration: true,
-  themeSounds: true, // each theme's own touch on matches and wins (core/audio.js)
+  themeSounds: true,
+  ambient: true,     // moving touches behind the hub (core/ambient.js) // each theme's own touch on matches and wins (core/audio.js)
   cardBack: 'theme', // a BACKS id from core/cardbacks.js, or 'theme' for the theme's own   // buzz on satisfying moments, never on every tap
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };
@@ -52,6 +53,10 @@ export const THEMES = [
   { id: 'snow', name: 'Snow', note: 'Icy paper, berries and a penguin', dark: false, bg: '#eef4f8', back: 'penguin', season: 'winter', swatch: ['#eef4f8', '#1f2b3d', '#d23a4c', '#2f7d63', '#8fa8e0'] },
   { id: 'blossom', name: 'Cherry blossom', note: 'Blossom pink and a red panda', dark: false, bg: '#fdf7f4', back: 'redpanda', season: 'spring', swatch: ['#fdf7f4', '#2b2230', '#d6456b', '#f2a7bd', '#5f9a6e'] },
   { id: 'autumn', name: 'Autumn', note: 'Pumpkin, rust and a squirrel', dark: false, bg: '#f6ead6', back: 'squirrel', season: 'autumn', swatch: ['#f6ead6', '#3a2418', '#c8481f', '#e9a23b', '#6b7d3a'] },
+  { id: 'valentine', name: 'Valentine', note: 'Hearts, roses and lovebirds', dark: false, bg: '#fdf0f1', back: 'lovebirds', season: 'valentine', swatch: ['#fdf0f1', '#4a1f2c', '#e0304e', '#f29bb4', '#f2b84b'] },
+  // earned: a badge unlocks these
+  { id: 'sunset', name: 'Sunset', note: 'Peach, coral and dusk purple', dark: false, bg: '#fdeadb', back: 'cat', badge: 'days-7', swatch: ['#fdeadb', '#3a1f3d', '#ee5d3b', '#7b4fa6', '#f6a93b'] },
+  { id: 'gold', name: 'Gold leaf', note: 'Black and gold, for regulars', dark: true, bg: '#151311', back: 'classic', badge: 'wins-50', swatch: ['#151311', '#efd27a', '#d9553a', '#c9a640', '#efd27a'] },
   { id: 'halloween', name: 'Halloween', note: 'Pumpkin, slime and a bat', dark: true, bg: '#1c1426', back: 'bat', season: 'halloween', swatch: ['#1c1426', '#f3e7d3', '#f47b20', '#8bd448', '#a77bdb'] },
 ];
 
@@ -60,6 +65,7 @@ export const SEASONS = {
   winter:    { name: 'winter', when: 'December to February', open: (m) => m === 11 || m <= 1 },
   spring:    { name: 'spring', when: 'March to May', open: (m) => m >= 2 && m <= 4 },
   autumn:    { name: 'autumn', when: 'September to November', open: (m) => m >= 8 && m <= 10 },
+  valentine: { name: 'Valentine’s', when: '7 to 21 February', open: (m, d) => m === 1 && d >= 7 && d <= 21 },
   halloween: { name: 'Halloween', when: '24 October to 7 November', open: (m, d) => (m === 9 && d >= 24) || (m === 10 && d <= 7) },
 };
 // Why a theme can't be used right now: null when it can.

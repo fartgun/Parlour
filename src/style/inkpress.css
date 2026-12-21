@@ -232,6 +232,50 @@
   --lilac: #a77bdb;
   --moss: #8bd448;
 }
+/* Valentine (7 to 21 Feb): blush paper, wine ink, heart red, rose, gold. */
+:root[data-theme="valentine"] {
+  --paper: #fdf0f1;
+  --paper-2: #f8e0e3;
+  --paper-3: #efc9cf;
+  --ink: #4a1f2c;
+  --ink-soft: #86606a;
+  --tomato: #e0304e;
+  --teal: #c4497a;
+  --teal-deep: #a3324f;
+  --mustard: #f2b84b;
+  --lilac: #f29bb4;
+  --moss: #7fb38a;
+}
+[data-theme="valentine"] { --radius: 14px; --radius-lg: 24px; }
+/* Sunset (earned): peach paper, dusk-plum ink, coral, purple, marigold. */
+:root[data-theme="sunset"] {
+  --paper: #fdeadb;
+  --paper-2: #f8dcc6;
+  --paper-3: #efc8ac;
+  --ink: #3a1f3d;
+  --ink-soft: #7d5a73;
+  --tomato: #ee5d3b;
+  --teal: #7b4fa6;
+  --teal-deep: #5b2f68;
+  --mustard: #f6a93b;
+  --lilac: #c99be0;
+  --moss: #8aa55a;
+}
+/* Gold leaf (earned): near-black paper printed in gold, with a vermilion seal. */
+:root[data-theme="gold"] {
+  color-scheme: dark;
+  --paper: #151311;
+  --paper-2: #1f1c18;
+  --paper-3: #2b2620;
+  --ink: #efd27a;
+  --ink-soft: #b5a37a;
+  --tomato: #d9553a;
+  --teal: #c9a640;
+  --teal-deep: #2a2218;
+  --mustard: #efd27a;
+  --lilac: #b99de0;
+  --moss: #9fb36a;
+}
 :root[data-tone="dark"] body::after { mix-blend-mode: screen; filter: invert(1); opacity: .07; }
 
 * { box-sizing: border-box; }

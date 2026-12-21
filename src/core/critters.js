@@ -7,7 +7,8 @@ import { currentTheme } from './settings.js';
 import { currentBack, animalSVG } from './cardbacks.js';
 
 const FOR_THEME = { paper: 'cat', night: 'owl', sweetpea: 'bunny', forest: 'fox', dragon: 'dragon',
-  ocean: 'octopus', candy: 'unicorn', space: 'spacecat', snow: 'penguin', blossom: 'redpanda', autumn: 'squirrel', halloween: 'bat' };
+  ocean: 'octopus', candy: 'unicorn', space: 'spacecat', snow: 'penguin', blossom: 'redpanda', autumn: 'squirrel', halloween: 'bat',
+  valentine: 'lovebirds', sunset: 'cat', gold: 'owl' };
 export function critterName() {
   const back = currentBack();
   return back.id !== 'classic' ? back.id : FOR_THEME[currentTheme().id] || 'cat';

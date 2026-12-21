@@ -9,6 +9,7 @@ import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
 import { critter } from './core/critters.js';
+import { ambient } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
 
 // ---- Game registry -------------------------------------------------------
@@ -170,7 +171,7 @@ function hub() {
     sfx.tap(); location.hash = '#/' + g.id;
   }
 
-  root.replaceChildren(h('main', { class: 'hub' },
+  root.replaceChildren(ambient(), h('main', { class: 'hub' },
     h('header', { class: 'hub-head' },
       h('h1', { class: 'ink-title hub-title' }, 'Parlour', h('span', { class: 'hub-critter', html: critter() })),
       h('div', { class: 'hub-row' },
