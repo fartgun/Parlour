@@ -12,6 +12,8 @@ const DEFAULTS = {
   theme: 'paper',    // a THEMES id, or 'auto' (Paper by day, Night when the device is dark)
   vibration: true,
   themeSounds: true,
+  nature: false,     // soft rain, water, waves, wind, fire or crickets (core/audio.js)
+  natureKind: 'theme', // a NATURE id, or 'theme' for the one that suits the theme
   ambient: true,     // moving touches behind the hub (core/ambient.js) // each theme's own touch on matches and wins (core/audio.js)
   cardBack: 'theme', // a BACKS id from core/cardbacks.js, or 'theme' for the theme's own   // buzz on satisfying moments, never on every tap
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing

@@ -10,7 +10,7 @@
 // Which `pp.*` keys travel between devices (the key without `pp.`).
 // Sound, volume, music, theme and vibration stay per device, as do undo and
 // redo histories (big, and only useful on the device that made them).
-const LOCAL_ONLY = new Set(['sound', 'volume', 'music', 'theme', 'themeSounds', 'vibration', 'friends.cache']);
+const LOCAL_ONLY = new Set(['sound', 'volume', 'music', 'theme', 'themeSounds', 'nature', 'natureKind', 'vibration', 'friends.cache']);
 export function isSynced(key) {
   if (LOCAL_ONLY.has(key)) return false;
   if (key.startsWith('sync.') || key.startsWith('install.')) return false;
