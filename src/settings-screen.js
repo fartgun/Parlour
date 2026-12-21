@@ -61,7 +61,8 @@ export function mount(root, { exit }) {
     ...[paper, night].map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch) })),
     { id: 'auto', name: 'Auto', note: `${paper.name} or ${night.name}, following your device`,
       art: h('span', { class: 'theme-split' }, sample(paper.swatch), sample(night.swatch)) },
-    ...extra.map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch), theme: t })),
+    // seasonal themes only appear in their season
+    ...extra.filter(t => !themeLock(t)?.season).map(t => ({ id: t.id, name: t.name, note: t.note, art: sample(t.swatch), theme: t })),
   ];
   // a chosen theme that's out of season shows its stand-in (Paper or Night) as on
   const shownChoice = () => { const t = themeChoice(); return themeLock(THEMES.find(x => x.id === t)) ? currentTheme().id : t; };
@@ -94,7 +95,7 @@ export function mount(root, { exit }) {
   const choiceOf = () => setting('cardBack') === 'theme' ? 'theme' : currentBack().id;
   const paintBacks = () => {
     const on = choiceOf();
-    backs.replaceChildren(...[{ id: 'theme', name: 'Theme' }, ...BACKS].map(b => {
+    backs.replaceChildren(...[{ id: 'theme', name: 'Theme' }, ...BACKS.filter(b => !backLock(b)?.season)].map(b => {
       const auto = b.id === 'theme', lock = auto ? null : backLock(b), open = !lock;
       return h('button', {
         class: 'cb-card' + (open ? '' : ' is-locked'), role: 'radio', 'aria-checked': String(on === b.id),
@@ -150,11 +151,11 @@ export function mount(root, { exit }) {
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Theme'),
       themes,
-      h('p', { class: 'set-more mono' }, 'Seasonal themes come and go with the time of year. Tap a locked one to see when.')),
+      h('p', { class: 'set-more mono' }, 'Seasonal themes appear in their season. Tap a locked one to see how to earn it.')),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Card backs'),
       backs,
-      h('p', { class: 'set-more mono' }, 'Locked animals come with badges or seasons. Tap one to see when.')),
+      h('p', { class: 'set-more mono' }, 'Locked animals come with badges. Tap one to see which.')),
     h('section', { class: 'set-card panel' },
       h('h2', { class: 'set-head mono' }, 'Feel'),
       row('Vibration', buzzNote, toggle('vibration', 'Vibration', on => { sfx.tap(); if (on) haptic([18, 50, 28]); }))),
