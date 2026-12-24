@@ -3,6 +3,7 @@ import { sfx, soundOn, setSound } from './audio.js';
 import { onSetting } from './settings.js';
 import { openGameOptions } from './game-options.js';
 import { critter } from './critters.js';
+import { fireworks, fireworksOn } from './fireworks.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export function h(tag, attrs = {}, ...kids) {
@@ -127,7 +128,9 @@ export function modal({ stamp, title, body, buttons, owner }) {
 }
 
 // Paper confetti: flat ink shapes that flutter down. Pure DOM, no canvas.
+// At New Year a win (the full 70) sets off fireworks as well.
 export function confetti(n = 70) {
+  if (n >= 70 && fireworksOn()) { fireworks(); n = 30; }
   const colors = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)', 'var(--ink)'];
   const layer = h('div', { class: 'confetti' });
   for (let i = 0; i < n; i++) {

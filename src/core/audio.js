@@ -2,7 +2,8 @@
 // so there are no audio files and each play is slightly different (pitch
 // and timing jitter), which keeps repeated actions from sounding robotic.
 
-import { setting, setSetting, onSetting, currentTheme, isChristmas } from './settings.js';
+import { setting, setSetting, onSetting, currentTheme, isChristmas, isNewYear } from './settings.js';
+import { SHELLS } from './fireworks.js';
 
 let ctx = null;
 let master = null;
@@ -120,6 +121,15 @@ const sleigh = (t, p = 1) => {
     burst({ t: at, freq: 7200 + Math.random() * 1800, q: 9, dur: 0.06, peak: 0.12 * p });
   }
 };
+// a firework: a thin whistle up, a thud, and a crackle as it comes down.
+// `at` is when it bursts
+const firework = (at, big = 1) => {
+  tone({ t: Math.max(0, at - 0.34), freq: jitter(900), dur: 0.32, peak: 0.025, slideTo: 2300, a: 0.06 });
+  burst({ t: at, freq: 700, type: 'lowpass', q: 0.6, dur: 0.38, peak: 0.42 * big, sweepTo: 90 });
+  tone({ t: at, freq: jitter(105), dur: 0.22, peak: 0.26 * big, slideTo: 42 });
+  for (let i = 0; i < 6; i++) burst({ t: at + 0.14 + i * 0.05 + Math.random() * 0.04, freq: 4200 + Math.random() * 3200, q: 7, dur: 0.025, peak: 0.1 * big });
+};
+const show = () => SHELLS.forEach(s => firework(s.at, s.r > 1 ? 1 : 0.7));
 const sweet = { // music box twinkles: Sweetpea and Candy
   accent(s) { box(0.06, PENTA[(s + 4) % PENTA.length]); },
   win() { [0, 4, 7, 12, 16, 19, 24].forEach((st, i) => box(0.55 + i * 0.09, st, 0.06)); },
@@ -162,6 +172,15 @@ const PACKS = {
       [[0, 4], [1, 4], [2, 4], [4, 4], [5, 4], [6, 4], [8, 4], [9, 7], [10, 0], [11.5, 2], [12, 4]]
         .forEach(([at, semi]) => box(0.6 + at * u, semi, 0.075));
       for (let i = 0; i <= 12; i += 2) sleigh(0.6 + i * u, i % 4 ? 0.6 : 0.9);
+    },
+  },
+  newyear: { // a sparkler's fizz, then Auld Lang Syne under the fireworks
+    accent() { for (let i = 0; i < 4; i++) burst({ t: 0.04 + i * 0.03 + Math.random() * 0.02, freq: 5200 + Math.random() * 3000, q: 8, dur: 0.025, peak: 0.09 }); },
+    win() {
+      const u = 0.125; // one quaver
+      [[0, -5], [2, 0], [5, 0], [6, 0], [8, 4], [10, 2], [13, 0], [14, 2], [16, 4], [18, 0], [21, 0], [22, 4], [24, 7], [26, 9]]
+        .forEach(([at, semi]) => box(0.6 + at * u, semi, 0.075));
+      show();
     },
   },
   blossom: { // a koto pluck
@@ -312,12 +331,16 @@ const kit = {
     [0, 4, 7, 12].forEach((st, i) => box(0.32 + i * 0.08, st, 0.09));
     for (let i = 0; i < 3; i++) sleigh(0.32 + i * 0.18, 0.8);
   },
+  // midnight on New Year's Eve: twelve strokes would take too long, so three,
+  // then the fireworks
+  midnight() { [0, 0.2, 0.4].forEach(t => { tone({ t, freq: 523.25, dur: 0.9, peak: 0.14 }); tone({ t, freq: 1318.5, dur: 0.5, peak: 0.05 }); }); PACKS.newyear.win(); },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle
   win() {
     [0, 2, 4, 5, 7, 9].forEach((st, i) => tone({ t: i * 0.08, freq: note(PENTA[st]), type: 'triangle', dur: 0.3, peak: 0.2 }));
     const p = pack();
     if (setting('themeSounds') && isChristmas() && p !== PACKS.christmas) for (let i = 0; i < 6; i++) sleigh(0.55 + i * 0.2, 0.9);
+    if (setting('themeSounds') && isNewYear() && p !== PACKS.newyear) show();
     if (p?.win) p.win();
     else for (let i = 0; i < 10; i++) tone({ t: 0.5 + i * 0.05, freq: note(PENTA[5 + (i % 6)], 1046.5), dur: 0.12, peak: 0.06 });
   },
@@ -395,6 +418,7 @@ const MOODS = {
   space:    { beat: 1.1, chords: [0, -4, -2, -5], pad: [0, 7, 14, 19], lp: 1200, bell: [[1, 'triangle', 1], [2, 'square', 0.04]], ring: 2.6 },
   snow:     { beat: 0.85, base: 784, bell: [[1, 'sine', 1], [2.76, 'sine', 0.2], [5.4, 'sine', 0.08]], ring: 1.8 },
   christmas:{ beat: 0.8, base: 784, lp: 650, bell: [[1, 'sine', 1], [2.76, 'sine', 0.16], [4, 'sine', 0.08]], ring: 1.7 },
+  newyear:  { beat: 0.82, pad: [0, 4, 7, 14], lp: 800, base: 784, bell: [[1, 'sine', 1], [2, 'sine', 0.14], [5.4, 'sine', 0.05]], ring: 2 },
   blossom:  { beat: 0.95, chords: [0, -4, -7, -2], mel: [0, 1, 5, 7, 8, 12, 13, 17, 19, 20], pad: [0, 7, 12], bell: [[1, 'triangle', 1], [2, 'sine', 0.1]], ring: 0.9 },
   autumn:   { beat: 1.0, lp: 600, bell: [[1, 'triangle', 1], [2, 'sine', 0.1]], ring: 1.6 },
   halloween:{ beat: 1.1, chords: [-3, -7, -5, -8], mel: MINOR.map(x => x - 3), pad: [0, 7, 12, 15], lp: 650, bell: [[1, 'triangle', 1], [2.4, 'sine', 0.12]], ring: 2.6 },
@@ -502,7 +526,7 @@ export const NATURE = [
 ];
 const NATURE_FOR = {
   paper: 'rain', night: 'rain', sweetpea: 'stream', forest: 'stream', dragon: 'fire', ocean: 'waves',
-  candy: 'stream', space: 'wind', snow: 'wind', christmas: 'fire', blossom: 'stream', autumn: 'rain', halloween: 'night',
+  candy: 'stream', space: 'wind', snow: 'wind', christmas: 'fire', newyear: 'fire', blossom: 'stream', autumn: 'rain', halloween: 'night',
   valentine: 'fire', sunset: 'waves', gold: 'fire',
 };
 export const natureFor = (themeId) => NATURE.find(n => n.id === NATURE_FOR[themeId]) || NATURE[0];

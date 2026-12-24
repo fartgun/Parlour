@@ -70,6 +70,7 @@ export function mount(root, { exit }) {
 
   // ---------- sizing (same as Mahjong) ----------
   function fit() {
+    if (!els.length) return; // sized before the first board is built
     const W = table.clientWidth - 24, H = table.clientHeight - 24;
     const maxZ = Math.max(...G.pos.map(p => p.z));
     const cols = Math.max(...G.pos.map(p => p.x + 2)) / 2, rows = Math.max(...G.pos.map(p => p.y + 2)) / 2;
