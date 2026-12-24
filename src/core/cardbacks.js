@@ -67,7 +67,7 @@ const ANIMALS = {
   },
   octopus: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
-    sil: '<ellipse cx="30" cy="24" rx="17" ry="16"/><path d="M14 30Q13 44 6 49q8 3 12-6 1 9 6 11 4-3 2-11 3 11 8 11 3-3 0-11 4 10 8 11 4-3 0-11 5 9 12 6-7-5-8-19z"/>',
+    sil: '<path d="M14 30Q13 44 6 49q8 3 12-6 1 9 6 11 4-3 2-11 3 11 8 11 3-3 0-11 4 10 8 11 4-3 0-11 5 9 12 6-7-5-8-19A17 16 0 1 0 14 30z"/>',
     art: () => `<circle cx="22" cy="14" r="2.4" style="fill:${P};opacity:.55"/><circle cx="38" cy="16" r="1.6" style="fill:${P};opacity:.55"/>${eye(23.5, 26, 2.8)}${eye(36.5, 26, 2.8)}${cheeks(31.5, 12)}${smile(31.5, 3)}<circle cx="11" cy="46" r="1.1" style="fill:${P}"/><circle cx="23" cy="48" r="1.1" style="fill:${P}"/><circle cx="31" cy="49" r="1.1" style="fill:${P}"/><circle cx="39" cy="48" r="1.1" style="fill:${P}"/><circle cx="49" cy="46" r="1.1" style="fill:${P}"/>`,
   },
   unicorn: {
@@ -182,6 +182,8 @@ export function backMark(b) {
     <g style="fill:${a.body};stroke:${I};stroke-width:2.4;stroke-linejoin:round">${a.sil}</g>
     ${a.art()}</svg></div>`;
 }
+// The raw drawing, for prints that need their own outline (core/stickers.js).
+export const animalParts = (id) => ANIMALS[id];
 // Just the animal, printed twice, with no card round it (core/critters.js).
 export function animalSVG(id, cls = '') {
   const a = ANIMALS[id];

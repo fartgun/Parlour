@@ -1,0 +1,46 @@
+/* ---------- Stickers for friends ---------- */
+.stk-art { display: block; width: 100%; height: 100%; }
+.stk-text {
+  font: 800 13px/1.1 var(--font-display); color: var(--ink); background: var(--paper);
+  border: 2px solid var(--ink); border-radius: 6px; padding: 3px 7px; white-space: nowrap;
+}
+
+/* the sheet you pick from */
+.stk-sheet p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.stk-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 4px;
+  max-height: min(48vh, 480px); overflow-y: auto; margin: 0 -12px; padding: 4px;
+}
+.stk-pick {
+  appearance: none; border: 0; background: none; padding: 4px 0; min-width: 0; cursor: pointer; color: inherit;
+  display: grid; justify-items: center; align-content: start; transition: transform .12s var(--ease-snap);
+}
+.stk-pick .stk-cut { width: 72px; height: 70px; }
+.stk-pick:nth-child(odd) .stk-cut { rotate: -4deg; }
+.stk-pick:nth-child(even) .stk-cut { rotate: 4deg; }
+.stk-pick .stk-text { margin-top: -5px; position: relative; font-size: 12px; padding: 3px 5px; }
+.stk-pick:active { transform: scale(.92); }
+.stk-pick:focus-visible { outline: 3px solid var(--tomato); outline-offset: -2px; border-radius: var(--radius); }
+@media (hover: hover) { .stk-pick:hover { transform: translateY(-3px); } }
+
+@media (min-height: 780px) { .stk-grid { max-height: 560px; } }
+
+/* the card one arrives on */
+.modal:has(.stk-got) h2, .modal:has(.stk-sheet) h2 { font-size: 32px; overflow-wrap: anywhere; }
+.stk-got { display: grid; justify-items: center; padding: 4px 0; }
+.stk-in { display: grid; justify-items: center; animation: stk-slap .32s calc(.12s + var(--i) * .14s) var(--ease-snap) both; }
+.stk-in .stk-cut { width: 168px; height: 164px; rotate: -5deg; }
+.stk-in .stk-text { margin-top: -12px; position: relative; font-size: 22px; padding: 6px 12px; border-width: 2.5px; }
+.stk-from { font-size: 11px; margin-top: 5px; max-width: 100%; overflow-wrap: anywhere; }
+.stk-got.is-many { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0 -14px; }
+.is-many .stk-cut { width: 88px; height: 86px; }
+.is-many .stk-in:nth-child(even) .stk-cut { rotate: 5deg; }
+.is-many .stk-text { font-size: 12px; margin-top: -7px; padding: 3px 5px; border-width: 2px; }
+@keyframes stk-slap { from { transform: scale(1.9) rotate(14deg); opacity: 0; } }
+
+/* on a friend's row */
+.stk-btn { flex: none; width: 46px; height: 42px; padding: 3px; display: grid; place-items: center; }
+.stk-btn .stk-art { width: 34px; height: 33px; }
+.stk-mini { flex: none; width: 44px; height: 43px; rotate: -5deg; }
+.dl-friends-list .stk-btn { width: 42px; height: 38px; }
+.dl-friends-list .stk-btn .stk-art { width: 30px; height: 29px; }
