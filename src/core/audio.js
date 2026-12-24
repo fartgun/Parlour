@@ -2,7 +2,7 @@
 // so there are no audio files and each play is slightly different (pitch
 // and timing jitter), which keeps repeated actions from sounding robotic.
 
-import { setting, setSetting, onSetting, currentTheme } from './settings.js';
+import { setting, setSetting, onSetting, currentTheme, isChristmas } from './settings.js';
 
 let ctx = null;
 let master = null;
@@ -110,6 +110,16 @@ const bubble = (t, f = 320) => tone({ t, freq: jitter(f, .2), slideTo: f * 2.6, 
 const jingle = (t, n = 3) => { for (let i = 0; i < n; i++) burst({ t: t + i * 0.035 + Math.random() * 0.015, freq: 6500 + Math.random() * 2500, q: 14, dur: 0.07, peak: 0.12 }); };
 const box = (t, semi, p = 0.07) => { tone({ t, freq: note(semi, 1046.5), dur: 0.35, peak: p }); tone({ t, freq: note(semi + 12, 1046.5), dur: 0.12, peak: p * 0.3 }); };
 const pluck = (t, semi, p = 0.12) => { tone({ t, freq: note(semi, 392), type: 'triangle', dur: 0.28, peak: p, a: 0.002 }); tone({ t, freq: note(semi + 12, 392), dur: 0.1, peak: p * 0.4 }); };
+// sleigh bells: one shake of a strap of little brass bells, a rattle of
+// high, slightly clashing tones over a bright hiss
+const SLEIGH = [3520, 4190, 4870, 5610, 6440];
+const sleigh = (t, p = 1) => {
+  for (let i = 0; i < 4; i++) {
+    const at = t + i * 0.022 + Math.random() * 0.008;
+    tone({ t: at, freq: jitter(SLEIGH[Math.floor(Math.random() * SLEIGH.length)], .03), dur: 0.16, peak: 0.035 * p, a: 0.002 });
+    burst({ t: at, freq: 7200 + Math.random() * 1800, q: 9, dur: 0.06, peak: 0.12 * p });
+  }
+};
 const sweet = { // music box twinkles: Sweetpea and Candy
   accent(s) { box(0.06, PENTA[(s + 4) % PENTA.length]); },
   win() { [0, 4, 7, 12, 16, 19, 24].forEach((st, i) => box(0.55 + i * 0.09, st, 0.06)); },
@@ -144,6 +154,15 @@ const PACKS = {
   snow: { // sleigh bells
     accent() { jingle(0.05, 3); },
     win() { for (let i = 0; i < 4; i++) jingle(0.5 + i * 0.16, 4); },
+  },
+  christmas: { // a shake of sleigh bells, and the Jingle Bells chorus to finish
+    accent() { sleigh(0.05); },
+    win() {
+      const u = 0.15; // one quaver
+      [[0, 4], [1, 4], [2, 4], [4, 4], [5, 4], [6, 4], [8, 4], [9, 7], [10, 0], [11.5, 2], [12, 4]]
+        .forEach(([at, semi]) => box(0.6 + at * u, semi, 0.075));
+      for (let i = 0; i <= 12; i += 2) sleigh(0.6 + i * u, i % 4 ? 0.6 : 0.9);
+    },
   },
   blossom: { // a koto pluck
     accent(s) { pluck(0.05, PENTA[(s + 2) % PENTA.length]); },
@@ -286,11 +305,19 @@ const kit = {
   freed(k = 0) {
     [0, 5].forEach((d, i) => tone({ t: i * 0.08, freq: note(PENTA[Math.min(k, 6)] + d, 784), type: 'triangle', dur: 0.1, peak: 0.16, slideTo: note(PENTA[Math.min(k, 6)] + d + 4, 784) }));
   },
+  // the Christmas present: paper tearing, the lid popping, bells
+  unwrap() {
+    for (let i = 0; i < 5; i++) burst({ t: i * 0.045 + Math.random() * 0.02, freq: 2600 + i * 500, type: 'highpass', q: 0.7, dur: 0.07, peak: 0.22 });
+    tone({ t: 0.24, freq: 180, dur: 0.12, peak: 0.4, slideTo: 420 });
+    [0, 4, 7, 12].forEach((st, i) => box(0.32 + i * 0.08, st, 0.09));
+    for (let i = 0; i < 3; i++) sleigh(0.32 + i * 0.18, 0.8);
+  },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle
   win() {
     [0, 2, 4, 5, 7, 9].forEach((st, i) => tone({ t: i * 0.08, freq: note(PENTA[st]), type: 'triangle', dur: 0.3, peak: 0.2 }));
     const p = pack();
+    if (setting('themeSounds') && isChristmas() && p !== PACKS.christmas) for (let i = 0; i < 6; i++) sleigh(0.55 + i * 0.2, 0.9);
     if (p?.win) p.win();
     else for (let i = 0; i < 10; i++) tone({ t: 0.5 + i * 0.05, freq: note(PENTA[5 + (i % 6)], 1046.5), dur: 0.12, peak: 0.06 });
   },
@@ -367,6 +394,7 @@ const MOODS = {
   ocean:    { beat: 1.2, chords: [0, -5, -3, -7], lp: 480, bell: [[1, 'sine', 1], [1.5, 'sine', 0.08]], ring: 2.8 },
   space:    { beat: 1.1, chords: [0, -4, -2, -5], pad: [0, 7, 14, 19], lp: 1200, bell: [[1, 'triangle', 1], [2, 'square', 0.04]], ring: 2.6 },
   snow:     { beat: 0.85, base: 784, bell: [[1, 'sine', 1], [2.76, 'sine', 0.2], [5.4, 'sine', 0.08]], ring: 1.8 },
+  christmas:{ beat: 0.8, base: 784, lp: 650, bell: [[1, 'sine', 1], [2.76, 'sine', 0.16], [4, 'sine', 0.08]], ring: 1.7 },
   blossom:  { beat: 0.95, chords: [0, -4, -7, -2], mel: [0, 1, 5, 7, 8, 12, 13, 17, 19, 20], pad: [0, 7, 12], bell: [[1, 'triangle', 1], [2, 'sine', 0.1]], ring: 0.9 },
   autumn:   { beat: 1.0, lp: 600, bell: [[1, 'triangle', 1], [2, 'sine', 0.1]], ring: 1.6 },
   halloween:{ beat: 1.1, chords: [-3, -7, -5, -8], mel: MINOR.map(x => x - 3), pad: [0, 7, 12, 15], lp: 650, bell: [[1, 'triangle', 1], [2.4, 'sine', 0.12]], ring: 2.6 },
@@ -474,7 +502,7 @@ export const NATURE = [
 ];
 const NATURE_FOR = {
   paper: 'rain', night: 'rain', sweetpea: 'stream', forest: 'stream', dragon: 'fire', ocean: 'waves',
-  candy: 'stream', space: 'wind', snow: 'wind', blossom: 'stream', autumn: 'rain', halloween: 'night',
+  candy: 'stream', space: 'wind', snow: 'wind', christmas: 'fire', blossom: 'stream', autumn: 'rain', halloween: 'night',
   valentine: 'fire', sunset: 'waves', gold: 'fire',
 };
 export const natureFor = (themeId) => NATURE.find(n => n.id === NATURE_FOR[themeId]) || NATURE[0];

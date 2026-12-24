@@ -10,12 +10,14 @@
 // - numbered games (Ink Jars, Inkgram, Ink Belt, FreeCell) get a deal number
 //   made from the date;
 // - the new-game button restarts the same deal.
-import { h, topBar, modal, toast, setRedealOverride } from './core/ui.js';
+import { h, topBar, modal, toast, confetti, setRedealOverride } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import { store, setStoreScope, fmtTime } from './core/store.js';
 import { getRecord, onRecordChange } from './core/stats.js';
 import { friendsOn, friendList, onFriends, refresh as refreshFriends, raceOn, watchFriends, finished } from './core/friends.js';
 import { syncState } from './core/sync.js';
+import { borrowTheme } from './core/settings.js';
+import { noteFeat } from './core/achievements.js';
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 864e5;
@@ -38,6 +40,12 @@ const ERAS = [
   { from: '2026-01-01', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper'] },
   { from: '2026-12-22', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro'] },
 ];
+// Dates that step out of the rotation every year. Christmas Day is always a
+// two-suit Spider (evergreen and berry), wrapped up until it's opened, played
+// in the Christmas theme, with a badge for finishing it on the day.
+const SPECIAL_DAYS = {
+  '12-25': { special: 'christmas', name: 'Christmas Day', game: 'spider', level: 'medium', theme: 'christmas' },
+};
 export const DAILY_GAMES = ERAS[ERAS.length - 1].games;
 
 // ---- dates ---------------------------------------------------------------
@@ -86,11 +94,13 @@ function gameOn(i) {
 
 export function challengeFor(key) {
   const i = indexOf(key);
-  const game = gameOn(i);
-  const level = WEEK[dateOf(key).getDay()];
+  const day = SPECIAL_DAYS[key.slice(5)];
+  const game = day?.game || gameOn(i);
+  const level = day?.level || WEEK[dateOf(key).getDay()];
   const sp = SPECIAL[game] || {};
   return {
     key, game, level, label: LEVEL_NAMES[level],
+    special: day?.special || null, dayName: day?.name || null, theme: day?.theme || null,
     seed: (i + 1) * 2654435761 >>> 0,
     // deal numbers well past anything played normally, one per date
     number: 1000 + i,
@@ -117,6 +127,14 @@ export function dailySummary() {
   return { done: Object.keys(L).length, streak: dailyStreak(), best: store.get('daily.best', 0), today: L[todayKey()] || null };
 }
 export const inProgress = (c) => !!JSON.parse(localStorage.getItem(`pp.daily.${c.key}.save.${c.game}`) || 'null');
+
+// The Christmas daily starts as a present: `daily.gift` holds the date of the
+// last one opened. Starting or finishing the day counts as opening it.
+const isWrapped = (c) => c.special === 'christmas' && !log()[c.key] && !inProgress(c) && (store.get('daily.gift') || '') < c.key;
+const presentArt = () => `<svg class="present" viewBox="0 0 120 90" aria-hidden="true"><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+  <path d="M33 42h54v38H33z" fill="var(--paper)"/><path d="M54 42h12v38H54z" fill="var(--tomato)"/>
+  <g class="present-lid"><path d="M28 29h64v14H28z" fill="var(--paper)"/><path d="M54 29h12v14H54z" fill="var(--tomato)"/>
+  <path d="M60 28Q40 28 40 17q1-9 10-6 8 4 10 17zM60 28Q80 28 80 17q-1-9-10-6-8 4-10 17z" fill="var(--tomato)"/><path d="M60 28q-7-2-10-8M60 28q7-2 10-8" fill="none" stroke-width="2"/><circle cx="60" cy="27" r="4.5" fill="var(--mustard)"/></g></g></svg>`;
 
 function complete(c, time) {
   const L = log();
@@ -155,6 +173,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   if (NUMBERED.has(c.game)) for (const lv of Object.keys(LEVEL_NAMES)) preset[`${c.game}.next.${lv}`] = c.number;
 
   const mod = await g.load();
+  borrowTheme(c.theme); // before the seeded deal, so nothing else draws from it
   const random = Math.random;
   Math.random = rng(c.seed);
   setStoreScope({ map, preset });
@@ -252,12 +271,13 @@ export async function mountDailyGame(root, key, { games, rerun }) {
     if (complete(c, r.bestTime ?? 0)) {
       paintStrip(true);
       const late = log()[c.key].late;
+      if (c.special && !late) noteFeat(c.special, 1);
       const vs = verdict(log()[c.key].time);
       setTimeout(() => {
         if (!strip.isConnected) return;
         haptic([20, 40, 30]);
         if (/^beat|first/.test(vs)) sfx.score(6);
-        toast((late ? `${shortDate(c.key)} done` : `Daily done · streak ${dailyStreak()}`) + (vs ? ' · ' + vs : ''));
+        toast((late ? `${shortDate(c.key)} done` : `${c.special === 'christmas' ? 'Merry Christmas · daily' : 'Daily'} done · streak ${dailyStreak()}`) + (vs ? ' · ' + vs : ''));
       }, 900);
     }
   });
@@ -265,7 +285,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   return () => {
     stop(); clearInterval(tick); unwatch();
     try { cleanup?.(); } finally {
-      setStoreScope(null); setRedealOverride(null); Math.random = random;
+      setStoreScope(null); setRedealOverride(null); Math.random = random; borrowTheme(null);
     }
   };
 }
@@ -276,15 +296,16 @@ export function dailyBanner(games) {
   const g = games.find(x => x.id === c.game);
   const done = log()[c.key];
   const streak = dailyStreak();
-  return h('button', { class: 'daily-banner panel' + (done ? ' is-done' : ''), style: `--tile-ink:${g.ink}`, 'aria-label': `Daily challenge: ${g.name}, ${c.label}`,
+  const gift = isWrapped(c);
+  return h('button', { class: 'daily-banner panel' + (done ? ' is-done' : '') + (gift ? ' is-gift' : ''), style: `--tile-ink:${gift ? 'var(--teal)' : g.ink}`, 'aria-label': gift ? 'Christmas Day daily: a present to open' : `Daily challenge: ${g.name}, ${c.label}`,
     onclick: () => { sfx.tap(); location.hash = '#/daily'; } },
-    h('span', { class: 'db-art', html: g.art() }),
+    h('span', { class: 'db-art', html: gift ? presentArt() : g.art() }),
     h('span', { class: 'db-text' },
-      h('span', { class: 'db-label mono' }, 'Daily · ' + shortDate(c.key)),
-      h('strong', { class: 'db-name' }, g.name),
-      h('span', { class: 'db-sub mono' }, c.label + (streak ? ` · streak ${streak}` : ''))),
+      h('span', { class: 'db-label mono' }, c.dayName || 'Daily · ' + shortDate(c.key)),
+      h('strong', { class: 'db-name' }, gift ? 'For you' : g.name),
+      h('span', { class: 'db-sub mono' }, (gift ? 'A present' : c.label) + (streak ? ` · streak ${streak}` : ''))),
     done ? h('span', { class: 'stamp db-stamp' }, 'Done')
-      : h('span', { class: 'stamp db-stamp db-stamp--go' }, inProgress(c) ? 'Resume' : 'Play'));
+      : h('span', { class: 'stamp db-stamp db-stamp--go' }, gift ? 'Open' : inProgress(c) ? 'Resume' : 'Play'));
 }
 
 // ---- the daily screen ------------------------------------------------------
@@ -314,10 +335,27 @@ export function mount(root, { exit, games, focus }) {
     const going = !done && inProgress(c);
     const play = () => { sfx.tap(); location.hash = '#/daily/' + c.key; };
     const again = () => { sfx.tap(); wipeSave(c); location.hash = '#/daily/' + c.key; };
+    if (isWrapped(c)) {
+      const open = (e) => {
+        const el = e.currentTarget.closest('.dl-card');
+        if (el.classList.contains('is-opening')) return;
+        el.classList.add('is-opening');
+        store.set('daily.gift', c.key);
+        sfx.unwrap(); haptic([20, 60, 40]); confetti(60);
+        setTimeout(() => el.isConnected && paint(), 750);
+      };
+      return h('section', { class: 'dl-card panel is-gift', style: '--tile-ink:var(--teal)' },
+        h('div', { class: 'dl-art', html: presentArt() }),
+        h('div', { class: 'dl-info' },
+          h('span', { class: 'dl-date mono' }, (c.key === today ? 'Today · ' : '') + longDate(c.key)),
+          h('h2', { class: 'dl-name ink-title' }, 'For you'),
+          h('span', { class: 'dl-state mono' }, 'A Christmas daily. What’s inside?'),
+          h('button', { class: 'btn btn--tomato dl-play', onclick: open }, 'Open it')));
+    }
     return h('section', { class: 'dl-card panel', style: `--tile-ink:${g.ink}` },
       h('div', { class: 'dl-art', html: g.art() }),
       h('div', { class: 'dl-info' },
-        h('span', { class: 'dl-date mono' }, (c.key === today ? 'Today · ' : '') + longDate(c.key)),
+        h('span', { class: 'dl-date mono' }, (c.key === today ? 'Today · ' : '') + (c.dayName || longDate(c.key))),
         h('h2', { class: 'dl-name ink-title' }, g.name),
         h('div', { class: 'dl-meta' },
           h('span', { class: 'stamp dl-level dl-level--' + c.level }, c.label),
@@ -357,9 +395,9 @@ export function mount(root, { exit, games, focus }) {
       const key = todayKey(new Date(y, m, d));
       const future = indexOf(key) > indexOf(today), before = indexOf(key) < 0;
       const rec = L[key];
-      const cls = ['dl-day', rec ? (rec.late ? 'is-late' : 'is-done') : '', key === today ? 'is-today' : '', key === picked ? 'is-picked' : '', future || before ? 'is-off' : ''].filter(Boolean).join(' ');
+      const cls = ['dl-day', rec ? (rec.late ? 'is-late' : 'is-done') : '', key === today ? 'is-today' : '', key === picked ? 'is-picked' : '', future || before ? 'is-off' : '', SPECIAL_DAYS[key.slice(5)] && !before ? 'is-special' : ''].filter(Boolean).join(' ');
       cells.push(h('button', { class: cls, disabled: future || before, 'aria-label': longDate(key) + (rec ? ', done' : ''), 'aria-pressed': String(key === picked),
-        onclick: () => { sfx.tap(); picked = key; paint(); } }, h('span', {}, String(d))));
+        onclick: () => { sfx.tap(); picked = key; paint(); } }, h('span', {}, String(d)), SPECIAL_DAYS[key.slice(5)] && !before ? h('i', { class: 'dl-gift', html: presentArt() }) : null));
     }
     return h('section', { class: 'dl-cal panel' },
       h('header', { class: 'dl-cal-head' },

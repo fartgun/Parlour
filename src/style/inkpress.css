@@ -189,6 +189,20 @@
   --lilac: #8fa8e0;
   --moss: #6fa06b;
 }
+/* Christmas (1 Dec to 6 Jan): cream paper, evergreen ink, berry, holly, gold. */
+:root[data-theme="christmas"] {
+  --paper: #fbf4e4;
+  --paper-2: #f2e7cf;
+  --paper-3: #e5d5b4;
+  --ink: #17352a;
+  --ink-soft: #6a5840;
+  --tomato: #cf2a33;
+  --teal: #2c7a4b;
+  --teal-deep: #1d5438;
+  --mustard: #e8b23c;
+  --lilac: #e79a9a;
+  --moss: #4f9a56;
+}
 /* Cherry blossom (spring only): white paper, sumi ink, blossom pinks, leaf green. */
 :root[data-theme="blossom"] {
   --paper: #fdf7f4;

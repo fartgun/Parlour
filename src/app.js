@@ -10,7 +10,7 @@ import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
 import { animalSVG } from './core/cardbacks.js';
 import { critter } from './core/critters.js';
-import { ambient } from './core/ambient.js';
+import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
 
 // ---- Game registry -------------------------------------------------------
@@ -189,7 +189,7 @@ function hub() {
     h('div', { class: 'hub-tools' }, search, chips),
     results,
     h('footer', { class: 'hub-foot mono' }, 'printed in inkpress'),
-  ));
+  ), ...[fairyLights()].filter(Boolean));
   paint();
 }
 
