@@ -47,7 +47,7 @@ export function playable(peaks, removed, waste, wrap) {
 // Depth-first search for a winning line. `stock` is drawn from the end.
 // Returns the list of moves (slot index, or -1 for "turn a stock card"),
 // [] if already won, or null if there's no win (or the search ran too long).
-export function solve({ peaks, stock, removed, sp, waste, wrap }, limit = 60000) {
+export function solve({ peaks, stock, removed, sp, waste, wrap }, limit = 400000) {
   const seen = new Set();
   let nodes = 0;
   const path = [];

@@ -126,44 +126,58 @@ function fill(white, n, runs, rnd) {
   return go(0) ? vals : null;
 }
 
-// Count answers to a puzzle (stopping at `limit`). Clues only: runs with
-// sums. Pass `out` (an array) to collect the answers found.
-export function countSolutions(n, runs, limit = 2, out = null) {
-  const cellRuns = new Map();
-  runs.forEach((run, k) => run.cells.forEach(i => { if (!cellRuns.has(i)) cellRuns.set(i, []); cellRuns.get(i).push(k); }));
-  const cells = [...cellRuns.keys()];
-  const vals = new Map(cells.map(i => [i, 0]));
-  let found = 0, steps = 0, gaveUp = false;
-  // digits that can still go in a run, given what's placed
-  function runAllowed(k) {
-    const run = runs[k];
-    let used = 0;
-    for (const i of run.cells) { const v = vals.get(i); if (v) used |= 1 << v; }
-    let allow = 0;
-    for (const m of combosFor(run.cells.length, run.sum)) if ((m & used) === used) allow |= m;
-    return allow & ~used;
+// ALLOW[len][sum][used]: the digits that can still go in a run which already
+// holds `used`, worked out once per length and sum, then kept.
+const ALLOW = COMBOS.map(bySum => bySum.map(() => null));
+function allowTable(len, sum) {
+  if (!ALLOW[len][sum]) {
+    const t = new Int16Array(1024), sets = combosFor(len, sum);
+    for (let used = 0; used < 1024; used += 2) {
+      let allow = 0;
+      for (const m of sets) if ((m & used) === used) allow |= m;
+      t[used] = allow & ~used;
+    }
+    ALLOW[len][sum] = t;
   }
+  return ALLOW[len][sum];
+}
+const BITS = Uint8Array.from({ length: 1024 }, (_, m) => bits(m));
+
+// Count answers to a puzzle (stopping at `limit`). Clues only: runs with
+// sums. Pass `out` (an array) to collect the answers found. The maker calls
+// this hundreds of times per puzzle, so it sticks to flat arrays.
+export function countSolutions(n, runs, limit = 2, out = null) {
+  const at = new Map();
+  runs.forEach((run, k) => run.cells.forEach(i => { if (!at.has(i)) at.set(i, []); at.get(i).push(k); }));
+  const cells = [...at.keys()], N = cells.length;
+  const A = Int16Array.from(cells, i => at.get(i)[0]), B = Int16Array.from(cells, i => at.get(i)[1]);
+  const allow = runs.map(r => allowTable(r.cells.length, r.sum));
+  const used = new Int16Array(runs.length), vals = new Uint8Array(N);
+  let found = 0, steps = 0, gaveUp = false;
   function go() {
     if (++steps > 40000) { gaveUp = true; return true; }
     let best = -1, bestMask = 0, bestCount = 10;
-    for (const i of cells) {
-      if (vals.get(i)) continue;
-      const [a, b] = cellRuns.get(i);
-      const m = runAllowed(a) & runAllowed(b);
-      const c = bits(m);
+    for (let x = 0; x < N; x++) {
+      if (vals[x]) continue;
+      const a = A[x], b = B[x], m = allow[a][used[a]] & allow[b][used[b]], c = BITS[m];
       if (c === 0) return false;
-      if (c < bestCount) { best = i; bestMask = m; bestCount = c; if (c === 1) break; }
+      if (c < bestCount) { best = x; bestMask = m; bestCount = c; if (c === 1) break; }
     }
     if (best < 0) {
       found++;
-      if (out) { const s = Array(n * n).fill(0); cells.forEach(i => { s[i] = vals.get(i); }); out.push(s); }
+      if (out) { const s = Array(n * n).fill(0); cells.forEach((i, x) => { s[i] = vals[x]; }); out.push(s); }
       return found >= limit;
     }
-    for (const d of digitsOf(bestMask)) {
-      vals.set(best, d);
-      if (go()) return true;
+    const a = A[best], b = B[best];
+    for (let d = 1; d <= 9; d++) {
+      const bit = 1 << d;
+      if (!(bestMask & bit)) continue;
+      vals[best] = d; used[a] |= bit; used[b] |= bit;
+      const stop = go();
+      used[a] &= ~bit; used[b] &= ~bit;
+      if (stop) return true;
     }
-    vals.set(best, 0);
+    vals[best] = 0;
     return false;
   }
   go();

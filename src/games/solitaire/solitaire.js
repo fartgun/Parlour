@@ -1,3 +1,4 @@
+import { bestLine, stockHelps, hintsWin } from './hint.js';
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime, everySecond } from '../../core/store.js';
@@ -23,7 +24,14 @@ function shuffled() {
   return a;
 }
 
+// Easy only deals what can be won: each deal is played through by the game's
+// own hints first, and dealt again if they can't clear it (about one in two).
 function newState(mode) {
+  let S = dealState(mode);
+  for (let tries = 0; mode === 'easy' && tries < 20 && !hintsWin(S, S.draw, null); tries++) S = dealState(mode);
+  return S;
+}
+function dealState(mode) {
   const draw = MODES[mode].draw;
   const deck = shuffled();
   const piles = { s: [], w: [] };
@@ -121,6 +129,10 @@ export function mount(root, { exit }) {
   }
 
   function move(from, idx, to, { record = true } = {}) {
+    // still on the hint's line? then the next hint carries on from here,
+    // unless this turns a card over: that's worth thinking again
+    const reveals = from !== 'w' && idx > 0 && !S.up[S.piles[from][idx - 1]], m = plan[0];
+    if (!reveals && m && m.from === from && m.idx === idx && m.to === to) plan.shift(); else plan = [];
     if (record) snapshot();
     startClock();
     const moving = S.piles[from].splice(idx);
@@ -144,6 +156,7 @@ export function mount(root, { exit }) {
     if (!S.piles.s.length && M().passes && S.pass >= M().passes) {
       sfx.nope(); toast(`No more passes on ${M().label}`); return;
     }
+    plan = [];
     snapshot();
     startClock();
     if (!S.piles.s.length) {
@@ -166,7 +179,7 @@ export function mount(root, { exit }) {
     if (auto || S.won || !history.length) return;
     future.push(state());
     Object.assign(S, JSON.parse(history.pop()));
-    lastHint = null;
+    lastHint = null; plan = [];
     sfx.undo();
     layout(); paintStats(); save();
   }
@@ -174,67 +187,33 @@ export function mount(root, { exit }) {
     if (auto || S.won || !future.length) return;
     history.push(state());
     Object.assign(S, JSON.parse(future.pop()));
-    lastHint = null;
+    lastHint = null; plan = [];
     sfx.redo();
     layout(); afterMove();
   }
 
   // ---------- hints ----------
-  // Moves worth making, best first: up to a foundation, turning over a
-  // face-down card, emptying a column for a King, playing the waste card.
-  // Shuffling a run between two equal spots is never suggested.
-  function findMoves() {
-    const out = [];
-    const seen = new Set(history.map(x => JSON.stringify(JSON.parse(x).piles)));
-    const after = (from, idx, to) => JSON.stringify({ ...S.piles, [from]: S.piles[from].slice(0, idx), [to]: [...S.piles[to], ...S.piles[from].slice(idx)] });
-    const sources = [...TAB, 'w'];
-    for (const from of sources) {
-      const p = S.piles[from];
-      if (!p.length) continue;
-      const first = from === 'w' ? p.length - 1 : p.findIndex(id => S.up[id]);
-      for (let idx = p.length - 1; idx >= first; idx--) {
-        const id = p[idx], isTop = idx === p.length - 1;
-        const under = p[idx - 1];
-        const opens = from !== 'w' && under != null && !S.up[under];
-        const empties = from !== 'w' && idx === 0;
-        if (isTop) {
-          const f = FND.find(fk => canFound(id, fk));
-          // aces and twos always go up; higher cards too when they turn something over or come off the waste
-          if (f) out.push({ from, idx, to: f, score: 10 + (opens ? 3 : 0) - rankOf(id) * 0.1 });
-        }
-        for (const to of TAB) {
-          if (to === from || !canTab(id, to)) continue;
-          const toEmpty = !S.piles[to].length;
-          let score;
-          if (from === 'w') score = 4;
-          else if (opens) score = 6 + idx * 0.1;
-          else if (empties && !toEmpty) score = 5; // frees a column for a King
-          else continue; // same spot, different column: no progress
-          if (toEmpty && from !== 'w' && !opens) continue;
-          if (seen.has(after(from, idx, to))) continue;
-          out.push({ from, idx, to, score: score - (toEmpty ? 1 : 0) });
-        }
-      }
-    }
-    return out.sort((a, b) => b.score - a.score);
-  }
+  // hint.js looks a few moves ahead. The rest of its line is kept, so
+  // following one hint leads into the next instead of changing its mind.
+  let plan = [];
   let lastHint = null;
   function hint() {
     if (S.won || auto) return;
     const left = hintsLeft(M().hints, S.hintsUsed);
     if (!left) return noHintsLeft(M().label);
-    const m = findMoves()[0];
+    if (!plan.length) plan = bestLine(S);
+    const m = plan[0];
     if (m) {
-      lastHint = { ...m, card: S.piles[m.from][m.idx] };
+      lastHint = m;
       S.piles[m.from].slice(m.idx).forEach(id => pulse(id));
       const t = top(m.to);
       setTimeout(() => t != null ? pulse(t) : flash(slots[m.to]), 250);
-    } else if (S.piles.s.length || (S.piles.w.length && !(M().passes && S.pass >= M().passes))) {
-      lastHint = null;
+    } else if (stockHelps(S, S.draw, M().passes)) {
+      lastHint = null; plan = [];
       flash(slots.s);
       if (S.piles.s.length) pulse(top('s'));
       toast(S.piles.s.length ? 'Draw from the stock' : 'Turn the waste back over');
-    } else { sfx.nope(); toast('No moves left. Try undo.'); return; }
+    } else { sfx.nope(); toast('Nothing left in the stock helps. Try undo.'); return; }
     S.hintsUsed = (S.hintsUsed || 0) + 1;
     sfx.hint(); paintStats(); save();
   }
@@ -284,7 +263,7 @@ export function mount(root, { exit }) {
   function newGame(mode = S.mode) {
     clearInterval(tick); clearInterval(auto); auto = null;
     if (S.started && !S.won) recordLoss('solitaire', M().rec, S);
-    S = newState(mode); history = []; future = []; lastHint = null;
+    S = newState(mode); history = []; future = []; lastHint = null; plan = [];
     strip.paint(M().rec);
     board.classList.remove('is-won');
     save(); paintStats(); paintDraw();
