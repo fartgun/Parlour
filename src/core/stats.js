@@ -24,6 +24,7 @@ export const GAME_META = {
   kakuro:      { name: 'Kakuro',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   ember:       { name: 'Ember', fewest: 'shots', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   hearts:      { name: 'Hearts', fewest: 'points', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  flipside:    { name: 'Flipside', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
