@@ -44,10 +44,18 @@ const ERAS = [
 ];
 // Dates that step out of the rotation every year. Christmas Day is always a
 // two-suit Spider (evergreen and berry), wrapped up until it's opened, played
-// in the Christmas theme, with a badge for finishing it on the day.
+// in the Christmas theme, with a badge for finishing it on the day. New
+// Year's Eve goes out with a bang (Tile Smash) and New Year's Day starts on
+// a fresh deck (an Easy Solitaire, which can always be won).
+// `special` is the feat noted for the badge, `cheer` leads the done toast,
+// `mark` is drawn on the calendar, and `since` keeps the first year's dates
+// as they were before the day became special.
 const SPECIAL_DAYS = {
-  '12-25': { special: 'christmas', name: 'Christmas Day', game: 'spider', level: 'medium', theme: 'christmas' },
+  '12-25': { special: 'christmas', name: 'Christmas Day', game: 'spider', level: 'medium', theme: 'christmas', cheer: 'Merry Christmas', mark: presentArt },
+  '12-31': { special: 'newyearseve', name: 'New Year’s Eve', game: 'smash', level: 'medium', theme: 'newyear', cheer: 'Out with a bang', mark: rocketArt },
+  '01-01': { special: 'newyearsday', name: 'New Year’s Day', game: 'solitaire', level: 'easy', theme: 'newyear', cheer: 'Happy New Year', mark: rocketArt, since: 2027 },
 };
+const specialDay = (key) => { const s = SPECIAL_DAYS[key.slice(5)]; return s && +key.slice(0, 4) >= (s.since || 0) ? s : null; };
 export const DAILY_GAMES = ERAS[ERAS.length - 1].games;
 
 // ---- dates ---------------------------------------------------------------
@@ -96,13 +104,13 @@ function gameOn(i) {
 
 export function challengeFor(key) {
   const i = indexOf(key);
-  const day = SPECIAL_DAYS[key.slice(5)];
+  const day = specialDay(key);
   const game = day?.game || gameOn(i);
   const level = day?.level || WEEK[dateOf(key).getDay()];
   const sp = SPECIAL[game] || {};
   return {
     key, game, level, label: LEVEL_NAMES[level],
-    special: day?.special || null, dayName: day?.name || null, theme: day?.theme || null,
+    special: day?.special || null, dayName: day?.name || null, theme: day?.theme || null, cheer: day?.cheer || null,
     seed: (i + 1) * 2654435761 >>> 0,
     // deal numbers well past anything played normally, one per date
     number: 1000 + i,
@@ -133,10 +141,11 @@ export const inProgress = (c) => !!JSON.parse(localStorage.getItem(`pp.daily.${c
 // The Christmas daily starts as a present: `daily.gift` holds the date of the
 // last one opened. Starting or finishing the day counts as opening it.
 const isWrapped = (c) => c.special === 'christmas' && !log()[c.key] && !inProgress(c) && (store.get('daily.gift') || '') < c.key;
-const presentArt = () => `<svg class="present" viewBox="0 0 120 90" aria-hidden="true"><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+function presentArt() { return `<svg class="present" viewBox="0 0 120 90" aria-hidden="true"><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
   <path d="M33 42h54v38H33z" fill="var(--paper)"/><path d="M54 42h12v38H54z" fill="var(--tomato)"/>
   <g class="present-lid"><path d="M28 29h64v14H28z" fill="var(--paper)"/><path d="M54 29h12v14H54z" fill="var(--tomato)"/>
-  <path d="M60 28Q40 28 40 17q1-9 10-6 8 4 10 17zM60 28Q80 28 80 17q-1-9-10-6-8 4-10 17z" fill="var(--tomato)"/><path d="M60 28q-7-2-10-8M60 28q7-2 10-8" fill="none" stroke-width="2"/><circle cx="60" cy="27" r="4.5" fill="var(--mustard)"/></g></g></svg>`;
+  <path d="M60 28Q40 28 40 17q1-9 10-6 8 4 10 17zM60 28Q80 28 80 17q-1-9-10-6-8 4-10 17z" fill="var(--tomato)"/><path d="M60 28q-7-2-10-8M60 28q7-2 10-8" fill="none" stroke-width="2"/><circle cx="60" cy="27" r="4.5" fill="var(--mustard)"/></g></g></svg>`; }
+function rocketArt() { return `<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 22v-14M60 68v14M37 45h-14M83 45h14M43.7 28.7l-10-10M76.3 61.3l10 10M43.7 61.3l-10 10M76.3 28.7l10-10" stroke="var(--tomato)" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="60" cy="45" r="13" fill="var(--mustard)" stroke="var(--ink)" stroke-width="5"/></svg>`; }
 
 function complete(c, time) {
   const L = log();
@@ -280,7 +289,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
         if (!strip.isConnected) return;
         haptic([20, 40, 30]);
         if (/^beat|first/.test(vs)) sfx.score(6);
-        toast((late ? `${shortDate(c.key)} done` : `${c.special === 'christmas' ? 'Merry Christmas · daily' : 'Daily'} done · streak ${dailyStreak()}`) + (vs ? ' · ' + vs : ''));
+        toast((late ? `${shortDate(c.key)} done` : `${c.cheer ? c.cheer + ' · daily' : 'Daily'} done · streak ${dailyStreak()}`) + (vs ? ' · ' + vs : ''));
       }, 900);
     }
   });
@@ -398,11 +407,11 @@ export function mount(root, { exit, games, focus }) {
     for (let i = 0; i < lead; i++) cells.push(h('span', { class: 'dl-day is-blank' }));
     for (let d = 1; d <= days; d++) {
       const key = todayKey(new Date(y, m, d));
-      const future = indexOf(key) > indexOf(today), before = indexOf(key) < 0;
+      const future = indexOf(key) > indexOf(today), before = indexOf(key) < 0, special = before ? null : specialDay(key);
       const rec = L[key];
-      const cls = ['dl-day', rec ? (rec.late ? 'is-late' : 'is-done') : '', key === today ? 'is-today' : '', key === picked ? 'is-picked' : '', future || before ? 'is-off' : '', SPECIAL_DAYS[key.slice(5)] && !before ? 'is-special' : ''].filter(Boolean).join(' ');
+      const cls = ['dl-day', rec ? (rec.late ? 'is-late' : 'is-done') : '', key === today ? 'is-today' : '', key === picked ? 'is-picked' : '', future || before ? 'is-off' : '', special ? 'is-special' : ''].filter(Boolean).join(' ');
       cells.push(h('button', { class: cls, disabled: future || before, 'aria-label': longDate(key) + (rec ? ', done' : ''), 'aria-pressed': String(key === picked),
-        onclick: () => { sfx.tap(); picked = key; paint(); } }, h('span', {}, String(d)), SPECIAL_DAYS[key.slice(5)] && !before ? h('i', { class: 'dl-gift', html: presentArt() }) : null));
+        onclick: () => { sfx.tap(); picked = key; paint(); } }, h('span', {}, String(d)), special ? h('i', { class: 'dl-gift', html: special.mark() }) : null));
     }
     return h('section', { class: 'dl-cal panel' },
       h('header', { class: 'dl-cal-head' },

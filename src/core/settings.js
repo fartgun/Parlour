@@ -56,6 +56,7 @@ export const THEMES = [
   { id: 'space', name: 'Space', note: 'Neon on black, a cat in a helmet', dark: true, bg: '#0f0e1d', back: 'spacecat', badge: 'streak-3', swatch: ['#0f0e1d', '#eae6ff', '#ff4f9a', '#22c7d6', '#ffd447'] },
   { id: 'snow', name: 'Snow', note: 'Icy paper, berries and a penguin', dark: false, bg: '#eef4f8', back: 'penguin', season: 'winter', swatch: ['#eef4f8', '#1f2b3d', '#d23a4c', '#2f7d63', '#8fa8e0'] },
   { id: 'christmas', name: 'Christmas', note: 'Holly, berries and a robin', dark: false, bg: '#fbf4e4', back: 'robin', season: 'christmas', swatch: ['#fbf4e4', '#17352a', '#cf2a33', '#2c7a4b', '#e8b23c'] },
+  { id: 'newyear', name: 'New Year', note: 'Midnight blue, gold and a raccoon', dark: true, bg: '#1b1d42', back: 'raccoon', season: 'newyear', swatch: ['#1b1d42', '#f8ecd0', '#fb4b62', '#24a99b', '#f7c948'] },
   { id: 'blossom', name: 'Cherry blossom', note: 'Blossom pink and a red panda', dark: false, bg: '#fdf7f4', back: 'redpanda', season: 'spring', swatch: ['#fdf7f4', '#2b2230', '#d6456b', '#f2a7bd', '#5f9a6e'] },
   { id: 'autumn', name: 'Autumn', note: 'Pumpkin, rust and a squirrel', dark: false, bg: '#f6ead6', back: 'squirrel', season: 'autumn', swatch: ['#f6ead6', '#3a2418', '#c8481f', '#e9a23b', '#6b7d3a'] },
   { id: 'valentine', name: 'Valentine', note: 'Hearts, roses and lovebirds', dark: false, bg: '#fdf0f1', back: 'lovebirds', season: 'valentine', swatch: ['#fdf0f1', '#4a1f2c', '#e0304e', '#f29bb4', '#f2b84b'] },
@@ -66,10 +67,12 @@ export const THEMES = [
 ];
 
 // Seasons, northern hemisphere. Halloween runs a week either side of 31 Oct,
-// Christmas from the start of December to Twelfth Night.
+// Christmas from the start of December to Twelfth Night, New Year from the
+// 27th to the same night.
 export const SEASONS = {
   winter:    { name: 'winter', when: 'December to February', open: (m) => m === 11 || m <= 1 },
   christmas: { name: 'Christmas', when: '1 December to 6 January', open: (m, d) => m === 11 || (m === 0 && d <= 6) },
+  newyear:   { name: 'New Year', when: '27 December to 6 January', open: (m, d) => (m === 11 && d >= 27) || (m === 0 && d <= 6) },
   spring:    { name: 'spring', when: 'March to May', open: (m) => m >= 2 && m <= 4 },
   autumn:    { name: 'autumn', when: 'September to November', open: (m) => m >= 8 && m <= 10 },
   valentine: { name: 'Valentine’s', when: '7 to 21 February', open: (m, d) => m === 1 && d >= 7 && d <= 21 },
@@ -84,6 +87,8 @@ export function themeLock(t, now = new Date()) {
 }
 // Christmas Eve, Christmas Day and Boxing Day: sleigh bells on every win.
 export const isChristmas = (now = new Date()) => now.getMonth() === 11 && now.getDate() >= 24 && now.getDate() <= 26;
+// New Year's Eve and New Year's Day: fireworks on every win.
+export const isNewYear = (now = new Date()) => (now.getMonth() === 11 && now.getDate() === 31) || (now.getMonth() === 0 && now.getDate() === 1);
 const LEGACY = { light: 'paper', dark: 'night' };
 const darkQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
 export function themeChoice() {
