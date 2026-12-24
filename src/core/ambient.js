@@ -23,6 +23,7 @@ const SHAPES = {
 // how: fall (top to bottom, swaying), rise (bottom to top), twinkle (in place)
 const KINDS = {
   snow:      { shape: 'flake', how: 'fall', inks: ['var(--lilac)', 'var(--ink-soft)'], n: 16 },
+  christmas: { shape: 'flake', how: 'fall', inks: ['var(--tomato)', 'var(--moss)', 'var(--mustard)'], n: 14 },
   autumn:    { shape: 'leaf', how: 'fall', inks: ['var(--tomato)', 'var(--mustard)', 'var(--moss)'], n: 12 },
   blossom:   { shape: 'petal', how: 'fall', inks: ['var(--lilac)', 'var(--tomato)'], n: 14 },
   candy:     { shape: 'sprinkle', how: 'fall', inks: ['var(--tomato)', 'var(--lilac)', 'var(--mustard)', 'var(--teal)'], n: 14 },
@@ -39,6 +40,25 @@ const KINDS = {
 
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const hasAmbient = (id) => !!KINDS[id];
+
+// Christmas only: a string of printed fairy lights along the top of the hub.
+// It scrolls away with the page. The bulbs take turns to dim, unless moving
+// touches are off, when they stay lit.
+export function fairyLights() {
+  if (currentTheme().id !== 'christmas') return null;
+  const el = document.createElement('div');
+  el.className = 'lights' + (setting('ambient') ? '' : ' is-still');
+  el.setAttribute('aria-hidden', 'true');
+  const W = 132, inks = ['tomato', 'mustard', 'teal', 'lilac'];
+  // one swag of wire, with four bulbs hanging square to it
+  const swag = `<path d="M0 3Q${W / 2} 27 ${W} 3"/>` + [.14, .38, .62, .86].map((t, i) => {
+    const x = t * W, y = 3 + 48 * t * (1 - t);
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((t - .5) * -26).toFixed(1)})"><rect x="-2.6" y="-1" width="5.2" height="5"/><path class="bulb" style="fill:var(--${inks[i]});--i:${i}" d="M0 16Q-5.5 11-3.6 5.5 0 3 3.6 5.5 5.5 11 0 16z"/></g>`;
+  }).join('');
+  const n = Math.ceil(Math.max(window.innerWidth, window.screen?.width || 0) / W);
+  el.innerHTML = `<svg viewBox="0 0 ${W} 34" width="${W}" height="34">${swag}</svg>`.repeat(n);
+  return el;
+}
 
 // A layer for the hub. Empty (and cheap) when off or the theme has none.
 export function ambient() {

@@ -6,7 +6,7 @@
 // Each animal is drawn twice, like a riso print: a flat ghost copy in a
 // second ink nudged off-register, then the outlined animal on top. Colours
 // are theme tokens, so every back reprints itself in the current theme.
-import { setting, onSetting, currentTheme, THEMES, themeLock } from './settings.js';
+import { setting, onSetting, currentTheme, borrowedTheme, THEMES, themeLock } from './settings.js';
 import { store } from './store.js';
 
 // --cb-ink / --cb-light stay dark-on-light in every theme (see solitaire.css)
@@ -85,6 +85,11 @@ const ANIMALS = {
     sil: '<ellipse cx="30" cy="35" rx="19" ry="19"/>',
     art: () => `<path d="M30 24q6-6 11 0 5 8 1 18-4 9-12 9t-12-9q-4-10 1-18 5-6 11 0z" style="fill:${P}"/>${eye(24.5, 33)}${eye(35.5, 33)}${cheeks(39, 11)}<path d="M27 37.5h6L30 42z" style="fill:var(--mustard);stroke:${I};stroke-width:1.4;stroke-linejoin:round"/><path d="M12 25Q30 4 48 25q-18-4-36 0z" style="fill:var(--tomato);stroke:${I};stroke-width:2;stroke-linejoin:round"/><path d="M12.5 24.5q17.5-4 35 0" style="fill:none;stroke:${P};stroke-width:2.2;stroke-dasharray:2.4 2"/><circle cx="30" cy="9" r="4.2" style="fill:${P};stroke:${I};stroke-width:1.8"/>`,
   },
+  robin: {
+    body: 'var(--ink-soft)', ghost: 'var(--mustard)',
+    sil: '<path d="M30 14q19 0 21 20 5 5 4 14-5-1-8-3-6 10-17 10T13 45q-3 2-8 3-1-9 4-14 2-20 21-20z"/>',
+    art: () => `<path d="M30 53q-11 0-14-10 14 6 28 0-3 10-14 10z" style="fill:${P}"/><path d="M30 22q6-5 11 0 6 7 4 15-3 9-15 9t-15-9q-2-8 4-15 5-5 11 0z" style="fill:var(--tomato);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/>${eye(22, 30, 2.8)}${eye(38, 30, 2.8)}<path d="M26 33.5h8L30 40z" style="fill:var(--mustard);stroke:${I};stroke-width:1.6;stroke-linejoin:round"/><path d="M28 14Q24 5 13 7q2 3 0 5 4 0 5 3 5 2 10-1zM32 14Q36 5 47 7q-2 3 0 5-4 0-5 3-5 2-10-1z" style="fill:var(--moss);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/><circle cx="27" cy="13.5" r="3" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/><circle cx="33" cy="13.5" r="3" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/><circle cx="30" cy="9.5" r="3" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/>`,
+  },
   redpanda: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
     sil: '<path d="M10 9q-3 13 6 16l6-9q-5-8-12-7zM50 9q3 13-6 16l-6-9q5-8 12-7z"/><ellipse cx="30" cy="35" rx="21" ry="17"/>',
@@ -125,11 +130,13 @@ export const BACKS = [
   { id: 'bear', name: 'Bear', ink: 'var(--teal)', badge: 'streak-5' },
   { id: 'deer', name: 'Deer', ink: 'var(--teal-deep)', badge: 'sampler' },
   // the animals of the newer themes: free with their theme, seasonal or
-  // earned the same way as it (see THEMES in core/settings.js)
+  // earned the same way as it (see THEMES in core/settings.js). `keep` is a
+  // badge that lets you use the back all year.
   { id: 'octopus', name: 'Octopus', ink: 'var(--teal)', theme: 'ocean' },
   { id: 'unicorn', name: 'Unicorn', ink: 'var(--lilac)', theme: 'candy' },
   { id: 'spacecat', name: 'Space cat', ink: 'var(--teal-deep)', theme: 'space' },
   { id: 'penguin', name: 'Penguin', ink: 'var(--lilac)', theme: 'snow' },
+  { id: 'robin', name: 'Robin', ink: 'var(--teal)', theme: 'christmas', keep: 'christmas-day' },
   { id: 'redpanda', name: 'Red panda', ink: 'var(--teal)', theme: 'blossom' },
   { id: 'squirrel', name: 'Squirrel', ink: 'var(--mustard)', theme: 'autumn' },
   { id: 'bat', name: 'Bat', ink: 'var(--mustard)', theme: 'halloween' },
@@ -142,6 +149,7 @@ const byId = Object.fromEntries(BACKS.map(b => [b.id, b]));
 // Why a back can't be used right now (null when it can): its badge isn't
 // earned yet, or its theme is out of season or not earned yet.
 export function backLock(b) {
+  if (b.keep && store.get('ach', {})[b.keep]) return null;
   if (b.theme) return themeLock(THEMES.find(t => t.id === b.theme));
   return b.badge && !store.get('ach', {})[b.badge] ? { badge: b.badge } : null;
 }
@@ -151,6 +159,7 @@ export function giftsFor(badgeId) {
   return [
     ...THEMES.filter(t => t.badge === badgeId).map(t => `the ${t.name} theme`),
     ...BACKS.filter(b => b.badge === badgeId || (b.theme && THEMES.find(t => t.id === b.theme)?.badge === badgeId)).map(b => `the ${b.name} card back`),
+    ...BACKS.filter(b => b.keep === badgeId).map(b => `the ${b.name} card back all year`),
   ];
 }
 export const giftLine = (badgeId) => {
@@ -159,6 +168,7 @@ export const giftLine = (badgeId) => {
 };
 export const themeBack = () => byId[currentTheme().back] || byId.classic;
 export function currentBack() {
+  if (borrowedTheme()) return themeBack();
   const b = byId[setting('cardBack')];
   return b && isUnlocked(b) ? b : themeBack();
 }

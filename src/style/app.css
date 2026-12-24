@@ -587,6 +587,16 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
 @keyframes amb-sway { from { translate: -14px 0; } to { translate: 14px 0; } }
 @keyframes amb-twinkle { 0%, 100% { opacity: .1; scale: .6; } 50% { opacity: .7; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .ambient { display: none; } }
+/* Christmas: fairy lights strung across the top of the hub */
+.lights { position: absolute; top: max(0px, calc(env(safe-area-inset-top) - 6px)); left: 0; right: 0; height: 34px; overflow: hidden; white-space: nowrap; pointer-events: none; font-size: 0; }
+.lights svg { overflow: visible; }
+.lights path, .lights rect { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.lights rect { fill: var(--ink); stroke: none; }
+.lights .bulb { stroke-width: 1.8; animation: bulb 3.2s calc(var(--i) * -.8s) infinite; }
+.lights.is-still .bulb { animation: none; }
+@keyframes bulb { 0%, 22% { fill-opacity: .15; } 26%, 100% { fill-opacity: 1; } }
+[data-theme="christmas"] .hub-head { margin-top: 24px; }
+@media (prefers-reduced-motion: reduce) { .lights .bulb { animation: none; } }
 
 /* nature sound picker */
 .set-row--chips { padding-top: 0; border-top: 0 !important; }
