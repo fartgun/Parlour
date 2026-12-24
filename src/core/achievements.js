@@ -33,6 +33,7 @@ const GAME_NAMES = {
   hearts:      ['Light hand', 'Card sharp', 'Hearts regular'],
   flipside:    ['Turned over', 'Outfoxed the owl', 'Flipside regular'],
   dens:        ['First den', 'Deep in the wood', 'Dens regular'],
+  thicket:     ['Path cleared', 'Brambles beaten', 'Thicket regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
@@ -111,6 +112,7 @@ const SPECIALS = [
   { group: 'ember', id: 'ember-few', mark: '<20', name: 'Sharpshooter', desc: 'Free everyone on Hard in under 20 shots', test: () => (getRecord('ember', 'hard').fewest ?? 99) < 20 },
   { group: 'flipside', id: 'flipside-landslide', mark: '+30', name: 'Landslide', desc: 'Win Flipside by 30 discs or more', goal: 30, value: s => s.feats['flipside.margin'] || 0 },
   { group: 'dens', id: 'dens-unaided', mark: 'HRD', name: 'Tracker', desc: 'Solve a Hard Dens without a hint', test: s => !!s.feats['dens.unaided'] },
+  { group: 'thicket', id: 'thicket-chain', mark: 'x6', name: 'Stampede', desc: 'Set off a chain of six from one swap in Thicket', goal: 6, value: s => s.feats['thicket.chain'] || 0 },
   { group: 'words', id: 'words-quick', mark: '<3m', name: 'Sharp eyes', desc: 'Clear a Hard Wordsearch in under three minutes', test: () => bestTime('words', 'hard') < 180 },
   { group: 'pipes', id: 'pipes-quick', mark: '<2m', name: 'Plumber', desc: 'Connect a Hard Ink Pipes board in under two minutes', test: () => bestTime('pipes', 'hard') < 120 },
   { group: 'pyramid', id: 'pyramid-quick', mark: '<2m', name: 'Steep climb', desc: 'Clear a Pyramid in under two minutes', test: () => ['easy', 'medium', 'hard'].some(l => bestTime('pyramid', l) < 120) },

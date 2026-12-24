@@ -86,6 +86,9 @@ export const GAME_OPTIONS = {
     ],
     rules: 'A fox sleeps in every row, every column and every coloured patch, and never next to another fox, not even at a corner. Tap a square once to cross it out, again for a fox, and once more to clear it. Drag to cross out several at once. Every wood has one answer. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
   },
+  thicket: {
+    rules: 'Swipe an animal, or tap two neighbours, to swap them. Three or more of a kind in a line scamper off, clearing a layer of leaves from the squares they stood on. Clear every leaf before you run out of swaps; dark squares need clearing twice. Four in a line leave an animal that clears its whole row or column. A corner or a T leaves one that clears the squares around it. Five in a line leave a pinwheel: swap it with an animal to clear every one of that kind. Swapping two specials sets both off.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
