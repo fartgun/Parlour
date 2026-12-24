@@ -272,6 +272,20 @@ const kit = {
     tone({ t: 0.26, freq: note(base + 12), type: 'triangle', dur: 0.35, peak: 0.16 });
     if (tier >= 7) tone({ t: 0.26, freq: note(base + 16), type: 'sine', dur: 0.4, peak: 0.08 });
   },
+  // Ember: a small dragon breathes out, and an orb bursts (each one in a
+  // group a step higher)
+  puff() {
+    burst({ freq: 420, type: 'lowpass', q: 0.9, dur: 0.2, peak: 0.55, sweepTo: 2000, a: 0.02 });
+    tone({ freq: jitter(150), type: 'triangle', dur: 0.14, peak: 0.16, slideTo: 330 });
+  },
+  burst(step = 0) {
+    burst({ freq: 1500 + Math.min(step, 14) * 130, q: 2.2, dur: 0.045, peak: 0.4 });
+    tone({ freq: jitter(note(PENTA[Math.min(step, 10)], 392), 0.01), dur: 0.09, peak: 0.13, slideTo: note(PENTA[Math.min(step, 10)] + 5, 392) });
+  },
+  // an animal set free: two quick happy chirps
+  freed(k = 0) {
+    [0, 5].forEach((d, i) => tone({ t: i * 0.08, freq: note(PENTA[Math.min(k, 6)] + d, 784), type: 'triangle', dur: 0.1, peak: 0.16, slideTo: note(PENTA[Math.min(k, 6)] + d + 4, 784) }));
+  },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle
   win() {

@@ -29,6 +29,7 @@ const GAME_NAMES = {
   typetray:    ['First word', 'Seven letters', 'Tray regular'],
   merge:       ['First double', 'Two thousand', 'Doubles regular'],
   kakuro:      ['Adds up', 'Big sums', 'Kakuro regular'],
+  ember:       ['First flight', 'Dragon hearted', 'Ember regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
