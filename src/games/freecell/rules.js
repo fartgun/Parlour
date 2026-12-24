@@ -1,6 +1,8 @@
 // FreeCell rules with no DOM: dealing, legal moves, safe auto-play to the
 // foundations and a best-first solver (for hints, and to deal only games
 // that can be won).
+import { knownDeal } from './deals.js';
+
 export const suitOf = (id) => Math.floor(id / 13);
 export const rankOf = (id) => (id % 13) + 1;
 export const isRed = (id) => { const s = suitOf(id); return s === 1 || s === 2; };
@@ -109,7 +111,21 @@ export function put(s, to, id) {
   else s.cols[+to.slice(1)].push(id);
 }
 
-const keyOf = (s) => s.found.join(',') + '|' + s.cells.filter(c => c >= 0).sort((a, b) => a - b).join(',') + '|' + s.cols.map(c => c.join(',')).sort().join(';');
+// A position's key: the same whichever order the columns and cells stand in.
+// Two 26-bit hashes packed into one number, which is far quicker to build
+// and look up than a string when a search visits tens of thousands of them.
+function keyOf(s) {
+  let a = 0, b = 0;
+  const add = (x, y) => { a = (a + Math.imul(x ^ (x >>> 15), 0x2c1b3c6d)) | 0; b = (b + Math.imul(y ^ (y >>> 13), 0x297a2d39)) | 0; };
+  for (let i = 0; i < 4; i++) add(Math.imul(s.found[i] + 1, 7919 * (i + 1)), Math.imul(s.found[i] + 1, 104729 * (i + 3)));
+  for (const c of s.cells) if (c >= 0) add(Math.imul(c + 101, 0x9e3779b1), Math.imul(c + 211, 0x85ebca6b));
+  for (const col of s.cols) {
+    let x = 0x811c9dc5, y = 0x1b873593;
+    for (let i = 0; i < col.length; i++) { x = Math.imul(x ^ (col[i] + 1), 16777619); y = Math.imul(y ^ (col[i] + 7), 0x5bd1e995); y ^= y >>> 15; }
+    add(x, y);
+  }
+  return (a >>> 6) * 2 ** 26 + (b >>> 6);
+}
 
 function score(s) {
   let h = 0;
@@ -156,18 +172,26 @@ export function solve(start, maxNodes = 40000) {
 }
 
 // A deal the solver can win at this difficulty. Same number, same deal.
+// Finding one means solving a few, which can hold a phone up for seconds, so
+// the numbers people reach soonest were worked out ahead (deals.js).
 export function newGame(level, number) {
+  const known = knownDeal(level, number);
+  if (known) { const seed = seedFor(level, number, known.k); return { state: deal(seed, LEVELS[level].cells), seed, par: known.par }; }
+  return findDeal(level, number);
+}
+const seedFor = (level, number, k) => (number * 2654435761 + k * 40503 + LEVELS[level].cells * 7) >>> 0;
+export function findDeal(level, number) {
   const L = LEVELS[level];
   // Easy looks at a few winnable deals and keeps the shortest one
   const want = level === 'easy' ? 5 : 1;
   let best = null;
   for (let k = 0, found = 0; k < 40 && found < want; k++) {
-    const seed = (number * 2654435761 + k * 40503 + L.cells * 7) >>> 0;
+    const seed = seedFor(level, number, k);
     const s = deal(seed, L.cells);
     const sol = solve(s, L.maxNodes);
     if (!sol) continue;
     found++;
-    if (!best || sol.length < best.par) best = { state: s, seed, par: sol.length };
+    if (!best || sol.length < best.par) best = { state: s, seed, par: sol.length, k };
   }
   if (best) return best;
   const s = deal(number, L.cells);
