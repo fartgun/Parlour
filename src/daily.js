@@ -173,6 +173,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   if (NUMBERED.has(c.game)) for (const lv of Object.keys(LEVEL_NAMES)) preset[`${c.game}.next.${lv}`] = c.number;
 
   const mod = await g.load();
+  let restart = false; // the game saves itself as it closes, so wipe after that
   borrowTheme(c.theme); // before the seeded deal, so nothing else draws from it
   const random = Math.random;
   Math.random = rng(c.seed);
@@ -180,7 +181,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   setRedealOverride(() => {
     sfx.tap();
     modal({ owner: stage, title: 'Restart this deal?', body: 'Same deal, back to the start. The daily only counts on ' + c.label + '.', buttons: [
-      { label: 'Restart', kind: 'btn--tomato', onClick: () => { wipeSave(c); rerun(); } },
+      { label: 'Restart', kind: 'btn--tomato', onClick: () => { restart = true; rerun(); } },
       { label: 'Keep going', dismiss: true }] });
   });
 
@@ -286,6 +287,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
     stop(); clearInterval(tick); unwatch();
     try { cleanup?.(); } finally {
       setStoreScope(null); setRedealOverride(null); Math.random = random; borrowTheme(null);
+      if (restart) wipeSave(c);
     }
   };
 }
