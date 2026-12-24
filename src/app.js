@@ -40,6 +40,7 @@ const GAMES = [
   { id: 'ember', name: 'Ember', blurb: 'Puff, pop, and free the animals.', kind: 'Arcade', tags: 'bubble shooter dragon pop aim shoot match three colour color orbs animals rescue', ink: 'var(--teal-deep)', art: artEmber, load: () => import('./games/ember/ember.js') },
   { id: 'flipside', name: 'Flipside', blurb: 'Trap a line of discs and turn them all over.', kind: 'Versus', tags: 'reversi board game strategy discs flip versus computer opponent animals', ink: 'var(--mustard)', art: artFlipside, load: () => import('./games/flipside/flipside.js') },
   { id: 'dens', name: 'Dens', blurb: 'One fox to a row, a column and a patch.', kind: 'Puzzles', tags: 'queens star battle logic grid puzzle fox foxes forest animals regions', ink: 'var(--moss)', art: artDens, load: () => import('./games/dens/dens.js') },
+  { id: 'thicket', name: 'Thicket', blurb: 'Line up animals. Clear the undergrowth.', kind: 'Arcade', tags: 'match three 3 swap animals forest leaves combo cascade cute', ink: 'var(--moss)', art: artThicket, load: () => import('./games/thicket/thicket.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -275,7 +276,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -570,5 +571,16 @@ function artDens() {
     <rect x="24" y="9" width="72" height="72" rx="4" fill="none" stroke="var(--ink)" stroke-width="3.5"/>
     <svg x="50" y="11" width="20" height="20">${animalSVG('fox')}</svg><svg x="26" y="59" width="20" height="20">${animalSVG('fox')}</svg>
     <path d="M31 16l10 10M41 16L31 26M79 64l10 10M89 64L79 74" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  </svg>`;
+}
+function artThicket() {
+  // three bunnies in a row among the leaves
+  const spot = (x, y, a) => `<svg x="${x}" y="${y}" width="24" height="24">${animalSVG(a)}</svg>`;
+  const leaf = (x, y, r) => `<path d="M0 10Q2-6 18-8 16 8 0 10zM2 8 12-2" transform="translate(${x} ${y}) rotate(${r})"/>`;
+  return `<svg viewBox="0 0 120 90">
+    <rect x="18" y="6" width="84" height="78" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="19.5" y="32" width="81" height="26" fill="var(--mustard)"/>
+    <g fill="var(--teal)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round">${leaf(20, 78, 0)}${leaf(100, 12, 180)}${leaf(8, 40, -30)}${leaf(104, 62, 30)}</g>
+    ${spot(20, 7, 'fox')}${spot(48, 7, 'frog')}${spot(76, 7, 'owl')}${spot(20, 32, 'bunny')}${spot(48, 32, 'bunny')}${spot(76, 32, 'bunny')}${spot(20, 58, 'owl')}${spot(48, 58, 'bear')}${spot(76, 58, 'fox')}
   </svg>`;
 }
