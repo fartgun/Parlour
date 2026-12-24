@@ -1,7 +1,7 @@
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hintsLeft, paintHint, noHintsLeft } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { icon } from '../../core/icons.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 
 const LEVELS = {
@@ -90,7 +90,7 @@ export function mount(root, { exit }) {
 
   function startClock() {
     clearInterval(tick);
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
 
   function reveal(i) {
