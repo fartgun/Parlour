@@ -71,6 +71,9 @@ export const GAME_OPTIONS = {
   ember: {
     rules: 'Drag to aim and let go to puff the orb. Three or more of a colour joined together pop, and anything they were holding up falls. A trapped animal floats free when an orb beside its bubble pops, or when it falls. Free every animal to win. Tap the waiting orb to swap. Too many puffs without a pop bring the ceiling down a row; if the orbs cross the dashed line, the round is lost.',
   },
+  hearts: {
+    rules: 'You play against a fox, an owl and a bear. Before most hands, pass three cards on. Then everyone plays one card in turn; follow the suit that was led if you can, and the highest card of that suit takes all four. Each heart you take is a point and the queen of spades is 13. Hearts can’t lead until one has been thrown away. Take all 26 points and everyone else gets them instead. When someone reaches the limit, the lowest score wins. On Hard the animals think each card through. They only know what they have seen, like you.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

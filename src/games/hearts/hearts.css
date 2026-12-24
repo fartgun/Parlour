@@ -1,0 +1,49 @@
+/* Hearts: reuses the Solitaire table and cards (solitaire.css) */
+.ht-board .idx { left: 4%; right: 4%; }
+.ht-board .card.is-held { opacity: 0; pointer-events: none; }
+.ht-board .card { transition: transform .28s var(--ease-out), opacity .16s; }
+.ht-board .card.is-picked .front { background: var(--mustard); }
+[data-tone="dark"] .ht-board .card.is-picked .front { background: #5b4a22; }
+.ht-board .card.is-new .front { box-shadow: 0 0 0 3px var(--mustard), 2px 2px 0 rgba(29,27,46,.75); }
+.ht-spot { position: absolute; left: 0; top: 0; border: 2px dashed rgba(243,235,221,.22); border-radius: 24px; pointer-events: none; }
+
+.ht-seat { position: absolute; left: 0; top: 0; width: var(--face); z-index: 3; pointer-events: none; }
+.ht-face { width: var(--face); height: var(--face); padding: 5px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 50%; box-shadow: 3px 3px 0 var(--ink); transition: background .15s; }
+.ht-face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.ht-seat.is-turn .ht-face { background: var(--mustard); }
+.ht-tag { position: absolute; left: 50%; top: calc(100% - 6px); transform: translateX(-50%); display: flex; align-items: baseline; gap: 6px; white-space: nowrap;
+  padding: 3px 8px 4px; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; font-size: 13px; }
+.ht-tag strong { font: 800 14px/1 var(--font-display); }
+.ht-tag span { font-weight: 700; }
+.ht-seat.is-ahead .ht-tag { background: var(--teal); color: var(--paper); }
+.ht-took { position: absolute; right: -10px; top: -7px; min-width: 26px; padding: 3px 5px; text-align: center; font-size: 12px; line-height: 1; font-weight: 700;
+  background: var(--tomato); color: var(--paper); border: 2px solid var(--ink); border-radius: 10px; rotate: 6deg; }
+.ht-took[hidden], .ht-say[hidden] { display: none; }
+.ht-took.has-queen { background: var(--ink); }
+/* your own seat is a strip above your cards: face, then name */
+.ht-seat--0 { display: flex; align-items: center; gap: 6px; width: auto; }
+.ht-seat--0 .ht-face { width: calc(var(--face) * .62); height: calc(var(--face) * .62); padding: 2px; box-shadow: none; }
+.ht-seat--0 .ht-tag { position: static; transform: none; }
+.ht-seat--0 .ht-took { position: static; }
+.ht-seat.is-hit .ht-face { animation: ht-hit .4s var(--ease-snap); }
+@keyframes ht-hit { 25% { rotate: -14deg; scale: 1.12; } 60% { rotate: 10deg; } }
+.ht-say { position: absolute; left: 50%; top: -14px; translate: -50% 0; z-index: 4; white-space: nowrap; padding: 5px 9px; font: 800 15px/1 var(--font-display);
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--ink); }
+.ht-say.on { animation: ht-say .25s var(--ease-snap); }
+@keyframes ht-say { from { scale: .3; rotate: -12deg; } }
+.ht-seat--1 .ht-say { left: 0; translate: 0 0; }
+.ht-seat--3 .ht-say { left: auto; right: 0; translate: 0 0; }
+.ht-seat--2 .ht-say { left: 100%; top: 6px; translate: 8px 0; }
+
+.ht-msg { position: absolute; left: 50%; transform: translate(-50%, -50%); display: none; justify-items: center; gap: 10px; z-index: 2; text-align: center; color: rgba(243,235,221,.92); font-weight: 700; width: 160px; line-height: 1.25; }
+.ht-msg.on { display: grid; }
+.ht-msg .btn[hidden] { display: none; }
+
+.ht-sheet { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 14px; }
+.ht-sheet th, .ht-sheet td { padding: 6px 4px; text-align: center; color: var(--ink); }
+.ht-sheet thead tr > * { border-bottom: 2px solid var(--ink); font: 800 14px/1 var(--font-display); }
+.ht-sheet tbody th { color: var(--ink-soft); font-weight: 500; font-size: 12px; }
+.ht-sheet .is-total > * { border-top: 2px solid var(--ink); font-weight: 700; font-size: 17px; }
+.ht-last { display: flex; justify-content: center; gap: 10px; }
+.ht-last > div { display: grid; justify-items: center; gap: 8px; font-size: 13px; color: var(--ink); }
+.ht-mini { --cw: 60px; --ch: 85px; position: relative; width: 60px; height: 85px; }

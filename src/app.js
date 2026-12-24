@@ -25,6 +25,7 @@ const GAMES = [
   { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
   { id: 'pyramid', name: 'Pyramid', blurb: 'Pairs that make 13. Kings go alone.', kind: 'Cards', tags: 'pyramid patience solitaire card thirteen 13 pairs', ink: 'var(--lilac)', art: artPyramid, load: () => import('./games/pyramid/pyramid.js') },
   { id: 'freecell', name: 'FreeCell', blurb: 'Every card face up. Every deal winnable.', kind: 'Cards', tags: 'free cell patience solitaire card', ink: 'var(--tomato)', art: artFreecell, load: () => import('./games/freecell/freecell.js') },
+  { id: 'hearts', name: 'Hearts', blurb: 'Dodge the hearts. Three animals want you to have them.', kind: 'Cards', tags: 'tricks trick taking card queen of spades opponents versus computer animals', ink: 'var(--lilac)', art: artHearts, load: () => import('./games/hearts/hearts.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
@@ -272,7 +273,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -531,5 +532,18 @@ function artEmber() {
     <svg x="53.5" y="17" width="13" height="13">${animalSVG('bunny')}</svg>
     <path d="M60 45v3M60 53v1" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/>
     <svg x="42" y="54" width="36" height="36">${animalSVG('dragon')}</svg>
+  </svg>`;
+}
+function artHearts() {
+  // the queen nobody wants, a heart, and a fox keeping an eye on them
+  const heart = 'M12 21.2C12 21.2 2.6 14.8 2.6 8.4 2.6 5.2 5 2.8 8 2.8c1.8 0 3.2 1 4 2.3.8-1.3 2.2-2.3 4-2.3 3 0 5.4 2.4 5.4 5.6 0 6.4-9.4 12.8-9.4 12.8z';
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="3">
+      <rect x="24" y="20" width="38" height="54" rx="5" fill="var(--paper)" transform="rotate(-10 43 47)"/>
+      <rect x="58" y="20" width="38" height="54" rx="5" fill="var(--paper)" transform="rotate(8 77 47)"/>
+    </g>
+    <text x="41" y="58" font-family="Bricolage" font-weight="800" font-size="32" text-anchor="middle" fill="var(--ink)" transform="rotate(-10 43 47)">Q</text>
+    <g transform="rotate(8 77 47) translate(63 34) scale(1.2)"><path d="${heart}" fill="var(--mustard)" transform="translate(1.6 1.2)"/><path d="${heart}" fill="var(--tomato)"/></g>
+    <svg x="44" y="50" width="38" height="38">${animalSVG('fox')}</svg>
   </svg>`;
 }
