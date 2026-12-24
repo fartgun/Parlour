@@ -6,7 +6,8 @@ A personal, ad-free games collection built as an installable web app (PWA). It's
 - `index.html` loads every stylesheet; `src/app.js` holds the game registry (`GAMES`), hash routing and the hub screen.
 - `src/core/`: shared code. `ui.js` has `h()`, `topBar`, `modal`, `toast` and `confetti`. `audio.js` has `sfx.*`, synthesised with Web Audio (no audio files), plus `haptic()`. `store.js` handles localStorage saves and stats. `icons.js` holds the inline SVG icons.
 - `src/games/<id>/`: each game exports `mount(root, { exit })` and returns a cleanup function. It saves in-progress state to `store` under `save.<id>` so games resume.
-- Games: spider, solitaire (Klondike), mahjong, sudoku, minesweeper. Cards are shared from `games/solitaire/cards.js`.
+- `src/core/shell.js`: `gameShell()` gives a new game its top bar, level switch, thumb bar, clock, saves, undo history and win/loss cards. Start new games from it (see `games/ember`).
+- Games: spider, solitaire (Klondike), mahjong, sudoku, minesweeper and more (the full list is `GAMES` in `src/app.js`). Cards are shared from `games/solitaire/cards.js`.
 
 ## Rules
 - Follow STYLE.md (Inkpress) for everything visual. It's the owner's personal art style, reused across projects, so avoid generic AI-looking UI: no gradients, blurred shadows, glassmorphism or emoji.

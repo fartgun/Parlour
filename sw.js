@@ -2,7 +2,7 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v37';
+const VERSION = 'parlour-v38';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -29,6 +29,8 @@ const FILES = [
   'src/games/merge/merge.js', 'src/games/merge/rules.js', 'src/games/merge/merge.css',
   'src/games/kakuro/kakuro.js', 'src/games/kakuro/rules.js', 'src/games/kakuro/kakuro.css',
   'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
+  'src/core/shell.js',
+  'src/games/ember/ember.css', 'src/games/ember/ember.js', 'src/games/ember/rules.js',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
