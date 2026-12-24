@@ -5,7 +5,7 @@
 // hintsUsed, undosUsed.
 import { h, topBar, actionBtn, modal, confetti, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo, toast } from './ui.js';
 import { sfx, haptic } from './audio.js';
-import { store, fmtTime } from './store.js';
+import { store, fmtTime, everySecond } from './store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from './stats.js';
 
 // The saved game if there's a usable one, otherwise a new one.
@@ -79,7 +79,7 @@ export function gameShell(root, o) {
   }
   function run() {
     clearInterval(tick);
-    tick = setInterval(() => { G().time++; paintStats(); if (G().time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G().time++; paintStats(); if (G().time % 5 === 0) save(); });
   }
 
   // call before a move is made: undo comes back to here

@@ -6,7 +6,7 @@ import { setting } from '../../core/settings.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, snap, placeCard } from '../solitaire/cards.js';
 import { sheetExtras } from '../../core/game-options.js';
-import { facesFor, buildFrames, COLS, MAX, listReplays, addReplay } from './replay.js';
+import { facesFor, buildFrames, openingPiles, COLS, MAX, listReplays, addReplay } from './replay.js';
 import { bestLine, keyOf } from './hint.js';
 
 // Spider: 104 cards (two decks' worth). Each physical card k has a face
@@ -21,13 +21,8 @@ const SPEEDS = [['1x', 700], ['2x', 350], ['4x', 160]];
 // enough to show the rank and suit
 const MIN_UP = 0.36;
 
-function newState(suits) {
+function newState(suits, piles = openingPiles()) {
   const faces = facesFor(suits);
-  const order = [...Array(104).keys()];
-  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-  const piles = { s: [], done: [] };
-  COLS.forEach((k, i) => piles[k] = order.splice(0, i < 4 ? 6 : 5));
-  piles.s = order; // 50 left = 5 deals
   const up = Array(104).fill(false);
   COLS.forEach(k => up[piles[k][piles[k].length - 1]] = true);
   // the opening layout and the move log become the replay once it's won
@@ -35,8 +30,11 @@ function newState(suits) {
   return { suits, faces, piles, up, moves: 0, time: 0, started: false, won: false, hintsUsed: 0, start, log: [], logRedo: [] };
 }
 
-export function mount(root, { exit }) {
-  let S = store.get('save.spider') || newState(store.get('spider.suits', 1));
+// `race` turns this into the weekly race (see src/race-screen.js): a fixed
+// deal that can only be restarted, with hooks for its strip and win card.
+export function mount(root, { exit, race = null }) {
+  const freshState = (suits) => (race ? newState(race.suits, race.opening()) : newState(suits));
+  let S = store.get('save.spider') || freshState(store.get('spider.suits', 1));
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (store.get('save.spider') && store.get('save.spider.undo')) || [];
   let future = (store.get('save.spider') && store.get('save.spider.redo')) || [];
@@ -53,7 +51,7 @@ export function mount(root, { exit }) {
   ]);
   const { bar, stats } = topBar({
     title: 'Spider', onBack: exit, game: 'spider',
-    actions: [actionBtn('redeal', 'New game', () => confirmNew())],
+    actions: [actionBtn('redeal', race ? 'Restart this deal' : 'New game', () => confirmNew())],
   });
   const strip = streakStrip('spider');
   bar.append(strip.el);
@@ -217,7 +215,12 @@ export function mount(root, { exit }) {
     const { rec, isBestTime, isFewest } = recordWin('spider', S.suits, S, { time: S.time, fewest: S.moves });
     save();
     const kept = S.start && S.log ? addReplay({ suits: S.suits, time: S.time, moves: S.moves, start: S.start, log: S.log }) : null;
+    const raced = race?.onWin(S);
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
+    if (raced) return setTimeout(() => modal({ owner: root, stamp: raced.stamp, title: 'Web spun.',
+      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, raced.line)),
+      buttons: [{ label: 'Standings', kind: 'btn--teal', onClick: exit }, kept ? { label: 'Watch replay', onClick: () => watch(kept) } : null].filter(Boolean),
+    }), 1400);
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Web spun.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`),
@@ -230,8 +233,12 @@ export function mount(root, { exit }) {
 
   function newGame(suits = S.suits) {
     clearInterval(tick);
-    if (S.started && !S.won) recordLoss('spider', S.suits, S);
-    S = newState(suits); history = []; future = []; lastHint = null; plan = [];
+    const old = S;
+    if (S.started && !S.won && !race) recordLoss('spider', S.suits, S);
+    S = freshState(suits);
+    // a restarted race keeps its clock and the hints already spent
+    if (race && !old.won) { S.time = old.time; S.hintsUsed = old.hintsUsed; }
+    history = []; future = []; lastHint = null; plan = [];
     store.set('spider.suits', suits);
     buildCards(); save(); paintStats(); paintLevel(); strip.paint(S.suits);
     dealAnimation();
@@ -239,6 +246,8 @@ export function mount(root, { exit }) {
   function confirmNew() {
     if (R) stopWatching();
     if (!S.started || S.won) return newGame();
+    if (race) return modal({ owner: root, title: 'Restart this deal?', body: 'Same deal, back to the start. Your clock keeps running, and hints you’ve used stay used.', buttons: [
+      { label: 'Restart', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep going', dismiss: true }] });
     modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep playing', dismiss: true }] });
   }
@@ -367,6 +376,7 @@ export function mount(root, { exit }) {
     stats.innerHTML = `<span><b>time</b>${fmtTime(S.time)}</span><span><b>moves</b>${S.moves}</span><span><b>deals</b>${S.piles.s.length / 10}</span>`;
     paintUndoRedo(play.btns, history.length && !S.won, future.length && !S.won);
     paintHint(play.btns.hint, hintsLeft(HINTS[S.suits], S.hintsUsed));
+    race?.onPaint(S);
   }
   function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.suits === S.suits)); }
 

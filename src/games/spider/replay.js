@@ -25,6 +25,30 @@ export function facesFor(suits) {
   return faces;
 }
 
+// A freshly shuffled opening: 6 cards on the first four columns, 5 on the
+// rest, 50 in the stock. `random` is Math.random for an ordinary game, or a
+// seeded one for a deal that must be the same for everybody.
+export function openingPiles(random = Math.random) {
+  const order = [...Array(104).keys()];
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const piles = { s: [], done: [] };
+  COLS.forEach((k, i) => piles[k] = order.splice(0, i < 4 ? 6 : 5));
+  piles.s = order; // 50 left = 5 deals
+  return piles;
+}
+
+// mulberry32: small, fast, seedable
+export function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 const clone = (piles) => Object.fromEntries(Object.entries(piles).map(([k, v]) => [k, v.slice()]));
 
 // Plays the log from the opening layout. Returns one frame per step
