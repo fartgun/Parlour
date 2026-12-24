@@ -44,6 +44,9 @@
 .kk-info { margin: 0; min-height: 15px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 .kk-pad .sd-key { padding: 10px 0; }
 .kk-key.is-out { opacity: .32; }
+/* squares to fill stand out from the near-black clue squares */
+[data-tone="dark"] .kk-cell { background: var(--paper-3); }
 [data-tone="dark"] .kk-cell.is-run { background: color-mix(in srgb, var(--mustard) 34%, var(--paper)); }
+[data-tone="dark"] .kk-cell.is-sel { background: var(--mustard); }
 [data-tone="dark"] .kk-clue { background: #0f0e16; color: var(--ink); }
 [data-tone="dark"] .kk-clue path { stroke: #4a4660; }

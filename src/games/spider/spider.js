@@ -329,10 +329,11 @@ export function mount(root, { exit, race = null }) {
     COLS.forEach((key, c) => {
       const p = S.piles[key];
       const downs = p.filter(k => !S.up[k]).length, ups = p.length - downs;
-      let dOff = ch * 0.09, uOff = ch * 0.42;
+      // spread out while there's room: taller strips are easier to tap
+      let dOff = ch * 0.12, uOff = ch * 0.58;
       const avail = H - tabY - pad - ch;
       if (downs * dOff + Math.max(0, ups - 1) * uOff > avail) {
-        dOff = Math.min(dOff, ch * 0.06);
+        dOff = Math.max(ch * 0.06, Math.min(dOff, (avail - Math.max(0, ups - 1) * ch * 0.42) / Math.max(1, downs)));
         if (ups > 1) uOff = Math.max(ch * MIN_UP, (avail - downs * dOff) / (ups - 1));
       }
       let y = tabY;

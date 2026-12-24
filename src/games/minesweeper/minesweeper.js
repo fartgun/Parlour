@@ -129,9 +129,9 @@ export function mount(root, { exit }) {
   }
 
   // ---------- hints ----------
-  // A wrong flag gets pointed out first. Otherwise dig a safe square at the
-  // edge of what's open, preferring the one with the most open neighbours,
-  // which is usually the square a careful player could have worked out.
+  // A wrong flag gets pointed out first. Otherwise dig a safe square: one the
+  // numbers already give away if there is one, so the hint shows something you
+  // could have worked out, else the one with the most open neighbours.
   function hint() {
     if (G.state === 'won' || G.state === 'lost') return;
     if (G.state === 'ready') { sfx.tap(); toast('Dig anywhere. The first dig is always safe.'); return; }
@@ -143,7 +143,8 @@ export function mount(root, { exit }) {
       const safe = all.filter(j => !G.open[j] && !G.flag[j] && !G.mines[j]);
       if (!safe.length) return;
       const openAround = (j) => N(j).filter(n => G.open[n]).length;
-      target = safe.sort((a, b) => openAround(b) - openAround(a))[0];
+      const known = provable();
+      target = safe.sort((a, b) => known.has(b) - known.has(a) || openAround(b) - openAround(a))[0];
     }
     G.hintsUsed = (G.hintsUsed || 0) + 1;
     sfx.hint();
@@ -158,6 +159,33 @@ export function mount(root, { exit }) {
     reveal(target);
     mark(target);
     paintStats();
+  }
+  // Squares the open numbers prove safe. Each number says how many mines sit
+  // in its closed squares; where one number's squares lie inside another's,
+  // the difference is known too. Repeats until nothing new turns up.
+  function provable() {
+    const safe = new Set(), mine = new Set();
+    for (let again = true; again;) {
+      again = false;
+      const facts = [];
+      G.open.forEach((o, i) => {
+        if (!o || !count(i)) return;
+        const shut = N(i).filter(j => !G.open[j] && !safe.has(j));
+        const left = shut.filter(j => !mine.has(j));
+        if (left.length) facts.push({ at: i, s: left, m: count(i) - (shut.length - left.length) });
+      });
+      const learn = (s, m) => {
+        if (m !== 0 && m !== s.length) return;
+        s.forEach(j => { const to = m ? mine : safe; if (!to.has(j)) { to.add(j); again = true; } });
+      };
+      facts.forEach(f => learn(f.s, f.m));
+      if (again) continue;
+      for (const a of facts) for (const b of facts) {
+        if (a === b || a.s.length >= b.s.length || Math.abs(a.at % G.c - b.at % G.c) > 2 || Math.abs(Math.floor(a.at / G.c) - Math.floor(b.at / G.c)) > 2) continue;
+        if (a.s.every(j => b.s.includes(j))) learn(b.s.filter(j => !a.s.includes(j)), b.m - a.m);
+      }
+    }
+    return safe;
   }
   function mark(j) { cells[j].classList.remove('hinted'); void cells[j].offsetWidth; cells[j].classList.add('hinted'); setTimeout(() => cells[j].classList.remove('hinted'), 1200); }
 

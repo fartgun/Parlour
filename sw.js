@@ -2,7 +2,7 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v47';
+const VERSION = 'parlour-v48';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -16,7 +16,7 @@ const FILES = [
   'src/games/spider/spider.js', 'src/games/spider/replay.js', 'src/games/spider/hint.js', 'src/games/spider/race-deals.js',
   'src/games/sudoku/sudoku.js', 'src/games/sudoku/generator.js', 'src/games/sudoku/sudoku.css',
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
-  'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/smash.css',
+  'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/hint.js', 'src/games/smash/smash.css',
   'src/games/peaks/peaks.js', 'src/games/peaks/rules.js', 'src/games/peaks/peaks.css',
   'src/games/inkbelt/inkbelt.js', 'src/games/inkbelt/belt.js', 'src/games/inkbelt/pictures.js', 'src/games/inkbelt/scenes.js', 'src/games/inkbelt/inkbelt.css',
   'src/games/blocks/blocks.js', 'src/games/blocks/rules.js', 'src/games/blocks/blocks.css',
