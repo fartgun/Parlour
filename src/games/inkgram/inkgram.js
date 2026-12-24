@@ -5,7 +5,7 @@
 // need a guess.
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { INK_VARS } from '../inkbelt/pictures.js';
 import { LEVELS, UNK, newGame, nextDeduction } from './rules.js';
@@ -112,7 +112,7 @@ export function mount(root, { exit }) {
     if (G.state !== 'ready') return;
     G.state = 'playing';
     clearInterval(tick);
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
   // Mark one square. Returns false when it was a mistake (which ends a drag).
   function mark(i, action) {

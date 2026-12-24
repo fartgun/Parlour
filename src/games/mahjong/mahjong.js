@@ -1,6 +1,6 @@
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { tileSVG, matchKey } from './tiles.js';
 import { LAYOUTS, isFree, bestPair, assign, newBoard } from './board.js';
@@ -86,7 +86,7 @@ export function mount(root, { exit }) {
   function startClock() {
     if (G.started || G.done) return;
     G.started = true;
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
 
   function tap(i) {
