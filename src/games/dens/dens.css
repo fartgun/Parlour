@@ -1,0 +1,45 @@
+/* Dens: a wood in patches, with a fox asleep in each */
+.dn-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 12px; overflow: hidden;
+  background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
+.dn-frame { --s: 40px; border: 4px solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--moss); overflow: hidden; background: var(--ink); }
+.dn-grid { display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s); touch-action: none; user-select: none; -webkit-user-select: none; }
+.dn-cell { all: unset; position: relative; box-sizing: border-box; display: grid; place-items: center; cursor: pointer; background: var(--p); -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 35%, transparent); }
+/* the patch outline: half drawn by the square on each side of it */
+.dn-cell::after { content: ''; position: absolute; inset: 0; border: 0 solid var(--ink); pointer-events: none; }
+.dn-cell.e-t::after { border-top-width: 2px; } .dn-cell.e-r::after { border-right-width: 2px; }
+.dn-cell.e-b::after { border-bottom-width: 2px; } .dn-cell.e-l::after { border-left-width: 2px; }
+.dn-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: -5px; }
+/* ten patches from five inks, each strong and pale */
+.dn-p0 { --p: color-mix(in srgb, var(--mustard) 78%, var(--paper)); }
+.dn-p1 { --p: color-mix(in srgb, var(--teal) 58%, var(--paper)); }
+.dn-p2 { --p: color-mix(in srgb, var(--lilac) 80%, var(--paper)); }
+.dn-p3 { --p: color-mix(in srgb, var(--tomato) 34%, var(--paper)); }
+.dn-p4 { --p: color-mix(in srgb, var(--moss) 72%, var(--paper)); }
+.dn-p5 { --p: var(--paper); }
+.dn-p6 { --p: color-mix(in srgb, var(--ink) 34%, var(--paper)); }
+.dn-p7 { --p: color-mix(in srgb, var(--teal) 24%, var(--paper)); }
+.dn-p8 { --p: color-mix(in srgb, var(--mustard) 30%, var(--paper)); }
+.dn-p9 { --p: color-mix(in srgb, var(--lilac) 34%, var(--paper)); }
+
+.dn-in { width: 78%; height: 78%; display: block; }
+.dn-in svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dn-cell[data-v="mark"] .dn-in, .dn-cell[data-v="auto"] .dn-in { width: 52%; height: 52%; }
+.dn-cell[data-v="mark"] svg, .dn-cell[data-v="auto"] svg { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.dn-cell[data-v="auto"] svg { opacity: .32; }
+.dn-cell.is-bad { background: var(--tomato); }
+.dn-cell.is-pop .dn-in { animation: dn-pop .32s var(--ease-snap); }
+@keyframes dn-pop { 0% { transform: translateY(35%) scale(.4); } 55% { transform: translateY(-12%) scale(1.22) rotate(-6deg); } }
+.dn-cell.is-shake .dn-in { animation: dn-shake .3s; }
+@keyframes dn-shake { 25% { transform: translateX(-4px) rotate(-6deg); } 75% { transform: translateX(4px) rotate(6deg); } }
+.dn-cell.is-hint { animation: dn-hint 1.1s; }
+@keyframes dn-hint { 15%, 60% { background: var(--ink); } }
+.dn-cell.is-in { animation: dn-in .3s var(--ease-snap) backwards; }
+@keyframes dn-in { from { transform: scale(0); } }
+.dn-frame.is-won .dn-cell:not([data-v="fox"]) .dn-in { opacity: 0; transition: opacity .3s; }
+
+.dn-tally { display: flex; justify-content: center; gap: 4px; }
+.dn-tally span { width: min(30px, 8vw); height: min(30px, 8vw); opacity: .22; filter: grayscale(1); transition: opacity .2s; }
+.dn-tally span.is-on { opacity: 1; filter: none; }
+.dn-tally svg { width: 100%; height: 100%; display: block; overflow: visible; }
+@media (max-height: 600px) { .dn-field { gap: 8px; padding: 8px; } .dn-tally span { width: 22px; height: 22px; } }
