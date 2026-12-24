@@ -108,8 +108,10 @@ export function gameShell(root, o) {
     const g = G();
     if (!live() || o.busy?.()) return;
     if (!hintsLeft(o.hints[g.level], g.hintsUsed)) return noHintsLeft(o.levels[g.level].label);
-    if (o.onHint() === false) return;
-    g.hintsUsed++; sfx.hint(); paint(); save();
+    // counted first, since a hint can be the winning move
+    g.hintsUsed++;
+    if (o.onHint() === false) { g.hintsUsed--; return; }
+    sfx.hint(); paint(); save();
   }
 
   // The game is over. `win` is { fewest, countName, title, stamp, delay }.

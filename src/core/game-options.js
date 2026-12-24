@@ -80,6 +80,12 @@ export const GAME_OPTIONS = {
     ],
     rules: 'You play the suns and go first. Put a disc down so that a straight line of moons is trapped between it and another of your suns: across, down or diagonally. Every trapped moon turns over to your side. If you can’t trap any, your turn is skipped. The board is over when neither side can move, and the most discs wins; a tie is yours. Stones belong to nobody and break a line. A disc in a corner can never be turned back. You play Frog on Easy, Fox on Medium and Owl on Hard.',
   },
+  dens: {
+    toggles: [
+      { key: 'densMarks', title: 'Cross out for me', note: 'When you find a fox, faint crosses show the squares it rules out.' },
+    ],
+    rules: 'A fox sleeps in every row, every column and every coloured patch, and never next to another fox, not even at a corner. Tap a square once to cross it out, again for a fox, and once more to clear it. Drag to cross out several at once. Every wood has one answer. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

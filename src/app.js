@@ -39,6 +39,7 @@ const GAMES = [
   { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
   { id: 'ember', name: 'Ember', blurb: 'Puff, pop, and free the animals.', kind: 'Arcade', tags: 'bubble shooter dragon pop aim shoot match three colour color orbs animals rescue', ink: 'var(--teal-deep)', art: artEmber, load: () => import('./games/ember/ember.js') },
   { id: 'flipside', name: 'Flipside', blurb: 'Trap a line of discs and turn them all over.', kind: 'Versus', tags: 'reversi board game strategy discs flip versus computer opponent animals', ink: 'var(--mustard)', art: artFlipside, load: () => import('./games/flipside/flipside.js') },
+  { id: 'dens', name: 'Dens', blurb: 'One fox to a row, a column and a patch.', kind: 'Puzzles', tags: 'queens star battle logic grid puzzle fox foxes forest animals regions', ink: 'var(--moss)', art: artDens, load: () => import('./games/dens/dens.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -274,7 +275,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -557,5 +558,17 @@ function artFlipside() {
     ${disc(33, 19, 'mustard')}${disc(60, 45, 'lilac')}${disc(87, 71, 'mustard')}${disc(87, 19, 'lilac')}${disc(33, 71, 'mustard')}
     <ellipse cx="60" cy="71" rx="4" ry="11" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5"/>
     <circle cx="60" cy="45" r="4" fill="var(--ink)"/><circle cx="87" cy="19" r="4" fill="var(--ink)"/>
+  </svg>`;
+}
+function artDens() {
+  // four patches of wood and two sleepy foxes
+  const sq = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--${c})"/>`;
+  return `<svg viewBox="0 0 120 90">
+    ${sq(24, 9, 72, 72, 'paper')}${sq(24, 9, 48, 24, 'mustard')}${sq(24, 33, 24, 48, 'lilac')}${sq(48, 57, 48, 24, 'teal')}
+    <path d="M48 9v72M72 9v72M24 33h72M24 57h72" stroke="var(--ink)" stroke-width="1" opacity=".4"/>
+    <path d="M72 9v24H24M48 33v48M48 57h48" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="24" y="9" width="72" height="72" rx="4" fill="none" stroke="var(--ink)" stroke-width="3.5"/>
+    <svg x="50" y="11" width="20" height="20">${animalSVG('fox')}</svg><svg x="26" y="59" width="20" height="20">${animalSVG('fox')}</svg>
+    <path d="M31 16l10 10M41 16L31 26M79 64l10 10M89 64L79 74" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" opacity=".6"/>
   </svg>`;
 }
