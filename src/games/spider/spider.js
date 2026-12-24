@@ -124,8 +124,10 @@ export function mount(root, { exit, race = null }) {
   }
 
   function move(from, idx, to) {
-    // still on the hint's line? then the next hint carries on from here
-    if (sameMove(plan[0], from, idx, to)) plan.shift(); else plan = [];
+    // still on the hint's line? then the next hint carries on from here,
+    // unless this turns a card over: that's worth thinking again
+    const reveals = idx > 0 && !S.up[S.piles[from][idx - 1]];
+    if (!reveals && sameMove(plan[0], from, idx, to)) plan.shift(); else plan = [];
     snapshot(); startClock();
     logMove(`${COLS.indexOf(from)},${idx},${COLS.indexOf(to)}`);
     const moving = S.piles[from].splice(idx);
