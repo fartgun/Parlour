@@ -28,6 +28,7 @@ export const GAME_META = {
   dens:        { name: 'Dens', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   thicket:     { name: 'Thicket', fewest: 'swaps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   logjam:      { name: 'Logjam', fewest: 'slides', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  clutch:      { name: 'Clutch', fewest: 'eggs', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
