@@ -16,6 +16,7 @@ import { store, setStoreScope, fmtTime } from './core/store.js';
 import { getRecord, onRecordChange } from './core/stats.js';
 import { friendsOn, friendList, onFriends, refresh as refreshFriends, raceOn, watchFriends, finished } from './core/friends.js';
 import { syncState } from './core/sync.js';
+import { stickerButton } from './core/stickers.js';
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const DAY = 864e5;
@@ -339,7 +340,8 @@ export function mount(root, { exit, games, focus }) {
         return h('li', { class: r.none ? 'is-none' : '' },
           h('span', { class: 'dl-fname' }, r.name),
           beat ? h('span', { class: 'dl-fbeat mono' + (beat === 'you won' ? ' is-win' : '') }, beat) : null,
-          h('strong', { class: 'mono' }, r.none ? (r.playing ? 'racing now' : 'not yet') : fmtTime(r.main) + (r.late ? ' late' : '')));
+          h('strong', { class: 'mono' }, r.none ? (r.playing ? 'racing now' : 'not yet') : fmtTime(r.main) + (r.late ? ' late' : '')),
+          stickerButton(r, { 'you won': 'won', 'they won': 'lost' }[beat]));
       })));
   }
 

@@ -11,6 +11,7 @@ import { startSync } from './core/sync.js';
 import { critter } from './core/critters.js';
 import { ambient } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
+import { startStickers } from './core/stickers.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -276,6 +277,7 @@ route();
 // that show it. A game in play is left alone (it keeps saving its own state).
 startSync();
 startFriends();
+startStickers();
 window.addEventListener('parlour:synced', () => {
   const id = location.hash.replace(/^#\/?/, '');
   if (!id || ['stats', 'achievements', 'daily'].includes(id) || /^(stats|achievements)\//.test(id)) {
