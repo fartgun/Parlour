@@ -85,7 +85,7 @@ export function mount(root, { exit }) {
     }, h('span', { class: 'theme-art' }, c.art, lock ? h('span', { class: 'theme-lock', html: icon.lock }) : null),
       h('strong', {}, c.name),
       h('span', { class: 'theme-note' }, lock ? lockNote(lock) : c.note),
-      c.theme?.season && !lock ? h('span', { class: 'theme-season mono' }, `Until ${({ winter: 'March', spring: 'June', autumn: 'December', halloween: '8 November', valentine: '22 February' })[c.theme.season]}`) : null,
+      c.theme?.season && !lock ? h('span', { class: 'theme-season mono' }, `Until ${({ winter: 'March', christmas: '7 January', spring: 'June', autumn: 'December', halloween: '8 November', valentine: '22 February' })[c.theme.season]}`) : null,
       h('span', { class: 'stamp theme-on' }, 'On')));
   });
   paintTheme();
