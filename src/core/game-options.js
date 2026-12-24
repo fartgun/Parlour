@@ -96,6 +96,9 @@ export const GAME_OPTIONS = {
   thicket: {
     rules: 'Swipe an animal, or tap two neighbours, to swap them. Three or more of a kind in a line scamper off, clearing a layer of leaves from the squares they stood on. Clear every leaf before you run out of swaps; dark squares need clearing twice. Four in a line leave an animal that clears its whole row or column. A corner or a T leaves one that clears the squares around it. Five in a line leave a pinwheel: swap it with an animal to clear every one of that kind. Swapping two specials sets both off. On Easy, a good swap stirs if you stop to think for a while.',
   },
+  logjam: {
+    rules: 'Logs have jammed the river. Each one slides only along its own length: across, or up and down. Clear a way for the raft and slide it out through the gap on the right. Sliding one log any distance counts as one slide, and so does nudging the same log again. Best shows the fewest slides the river can be cleared in, so see how close you can get. On Hard there is a rock that never moves.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

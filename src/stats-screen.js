@@ -31,6 +31,7 @@ export function mount(root, { exit, games, focus }) {
         counter('best streak', bestStreak)),
       dailyStatsCard(),
       achLink(),
+      recapLink(),
       ...games.filter(g => GAME_META[g.id]).map(g => gameCard(g)),
       h('p', { class: 'st-foot mono' }, 'Kept on this device. A loss, or leaving a started game for a new one, ends the streak.'),
     );
@@ -42,6 +43,13 @@ export function mount(root, { exit, games, focus }) {
       h('span', { class: 'st-ach-ico', html: icon.award }),
       h('span', { class: 'st-ach-label' }, 'Achievements'),
       h('span', { class: 'mono st-ach-count' }, `${got}/${all.length}`));
+  }
+
+  function recapLink() {
+    return h('button', { class: 'btn st-ach', onclick: () => { sfx.tap(); location.hash = '#/recap'; } },
+      h('span', { class: 'st-ach-ico', html: icon.star }),
+      h('span', { class: 'st-ach-label' }, 'Your Parlour so far'),
+      h('span', { class: 'mono st-ach-count' }, 'Look back'));
   }
 
   function gameCard(g) {
