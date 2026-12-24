@@ -110,6 +110,8 @@ export function openGameOptions(id, name) {
       h('div', { class: 'set-label' }, h('strong', {}, t.title), h('span', {}, t.note)), btn);
   });
 
+  const keys = [['undo', 'Ctrl+Z to undo'], ['redo', 'Ctrl+Y to redo'], ['hint', 'H for a hint']]
+    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && id === 'typetray')).map(k => k[1]);
   const sheet = h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': `${name} options` },
     h('div', { class: 'sheet-head' },
       h('h2', { class: 'ink-title' }, name),
@@ -119,6 +121,9 @@ export function openGameOptions(id, name) {
     sheetExtras[id] ? sheetExtras[id](close) : null,
     opts.rules ? h('p', { class: 'set-head mono' }, 'How to play') : null,
     opts.rules ? h('p', { class: 'sheet-rules' }, opts.rules) : null,
+    // only on a computer, and only the keys this game has buttons for
+    matchMedia('(hover: hover) and (pointer: fine)').matches && keys.length
+      ? h('p', { class: 'sheet-none' }, 'Keyboard: ' + keys.join(', ') + '.') : null,
     h('div', { class: 'sheet-btns' },
       h('button', { class: 'btn', onclick: () => { sfx.tap(); close(); location.hash = '#/stats/' + id; }, html: icon.chart + '<span>Records</span>' }),
       h('button', { class: 'btn btn--teal', onclick: () => { sfx.tap(); close(); } }, 'Done')),

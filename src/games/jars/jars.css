@@ -4,7 +4,7 @@
   background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
 .jr-tag { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-soft); }
 .jc-0 { --c: var(--tomato); } .jc-1 { --c: var(--teal); } .jc-2 { --c: var(--mustard); } .jc-3 { --c: var(--lilac); }
-.jc-4 { --c: var(--moss); } .jc-5 { --c: #e98ab0; } .jc-6 { --c: #4f9fd9; } .jc-7 { --c: #8a5a3b; }
+.jc-4 { --c: var(--moss); } .jc-5 { --c: var(--rose); } .jc-6 { --c: var(--sky); } .jc-7 { --c: var(--brown); }
 
 .jr-shelf { --jw: 52px; display: grid; grid-template-columns: repeat(var(--per), var(--jw)); justify-content: center;
   column-gap: 12px; row-gap: 34px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }

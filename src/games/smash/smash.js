@@ -9,6 +9,7 @@ import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '.
 import { tileSVG, matchKey } from '../mahjong/tiles.js';
 import { LAYOUTS, isFree, newBoard } from '../mahjong/board.js';
 import { smashPair, comboBanner } from '../mahjong/fx.js';
+import { bestTap } from './hint.js';
 
 const SLOTS = 4;
 const TRAY_TW = 46, TRAY_TH = 60, GAP = 8, PAD = 8; // tray tile size, px
@@ -234,13 +235,11 @@ export function mount(root, { exit }) {
     if (G.done || G.failed) return;
     const left = hintsLeft(HINTS[G.level], G.hintsUsed);
     if (!left) return noHintsLeft(LAYOUTS[G.level].label);
-    const f = G.alive.map((_, i) => i).filter(free);
-    // best: a free tile whose partner is already in the tray, then a free pair
-    let pick = f.filter(i => G.tray.some(j => key(j) === key(i))).slice(0, 1);
-    if (!pick.length) {
-      outer: for (let x = 0; x < f.length; x++) for (let y = x + 1; y < f.length; y++) if (key(f[x]) === key(f[y])) { pick = [f[x], f[y]]; break outer; }
-    }
-    if (!pick.length) { sfx.nope(); toast('No pair in sight. Tray a tile to dig deeper.'); return; }
+    // a way to clear the whole board from here, tray and all (hint.js)
+    const { tap: pick, dead } = bestTap(G.pos, G.faces, G.alive, G.tray, SLOTS);
+    if (!pick) { sfx.nope(); toast(dead ? 'No way to clear from here. Undo or shuffle.' : 'Can’t see a way on. Undo or shuffle.'); return; }
+    // a lone tile with no partner waiting looks odd without a word on why
+    if (pick.length === 1 && !G.tray.some(j => key(j) === key(pick[0]))) toast('Tray this one to dig deeper');
     G.hintsUsed = (G.hintsUsed || 0) + 1;
     sfx.hint(); paint(); save();
     pick.forEach(i => { els[i].classList.remove('hint'); void els[i].offsetWidth; els[i].classList.add('hint'); });

@@ -339,9 +339,11 @@ export function mount(root, { exit }) {
     TAB.forEach((k, c) => {
       const p = S.piles[k];
       const downs = p.filter(id => !S.up[id]).length, ups = p.length - downs;
-      let dOff = ch * 0.1, uOff = ch * 0.4;
+      // spread out while there's room: taller strips are easier to tap
+      let dOff = ch * 0.12, uOff = ch * 0.5;
       const avail = H - tabY - pad - ch;
       const need = downs * dOff + Math.max(0, ups - 1) * uOff;
+      if (need > avail) dOff = ch * 0.1;
       if (need > avail && ups > 1) uOff = Math.max(ch * 0.36, (avail - downs * dOff) / (ups - 1));
       let y = tabY;
       p.forEach((id, i) => { pos[id] = { x: col(c), y, z: i }; y += S.up[id] ? uOff : dOff; });

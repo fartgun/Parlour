@@ -52,7 +52,7 @@ export const THEMES = [
   { id: 'forest', name: 'Forest', note: 'Pine dark, fern and foxes', dark: true, bg: '#1d2820', back: 'fox', swatch: ['#1d2820', '#efe5c9', '#e4683f', '#6aa15a', '#e9b64a'] },
   { id: 'dragon', name: 'Dragon', note: 'Jewel dark, ember, gold and dragons', dark: true, bg: '#2a1621', back: 'dragon', swatch: ['#2a1621', '#f5e4c3', '#f2663a', '#2fa58a', '#f2c14e'] },
   { id: 'ocean', name: 'Ocean', note: 'Deep navy, coral and an octopus', dark: true, bg: '#10263a', back: 'octopus', swatch: ['#10263a', '#f4e8d2', '#ff6f59', '#3cc4b0', '#f2c46d'] },
-  { id: 'candy', name: 'Candy', note: 'Mint, bubblegum, lemon, a unicorn', dark: false, bg: '#eefaf4', back: 'unicorn', swatch: ['#eefaf4', '#3b2d5c', '#f2589a', '#b9a4ff', '#ffd84d'] },
+  { id: 'candy', name: 'Candy', note: 'Mint, bubblegum, lemon, a unicorn', dark: false, bg: '#eefaf4', back: 'unicorn', swatch: ['#eefaf4', '#3b2d5c', '#e03f86', '#b9a4ff', '#ffd84d'] },
   { id: 'space', name: 'Space', note: 'Neon on black, a cat in a helmet', dark: true, bg: '#0f0e1d', back: 'spacecat', badge: 'streak-3', swatch: ['#0f0e1d', '#eae6ff', '#ff4f9a', '#22c7d6', '#ffd447'] },
   { id: 'snow', name: 'Snow', note: 'Icy paper, berries and a penguin', dark: false, bg: '#eef4f8', back: 'penguin', season: 'winter', swatch: ['#eef4f8', '#1f2b3d', '#d23a4c', '#2f7d63', '#8fa8e0'] },
   { id: 'christmas', name: 'Christmas', note: 'Holly, berries and a robin', dark: false, bg: '#fbf4e4', back: 'robin', season: 'christmas', swatch: ['#fbf4e4', '#17352a', '#cf2a33', '#2c7a4b', '#e8b23c'] },
@@ -60,8 +60,8 @@ export const THEMES = [
   { id: 'autumn', name: 'Autumn', note: 'Pumpkin, rust and a squirrel', dark: false, bg: '#f6ead6', back: 'squirrel', season: 'autumn', swatch: ['#f6ead6', '#3a2418', '#c8481f', '#e9a23b', '#6b7d3a'] },
   { id: 'valentine', name: 'Valentine', note: 'Hearts, roses and lovebirds', dark: false, bg: '#fdf0f1', back: 'lovebirds', season: 'valentine', swatch: ['#fdf0f1', '#4a1f2c', '#e0304e', '#f29bb4', '#f2b84b'] },
   // earned: a badge unlocks these
-  { id: 'sunset', name: 'Sunset', note: 'Peach, coral and dusk purple', dark: false, bg: '#fdeadb', back: 'cat', badge: 'days-7', swatch: ['#fdeadb', '#3a1f3d', '#ee5d3b', '#7b4fa6', '#f6a93b'] },
-  { id: 'gold', name: 'Gold leaf', note: 'Black and gold, for regulars', dark: true, bg: '#151311', back: 'classic', badge: 'wins-50', swatch: ['#151311', '#efd27a', '#d9553a', '#c9a640', '#efd27a'] },
+  { id: 'sunset', name: 'Sunset', note: 'Peach, coral and dusk purple', dark: false, bg: '#fdeadb', back: 'cat', badge: 'days-7', swatch: ['#fdeadb', '#3a1f3d', '#dc4c2a', '#7b4fa6', '#f6a93b'] },
+  { id: 'gold', name: 'Gold leaf', note: 'Black and gold, for regulars', dark: true, bg: '#151311', back: 'classic', badge: 'wins-50', swatch: ['#151311', '#efd27a', '#d9553a', '#8d7f6a', '#efae2e'] },
   { id: 'halloween', name: 'Halloween', note: 'Pumpkin, slime and a bat', dark: true, bg: '#1c1426', back: 'bat', season: 'halloween', swatch: ['#1c1426', '#f3e7d3', '#f47b20', '#8bd448', '#a77bdb'] },
 ];
 

@@ -64,6 +64,19 @@ export function playBar(items) {
   }));
   return { el, btns };
 }
+// Keyboard shortcuts on a computer, the same in every game: Ctrl+Z undoes,
+// Ctrl+Y (or Ctrl+Shift+Z) redoes and H asks for a hint, by pressing the
+// button on the bar. A game that uses the key itself has already called
+// preventDefault by the time this runs. Escape closes a card you can dismiss.
+window.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.altKey || e.target.closest?.('input, textarea')) return;
+  const cards = document.querySelectorAll('.modal-wrap:not(.out)');
+  if (cards.length) { if (e.key === 'Escape') cards[cards.length - 1].dismiss?.(); return; }
+  const k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
+  const id = cmd ? (k === 'y' || (k === 'z' && e.shiftKey) ? 'redo' : k === 'z' ? 'undo' : null) : k === 'h' && !e.repeat ? 'hint' : null;
+  const btn = id && [...document.querySelectorAll(`.play-btn[data-id="${id}"]`)].find(b => b.offsetParent);
+  if (btn) { e.preventDefault(); btn.click(); }
+});
 export function setPlayBtn(btn, { icon: name, label }) {
   if (name) btn.querySelector('.play-ico').innerHTML = icon[name];
   if (label) { btn.querySelector('.play-label').textContent = label; btn.setAttribute('aria-label', label); }
@@ -104,7 +117,10 @@ export function modal({ stamp, title, body, buttons, owner }) {
       h('button', { class: `btn ${b.kind || ''}`, onclick: () => { sfx.tap(); close(); b.onClick?.(); } }, b.label))),
   );
   wrap.append(card);
-  wrap.addEventListener('click', (e) => { if (e.target === wrap && buttons.some(b => b.dismiss)) close(); });
+  // tapping outside or pressing Escape is the same as the button that dismisses
+  const quiet = buttons.find(b => b.dismiss);
+  if (quiet) wrap.dismiss = () => { close(); quiet.onClick?.(); };
+  wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.dismiss?.(); });
   document.body.append(wrap);
   sfx.open();
   return close;

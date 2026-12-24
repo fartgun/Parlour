@@ -259,7 +259,7 @@ export function mount(root, { exit }) {
     s.cells.forEach((id, i) => { if (id >= 0) pos[id] = { x: col(i), y: topY, z: 1 }; });
     for (let f = 0; f < 4; f++) for (let r = 1; r <= s.found[f]; r++) pos[f * 13 + r - 1] = { x: col(4 + f), y: topY, z: r };
     s.cols.forEach((c, t) => {
-      let off = ch * 0.38;
+      let off = ch * 0.5; // roomy while it fits: taller strips are easier to tap
       const avail = H - tabY - pad - ch;
       if (c.length > 1 && (c.length - 1) * off > avail) off = Math.max(ch * 0.18, avail / (c.length - 1));
       c.forEach((id, i) => { pos[id] = { x: col(t), y: tabY + i * off, z: i }; });

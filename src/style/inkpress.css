@@ -33,6 +33,11 @@
   --mustard: #f2b134;
   --lilac: #9c8fd6;
   --moss: #6b8f3a;
+  /* three more for games that sort by colour (Ink Jars). In every theme the
+     eight inks must stay easy to tell apart, so check them side by side */
+  --rose: #e98ab0;
+  --sky: #2f6fd0;
+  --brown: #8a5a3b;
 
   /* type */
   --font-display: 'Bricolage', 'Arial Black', system-ui, sans-serif;
@@ -75,6 +80,10 @@
   --teal-deep: #0c4644;
   --mustard: #f4bb45;
   --lilac: #a99ce0;
+  --moss: #4f7a2c;
+  --rose: #f7c1d6;
+  --sky: #2f6fd0;
+  --brown: #8a5a3b;
 }
 /* Sweetpea: the cutesy one. Blush paper, plum ink instead of black,
    raspberry, lavender and butter inks, and rounder corners. */
@@ -89,9 +98,12 @@
   --teal-deep: #5f5197;
   --mustard: #f6c25b;
   --lilac: #b39ce6;
-  --moss: #82b46c;
   --radius: 14px;
   --radius-lg: 24px;
+  --moss: #82b46c;
+  --rose: #a03a78;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Forest: printed on deep pine. Birch-cream ink, mushroom-cap orange,
    fern green, amber and foxglove; the card tables are moss. */
@@ -107,7 +119,10 @@
   --teal-deep: #183424;
   --mustard: #e9b64a;
   --lilac: #b6a5da;
-  --moss: #8fb35a;
+  --moss: #3f6b2a;
+  --rose: #f7c1d6;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Dragon: a dragon's hoard. Deep garnet paper, parchment-gold ink, ember
    orange, jade, gold and amethyst; the card tables are wine dark. */
@@ -123,7 +138,10 @@
   --teal-deep: #4a1a2c;
   --mustard: #f2c14e;
   --lilac: #b98fe0;
-  --moss: #7cbf6a;
+  --moss: #4f7a2c;
+  --rose: #f7c1d6;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Ocean: navy deep water, sand ink, coral, seafoam and sand gold. */
 :root[data-theme="ocean"] {
@@ -138,7 +156,10 @@
   --teal-deep: #0b4a5c;
   --mustard: #f2c46d;
   --lilac: #9aa6ec;
-  --moss: #74c69d;
+  --moss: #6b8f3a;
+  --rose: #f7c1d6;
+  --sky: #2f6fd0;
+  --brown: #8a5a3b;
 }
 /* Candy: mint paper, grape ink, bubblegum, lemon and lavender; pink tables. */
 :root[data-theme="candy"] {
@@ -147,12 +168,15 @@
   --paper-3: #c8e9d9;
   --ink: #3b2d5c;
   --ink-soft: #7e72a0;
-  --tomato: #f2589a;
-  --teal: #22a596;
-  --teal-deep: #e46b9c;
+  --tomato: #e03f86;
+  --teal: #1b8f82;
+  --teal-deep: #c9518a;
   --mustard: #ffd84d;
   --lilac: #b9a4ff;
   --moss: #7fd17a;
+  --rose: #e98ab0;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 [data-theme="candy"] { --radius: 14px; --radius-lg: 24px; }
 /* Space: near black, starlight ink, neon pink and cyan, star yellow. */
@@ -169,6 +193,9 @@
   --mustard: #ffd447;
   --lilac: #9f86ff;
   --moss: #5be38f;
+  --rose: #f7c1d6;
+  --sky: #2f6fd0;
+  --brown: #8a5a3b;
 }
 /* a scatter of stars printed on the paper */
 :root[data-theme="space"] body { background-image:
@@ -188,6 +215,9 @@
   --mustard: #f0b941;
   --lilac: #8fa8e0;
   --moss: #6fa06b;
+  --rose: #e98ab0;
+  --sky: #2f6fd0;
+  --brown: #8a5a3b;
 }
 /* Christmas (1 Dec to 6 Jan): cream paper, evergreen ink, berry, holly, gold. */
 :root[data-theme="christmas"] {
@@ -201,7 +231,10 @@
   --teal-deep: #1d5438;
   --mustard: #e8b23c;
   --lilac: #e79a9a;
-  --moss: #4f9a56;
+  --moss: #a8c94a;
+  --rose: #a03a78;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Cherry blossom (spring only): white paper, sumi ink, blossom pinks, leaf green. */
 :root[data-theme="blossom"] {
@@ -216,6 +249,9 @@
   --mustard: #f0b54a;
   --lilac: #f2a7bd;
   --moss: #8bb174;
+  --rose: #a03a78;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Autumn (Sep to Nov): warm cream, chestnut ink, rust, pumpkin, olive. */
 :root[data-theme="autumn"] {
@@ -229,7 +265,10 @@
   --teal-deep: #6b3b22;
   --mustard: #e9a23b;
   --lilac: #b77fa0;
-  --moss: #8a9a3b;
+  --moss: #a8c94a;
+  --rose: #f59ac4;
+  --sky: #4f9fd9;
+  --brown: #6a4028;
 }
 /* Halloween (24 Oct to 7 Nov): purple black, bone ink, pumpkin, slime, candle. */
 :root[data-theme="halloween"] {
@@ -244,7 +283,10 @@
   --teal-deep: #2b1a3a;
   --mustard: #f6c445;
   --lilac: #a77bdb;
-  --moss: #8bd448;
+  --moss: #6b8f3a;
+  --rose: #e98ab0;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Valentine (7 to 21 Feb): blush paper, wine ink, heart red, rose, gold. */
 :root[data-theme="valentine"] {
@@ -254,11 +296,14 @@
   --ink: #4a1f2c;
   --ink-soft: #86606a;
   --tomato: #e0304e;
-  --teal: #c4497a;
+  --teal: #7a3f8f;
   --teal-deep: #a3324f;
   --mustard: #f2b84b;
   --lilac: #f29bb4;
   --moss: #7fb38a;
+  --rose: #c9578f;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 [data-theme="valentine"] { --radius: 14px; --radius-lg: 24px; }
 /* Sunset (earned): peach paper, dusk-plum ink, coral, purple, marigold. */
@@ -268,12 +313,15 @@
   --paper-3: #efc8ac;
   --ink: #3a1f3d;
   --ink-soft: #7d5a73;
-  --tomato: #ee5d3b;
+  --tomato: #dc4c2a;
   --teal: #7b4fa6;
   --teal-deep: #5b2f68;
   --mustard: #f6a93b;
   --lilac: #c99be0;
   --moss: #8aa55a;
+  --rose: #b8447a;
+  --sky: #4f9fd9;
+  --brown: #8a5a3b;
 }
 /* Gold leaf (earned): near-black paper printed in gold, with a vermilion seal. */
 :root[data-theme="gold"] {
@@ -284,11 +332,14 @@
   --ink: #efd27a;
   --ink-soft: #b5a37a;
   --tomato: #d9553a;
-  --teal: #c9a640;
+  --teal: #8d7f6a;
   --teal-deep: #2a2218;
-  --mustard: #efd27a;
+  --mustard: #efae2e;
   --lilac: #b99de0;
-  --moss: #9fb36a;
+  --moss: #4f7a2c;
+  --rose: #f7c1d6;
+  --sky: #4f9fd9;
+  --brown: #6a4028;
 }
 :root[data-tone="dark"] body::after { mix-blend-mode: screen; filter: invert(1); opacity: .07; }
 
@@ -355,7 +406,7 @@ body::after {
 .btn:active, .btn.is-pressed { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 .btn--tomato { background: var(--tomato); color: var(--paper); }
 .btn--teal { background: var(--teal); color: var(--paper); }
-.btn--mustard { background: var(--mustard); }
+.btn--mustard { background: var(--mustard); color: #1d1b2e; }
 .btn--icon { padding: 8px; width: 42px; height: 42px; justify-content: center; }
 .btn:disabled { opacity: .45; pointer-events: none; }
 .btn svg { width: 20px; height: 20px; }
