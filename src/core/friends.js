@@ -13,6 +13,10 @@
 // later, 2 playing it right now (seconds 0). The "playing" mark is how a
 // friend sees you're racing them.
 //
+// `days.spider` holds the weekly Spider race the same way (see core/race.js
+// for its shape). It rides in `days` because the published rules only allow
+// the profile fields above, and at most 40 entries in `days`.
+//
 // On this device:
 // - `friends`        [{ uid, name }] the people you've added (syncs between
 //                    your own devices like any other key)
@@ -23,6 +27,7 @@
 //                    few weeks a profile carries (syncs)
 import { store, onStoreWrite } from './store.js';
 import { cloud, onSyncState } from './sync.js';
+import { raceProfile, readEntry, isRaceKey } from './race.js';
 import { dailyLog, dailyStreak, todayKey, challengeFor, inProgress } from '../daily.js';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
@@ -71,7 +76,7 @@ function myDays() {
 function myProfile(me) {
   const today = todayKey(), streak = dailyStreak();
   return {
-    v: 1, name: me.name, code: me.code, days: myDays(),
+    v: 1, name: me.name, code: me.code, days: { ...myDays(), spider: raceProfile() },
     streak, streakEnd: dailyLog()[today] ? today : shiftDay(today, -1),
     best: Math.max(store.get('daily.best', 0), streak),
     done: Object.keys(dailyLog()).length,
@@ -242,12 +247,30 @@ function tally() {
     }
   }
   if (changed) store.set('h2h', all);
+  tallyRaces();
 }
-export function headToHead(uid) {
+const countUp = (results) => {
   const out = { w: 0, l: 0, t: 0 };
-  for (const r of Object.values(store.get('h2h', {})[uid] || {})) out[r]++;
+  for (const r of Object.values(results || {})) out[r]++;
   return out;
+};
+export const headToHead = (uid) => countUp(store.get('h2h', {})[uid]);
+
+// The same for the weekly Spider race, kept in `race.h2h`.
+function tallyRaces() {
+  const mine = raceProfile(), all = store.get('race.h2h', {});
+  let changed = false;
+  for (const f of friendList()) {
+    for (const [week, e] of Object.entries(cache().people[f.uid]?.days?.spider || {})) {
+      const r = readEntry(e), m = readEntry(mine[week]);
+      if (r.state !== 'done' || m.state !== 'done') continue;
+      const res = m.time < r.time ? 'w' : m.time > r.time ? 'l' : 't';
+      if ((all[f.uid] || {})[week] !== res) { (all[f.uid] ||= {})[week] = res; changed = true; }
+    }
+  }
+  if (changed) store.set('race.h2h', all);
 }
+export const raceTally = (uid) => countUp(store.get('race.h2h', {})[uid]);
 
 // The race on one date: each friend's state against your time `mine`
 // (seconds so far, or your finished time). Rows: { uid, name, state, time,
@@ -298,10 +321,23 @@ export function board(kind, day = todayKey()) {
     const s = liveStreak(p);
     return { ...p, none: !s && !p.best, score: [-s, -Math.max(p.best, s), -p.done], main: s, best: Math.max(p.best, s) };
   });
+  return ranked(rows);
+}
+// sort rows by their `score` lists, lowest first, and number them
+function ranked(rows) {
   rows.sort((a, b) => { for (let i = 0; i < a.score.length; i++) if (a.score[i] !== b.score[i]) return a.score[i] - b.score[i]; return a.me ? -1 : b.me ? 1 : 0; });
   let rank = 0, prev = null;
   rows.forEach((r, i) => { const k = JSON.stringify(r.score); if (k !== prev) rank = i + 1; prev = k; r.rank = r.none ? null : rank; });
   return rows;
+}
+
+// One week's Spider race: finishers by time, then whoever's still playing by
+// sets cleared. Rows: { name, me, rank, state, time, moves, sets }.
+export function raceBoard(week) {
+  return ranked(players().map((p) => {
+    const r = readEntry(p.days.spider?.[week]);
+    return { ...p, ...r, none: r.state === 'waiting', score: r.state === 'done' ? [0, r.time] : r.state === 'playing' ? [1, -r.sets] : [2, 0] };
+  }));
 }
 
 // For the daily screen: how friends did on one date.
@@ -324,12 +360,13 @@ export function startFriends() {
   // a daily done here, or on your other device, goes up to friends
   onStoreWrite((key) => {
     if (key === 'daily.log' || key === 'daily.best') { publishSoon(); setTimeout(tally, 100); }
+    else if (isRaceKey(key)) { publishSoon(key === 'race.log' ? 1500 : 3000); setTimeout(tally, 100); }
     // started today's daily: friends see you're racing
     else if (key.startsWith('daily.' + todayKey() + '.save.')) publishSoon(3000);
   });
   window.addEventListener('parlour:synced', (e) => {
     const keys = e.detail?.keys || [];
-    if (keys.some(k => k.startsWith('daily.'))) publishSoon();
+    if (keys.some(k => k.startsWith('daily.') || isRaceKey(k))) publishSoon();
     if (keys.includes('friends')) refresh().catch(() => {}); // added on your other device
   });
   // a new day can end a streak
