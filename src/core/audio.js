@@ -291,6 +291,13 @@ const kit = {
     tone({ t: 0.26, freq: note(base + 12), type: 'triangle', dur: 0.35, peak: 0.16 });
     if (tier >= 7) tone({ t: 0.26, freq: note(base + 16), type: 'sine', dur: 0.4, peak: 0.08 });
   },
+  // the Christmas present: paper tearing, the lid popping, bells
+  unwrap() {
+    for (let i = 0; i < 5; i++) burst({ t: i * 0.045 + Math.random() * 0.02, freq: 2600 + i * 500, type: 'highpass', q: 0.7, dur: 0.07, peak: 0.22 });
+    tone({ t: 0.24, freq: 180, dur: 0.12, peak: 0.4, slideTo: 420 });
+    [0, 4, 7, 12].forEach((st, i) => box(0.32 + i * 0.08, st, 0.09));
+    for (let i = 0; i < 3; i++) sleigh(0.32 + i * 0.18, 0.8);
+  },
   tiles() { for (let i = 0; i < 18; i++) burst({ t: i * 0.03 + Math.random() * 0.02, freq: 1500 + Math.random() * 900, q: 5, dur: 0.035, peak: 0.25 }); },
   // win: a rising pentatonic run then a sparkle
   win() {

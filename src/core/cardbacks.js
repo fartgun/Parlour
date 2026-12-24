@@ -6,7 +6,7 @@
 // Each animal is drawn twice, like a riso print: a flat ghost copy in a
 // second ink nudged off-register, then the outlined animal on top. Colours
 // are theme tokens, so every back reprints itself in the current theme.
-import { setting, onSetting, currentTheme, THEMES, themeLock } from './settings.js';
+import { setting, onSetting, currentTheme, borrowedTheme, THEMES, themeLock } from './settings.js';
 import { store } from './store.js';
 
 // --cb-ink / --cb-light stay dark-on-light in every theme (see solitaire.css)
@@ -130,12 +130,13 @@ export const BACKS = [
   { id: 'bear', name: 'Bear', ink: 'var(--teal)', badge: 'streak-5' },
   { id: 'deer', name: 'Deer', ink: 'var(--teal-deep)', badge: 'sampler' },
   // the animals of the newer themes: free with their theme, seasonal or
-  // earned the same way as it (see THEMES in core/settings.js)
+  // earned the same way as it (see THEMES in core/settings.js). `keep` is a
+  // badge that lets you use the back all year.
   { id: 'octopus', name: 'Octopus', ink: 'var(--teal)', theme: 'ocean' },
   { id: 'unicorn', name: 'Unicorn', ink: 'var(--lilac)', theme: 'candy' },
   { id: 'spacecat', name: 'Space cat', ink: 'var(--teal-deep)', theme: 'space' },
   { id: 'penguin', name: 'Penguin', ink: 'var(--lilac)', theme: 'snow' },
-  { id: 'robin', name: 'Robin', ink: 'var(--teal)', theme: 'christmas' },
+  { id: 'robin', name: 'Robin', ink: 'var(--teal)', theme: 'christmas', keep: 'christmas-day' },
   { id: 'redpanda', name: 'Red panda', ink: 'var(--teal)', theme: 'blossom' },
   { id: 'squirrel', name: 'Squirrel', ink: 'var(--mustard)', theme: 'autumn' },
   { id: 'bat', name: 'Bat', ink: 'var(--mustard)', theme: 'halloween' },
@@ -148,6 +149,7 @@ const byId = Object.fromEntries(BACKS.map(b => [b.id, b]));
 // Why a back can't be used right now (null when it can): its badge isn't
 // earned yet, or its theme is out of season or not earned yet.
 export function backLock(b) {
+  if (b.keep && store.get('ach', {})[b.keep]) return null;
   if (b.theme) return themeLock(THEMES.find(t => t.id === b.theme));
   return b.badge && !store.get('ach', {})[b.badge] ? { badge: b.badge } : null;
 }
@@ -157,6 +159,7 @@ export function giftsFor(badgeId) {
   return [
     ...THEMES.filter(t => t.badge === badgeId).map(t => `the ${t.name} theme`),
     ...BACKS.filter(b => b.badge === badgeId || (b.theme && THEMES.find(t => t.id === b.theme)?.badge === badgeId)).map(b => `the ${b.name} card back`),
+    ...BACKS.filter(b => b.keep === badgeId).map(b => `the ${b.name} card back all year`),
   ];
 }
 export const giftLine = (badgeId) => {
@@ -165,6 +168,7 @@ export const giftLine = (badgeId) => {
 };
 export const themeBack = () => byId[currentTheme().back] || byId.classic;
 export function currentBack() {
+  if (borrowedTheme()) return themeBack();
   const b = byId[setting('cardBack')];
   return b && isUnlocked(b) ? b : themeBack();
 }
