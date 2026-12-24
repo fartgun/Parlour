@@ -2,14 +2,14 @@
 // and refresh it in the background. Bump VERSION when shipping changes.
 // Installing a new version skips the browser's HTTP cache, so it never
 // stores the previous version's files under the new name.
-const VERSION = 'parlour-v37';
+const VERSION = 'parlour-v39';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/bricolage.woff2', 'assets/fonts/dmmono.woff2',
-  'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css', 'src/style/friends.css', 'src/style/race.css',
+  'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css', 'src/style/friends.css', 'src/style/race.css', 'src/style/stickers.css',
   'src/core/audio.js', 'src/core/store.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js', 'src/core/settings.js', 'src/core/game-options.js', 'src/core/install.js', 'src/core/achievements.js', 'src/core/backup.js',
-  'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/ambient.js', 'src/core/critters.js', 'src/core/friends.js', 'src/friends-screen.js', 'src/core/race.js', 'src/race-screen.js',
+  'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/ambient.js', 'src/core/critters.js', 'src/core/friends.js', 'src/core/stickers.js', 'src/friends-screen.js', 'src/core/race.js', 'src/race-screen.js',
   'src/stats-screen.js', 'src/achievements-screen.js', 'src/settings-screen.js',
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/solitaire.css',
   'src/games/minesweeper/minesweeper.js', 'src/games/minesweeper/minesweeper.css',
@@ -29,6 +29,8 @@ const FILES = [
   'src/games/merge/merge.js', 'src/games/merge/rules.js', 'src/games/merge/merge.css',
   'src/games/kakuro/kakuro.js', 'src/games/kakuro/rules.js', 'src/games/kakuro/kakuro.css',
   'src/games/inkgram/inkgram.js', 'src/games/inkgram/rules.js', 'src/games/inkgram/inkgram.css',
+  'src/core/shell.js',
+  'src/games/ember/ember.css', 'src/games/ember/ember.js', 'src/games/ember/rules.js',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

@@ -68,6 +68,9 @@ export const GAME_OPTIONS = {
   kakuro: {
     rules: 'Fill each white square with a digit from 1 to 9. The number in a clue square is the sum of the run of white squares to its right (top number) or below it (bottom number). A run never uses the same digit twice. Every puzzle has one answer. On Easy, digits that can’t fit the selected square are dimmed.',
   },
+  ember: {
+    rules: 'Drag to aim and let go to puff the orb. Three or more of a colour joined together pop, and anything they were holding up falls. A trapped animal floats free when an orb beside its bubble pops, or when it falls. Free every animal to win. Tap the waiting orb to swap. Too many puffs without a pop bring the ceiling down a row; if the orbs cross the dashed line, the round is lost.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

@@ -11,6 +11,7 @@ import {
   friendsState, onFriends, startFriendsNow, refresh, watchFriends, addFriend, removeFriend, rename,
   board, friendList, showCode, tidyCode, weekStart, shiftDay, NAME_MAX, headToHead,
 } from './core/friends.js';
+import { stickerButton, lastSticker } from './core/stickers.js';
 import { challengeFor, todayKey, dailyLog } from './daily.js';
 import { raceBanner } from './race-screen.js';
 
@@ -161,7 +162,9 @@ export function mount(root, { exit, games, focus }) {
     return h('section', { class: 'fr-card panel' },
       h('h2', { class: 'set-head mono' }, 'Friends · head to head'),
       h('ul', { class: 'fr-list' }, ...list.map(f => h('li', {},
+        lastSticker(f.uid),
         h('span', { class: 'fr-list-name' }, f.name, h2hLine(f.uid)),
+        stickerButton(f),
         h('button', { class: 'st-clear', onclick: () => {
           sfx.tap();
           modal({ owner: main, title: 'Remove ' + f.name + '?', body: 'They leave your boards. You stay on theirs until they remove you.', buttons: [
@@ -182,7 +185,7 @@ export function mount(root, { exit, games, focus }) {
     const keep = document.activeElement?.classList.contains('fr-input') ? document.activeElement.selectionStart : null;
     main.replaceChildren(...[boardView(), raceBanner(), addView(), meView(f.me), listView(),
       f.error ? h('p', { class: 'sync-err mono' }, f.error) : null,
-      h('p', { class: 'st-foot mono' }, 'Friends see your name, friend code, daily challenge times and Spider race results. Nothing else.')].filter(Boolean));
+      h('p', { class: 'st-foot mono' }, 'Friends see your name, friend code, daily challenge times, Spider race results and the stickers you send them. Nothing else.')].filter(Boolean));
     if (keep != null) { const i = main.querySelector('.fr-add .fr-input'); i?.focus(); i?.setSelectionRange(keep, keep); }
   }
 

@@ -1,0 +1,174 @@
+// The parts every newer game shares: top bar, level switch, thumb bar, clock,
+// saving, undo history, and the "throw this game away?" prompts. A game keeps
+// its whole state in one plain object with these fields, and the shell looks
+// after them: level, state ('ready' | 'playing' | 'won' | 'lost'), time,
+// hintsUsed, undosUsed.
+import { h, topBar, actionBtn, modal, confetti, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo, toast } from './ui.js';
+import { sfx, haptic } from './audio.js';
+import { store, fmtTime } from './store.js';
+import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from './stats.js';
+
+// The saved game if there's a usable one, otherwise a new one.
+export function loadGame(id, usable, fresh) {
+  const G = store.get('save.' + id);
+  return G && usable(G) ? G : fresh(store.get(id + '.level', 'easy'));
+}
+
+// o: { id, title, noun, levels, exit, game(), field, fresh(level),
+//      onNew()            a new game has just been made: draw it
+//      onHint()           use a hint; return false if none was given
+//      hints, undos       limits per level (null = unlimited)
+//      snap(), restore(s) what undo keeps (leave out for a game without undo)
+//      stats()            [[label, value], ...] for the top bar
+//      extra              more thumb-bar buttons, placed after Hint
+//      onPaint() }
+export function gameShell(root, o) {
+  const KEY = 'save.' + o.id, G = () => o.game();
+  const canUndo = !!o.snap;
+  let history = (store.get(KEY) && store.get(KEY + '.undo')) || [];
+  let future = (store.get(KEY) && store.get(KEY + '.redo')) || [];
+  let tick = null, closed = false;
+
+  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).map(([k, v]) =>
+    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), v.sub ? h('small', { class: 'seg-sub' }, v.sub) : null)));
+  const play = playBar([
+    ...(o.onHint ? [{ id: 'hint', icon: 'bulb', label: 'Hint', onClick: hint }] : []),
+    ...(o.extra || []),
+    ...(canUndo ? [{ id: 'undo', icon: 'undo', label: 'Undo', onClick: undo }, { id: 'redo', icon: 'redo', label: 'Redo', onClick: redo }] : []),
+  ]);
+  const noun = o.noun || 'game';
+  const { bar, stats } = topBar({ title: o.title, onBack: o.exit, game: o.id, actions: [actionBtn('redeal', 'New ' + noun, () => confirmNew())] });
+  const strip = streakStrip(o.id);
+  bar.append(strip.el);
+  root.append(bar, o.field, h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el));
+
+  const live = () => G().state === 'ready' || G().state === 'playing';
+  function save() {
+    store.set(KEY, live() ? G() : null);
+    if (!canUndo) return;
+    store.set(KEY + '.undo', live() ? history.slice(-100) : null);
+    store.set(KEY + '.redo', live() ? future.slice(-100) : null);
+  }
+  function paintStats() {
+    stats.innerHTML = o.stats().map(([k, v]) => `<span><b>${k}</b>${v}</span>`).join('');
+  }
+  function paint() {
+    const g = G();
+    paintStats();
+    [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === g.level)));
+    if (play.btns.hint) {
+      paintHint(play.btns.hint, hintsLeft(o.hints[g.level], g.hintsUsed));
+      play.btns.hint.disabled = !live();
+    }
+    if (canUndo) {
+      paintUndoRedo(play.btns, live() && history.length > 0, live() && future.length > 0);
+      // the undo button carries its own count where take-backs are limited
+      const left = hintsLeft(o.undos?.[g.level], g.undosUsed), u = play.btns.undo;
+      let badge = u.querySelector('.play-badge');
+      if (!badge) { badge = h('span', { class: 'play-badge mono' }); u.append(badge); }
+      badge.hidden = left === Infinity; badge.textContent = left;
+      u.classList.toggle('is-out', left === 0);
+    }
+    o.onPaint?.();
+  }
+
+  // the clock starts on the first move
+  function start() {
+    if (G().state !== 'ready') return;
+    G().state = 'playing'; run();
+  }
+  function run() {
+    clearInterval(tick);
+    tick = setInterval(() => { G().time++; paintStats(); if (G().time % 5 === 0) save(); }, 1000);
+  }
+
+  // call before a move is made: undo comes back to here
+  function mark() {
+    start();
+    if (!canUndo) return;
+    history.push(o.snap()); if (history.length > 100) history.shift();
+    future = [];
+  }
+  function undo() {
+    const g = G();
+    if (!live() || !history.length || o.busy?.()) return;
+    if (!hintsLeft(o.undos?.[g.level], g.undosUsed)) { sfx.nope(); toast(`No undos left on ${o.levels[g.level].label}`); return; }
+    future.push(o.snap());
+    if (o.undos?.[g.level] != null) g.undosUsed++;
+    o.restore(history.pop());
+    sfx.undo(); paint(); save();
+  }
+  function redo() {
+    if (!live() || !future.length || o.busy?.()) return;
+    history.push(o.snap());
+    o.restore(future.pop());
+    sfx.redo(); paint(); save();
+  }
+  function hint() {
+    const g = G();
+    if (!live() || o.busy?.()) return;
+    if (!hintsLeft(o.hints[g.level], g.hintsUsed)) return noHintsLeft(o.levels[g.level].label);
+    if (o.onHint() === false) return;
+    g.hintsUsed++; sfx.hint(); paint(); save();
+  }
+
+  // The game is over. `win` is { fewest, countName, title, stamp, delay }.
+  function win({ fewest = null, countName = '', title, stamp = 'Cleared', delay = 700, line = '' }) {
+    const g = G();
+    clearInterval(tick); g.state = 'won';
+    const { rec, isBestTime, isFewest } = recordWin(o.id, g.level, g, { time: g.time, fewest });
+    save(); paint(); strip.paint(g.level);
+    const count = (n) => fewest == null ? '' : ` · ${n} ${countName}`;
+    setTimeout(() => { if (closed) return; sfx.win(); confetti(); haptic(40); }, delay * .6);
+    setTimeout(() => modal({ owner: root, stamp: isBestTime || isFewest ? 'New best' : stamp, title,
+      body: h('div', {}, line ? h('p', {}, line) : null,
+        h('p', { class: 'mono' }, fmtTime(g.time) + count(fewest)),
+        h('p', {}, `Best on ${o.levels[g.level].label}: ${fmtTime(rec.bestTime)}${count(rec.fewest)}`),
+        h('p', { class: 'mono' }, streakLine(rec))),
+      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+    }), delay + 600);
+  }
+  function lose({ title, body, stamp = 'Lost', delay = 700 }) {
+    const g = G();
+    clearInterval(tick); g.state = 'lost';
+    recordLoss(o.id, g.level, g);
+    save(); paint(); strip.paint(g.level);
+    setTimeout(() => { if (closed) return; sfx.nope(); haptic(60); }, delay * .4);
+    setTimeout(() => modal({ owner: root, stamp, title, body,
+      buttons: [{ label: 'Try again', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+    }), delay + 300);
+  }
+
+  function newGame(level = G().level) {
+    clearInterval(tick);
+    if (G().state === 'playing') recordLoss(o.id, G().level, G());
+    store.set(o.id + '.level', level);
+    history = []; future = [];
+    o.fresh(level);
+    strip.paint(level); save(); paint(); o.onNew(); sfx.shuffle();
+  }
+  function confirmNew() {
+    if (G().state !== 'playing') return newGame();
+    modal({ owner: root, title: `New ${noun}?`, body: `This ${noun} will be thrown away.` + streakWarning(o.id, G().level), buttons: [
+      { label: 'New ' + noun, kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep going', dismiss: true }] });
+  }
+  function pickLevel(k) {
+    sfx.tap();
+    if (k === G().level) return;
+    if (G().state !== 'playing') return newGame(k);
+    modal({ owner: root, title: `Switch to ${o.levels[k].label}?`, body: `This ${noun} will be thrown away.` + streakWarning(o.id, G().level), buttons: [
+      { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(k) }, { label: 'Cancel', dismiss: true }] });
+  }
+
+  strip.paint(G().level);
+  save();
+  if (G().state === 'playing') run();
+  return {
+    play, live, save, paint, paintStats, start, mark, win, lose, newGame,
+    closed: () => closed,
+    dispose() { closed = true; clearInterval(tick); strip.dispose(); save(); },
+  };
+}
+
+// restart a CSS animation class on an element
+export function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }

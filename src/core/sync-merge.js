@@ -97,6 +97,21 @@ function mergeReplays(mine, theirs, max = 10) {
     .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, max);
 }
 
+// Stickers { friend: [{ s, t, seen? }] }: every one from both sides, oldest
+// first, and seen if either device has shown it.
+function mergeStickers(mine, theirs, max) {
+  const out = {};
+  for (const uid of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    const at = new Map();
+    for (const x of [...(theirs[uid] || []), ...(mine[uid] || [])]) {
+      const o = at.get(x.t);
+      at.set(x.t, o && (o.seen || x.seen) ? { ...x, seen: true } : x);
+    }
+    out[uid] = [...at.values()].sort((a, b) => a.t - b.t).slice(-max);
+  }
+  return out;
+}
+
 // Both devices changed `key`. Values are JSON strings (undefined = deleted).
 // Returns { value, mine } where `mine` says the result is this device's value
 // as it stands (so nothing local needs rewriting).
@@ -112,6 +127,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if ((key === 'daily.log' || key === 'race.log') && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
+  else if ((key === 'stickers.sent' || key === 'stickers.got') && isObj(m) && isObj(t)) v = mergeStickers(m, t, key === 'stickers.sent' ? 3 : 12);
   else if (/(^|\.)best(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
   else return newest();
   const value = JSON.stringify(v);

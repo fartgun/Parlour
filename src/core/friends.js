@@ -17,6 +17,12 @@
 // for its shape). It rides in `days` because the published rules only allow
 // the profile fields above, and at most 40 entries in `days`.
 //
+// `days.stickers` holds the stickers you've sent: { <key>: [{ s, t }] }, the
+// sticker's id and when. It sits in `days` because the published rules fix
+// the profile's other fields (and cap `days` at 40 entries). The key is a
+// fingerprint of sender and receiver, so a friend's app can pick out its own
+// without anyone seeing who else gets them.
+//
 // On this device:
 // - `friends`        [{ uid, name }] the people you've added (syncs between
 //                    your own devices like any other key)
@@ -25,9 +31,12 @@
 // - `h2h`            { uid: { date: 'w'|'l'|'t' } } every daily you and a
 //                    friend have both finished, so the tally outlives the
 //                    few weeks a profile carries (syncs)
+// - `stickers.sent`  { uid: [{ s, t }] } what you've sent lately (syncs)
+// - `stickers.got`   { uid: [{ s, t, seen }] } what friends sent you (syncs)
 import { store, onStoreWrite } from './store.js';
 import { cloud, onSyncState } from './sync.js';
 import { raceProfile, readEntry, isRaceKey } from './race.js';
+import { hash } from './sync-merge.js';
 import { dailyLog, dailyStreak, todayKey, challengeFor, inProgress } from '../daily.js';
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
@@ -76,7 +85,7 @@ function myDays() {
 function myProfile(me) {
   const today = todayKey(), streak = dailyStreak();
   return {
-    v: 1, name: me.name, code: me.code, days: { ...myDays(), spider: raceProfile() },
+    v: 1, name: me.name, code: me.code, days: { ...myDays(), spider: raceProfile(), ...sentStickers() },
     streak, streakEnd: dailyLog()[today] ? today : shiftDay(today, -1),
     best: Math.max(store.get('daily.best', 0), streak),
     done: Object.keys(dailyLog()).length,
@@ -151,6 +160,7 @@ async function readInbox(c) {
   return added;
 }
 
+let refreshedAt = 0;
 // Fetch every friend's profile. Returns names of anyone who added you.
 export async function refresh() {
   const c = cloud();
@@ -164,7 +174,8 @@ export async function refresh() {
   for (const f of list) { const n = ch.people[f.uid]?.name; if (n && n !== f.name) { f.name = n; renamed = true; } }
   if (renamed) setFriends(list);
   saveCache(ch);
-  tally();
+  refreshedAt = Date.now();
+  tally(); collectStickers();
   emit();
   return added;
 }
@@ -178,7 +189,7 @@ export function watchFriends(onChange) {
     const ch = cache(c.user.uid);
     const before = ch.people[f.uid];
     ch.people[f.uid] = p ? { ...p, at: timeOf(p.at) } : null;
-    saveCache(ch); tally(); emit();
+    saveCache(ch); tally(); collectStickers(); emit();
     onChange?.(f, before, ch.people[f.uid]);
   }));
   return () => offs.forEach(off => off?.());
@@ -271,6 +282,55 @@ function tallyRaces() {
   if (changed) store.set('race.h2h', all);
 }
 export const raceTally = (uid) => countUp(store.get('race.h2h', {})[uid]);
+
+// ---- stickers ----------------------------------------------------------------------------
+// Drawn, picked and shown by core/stickers.js. The newest few to each friend
+// travel in your profile for two weeks; what you've received is kept here.
+const SENT_KEEP = 3, GOT_KEEP = 12, STICKER_DAYS = 14;
+const stickerKey = (from, to) => hash(from + '>' + to).replace(':', '');
+
+function sentStickers() {
+  const uid = cache().uid, since = Date.now() - STICKER_DAYS * 864e5, out = {};
+  for (const [to, list] of Object.entries(store.get('stickers.sent', {}))) {
+    const live = list.filter(x => x.t > since).slice(-SENT_KEEP).map(({ s, t }) => ({ s, t }));
+    if (live.length) out[stickerKey(uid, to)] = live;
+  }
+  return Object.keys(out).length ? { stickers: out } : {};
+}
+// Returns false when signed out. Offline, it goes up with the next publish.
+export function sendSticker(uid, s) {
+  if (!cloud() || !cache().me) return false;
+  const all = store.get('stickers.sent', {}), list = all[uid] || [];
+  all[uid] = [...list, { s, t: Math.max(Date.now(), (list.at(-1)?.t || 0) + 1) }].slice(-SENT_KEEP);
+  store.set('stickers.sent', all);
+  publishSoon(0);
+  return true;
+}
+// Pick stickers meant for you out of friends' profiles.
+function collectStickers() {
+  const ch = cache(), all = store.get('stickers.got', {}), since = Date.now() - STICKER_DAYS * 864e5;
+  let changed = false;
+  for (const f of friendList()) {
+    const sentHere = ch.people[f.uid]?.days?.stickers?.[stickerKey(f.uid, ch.uid)];
+    if (!Array.isArray(sentHere)) continue;
+    for (const x of sentHere.slice(-SENT_KEEP)) {
+      if (typeof x?.s !== 'string' || !(x.t > since) || (all[f.uid] || []).some(y => y.t === x.t)) continue;
+      all[f.uid] = [...(all[f.uid] || []), { s: x.s, t: x.t, seen: false }].sort((a, b) => a.t - b.t).slice(-GOT_KEEP);
+      changed = true;
+    }
+  }
+  if (changed) store.set('stickers.got', all);
+}
+export const stickersFrom = (uid) => store.get('stickers.got', {})[uid] || [];
+// oldest first: [{ uid, s, t }], from people still on your list
+export function unseenStickers() {
+  return friendList().flatMap(f => stickersFrom(f.uid).filter(x => !x.seen).map(x => ({ uid: f.uid, s: x.s, t: x.t }))).sort((a, b) => a.t - b.t);
+}
+export function markStickersSeen() {
+  const all = store.get('stickers.got', {});
+  for (const list of Object.values(all)) for (const x of list) x.seen = true;
+  store.set('stickers.got', all);
+}
 
 // The race on one date: each friend's state against your time `mine`
 // (seconds so far, or your finished time). Rows: { uid, name, state, time,
@@ -366,9 +426,13 @@ export function startFriends() {
   });
   window.addEventListener('parlour:synced', (e) => {
     const keys = e.detail?.keys || [];
-    if (keys.some(k => k.startsWith('daily.') || isRaceKey(k))) publishSoon();
+    if (keys.some(k => k.startsWith('daily.') || k === 'stickers.sent' || isRaceKey(k))) publishSoon();
     if (keys.includes('friends')) refresh().catch(() => {}); // added on your other device
   });
-  // a new day can end a streak
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') publishSoon(4000); });
+  // a new day can end a streak, and friends may have sent something
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    publishSoon(4000);
+    if (Date.now() - refreshedAt > 60e3 && friendList().length) refresh().catch(() => {});
+  });
 }

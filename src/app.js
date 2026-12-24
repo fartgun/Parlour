@@ -9,9 +9,11 @@ import { raceBanner } from './race-screen.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
+import { animalSVG } from './core/cardbacks.js';
 import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
+import { startStickers } from './core/stickers.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -34,6 +36,7 @@ const GAMES = [
   { id: 'typetray', name: 'Type Tray', blurb: 'Spell words from a tray of letters.', kind: 'Words', tags: 'word anagram spell letters dictionary wheel connect scramble vocabulary', ink: 'var(--tomato)', art: artTypeTray, load: () => import('./games/typetray/typetray.js') },
   { id: 'merge', name: 'Doubles', blurb: 'Slide the board. Equal numbers merge.', kind: 'Puzzles', tags: 'merge numbers 2048 slide swipe tiles double combine', ink: 'var(--mustard)', art: artMerge, load: () => import('./games/merge/merge.js') },
   { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
+  { id: 'ember', name: 'Ember', blurb: 'Puff, pop, and free the animals.', kind: 'Arcade', tags: 'bubble shooter dragon pop aim shoot match three colour color orbs animals rescue', ink: 'var(--teal-deep)', art: artEmber, load: () => import('./games/ember/ember.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -269,7 +272,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -287,6 +290,7 @@ route();
 // that show it. A game in play is left alone (it keeps saving its own state).
 startSync();
 startFriends();
+startStickers();
 window.addEventListener('parlour:synced', () => {
   const id = location.hash.replace(/^#\/?/, '');
   if (!id || ['stats', 'achievements', 'daily', 'race'].includes(id) || /^(stats|achievements)\//.test(id)) {
@@ -517,4 +521,15 @@ function artSudoku() {
     <text x="41" y="28" font-family="InkMono" font-size="15" text-anchor="middle" fill="var(--ink)">5</text>
     <text x="63" y="50" font-family="InkMono" font-size="15" text-anchor="middle" fill="var(--tomato)">3</text>
     <text x="85" y="72" font-family="InkMono" font-size="15" text-anchor="middle" fill="var(--ink)">9</text></svg>`;
+}
+function artEmber() {
+  // a dragon under a cluster of orbs, one with a bunny in it
+  const orb = (x, y, c) => `<circle cx="${x}" cy="${y}" r="9" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const row = (y, x0, cs) => cs.map((c, i) => orb(x0 + i * 18, y, c)).join('');
+  return `<svg viewBox="0 0 120 90">
+    ${row(8, 15, ['tomato', 'mustard', 'mustard', 'lilac', 'teal', 'tomato'])}${row(23.6, 24, ['tomato', 'lilac', 'paper', 'mustard', 'teal'])}${orb(33, 39, 'lilac')}${orb(87, 39, 'mustard')}
+    <svg x="53.5" y="17" width="13" height="13">${animalSVG('bunny')}</svg>
+    <path d="M60 45v3M60 53v1" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/>
+    <svg x="42" y="54" width="36" height="36">${animalSVG('dragon')}</svg>
+  </svg>`;
 }
