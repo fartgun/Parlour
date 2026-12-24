@@ -43,6 +43,7 @@ const GAMES = [
   { id: 'flipside', name: 'Flipside', blurb: 'Trap a line of discs and turn them all over.', kind: 'Versus', tags: 'reversi board game strategy discs flip versus computer opponent animals', ink: 'var(--mustard)', art: artFlipside, load: () => import('./games/flipside/flipside.js') },
   { id: 'dens', name: 'Dens', blurb: 'One fox to a row, a column and a patch.', kind: 'Puzzles', tags: 'queens star battle logic grid puzzle fox foxes forest animals regions', ink: 'var(--moss)', art: artDens, load: () => import('./games/dens/dens.js') },
   { id: 'thicket', name: 'Thicket', blurb: 'Line up animals. Clear the undergrowth.', kind: 'Arcade', tags: 'match three 3 swap animals forest leaves combo cascade cute', ink: 'var(--moss)', art: artThicket, load: () => import('./games/thicket/thicket.js') },
+  { id: 'logjam', name: 'Logjam', blurb: 'Slide the logs. Let the raft through.', kind: 'Puzzles', tags: 'sliding block unblock slide logs river raft car park traffic escape animals puzzle', ink: 'var(--teal)', art: artLogjam, load: () => import('./games/logjam/logjam.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -287,7 +288,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -601,5 +602,16 @@ function artThicket() {
     <rect x="19.5" y="32" width="81" height="26" fill="var(--mustard)"/>
     <g fill="var(--teal)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round">${leaf(20, 78, 0)}${leaf(100, 12, 180)}${leaf(8, 40, -30)}${leaf(104, 62, 30)}</g>
     ${spot(20, 7, 'fox')}${spot(48, 7, 'frog')}${spot(76, 7, 'owl')}${spot(20, 32, 'bunny')}${spot(48, 32, 'bunny')}${spot(76, 32, 'bunny')}${spot(20, 58, 'owl')}${spot(48, 58, 'bear')}${spot(76, 58, 'fox')}
+  </svg>`;
+}
+function artLogjam() {
+  // a raft with a frog aboard, stuck behind a log
+  const log = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="var(--brown)"/>`;
+  return `<svg viewBox="0 0 120 90">
+    <rect x="14" y="8" width="92" height="74" rx="6" fill="var(--sky)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M22 18h12M46 74h14M88 42h12M22 72h8" stroke="var(--paper)" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    <g stroke="var(--ink)" stroke-width="3">${log(40, 12, 44, 18)}${log(72, 32, 18, 46)}${log(20, 60, 46, 18)}</g>
+    <g fill="var(--mustard)" stroke="var(--ink)" stroke-width="2.5"><rect x="18" y="34" width="48" height="8" rx="4"/><rect x="18" y="41" width="48" height="8" rx="4"/><rect x="18" y="48" width="48" height="8" rx="4"/></g>
+    <svg x="29" y="31" width="27" height="27">${animalSVG('frog')}</svg>
   </svg>`;
 }
