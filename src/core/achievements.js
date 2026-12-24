@@ -126,6 +126,7 @@ export function definitions() {
   add({ id: 'early-bird', mark: '6am', name: 'Early bird', desc: 'Win a game between 5 and 7 AM', test: (s, ev) => ev && ev.at.getHours() >= 5 && ev.at.getHours() < 7 });
   add({ id: 'days-7', mark: '7d', name: 'Regular visitor', desc: 'Win on seven different days', goal: 7, value: s => s.days });
   add({ id: 'days-30', mark: '30d', name: 'Part of the furniture', desc: 'Win on thirty different days', goal: 30, value: s => s.days });
+  add({ id: 'christmas-day', mark: '25', name: 'Christmas cracker', desc: 'Finish the Christmas Day daily on the day', test: s => !!s.feats.christmas });
 
   for (const [id, meta] of Object.entries(GAME_META)) {
     const [first, top, regular] = GAME_NAMES[id] || [`First ${meta.name}`, `${meta.name} on top`, `${meta.name} regular`];

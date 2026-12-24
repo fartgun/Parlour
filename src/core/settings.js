@@ -88,7 +88,20 @@ export function themeChoice() {
   const t = read('theme');
   return LEGACY[t] || (t === 'auto' || THEMES.some(x => x.id === t) ? t : 'paper');
 }
+// A special daily can wear its own theme while it's being played. The player's
+// choice isn't touched, and a theme out of season is never borrowed.
+let borrowed = null;
+export function borrowTheme(id) {
+  const th = THEMES.find(x => x.id === id);
+  const next = th && !themeLock(th) ? th : null;
+  if (next === borrowed) return;
+  borrowed = next;
+  applyTheme();
+  subs.forEach(fn => fn('theme', themeChoice()));
+}
+export const borrowedTheme = () => borrowed;
 export function currentTheme() {
+  if (borrowed) return borrowed;
   const t = themeChoice();
   const id = t === 'auto' ? (darkQuery?.matches ? 'night' : 'paper') : t;
   const th = THEMES.find(x => x.id === id) || THEMES[0];
