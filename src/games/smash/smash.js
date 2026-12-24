@@ -4,7 +4,7 @@
 // to uncover the one beneath is fine: it waits in the tray for its partner.
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { tileSVG, matchKey } from '../mahjong/tiles.js';
 import { LAYOUTS, isFree, newBoard } from '../mahjong/board.js';
@@ -99,7 +99,7 @@ export function mount(root, { exit }) {
   function startClock() {
     if (G.started || G.done || G.failed) return;
     G.started = true;
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
   function stopClock() { clearInterval(tick); tick = null; G.started = G.time > 0 || G.started; }
 

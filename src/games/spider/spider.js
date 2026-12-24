@@ -1,12 +1,13 @@
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, setPlayBtn, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { icon } from '../../core/icons.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { setting } from '../../core/settings.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, snap, placeCard } from '../solitaire/cards.js';
 import { sheetExtras } from '../../core/game-options.js';
 import { facesFor, buildFrames, openingPiles, COLS, MAX, listReplays, addReplay } from './replay.js';
+import { bestLine, keyOf } from './hint.js';
 
 // Spider: 104 cards (two decks' worth). Each physical card k has a face
 // (0..51) that depends on difficulty: 1 suit = all spades, 2 = spades and
@@ -119,10 +120,12 @@ export function mount(root, { exit, race = null }) {
   function startClock() {
     if (S.started || S.won) return;
     S.started = true;
-    tick = setInterval(() => { S.time++; paintStats(); if (S.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { S.time++; paintStats(); if (S.time % 5 === 0) save(); });
   }
 
   function move(from, idx, to) {
+    // still on the hint's line? then the next hint carries on from here
+    if (sameMove(plan[0], from, idx, to)) plan.shift(); else plan = [];
     snapshot(); startClock();
     logMove(`${COLS.indexOf(from)},${idx},${COLS.indexOf(to)}`);
     const moving = S.piles[from].splice(idx);
@@ -170,7 +173,7 @@ export function mount(root, { exit, race = null }) {
       COLS.filter(k => !S.piles[k].length).forEach(k => flash(slots[k]));
       return;
     }
-    snapshot(); startClock(); logMove('d');
+    plan = []; snapshot(); startClock(); logMove('d');
     const dealt = [];
     COLS.forEach(k => { const c = S.piles.s.pop(); S.up[c] = true; S.piles[k].push(c); dealt.push(c); });
     S.moves++;
@@ -184,7 +187,7 @@ export function mount(root, { exit, race = null }) {
     future.push(state());
     Object.assign(S, JSON.parse(history.pop()));
     if (S.log) (S.logRedo ||= []).push(S.log.splice(S.moves));
-    lastHint = null;
+    lastHint = null; plan = [];
     sfx.undo(); layout(); paintStats(); save();
   }
   function redo() {
@@ -192,7 +195,7 @@ export function mount(root, { exit, race = null }) {
     history.push(state());
     Object.assign(S, JSON.parse(future.pop()));
     if (S.log && S.logRedo?.length) S.log.push(...S.logRedo.pop());
-    lastHint = null;
+    lastHint = null; plan = [];
     sfx.redo(); layout(); paintStats(); save();
     // a redone move can finish the game, or a set that was undone mid-flight
     COLS.forEach(checkComplete);
@@ -233,7 +236,7 @@ export function mount(root, { exit, race = null }) {
     S = freshState(suits);
     // a restarted race keeps its clock and the hints already spent
     if (race && !old.won) { S.time = old.time; S.hintsUsed = old.hintsUsed; }
-    history = []; future = [];
+    history = []; future = []; lastHint = null; plan = [];
     store.set('spider.suits', suits);
     buildCards(); save(); paintStats(); paintLevel(); strip.paint(S.suits);
     dealAnimation();
@@ -255,49 +258,27 @@ export function mount(root, { exit, race = null }) {
   }
 
   // ---------- hints ----------
-  function findMoves() {
-    const out = [];
-    // never point back to a position already played (stops hint ping-pong)
-    const seen = new Set(history.map(x => JSON.stringify(JSON.parse(x).piles)));
-    const after = (from, idx, to) => {
-      const piles = { ...S.piles, [from]: S.piles[from].slice(0, idx), [to]: [...S.piles[to], ...S.piles[from].slice(idx)] };
-      return JSON.stringify(piles);
-    };
-    // with the stock waiting on an empty column, don't open up more empties
-    const mustFill = setting('spiderStrictDeal') && S.piles.s.length > 0 && COLS.some(k => !S.piles[k].length);
-    for (const from of COLS) {
-      const p = S.piles[from];
-      for (let idx = p.length - 1; idx >= 0 && runOK(from, idx); idx--) {
-        const k = p[idx];
-        const under = p[idx - 1];
-        const underFits = under != null && S.up[under] && rankOf(face(under)) === rankOf(face(k)) + 1;
-        const underSame = underFits && suitOf(face(under)) === suitOf(face(k));
-        if (underSame) continue; // already in its best place
-        for (const to of COLS) {
-          if (to === from || !canDrop(k, to)) continue;
-          const t = top(to);
-          let score = 0;
-          if (t == null) { if (idx === 0) continue; score -= 2; }
-          else if (suitOf(face(t)) === suitOf(face(k))) score += 4;
-          else if (underFits) continue; // swaps one off-suit spot for another
-          if (under != null && !S.up[under]) score += 3; // turns a card over
-          if (idx === 0 && t != null) score += 2; // empties a column
-          score += (p.length - idx) * 0.1;
-          if (mustFill && idx === 0 && rankOf(face(p[p.length - 1])) !== 1) continue;
-          if (seen.has(after(from, idx, to))) continue;
-          out.push({ from, idx, to, score });
-        }
-      }
+  // hint.js looks several moves ahead. The rest of its line is kept, so
+  // following one hint leads into the next instead of changing its mind.
+  let plan = [];
+  function nextMove() {
+    if (!plan.length) {
+      // never go back to a position already played (stops hint ping-pong)
+      const seen = new Set(history.map(x => keyOf({ ...JSON.parse(x), faces: S.faces })));
+      plan = bestLine(S, seen);
     }
-    return out.sort((a, b) => b.score - a.score);
+    return plan[0];
   }
+  const sameMove = (m, from, idx, to) => m && m.from === from && m.idx === idx && m.to === to;
   let lastHint = null;
   function hint() {
     if (S.won) return;
     const left = hintsLeft(HINTS[S.suits], S.hintsUsed);
     if (!left) return noHintsLeft(LEVELS[S.suits]);
-    let m = findMoves()[0];
+    let m = nextMove();
     const empties = COLS.filter(k => !S.piles[k].length);
+    // with the classic rule on, don't open up more columns than there are now
+    if (m && setting('spiderStrictDeal') && S.piles.s.length && empties.length && m.idx === 0) { m = null; plan = []; }
     if (!m && empties.length && S.piles.s.length && setting('spiderStrictDeal')) {
       // dealing needs every column filled, so point at a card to move down
       const from = COLS.filter(k => S.piles[k].length > 1).sort((a, b) => S.piles[b].length - S.piles[a].length)[0];
@@ -475,7 +456,7 @@ export function mount(root, { exit, race = null }) {
     try { frames = buildFrames(rep); } catch { sfx.nope(); toast('This replay can’t be played'); return; }
     if (R) { pause(); S = R.live; }
     else { clearInterval(tick); save(); }
-    drag = null; lastHint = null;
+    drag = null; lastHint = null; plan = [];
     R = { rep, frames, i: 0, live: S, timer: null };
     S = { suits: rep.suits, faces: facesFor(rep.suits), piles: clonePiles(frames[0].piles), up: frames[0].up.slice(), moves: 0, time: rep.time, won: true, started: false };
     root.classList.add('is-replay'); foot.append(watchBar.el);

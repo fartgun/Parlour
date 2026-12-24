@@ -35,3 +35,8 @@ export const store = {
 };
 
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+// A game's clock: runs `fn` each second, but only while the game is on
+// screen, so a phone in a pocket or a tab left behind doesn't add to the
+// time. Stop it with clearInterval().
+export const everySecond = (fn) => setInterval(() => { if (!document.hidden) fn(); }, 1000);

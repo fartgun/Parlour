@@ -3,7 +3,7 @@
 // checked with a solver before it's dealt, so it can always be finished.
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { CAP, LEVELS, newGame, canPour, pour, done, solved, solve, topRun } from './rules.js';
 
@@ -92,7 +92,7 @@ export function mount(root, { exit }) {
   // ---------- moves ----------
   function startClock() {
     clearInterval(tick);
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
   let queued = [], replaying = false;
   function tap(i) {
