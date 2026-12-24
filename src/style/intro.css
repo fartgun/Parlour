@@ -1,0 +1,8 @@
+/* The picture guide shown the first time a game is opened (core/intro.js) */
+.intro { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; color: var(--ink); }
+.intro li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; font-size: 15px; line-height: 1.35; font-weight: 500; }
+.intro-art { display: grid; place-items: center; height: 72px; background: var(--paper-2); border: 2px solid var(--ink); border-radius: var(--radius); overflow: hidden; }
+.intro-art > * { flex: none; }
+.intro-row { display: flex; align-items: center; justify-content: center; gap: 3px; }
+.intro-row > svg { width: 24px; height: 24px; display: block; overflow: visible; }
+@media (max-width: 340px) { .intro { gap: 7px; } .intro li { font-size: 14px; gap: 10px; grid-template-columns: 78px 1fr; } .intro-art { height: 62px; } .intro-art > * { zoom: .84; } }

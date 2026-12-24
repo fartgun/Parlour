@@ -1,14 +1,15 @@
 // Hearts, against a fox, an owl and a bear. Duck the hearts and the queen of
 // spades, or take every one of them. Rules and card sense live in rules.js.
-import { h, modal, toast, confetti } from '../../core/ui.js';
+import { h, modal, confetti } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { fmtTime } from '../../core/store.js';
 import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
 import { critter } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
-import { cardHTML, placeCard } from '../solitaire/cards.js';
-import { LEVELS, QUEEN, HEART, suit, high, sum, rng, newDeal, begin, passCards, legal, play, collect, tally, choosePass, animalPlay, ponder } from './rules.js';
+import { setting } from '../../core/settings.js';
+import { cardHTML, placeCard, RANKS } from '../solitaire/cards.js';
+import { LEVELS, QUEEN, HEART, suit, high, sum, rng, newDeal, begin, passCards, legal, play, collect, tally, choosePass, animalPass, animalPlay, ponder, winner, settled, stopEarly, points, SPADE } from './rules.js';
 
 const HINTS = { easy: null, medium: 8, hard: 4 };
 const SEATS = [{ name: 'You' }, { name: 'Fox', art: 'fox' }, { name: 'Owl', art: 'owl' }, { name: 'Bear', art: 'bear' }];
@@ -26,6 +27,14 @@ function fresh(level) {
   return { level, seed, D, scores: [0, 0, 0, 0], sheet: [], picks: [], time: 0, state: 'ready', hintsUsed: 0 };
 }
 
+const mini = (...cs) => `<div class="intro-row ht-minis">${cs.map(([c, cls]) => `<div class="card up ${cls || ''}">${cardHTML(c)}</div>`).join('')}</div>`;
+const INTRO = [
+  { art: mini([29], [37, 'is-top'], [32]), text: 'Play the suit that was led if you can. The highest card of it takes them all.' },
+  { art: mini([16], [QUEEN]), text: 'You don’t want points. A heart is 1 and the queen of spades is 13.' },
+  { art: '<div class="intro-row">' + ['fox', 'owl', 'bear'].map(a => animalSVG(a)).join('') + '</div>', text: 'Can’t follow suit? Throw your worst card at whoever is winning. Lowest score wins.' },
+];
+const PACE = () => setting('heartsQuick') ? .5 : 1;
+
 export function mount(root, { exit }) {
   let G = loadGame('hearts', usable, fresh);
   let timer = null, L = {}, justGot = [], sheetOpen = null;
@@ -37,7 +46,13 @@ export function mount(root, { exit }) {
     h('div', { class: 'ht-tag' }, h('strong', {}, s.name), h('span', { class: 'mono' })),
     h('span', { class: 'ht-took mono', hidden: true }), h('span', { class: 'ht-say', hidden: true })));
   const msg = h('div', { class: 'ht-msg' }, h('span', {}), h('button', { class: 'btn btn--mustard', onclick: () => pass() }));
-  board.append(spot, ...seats, msg);
+  // a line of text above your cards, where a toast would cover them
+  const slip = h('div', { class: 'ht-note', role: 'status' });
+  function note(text, ms = 2200) {
+    slip.textContent = text; replay(slip, 'on');
+    clearTimeout(note.t); note.t = setTimeout(() => slip.classList.remove('on'), ms);
+  }
+  board.append(spot, ...seats, msg, slip);
   const cards = Array.from({ length: 52 }, (_, id) => {
     const el = h('div', { class: 'card', 'data-id': id, html: cardHTML(id) });
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); tap(id); });
@@ -50,13 +65,13 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'hearts', title: 'Hearts', noun: 'game', levels: LEVELS, exit, field: board,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, onHint: hint,
+    hints: HINTS, onHint: hint, intro: INTRO,
     extra: [
       { id: 'last', icon: 'copy', label: 'Last', onClick: showLast },
       { id: 'scores', icon: 'chart', label: 'Scores', onClick: () => showScores() },
     ],
     stats: () => [['time', fmtTime(G.time)], ['hand', G.D.n + 1], ['ends at', LEVELS[G.level].target]],
-    onNew: () => { clearTimeout(timer); sheetOpen?.(); sheetOpen = null; justGot = []; deal(); },
+    onNew: () => { clearTimeout(timer); sheetOpen?.(); sheetOpen = null; justGot = []; slip.classList.remove('on'); deal(); },
     onPaint: () => { sh?.play && (sh.play.btns.last.disabled = !G.D.last); },
   });
 
@@ -85,6 +100,7 @@ export function mount(root, { exit }) {
     L.spots = [[cx, cy + dy], [cx - dx, cy], [cx, cy - dy], [cx + dx, cy]];
     spot.style.cssText = `width:${w * 1.5 + dx * 2}px;height:${ch * 1.15 + dy * 2}px;transform:translate(${W / 2 - (w * 1.5 + dx * 2) / 2}px, ${midY - (ch * 1.15 + dy * 2) / 2}px)`;
     msg.style.top = midY + 'px';
+    slip.style.bottom = H - handY + (wide ? 14 : 10) + 'px';
   }
   function layout() {
     const D = G.D, { w } = L;
@@ -97,7 +113,7 @@ export function mount(root, { exit }) {
     const ok = mine ? legal(D) : null;
     const placed = new Set();
     rows.forEach((row, r) => {
-      const stepX = Math.min(L.wide ? w * .72 : w * .9, row.length > 1 ? (L.W - 20 - w) / (row.length - 1) : 0);
+      const stepX = Math.min(w * .9, row.length > 1 ? (L.W - 20 - w) / (row.length - 1) : 0);
       const x0 = L.W / 2 - (stepX * (row.length - 1) + w) / 2;
       const y = rows.length === 1 && !L.wide ? L.handY + L.rowStep : L.handY + r * L.rowStep;
       row.forEach((c, i) => {
@@ -110,6 +126,9 @@ export function mount(root, { exit }) {
         placeCard(el, x0 + i * stepX, y - (picked ? w * .3 : 0), 20 + r * 20 + i);
       });
     });
+    // ring whichever card is taking the trick so far
+    const top = D.trick.length > 1 ? D.trick.find(t => t.p === winner(D.trick)).c : -1;
+    cards.forEach((el, c) => el.classList.toggle('is-top', c === top));
     D.trick.forEach(({ p, c }, i) => {
       const el = cards[c]; placed.add(c);
       el.classList.add('up'); el.classList.remove('is-held', 'locked', 'is-picked', 'is-new');
@@ -154,7 +173,7 @@ export function mount(root, { exit }) {
     sfx.shuffle();
     draw(); sh.save();
     setTimeout(() => hand.forEach(c => { cards[c].style.transitionDelay = ''; }), 800);
-    if (D.phase === 'play') { if (!D.dir) toast('No passing this hand'); step(900); }
+    if (D.phase === 'play') { if (!D.dir) note('No passing this hand'); step(900); }
   }
   // Do whatever comes next: an animal's turn, sweeping up a trick, or nothing
   // when it's your turn.
@@ -162,12 +181,14 @@ export function mount(root, { exit }) {
     clearTimeout(timer);
     const D = G.D, mine = G;
     if (!sh.live() || D.phase !== 'play') return;
-    if (D.trick.length === 4) timer = setTimeout(() => mine === G && sweep(), wait ?? 850);
+    if (D.trick.length === 4) timer = setTimeout(() => mine === G && sweep(), (wait ?? 850) * PACE());
     else if (D.turn > 0) timer = setTimeout(() => {
       if (mine !== G || sh.closed()) return;
       // each animal's choice comes from the deal itself, so a daily plays the same for everyone
       put(animalPlay(D, G.level, rng(G.seed + D.n * 101 + D.played.length * 13 + D.trick.length)));
-    }, wait ?? 430);
+    }, (wait ?? 430) * PACE());
+    // the last card of a hand plays itself
+    else if (D.hands[0].length === 1) timer = setTimeout(() => mine === G && !sh.closed() && put(D.hands[0][0]), 520 * PACE());
   }
   function put(c) {
     const D = G.D, p = D.turn, wasBroken = D.broken;
@@ -175,7 +196,7 @@ export function mount(root, { exit }) {
     play(D, c);
     justGot = [];
     if (c === QUEEN) { sfx.place(); sfx.peak(); haptic(30); } else sfx.place();
-    if (!wasBroken && D.broken && suit(c) === HEART) toast('Hearts are open');
+    if (!wasBroken && D.broken && suit(c) === HEART) note('Hearts are open');
     layout(); paintSeats(); sh.paint(); sh.save();
     if (p === 0 || D.trick.length === 4) cards[c].classList.add('pop');
     step();
@@ -192,6 +213,12 @@ export function mount(root, { exit }) {
       else if (pts >= 13) { sfx.score(6); haptic(24); }
     }
     layout(); paintSeats(); sh.paint(); sh.save();
+    if (settled(D)) {
+      D.hands.forEach((x, p) => x.forEach(c => { cards[c].dataset.gone = p; }));
+      stopEarly(D); note('All the points are taken');
+      layout(); paintSeats(); sh.save();
+      timer = setTimeout(endDeal, 1300); return;
+    }
     if (D.phase === 'done') { timer = setTimeout(endDeal, 700); return; }
     step(D.turn ? 560 : 0);
   }
@@ -261,7 +288,7 @@ export function mount(root, { exit }) {
     if (!legal(D).includes(c)) {
       sfx.nope(); replay(cards[c], 'shake');
       const first = !D.played.length && D.trick.length < 4;
-      toast(!D.trick.length ? (first ? 'The two of clubs leads' : 'Hearts aren’t open yet')
+      note(!D.trick.length ? (first ? 'The two of clubs leads' : 'Hearts aren’t open yet')
         : legal(D).some(x => suit(x) === suit(D.trick[0].c)) ? `Follow suit: ${['spades', 'hearts', 'diamonds', 'clubs'][suit(D.trick[0].c)]}` : 'No points on the first trick');
       return;
     }
@@ -272,7 +299,7 @@ export function mount(root, { exit }) {
     if (D.phase !== 'pass' || G.picks.length !== 3) return;
     sh.start();
     const before = D.hands[0];
-    passCards(D, [G.picks, ...[1, 2, 3].map(p => choosePass(D.hands[p]))]);
+    passCards(D, [G.picks, ...[1, 2, 3].map(p => animalPass(D.hands[p], G.level, rng(G.seed + D.n * 101 + p)))]);
     justGot = D.hands[0].filter(c => !before.includes(c)); G.picks = [];
     sfx.flip(); sfx.deal(1); sfx.deal(3); haptic(12);
     draw(); sh.save();
@@ -281,10 +308,21 @@ export function mount(root, { exit }) {
   function hint() {
     const D = G.D;
     if (D.phase === 'pass') {
-      G.picks = choosePass(D.hands[0]); layout(); paintSeats(); return;
+      G.picks = choosePass(D.hands[0]); layout(); paintSeats(); note('Pass high spades, short suits', 2800); return;
     }
     if (D.turn !== 0) return false;
-    replay(cards[ponder(D, 0, rng(G.seed + D.played.length), 60)], 'hint');
+    const c = ponder(D, 0, rng(G.seed + D.played.length), 60);
+    replay(cards[c], 'hint'); note(reasonFor(D, c), 2800);
+  }
+  // a few words on why a card is worth playing
+  function reasonFor(D, c) {
+    const queenOut = !D.played.includes(QUEEN) && !D.hands[0].includes(QUEEN);
+    if (legal(D).length === 1) return 'Only this one is allowed';
+    if (!D.trick.length) return suit(c) === SPADE && queenOut && high(c) < 12 ? 'Try to draw out the queen' : high(c) < 8 ? 'Lead low and let them win' : 'Lead this while it’s safe';
+    const led = suit(D.trick[0].c), top = Math.max(...D.trick.filter(t => suit(t.c) === led).map(t => high(t.c)));
+    if (suit(c) !== led) return c === QUEEN ? 'Give the queen away' : suit(c) === HEART ? 'Hand someone a heart' : 'Throw a dangerous card away';
+    if (high(c) < top) return 'Duck under the ' + RANKS[(top - 1) % 13 + 1];
+    return D.trick.some(t => points(t.c)) ? 'This costs you the least' : 'Safe to use up a high card';
   }
   function onKey(e) { if (e.key === 'Enter' && G.D.phase === 'pass' && !document.querySelector('.modal-wrap')) pass(); }
   document.addEventListener('keydown', onKey);
@@ -298,5 +336,5 @@ export function mount(root, { exit }) {
     board.classList.add('no-anim'); draw(); requestAnimationFrame(() => board.classList.remove('no-anim'));
     if (G.D.phase === 'done') { if (G.D.counted) showScores(true); else endDeal(); } else step(700);
   });
-  return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); ro.disconnect(); sh.dispose(); };
+  return () => { clearTimeout(timer); clearTimeout(note.t); document.removeEventListener('keydown', onKey); ro.disconnect(); sh.dispose(); };
 }

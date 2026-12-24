@@ -5,6 +5,7 @@
 .ht-board .card.is-picked .front { background: var(--mustard); }
 [data-tone="dark"] .ht-board .card.is-picked .front { background: #5b4a22; }
 .ht-board .card.is-new .front { box-shadow: 0 0 0 3px var(--mustard), 2px 2px 0 rgba(29,27,46,.75); }
+.ht-board .card.is-top .front, .ht-minis .card.is-top .front { box-shadow: 0 0 0 3px var(--mustard), 2px 2px 0 rgba(29,27,46,.75); }
 .ht-spot { position: absolute; left: 0; top: 0; border: 2px dashed rgba(243,235,221,.22); border-radius: 24px; pointer-events: none; }
 
 .ht-seat { position: absolute; left: 0; top: 0; width: var(--face); z-index: 3; pointer-events: none; }
@@ -35,6 +36,12 @@
 .ht-seat--3 .ht-say { left: auto; right: 0; translate: 0 0; }
 .ht-seat--2 .ht-say { left: 100%; top: 6px; translate: 8px 0; }
 
+.ht-note { position: absolute; right: 10px; z-index: 60; display: none; max-width: calc(100% - 116px); padding: 5px 10px 6px; font-size: 13.5px; line-height: 1.25; font-weight: 700; text-align: center;
+  color: var(--ink); background: var(--mustard); border: 2px solid var(--ink); border-radius: 10px; pointer-events: none; }
+[data-tone="dark"] .ht-note { color: var(--paper); border-color: var(--paper); }
+.ht-note.on { display: block; animation: ht-say .25s var(--ease-snap); }
+@media (min-width: 660px) { .ht-note { right: auto; left: 50%; translate: -50% 0; } }
+
 .ht-msg { position: absolute; left: 50%; transform: translate(-50%, -50%); display: none; justify-items: center; gap: 10px; z-index: 2; text-align: center; color: rgba(243,235,221,.92); font-weight: 700; width: 160px; line-height: 1.25; }
 .ht-msg.on { display: grid; }
 .ht-msg .btn[hidden] { display: none; }
@@ -47,3 +54,6 @@
 .ht-last { display: flex; justify-content: center; gap: 10px; }
 .ht-last > div { display: grid; justify-items: center; gap: 8px; font-size: 13px; color: var(--ink); }
 .ht-mini { --cw: 60px; --ch: 85px; position: relative; width: 60px; height: 85px; }
+.ht-minis { --cw: 36px; --ch: 51px; gap: 0; }
+.ht-minis .card { position: relative; width: 36px; height: 51px; margin-right: -13px; }
+.ht-minis .card:last-child { margin-right: 0; }

@@ -45,6 +45,8 @@
 @keyframes tk-born { from { scale: 0; rotate: -90deg; } }
 .tk-animal.is-hint { animation: tk-hint 1.2s; z-index: 2; }
 @keyframes tk-hint { 15%, 45%, 75% { scale: 1.22; } 30%, 60%, 90% { scale: 1; } }
+.tk-animal.is-nudge .tk-face, .tk-animal.is-nudge .tk-wheel { animation: tk-nudge .9s ease-in-out; }
+@keyframes tk-nudge { 20%, 60% { rotate: -8deg; translate: 0 -5%; } 40%, 80% { rotate: 8deg; } }
 .tk-beam { position: absolute; height: calc(var(--s) * .5); translate: 0 -50%; background: var(--mustard); border: solid var(--ink); border-width: 3px 0; animation: tk-beam .3s var(--ease-out) forwards; }
 .tk-beam.is-col { height: auto; width: calc(var(--s) * .5); translate: -50% 0; border-width: 0 3px; animation-name: tk-beam-col; }
 @keyframes tk-beam { from { scale: 0 1; } 60% { scale: 1 1; } to { scale: 1 0; } }
@@ -52,3 +54,11 @@
 .tk-board.is-lost .tk-animals { filter: grayscale(1); opacity: .6; }
 .tk-frame .mj-combo { top: -14px; }
 @media (max-height: 600px) { .tk-field { gap: 8px; padding: 8px; } .tk-count { padding: 3px 10px 4px; } .tk-count b { font-size: 20px; } }
+
+/* drawings in the picture guide */
+.tk-mini { display: flex; justify-content: center; gap: 2px; }
+.tk-mini i { position: relative; width: 22px; height: 22px; display: block; }
+.tk-mini.is-leafy i { background: color-mix(in srgb, var(--moss) 55%, var(--paper)); }
+.tk-mini.is-leafy svg { width: 100%; height: 100%; fill: var(--moss); stroke: #1d1b2e; stroke-width: 3; }
+.tk-mini .tk-vein { fill: none; }
+.tk-mini .tk-ring ~ .tk-face { scale: .72; }

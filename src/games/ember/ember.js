@@ -31,6 +31,13 @@ const orbSVG = (v) => isCritter(v)
 const usable = (g) => Array.isArray(g.grid) && g.cur != null;
 const fresh = (level) => ({ level, ...newBoard(level), shots: 0, run: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 });
 
+const orb = (v) => isCritter(v) ? `<div class="em-orb is-critter"><div class="em-in">${orbSVG(v)}</div></div>` : `<div class="em-orb em-c${v}"><div class="em-in">${orbSVG(v)}</div></div>`;
+const INTRO = [
+  { art: `<div class="em-mini">${animalSVG('dragon')}<b></b><b></b><b></b>${orb(1)}</div>`, text: 'Drag to aim, then let go. Tap the waiting orb to swap.' },
+  { art: `<div class="em-mini">${orb(0)}${orb(0)}${orb(0)}</div>`, text: 'Join three of a colour and they pop. Whatever they held up falls.' },
+  { art: `<div class="em-mini">${orb(10)}${orb(11)}${orb(14)}</div>`, text: 'Free every animal before the orbs reach the dashed line.' },
+];
+
 export function mount(root, { exit }) {
   let G = loadGame('ember', usable, fresh);
   let d = 32, busy = false, aim = null, keyAng = 0;
@@ -53,7 +60,7 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'ember', title: 'Ember', noun: 'board', levels: LEVELS, exit, field,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, undos: UNDOS,
+    hints: HINTS, undos: UNDOS, intro: INTRO,
     snap: () => ({ grid: G.grid, cur: G.cur, next: G.next, drop: G.drop, misses: G.misses, shots: G.shots, run: G.run }),
     restore: (s) => { Object.assign(G, s); combo.hide(); draw(); },
     busy: () => busy,
@@ -96,7 +103,9 @@ export function mount(root, { exit }) {
     n.className = `em-orb em-c${G.next}`; n.innerHTML = `<div class="em-in">${orbSVG(G.next)}</div>`;
     const left = LEVELS[G.level].misses - G.misses;
     pips.replaceChildren(h('span', { class: 'mono' }, 'ceiling'), h('div', {}, Array.from({ length: LEVELS[G.level].misses }, (_, k) => h('i', { class: k < left ? 'is-on' : '' }))));
-    pips.classList.toggle('is-low', left === 1);
+    // the last wasted puff before a drop: the orbs tremble as a warning
+    pips.classList.toggle('is-low', left <= 1);
+    board.classList.toggle('is-tense', left <= 1 && G.state === 'playing');
     // the board shivers when an orb is a row or so from the line
     const low = G.grid.reduce((m, v, i) => v >= 0 ? Math.max(m, Math.floor(i / COLS)) : m, 0) + G.drop;
     board.classList.toggle('is-close', low >= LIMIT - 2);

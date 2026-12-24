@@ -144,9 +144,9 @@ export function confetti(n = 70) {
 
 // Little printed slip that pops up from the bottom for a moment.
 let toastEl = null, toastTimer = null;
-export function toast(text) {
+export function toast(text, ms = 1800) {
   toastEl?.remove(); clearTimeout(toastTimer);
   toastEl = h('div', { class: 'toast mono' }, text);
   document.body.append(toastEl);
-  toastTimer = setTimeout(() => { toastEl?.classList.add('out'); setTimeout(() => toastEl?.remove(), 200); }, 1800);
+  toastTimer = setTimeout(() => { toastEl?.classList.add('out'); setTimeout(() => toastEl?.remove(), 200); }, ms);
 }
