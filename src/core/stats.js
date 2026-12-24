@@ -22,6 +22,7 @@ export const GAME_META = {
   typetray:    { name: 'Type Tray', fewest: 'hints',   levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   merge:       { name: 'Doubles',   fewest: 'moves',    levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   kakuro:      { name: 'Kakuro',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  ember:       { name: 'Ember', fewest: 'shots', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
