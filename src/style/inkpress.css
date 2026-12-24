@@ -236,6 +236,24 @@
   --sky: #4f9fd9;
   --brown: #8a5a3b;
 }
+/* New Year (27 Dec to 6 Jan): midnight blue, champagne ink, rocket red, gold. */
+:root[data-theme="newyear"] {
+  color-scheme: dark;
+  --paper: #1b1d42;
+  --paper-2: #252855;
+  --paper-3: #33376b;
+  --ink: #f8ecd0;
+  --ink-soft: #b7b2d2;
+  --tomato: #fb4b62;
+  --teal: #24a99b;
+  --teal-deep: #15495c;
+  --mustard: #f7c948;
+  --lilac: #a58ff2;
+  --moss: #9bd05a;
+  --rose: #f7c1d6;
+  --sky: #2f6fd0;
+  --brown: #8a5a3b;
+}
 /* Cherry blossom (spring only): white paper, sumi ink, blossom pinks, leaf green. */
 :root[data-theme="blossom"] {
   --paper: #fdf7f4;

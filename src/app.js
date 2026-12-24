@@ -6,6 +6,8 @@ import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
 import { dailyBanner } from './daily.js';
 import { raceBanner } from './race-screen.js';
+import { recapBanner } from './recap-screen.js';
+import { fireworks, watchMidnight } from './core/fireworks.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
@@ -192,6 +194,7 @@ function hub() {
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
     dailyBanner(GAMES),
     raceBanner(),
+    recapBanner(),
     installCard(),
     h('div', { class: 'hub-tools' }, search, chips),
     results,
@@ -240,6 +243,14 @@ async function route() {
     const stage = h('div', { class: 'stage' });
     root.replaceChildren(stage);
     unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
+    return;
+  }
+  if (id === 'recap') {
+    document.title = 'So far · Parlour';
+    const mod = await import('./recap-screen.js');
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
     return;
   }
   if (id === 'race' || id === 'race/play') {
@@ -301,6 +312,14 @@ window.addEventListener('parlour:synced', () => {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }
+});
+
+// Midnight on New Year's Eve, wherever you are in the app. The hub is redrawn
+// for the new day's daily; a game in play carries on underneath.
+watchMidnight(() => {
+  if (!location.hash.replace(/^#\/?/, '') && !document.querySelector('.modal-wrap') && !document.activeElement?.matches?.('input')) route();
+  fireworks(); sfx.midnight(); haptic([30, 60, 30, 60, 60]);
+  toast(`Happy New Year · ${new Date().getFullYear()}`);
 });
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

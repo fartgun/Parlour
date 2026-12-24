@@ -90,6 +90,11 @@ const ANIMALS = {
     sil: '<path d="M30 14q19 0 21 20 5 5 4 14-5-1-8-3-6 10-17 10T13 45q-3 2-8 3-1-9 4-14 2-20 21-20z"/>',
     art: () => `<path d="M30 53q-11 0-14-10 14 6 28 0-3 10-14 10z" style="fill:${P}"/><path d="M30 22q6-5 11 0 6 7 4 15-3 9-15 9t-15-9q-2-8 4-15 5-5 11 0z" style="fill:var(--tomato);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/>${eye(22, 30, 2.8)}${eye(38, 30, 2.8)}<path d="M26 33.5h8L30 40z" style="fill:var(--mustard);stroke:${I};stroke-width:1.6;stroke-linejoin:round"/><path d="M28 14Q24 5 13 7q2 3 0 5 4 0 5 3 5 2 10-1zM32 14Q36 5 47 7q-2 3 0 5-4 0-5 3-5 2-10-1z" style="fill:var(--moss);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/><circle cx="27" cy="13.5" r="3" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/><circle cx="33" cy="13.5" r="3" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/><circle cx="30" cy="9.5" r="3" style="fill:var(--tomato);stroke:${I};stroke-width:1.5"/>`,
   },
+  raccoon: { // up past midnight, in a paper party hat
+    body: 'var(--lilac)', ghost: 'var(--mustard)',
+    sil: '<path d="M10 20Q9 11 13 9q7 1 11 7 6-2 12 0 4-6 11-7 4 2 3 11 6 10 4 18-6 5-9 9-6 8-15 8t-15-8q-3-4-9-9-2-8 4-18z"/>',
+    art: () => `<path d="M14 19q-1-4 0-6 4 1 6 4zM46 19q1-4 0-6-4 1-6 4z" style="fill:${P};opacity:.85"/><path d="M8 36q7-9 15-8 5 1 7 5 2-4 7-5 8-1 15 8-5 4-9 5-6 1-9-3l-4-3-4 3q-3 4-9 3-4-1-9-5z" style="fill:${I}"/><circle cx="21.5" cy="33.5" r="4.6" style="fill:${P}"/><circle cx="38.5" cy="33.5" r="4.6" style="fill:${P}"/>${eye(22, 34, 2.7)}${eye(38, 34, 2.7)}<ellipse cx="30" cy="46" rx="8" ry="6" style="fill:${P};stroke:${I};stroke-width:1.8"/><ellipse cx="30" cy="43.4" rx="3" ry="2.2" style="fill:${I}"/>${smile(47.5, 2.4)}<path d="M22 19.5 29 3l9 15.5q-8-3-16 1z" style="fill:var(--tomato);stroke:${I};stroke-width:2;stroke-linejoin:round"/><path d="M26.2 9.7l5.4 6.8M24.2 14.4l3 3.6" style="stroke:var(--mustard);stroke-width:2;stroke-linecap:round"/><circle cx="29" cy="4.2" r="3" style="fill:var(--mustard);stroke:${I};stroke-width:1.6"/>`,
+  },
   redpanda: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
     sil: '<path d="M10 9q-3 13 6 16l6-9q-5-8-12-7zM50 9q3 13-6 16l-6-9q5-8 12-7z"/><ellipse cx="30" cy="35" rx="21" ry="17"/>',
@@ -137,6 +142,7 @@ export const BACKS = [
   { id: 'spacecat', name: 'Space cat', ink: 'var(--teal-deep)', theme: 'space' },
   { id: 'penguin', name: 'Penguin', ink: 'var(--lilac)', theme: 'snow' },
   { id: 'robin', name: 'Robin', ink: 'var(--teal)', theme: 'christmas', keep: 'christmas-day' },
+  { id: 'raccoon', name: 'Raccoon', ink: 'var(--teal-deep)', theme: 'newyear', keep: 'new-years-day' },
   { id: 'redpanda', name: 'Red panda', ink: 'var(--teal)', theme: 'blossom' },
   { id: 'squirrel', name: 'Squirrel', ink: 'var(--mustard)', theme: 'autumn' },
   { id: 'bat', name: 'Bat', ink: 'var(--mustard)', theme: 'halloween' },
