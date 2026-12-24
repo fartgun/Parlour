@@ -3,7 +3,7 @@
 // to the best spot, or drag it. Runs move together when there's room.
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, SUITS, suitSvg, snap, placeCard } from '../solitaire/cards.js';
 import { LEVELS, newGame, clone, suitOf, rankOf, canFound, canStack, won, maxRun, runLen, autoPlay, take, put, solve } from './rules.js';
@@ -85,7 +85,7 @@ export function mount(root, { exit }) {
   function startClock() {
     if (G.started || G.done) return;
     G.started = true;
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
 
   function move(k, idx, to) {

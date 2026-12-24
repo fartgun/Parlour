@@ -1,6 +1,6 @@
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { cardHTML, suitOf, rankOf, isRed, SUITS, suitSvg, snap, placeCard } from './cards.js';
 
@@ -117,7 +117,7 @@ export function mount(root, { exit }) {
   function startClock() {
     if (S.started || S.won) return;
     S.started = true;
-    tick = setInterval(() => { S.time++; paintStats(); if (S.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { S.time++; paintStats(); if (S.time % 5 === 0) save(); });
   }
 
   function move(from, idx, to, { record = true } = {}) {

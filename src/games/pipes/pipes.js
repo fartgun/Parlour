@@ -3,7 +3,7 @@
 // Rules and the board maker live in rules.js.
 import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
-import { store, fmtTime } from '../../core/store.js';
+import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
 import { LEVELS, DIRS, turn, arms, flow, newBoard, current } from './rules.js';
 
@@ -111,7 +111,7 @@ export function mount(root, { exit }) {
     if (G.state !== 'ready') return;
     G.state = 'playing';
     clearInterval(tick);
-    tick = setInterval(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); }, 1000);
+    tick = everySecond(() => { G.time++; paintStats(); if (G.time % 5 === 0) save(); });
   }
 
   // ---------- moves ----------
