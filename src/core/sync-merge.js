@@ -79,6 +79,7 @@ function mergeBadges(mine = {}, theirs = {}) {
 
 // Daily log { date: { time, late } }: every finished day from both; if a
 // day was finished on both, the on-the-day one, then the quicker one.
+// The weekly race's log { week: { time, moves } } merges the same way.
 function mergeDailyLog(mine = {}, theirs = {}) {
   const out = { ...theirs };
   for (const [d, e] of Object.entries(mine)) {
@@ -124,7 +125,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if (key === 'ach' && isObj(m) && isObj(t)) v = mergeBadges(m, t);
   else if (key === 'ach.feats' && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
-  else if (key === 'daily.log' && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
+  else if ((key === 'daily.log' || key === 'race.log') && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
   else if ((key === 'stickers.sent' || key === 'stickers.got') && isObj(m) && isObj(t)) v = mergeStickers(m, t, key === 'stickers.sent' ? 3 : 12);
   else if (/(^|\.)best(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);

@@ -5,6 +5,7 @@ import { store } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
 import { dailyBanner } from './daily.js';
+import { raceBanner } from './race-screen.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync } from './core/sync.js';
@@ -187,6 +188,7 @@ function hub() {
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
     dailyBanner(GAMES),
+    raceBanner(),
     installCard(),
     h('div', { class: 'hub-tools' }, search, chips),
     results,
@@ -237,6 +239,15 @@ async function route() {
     unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
     return;
   }
+  if (id === 'race' || id === 'race/play') {
+    document.title = 'Spider race · Parlour';
+    const mod = await import('./race-screen.js');
+    if (id === 'race/play') { unmount = await mod.mountRaceGame(root); return; }
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
+    return;
+  }
   if (id === 'daily' || id.startsWith('daily/')) {
     const mod = await import('./daily.js');
     const day = id.split('/')[1];
@@ -283,7 +294,7 @@ startFriends();
 startStickers();
 window.addEventListener('parlour:synced', () => {
   const id = location.hash.replace(/^#\/?/, '');
-  if (!id || ['stats', 'achievements', 'daily'].includes(id) || /^(stats|achievements)\//.test(id)) {
+  if (!id || ['stats', 'achievements', 'daily', 'race'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }
