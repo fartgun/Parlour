@@ -1,0 +1,155 @@
+// Flipside: trap a line of the animal's discs between two of yours and they
+// all turn over to your side. Rules and the animals' play live in rules.js.
+import { h, toast } from '../../core/ui.js';
+import { sfx, haptic } from '../../core/audio.js';
+import { fmtTime } from '../../core/store.js';
+import { setting } from '../../core/settings.js';
+import { gameShell, loadGame, replay } from '../../core/shell.js';
+import { animalSVG } from '../../core/cardbacks.js';
+import { critter } from '../../core/critters.js';
+import { noteFeat } from '../../core/achievements.js';
+import { LEVELS, SUN, MOON, STONE, EMPTY, rng, newBoard, flips, moves, play, count, think, animalMove } from './rules.js';
+
+const HINTS = { easy: null, medium: 5, hard: 3 };
+const UNDOS = { easy: null, medium: 5, hard: 2 };
+const FLIP = 55; // ms between one disc turning and the next
+
+const FACE = {
+  [SUN]: '<circle cx="50" cy="50" r="13"/><path d="M50 20v10M50 70v10M20 50h10M70 50h10M29 29l7 7M64 64l7 7M71 29l-7 7M36 64l-7 7"/>',
+  [MOON]: '<path class="is-solid" d="M58 22a30 30 0 1 0 19 42A25 25 0 0 1 58 22z"/>',
+};
+const face = (s) => `<div class="fs-face fs-face--${s}"><svg viewBox="0 0 100 100" aria-hidden="true">${FACE[s]}</svg></div>`;
+
+const usable = (g) => Array.isArray(g.board) && g.board.length === 64;
+function fresh(level) {
+  const seed = Math.floor(Math.random() * 2 ** 31);
+  return { level, seed, board: newBoard(seed, setting('flipsidePlain') ? 0 : LEVELS[level].stones), turn: SUN, last: -1, ply: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 };
+}
+
+export function mount(root, { exit }) {
+  let G = loadGame('flipside', usable, fresh);
+  let timer = null, busy = false;
+
+  const squares = Array.from({ length: 64 }, (_, i) => {
+    const el = h('button', { class: 'fs-sq', 'data-i': i, 'aria-label': `Row ${(i >> 3) + 1}, column ${(i & 7) + 1}` });
+    el.addEventListener('click', () => tap(i));
+    return el;
+  });
+  const grid = h('div', { class: 'fs-grid' }, squares);
+  const frame = h('div', { class: 'fs-frame' }, grid);
+  const side = (s) => h('div', { class: `fs-side fs-side--${s}` },
+    h('span', { class: 'fs-pic' }), h('span', { class: 'fs-name' }), h('span', { class: 'fs-chip', html: face(s) }), h('b', { class: 'mono' }));
+  const you = side(SUN), foe = side(MOON);
+  const tide = h('div', { class: 'fs-tide' }, h('i'), h('i'));
+  const field = h('div', { class: 'fs-field' }, h('div', { class: 'fs-top' }, foe, you, tide), frame);
+
+  const sh = gameShell(root, {
+    id: 'flipside', title: 'Flipside', noun: 'board', levels: LEVELS, exit, field,
+    game: () => G, fresh: (lv) => { G = fresh(lv); },
+    hints: HINTS, undos: UNDOS, busy: () => busy || G.turn !== SUN,
+    snap: () => ({ board: G.board, last: G.last, ply: G.ply }),
+    restore: (s) => { clearTimeout(timer); Object.assign(G, s, { turn: SUN }); draw(); },
+    stats: () => [['time', fmtTime(G.time)], ['left', count(G.board, EMPTY)]],
+    onHint: () => { replay(squares[think(G.board, SUN, 5, 9)], 'is-hint'); },
+    onNew: () => { clearTimeout(timer); busy = false; frame.classList.remove('is-over'); draw(true); },
+  });
+
+  // ---------- drawing ----------
+  const disc = (s) => h('div', { class: 'fs-disc' + (s === MOON ? ' is-moon' : ''), html: face(SUN) + face(MOON), onanimationend: (e) => e.currentTarget.classList.remove('is-in') });
+  function draw(entrance = false) {
+    G.board.forEach((v, i) => {
+      const el = squares[i];
+      el.className = 'fs-sq' + (v === STONE ? ' is-stone' : '');
+      el.replaceChildren();
+      if (v === SUN || v === MOON) { const d = disc(v); if (entrance) { d.classList.add('is-in'); d.style.animationDelay = (i % 5) * 60 + 'ms'; } el.append(d); }
+      if (v === STONE) el.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 68q-2-22 16-32 6-16 26-14 20 0 24 18 12 12 6 30-4 12-36 12T14 68z"/><path class="fs-moss" d="M31 35q5-15 25-13 14 0 20 9-8 7-16 2-6 8-14 2-6 6-15 0z"/></svg>';
+    });
+    paint();
+  }
+  function paint() {
+    const mine = sh.live() && G.turn === SUN && !busy;
+    const can = mine ? moves(G.board, SUN) : [];
+    squares.forEach((el, i) => { el.classList.toggle('is-open', can.includes(i)); el.classList.toggle('is-last', i === G.last); });
+    const a = count(G.board, SUN), b = count(G.board, MOON), L = LEVELS[G.level];
+    you.querySelector('b').textContent = a; foe.querySelector('b').textContent = b;
+    you.querySelector('.fs-name').textContent = 'You'; foe.querySelector('.fs-name').textContent = L.foe;
+    if (foe.dataset.art !== L.art) { foe.dataset.art = L.art; foe.querySelector('.fs-pic').innerHTML = animalSVG(L.art); }
+    if (!you.dataset.art) { you.dataset.art = 'me'; you.querySelector('.fs-pic').innerHTML = critter(); }
+    you.classList.toggle('is-turn', sh.live() && G.turn === SUN); foe.classList.toggle('is-turn', sh.live() && G.turn === MOON);
+    tide.firstChild.style.flexGrow = b; tide.lastChild.style.flexGrow = a;
+    sh.paint();
+  }
+  function fit() {
+    const W = field.clientWidth - 24, H = field.clientHeight - field.firstChild.offsetHeight - 50;
+    frame.style.setProperty('--s', Math.floor(Math.min(W - 14, H - 14, 560) / 8) + 'px');
+  }
+
+  // ---------- moves ----------
+  function tap(i) {
+    if (!sh.live() || busy || G.turn !== SUN) return;
+    if (!flips(G.board, i, SUN).length) { if (!G.board[i]) { sfx.nope(); replay(squares[i], 'is-no'); } return; }
+    sh.mark();
+    put(i, SUN);
+  }
+  function put(i, who) {
+    const f = flips(G.board, i, who), mine = G;
+    G.board = play(G.board, i, who);
+    G.last = i; G.ply++; G.turn = 3 - who;
+    busy = true;
+    // the new disc slaps down, then the trapped ones turn over outwards
+    const d = disc(who); d.classList.add('is-in'); squares[i].append(d);
+    sfx.clack();
+    const far = (j) => Math.max(Math.abs((j >> 3) - (i >> 3)), Math.abs((j & 7) - (i & 7)));
+    f.sort((a, b) => far(a) - far(b)).forEach((j, k) => setTimeout(() => {
+      if (sh.closed() || mine !== G) return;
+      const el = squares[j].querySelector('.fs-disc');
+      el?.classList.toggle('is-moon', who === MOON);
+      if (who === SUN) sfx.burst(k); else sfx.stamp(k);
+    }, 90 + far(j) * FLIP));
+    const corner = [0, 7, 56, 63].includes(i);
+    if (who === SUN && (f.length >= 5 || corner)) { haptic(corner ? 30 : 20); if (corner) toast('Corner! That one can’t be turned'); else toast(`${f.length} turned over`); }
+    G.over = !moves(G.board, SUN).length && !moves(G.board, MOON).length;
+    paint(); sh.save();
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (mine === G && !sh.closed()) { busy = false; next(); } }, 250 + Math.max(0, ...f.map(far)) * FLIP);
+  }
+  // whose move it is now, allowing for a side that can't go
+  function next() {
+    if (!sh.live()) return;
+    if (!moves(G.board, SUN).length && !moves(G.board, MOON).length) return finish();
+    const foeName = LEVELS[G.level].foe;
+    if (!moves(G.board, G.turn).length) {
+      toast(G.turn === SUN ? `You can’t go, so ${foeName} moves again` : `${foeName} can’t go, so it’s you again`);
+      G.turn = 3 - G.turn;
+    }
+    paint(); sh.save();
+    if (G.turn === MOON) {
+      const mine = G;
+      timer = setTimeout(() => { if (mine === G && !sh.closed()) put(animalMove(G.board, G.level, rng(G.seed + G.ply)), MOON); }, 480);
+    }
+  }
+  function finish() {
+    const a = count(G.board, SUN), b = count(G.board, MOON), foeName = LEVELS[G.level].foe;
+    frame.classList.add('is-over');
+    if (a >= b) {
+      noteFeat('flipside.margin', a - b);
+      sh.win({ title: a === b ? 'A dead heat.' : `${a} to ${b}.`, stamp: a === b ? 'Yours on a tie' : a - b >= 30 ? 'Landslide' : 'Winner', line: a === b ? 'Ties go to you.' : `You beat ${foeName} by ${a - b}.` });
+    } else sh.lose({ title: `${b} to ${a}.`, body: `${foeName} finished ${b - a} ahead. Corners can never be turned back, so they’re worth waiting for.` });
+  }
+
+  // arrow keys move between squares; Enter or space plays (they're buttons)
+  function onKey(e) {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 }[e.key];
+    if (!step || document.querySelector('.modal-wrap')) return;
+    e.preventDefault();
+    const at = squares.indexOf(document.activeElement);
+    const to = at < 0 ? 27 : at + step;
+    if (to >= 0 && to < 64 && !(Math.abs(step) === 1 && at >= 0 && (at >> 3) !== (to >> 3))) squares[to].focus();
+  }
+  document.addEventListener('keydown', onKey);
+
+  const ro = new ResizeObserver(fit); ro.observe(field);
+  fit(); draw(G.state === 'ready');
+  if (G.turn === MOON || G.over) timer = setTimeout(next, 500);
+  return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); ro.disconnect(); sh.dispose(); };
+}

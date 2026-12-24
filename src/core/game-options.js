@@ -74,6 +74,12 @@ export const GAME_OPTIONS = {
   hearts: {
     rules: 'You play against a fox, an owl and a bear. Before most hands, pass three cards on. Then everyone plays one card in turn; follow the suit that was led if you can, and the highest card of that suit takes all four. Each heart you take is a point and the queen of spades is 13. Hearts can’t lead until one has been thrown away. Take all 26 points and everyone else gets them instead. When someone reaches the limit, the lowest score wins. On Hard the animals think each card through. They only know what they have seen, like you.',
   },
+  flipside: {
+    toggles: [
+      { key: 'flipsidePlain', title: 'No stones', note: 'Play on a plain board. Starts with your next board.' },
+    ],
+    rules: 'You play the suns and go first. Put a disc down so that a straight line of moons is trapped between it and another of your suns: across, down or diagonally. Every trapped moon turns over to your side. If you can’t trap any, your turn is skipped. The board is over when neither side can move, and the most discs wins; a tie is yours. Stones belong to nobody and break a line. A disc in a corner can never be turned back. You play Frog on Easy, Fox on Medium and Owl on Hard.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

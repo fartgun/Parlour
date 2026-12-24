@@ -38,6 +38,7 @@ const GAMES = [
   { id: 'merge', name: 'Doubles', blurb: 'Slide the board. Equal numbers merge.', kind: 'Puzzles', tags: 'merge numbers 2048 slide swipe tiles double combine', ink: 'var(--mustard)', art: artMerge, load: () => import('./games/merge/merge.js') },
   { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
   { id: 'ember', name: 'Ember', blurb: 'Puff, pop, and free the animals.', kind: 'Arcade', tags: 'bubble shooter dragon pop aim shoot match three colour color orbs animals rescue', ink: 'var(--teal-deep)', art: artEmber, load: () => import('./games/ember/ember.js') },
+  { id: 'flipside', name: 'Flipside', blurb: 'Trap a line of discs and turn them all over.', kind: 'Versus', tags: 'reversi board game strategy discs flip versus computer opponent animals', ink: 'var(--mustard)', art: artFlipside, load: () => import('./games/flipside/flipside.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -273,7 +274,7 @@ async function route() {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -545,5 +546,16 @@ function artHearts() {
     <text x="41" y="58" font-family="Bricolage" font-weight="800" font-size="32" text-anchor="middle" fill="var(--ink)" transform="rotate(-10 43 47)">Q</text>
     <g transform="rotate(8 77 47) translate(63 34) scale(1.2)"><path d="${heart}" fill="var(--mustard)" transform="translate(1.6 1.2)"/><path d="${heart}" fill="var(--tomato)"/></g>
     <svg x="44" y="50" width="38" height="38">${animalSVG('fox')}</svg>
+  </svg>`;
+}
+function artFlipside() {
+  // a corner of the board, with one disc halfway over
+  const disc = (x, y, c) => `<circle cx="${x}" cy="${y}" r="10" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 120 90">
+    <rect x="20" y="6" width="80" height="78" rx="5" fill="var(--teal-deep)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M46.7 6v78M73.3 6v78M20 32h80M20 58h80" stroke="var(--paper)" stroke-width="1.5" opacity=".4"/>
+    ${disc(33, 19, 'mustard')}${disc(60, 45, 'lilac')}${disc(87, 71, 'mustard')}${disc(87, 19, 'lilac')}${disc(33, 71, 'mustard')}
+    <ellipse cx="60" cy="71" rx="4" ry="11" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5"/>
+    <circle cx="60" cy="45" r="4" fill="var(--ink)"/><circle cx="87" cy="19" r="4" fill="var(--ink)"/>
   </svg>`;
 }

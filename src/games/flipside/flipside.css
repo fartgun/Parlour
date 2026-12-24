@@ -1,0 +1,46 @@
+/* Flipside: two-sided discs, sun for you and moon for the animal */
+.fs-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 14px 12px; overflow: hidden;
+  background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px;
+  --dk: #1d1b2e; }
+.fs-frame { --s: 40px; padding: 5px; background: var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--mustard); }
+.fs-grid { display: grid; grid-template-columns: repeat(8, var(--s)); grid-auto-rows: var(--s); touch-action: manipulation; user-select: none; -webkit-user-select: none; border-radius: 6px; overflow: hidden; background: var(--teal-deep); }
+.fs-sq { all: unset; position: relative; box-sizing: border-box; width: var(--s); height: var(--s); display: grid; place-items: center; border: 1px solid rgba(243,235,221,.2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fs-sq:focus-visible { outline: 3px solid var(--mustard); outline-offset: -3px; z-index: 2; }
+.fs-sq.is-open::before { content: ''; width: 24%; height: 24%; border-radius: 50%; background: var(--mustard); opacity: .75; }
+.fs-sq.is-open:hover::before { width: 46%; height: 46%; }
+.fs-sq.is-last { background: rgba(243,235,221,.16); }
+.fs-sq.is-stone { cursor: default; }
+.fs-sq > svg { width: 82%; height: 82%; fill: #a59c8c; stroke: var(--dk); stroke-width: 5; stroke-linejoin: round; }
+.fs-sq > svg .fs-moss { fill: var(--moss); }
+.fs-sq.is-no { animation: fs-no .25s; }
+@keyframes fs-no { 50% { background: var(--tomato); } }
+.fs-sq.is-hint::before { animation: fs-hint 1.4s; }
+@keyframes fs-hint { 20%, 70% { width: 80%; height: 80%; opacity: 1; } }
+
+.fs-disc { position: relative; width: 84%; height: 84%; transform-style: preserve-3d; transition: transform .28s var(--ease-out); }
+.fs-disc.is-moon { transform: rotateY(180deg); }
+.fs-face { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--dk); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fs-face svg { width: 100%; height: 100%; display: block; }
+.fs-face path, .fs-face circle { fill: var(--dk); stroke: var(--dk); stroke-width: 7; stroke-linecap: round; opacity: .8; }
+.fs-face path.is-solid { stroke-width: 0; }
+.fs-face--1 { background: var(--mustard); }
+.fs-face--2 { background: var(--lilac); transform: rotateY(180deg); }
+.fs-disc.is-in { animation: fs-in .24s var(--ease-snap) both; }
+/* no opacity here: it would flatten the disc and show the wrong side */
+@keyframes fs-in { from { scale: .2; } }
+.fs-frame.is-over .fs-sq::before { display: none; }
+
+.fs-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; width: min(100%, 420px); }
+.fs-side { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); }
+.fs-side--1 { order: 2; }
+.fs-side.is-turn { box-shadow: 3px 3px 0 var(--ink); translate: -2px -2px; }
+.fs-pic { width: 34px; height: 34px; flex: none; }
+.fs-pic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.fs-name { font: 800 17px/1 var(--font-display); flex: 1; }
+.fs-chip { position: relative; width: 22px; height: 22px; flex: none; }
+.fs-chip .fs-face { transform: none; }
+.fs-side b { font-size: 22px; min-width: 2ch; text-align: right; }
+.fs-tide { order: 3; grid-column: 1 / -1; display: flex; height: 12px; border: 2px solid var(--ink); border-radius: 7px; overflow: hidden; }
+.fs-tide i { flex: 1 1 0; background: var(--lilac); transition: flex-grow .4s var(--ease-out); }
+.fs-tide i + i { background: var(--mustard); border-left: 2px solid var(--ink); }
+@media (max-height: 600px) { .fs-field { gap: 9px; padding: 8px; } .fs-side { padding: 2px 8px; } .fs-pic { width: 26px; height: 26px; } .fs-side b { font-size: 18px; } .fs-top { row-gap: 7px; } .fs-tide { height: 9px; } }
