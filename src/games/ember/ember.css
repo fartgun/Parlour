@@ -15,6 +15,8 @@
 .em-in { width: 100%; height: 100%; }
 .em-in > svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .em-c0 { --c: var(--tomato); } .em-c1 { --c: var(--teal); } .em-c2 { --c: var(--mustard); } .em-c3 { --c: var(--lilac); } .em-c4 { --c: var(--moss); }
+/* paler moss on light themes, further from the teal */
+:root:not([data-tone="dark"]) .em-c4 { --c: color-mix(in srgb, var(--moss) 72%, #f6f3cf); }
 /* outlines and marks are always the dark of the pair, so they read on every ink */
 .em-field { --dk: var(--ink); --lt: var(--paper); }
 [data-tone="dark"] .em-field { --dk: var(--paper); --lt: var(--ink); }

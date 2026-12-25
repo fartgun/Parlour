@@ -17,6 +17,8 @@
 .tk-sq { position: relative; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 22%, transparent); }
 .tk-sq[data-u="1"] { background: color-mix(in srgb, var(--moss) 55%, var(--paper)); }
 .tk-sq[data-u="2"] { background: color-mix(in srgb, var(--moss) 70%, var(--ink)); }
+[data-tone="dark"] .tk-sq[data-u="1"] { background: color-mix(in srgb, var(--moss) 36%, var(--paper)); }
+[data-tone="dark"] .tk-sq[data-u="2"] { background: color-mix(in srgb, var(--moss) 74%, var(--paper)); }
 .tk-sq svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--moss); stroke: color-mix(in srgb, var(--moss) 60%, #1d1b2e); stroke-width: 3; stroke-linejoin: round; }
 .tk-sq .tk-vein { fill: none; stroke-width: 2.5; stroke-linecap: round; }
 .tk-sq.is-rustle { animation: tk-rustle .4s var(--ease-snap); }
@@ -28,6 +30,9 @@
 .tk-animal { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); padding: calc(var(--s) * .1);
   transform: translate(calc(var(--x) * var(--s)), calc(var(--y) * var(--s))); transition: transform .28s cubic-bezier(.4, 1.25, .6, 1); }
 .tk-face, .tk-wheel { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+/* the frog is a paler green than the leaves it stands on */
+.tk-animals { --frog: color-mix(in srgb, var(--moss) 56%, #f6f3cf); }
+.tk-animal[data-k="2"] .tk-face { --moss: var(--frog); }
 .tk-wheel { stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; animation: tk-spin 5s linear infinite; }
 .tk-wheel circle { fill: var(--paper); }
 @keyframes tk-spin { to { rotate: 360deg; } }
