@@ -1,0 +1,35 @@
+# Runs on every pull request: the offline file list, how two devices' progress
+# merges, saving and backup, and that every game opens and fits a phone.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: Every script parses
+        run: find src sw.js -name '*.js' -print0 | xargs -0 -n1 node --check
+      - name: Install
+        working-directory: tests
+        run: npm ci && npx playwright install --with-deps --only-shell chromium
+      - name: Test
+        working-directory: tests
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: npm test

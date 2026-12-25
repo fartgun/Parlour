@@ -1,0 +1,7 @@
+{
+  "name": "parlour-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-concurrency=4 *.test.mjs" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

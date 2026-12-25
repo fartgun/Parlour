@@ -16,6 +16,24 @@ const writeHooks = new Set();
 export const onStoreWrite = (fn) => { writeHooks.add(fn); return () => writeHooks.delete(fn); };
 export const noteWrite = (key) => writeHooks.forEach(fn => fn(key));
 
+// Writes one localStorage entry (full name, JSON text). If the browser's
+// storage is full, other games' undo histories make way for it: they're the
+// biggest things kept and the only ones nobody would miss. True if it's saved.
+const HISTORY = /^pp\..*\.(undo|redo)$/;
+export function putRaw(name, json) {
+  try { localStorage.setItem(name, json); return true; } catch { /* full: make room below */ }
+  const spare = Object.keys(localStorage).filter(k => HISTORY.test(k) && k !== name)
+    .map(k => [k, localStorage.getItem(k).length]).sort((a, b) => b[1] - a[1]);
+  for (const [k] of spare) {
+    localStorage.removeItem(k);
+    try { localStorage.setItem(name, json); return true; } catch { /* still full */ }
+  }
+  // An old undo history doesn't belong to the newer save beside it.
+  if (HISTORY.test(name)) localStorage.removeItem(name);
+  else window.dispatchEvent(new Event('parlour:full'));
+  return false;
+}
+
 export const store = {
   get(key, fallback = null) {
     const k = real(key);
@@ -28,8 +46,7 @@ export const store = {
   },
   set(key, val) {
     const k = real(key);
-    try { localStorage.setItem(NS + k, JSON.stringify(val)); } catch { /* full */ }
-    noteWrite(k);
+    if (putRaw(NS + k, JSON.stringify(val))) noteWrite(k);
   },
   del(key) { const k = real(key); localStorage.removeItem(NS + k); noteWrite(k); },
 };
