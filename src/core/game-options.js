@@ -15,6 +15,9 @@ import { setting, setSetting } from './settings.js';
 // replays): sheetExtras[id] = (close) => elements. The game removes it when
 // it unmounts.
 export const sheetExtras = {};
+// A mounted game with a picture guide (core/intro.js) puts the function that
+// opens it here.
+export const GUIDE = {};
 
 export const GAME_OPTIONS = {
   spider: {
@@ -69,14 +72,18 @@ export const GAME_OPTIONS = {
     rules: 'Fill each white square with a digit from 1 to 9. The number in a clue square is the sum of the run of white squares to its right (top number) or below it (bottom number). A run never uses the same digit twice. Every puzzle has one answer. On Easy, digits that can’t fit the selected square are dimmed.',
   },
   ember: {
-    rules: 'Drag to aim and let go to puff the orb. Three or more of a colour joined together pop, and anything they were holding up falls. A trapped animal floats free when an orb beside its bubble pops, or when it falls. Free every animal to win. Tap the waiting orb to swap. Too many puffs without a pop bring the ceiling down a row; if the orbs cross the dashed line, the round is lost.',
+    rules: 'Drag to aim and let go to puff the orb. Three or more of a colour joined together pop, and anything they were holding up falls. A trapped animal floats free when an orb beside its bubble pops, or when it falls. Free every animal to win. Tap the waiting orb to swap. The dots by the dragon count the puffs you can waste before the ceiling comes down a row. On Easy any pop fills them up again; on Medium and Hard a pop wins back one. If the orbs cross the dashed line, the round is lost.',
   },
   hearts: {
-    rules: 'You play against a fox, an owl and a bear. Before most hands, pass three cards on. Then everyone plays one card in turn; follow the suit that was led if you can, and the highest card of that suit takes all four. Each heart you take is a point and the queen of spades is 13. Hearts can’t lead until one has been thrown away. Take all 26 points and everyone else gets them instead. When someone reaches the limit, the lowest score wins. On Hard the animals think each card through. They only know what they have seen, like you.',
+    toggles: [
+      { key: 'heartsQuick', title: 'Quicker animals', note: 'They play their cards and sweep up tricks in half the time.' },
+    ],
+    rules: 'You play against a fox, an owl and a bear. Before most hands, pass three cards on. Then everyone plays one card in turn; follow the suit that was led if you can, and the highest card of that suit takes all four. Each heart you take is a point and the queen of spades is 13. Hearts can’t lead until one has been thrown away. Take all 26 points and everyone else gets them instead. When someone reaches the limit, the lowest score wins. On Easy the animals play on a whim, on Medium they slip up now and then, and on Hard they rarely do and Owl thinks each card through. They only know what they have seen, like you. Once every point is taken the rest of the hand is skipped.',
   },
   flipside: {
     toggles: [
       { key: 'flipsidePlain', title: 'No stones', note: 'Play on a plain board. Starts with your next board.' },
+      { key: 'flipsideSharp', title: 'Wide-awake Owl', note: 'On Hard, Owl looks further ahead and never slips. Very tough.' },
     ],
     rules: 'You play the suns and go first. Put a disc down so that a straight line of moons is trapped between it and another of your suns: across, down or diagonally. Every trapped moon turns over to your side. If you can’t trap any, your turn is skipped. The board is over when neither side can move, and the most discs wins; a tie is yours. Stones belong to nobody and break a line. A disc in a corner can never be turned back. You play Frog on Easy, Fox on Medium and Owl on Hard.',
   },
@@ -84,16 +91,19 @@ export const GAME_OPTIONS = {
     toggles: [
       { key: 'densMarks', title: 'Cross out for me', note: 'When you find a fox, faint crosses show the squares it rules out.' },
     ],
-    rules: 'A fox sleeps in every row, every column and every coloured patch, and never next to another fox, not even at a corner. Tap a square once to cross it out, again for a fox, and once more to clear it. Drag to cross out several at once. Every wood has one answer. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
+    rules: 'A fox sleeps in every row, every column and every coloured patch, and never next to another fox, not even at a corner. Tap a square once to cross it out, again for a fox, and once more to clear it. Drag to cross out several at once. Every wood has one answer, and you never have to guess. A hint crosses out what it can, finds a fox and says why it’s there. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
   },
   thicket: {
-    rules: 'Swipe an animal, or tap two neighbours, to swap them. Three or more of a kind in a line scamper off, clearing a layer of leaves from the squares they stood on. Clear every leaf before you run out of swaps; dark squares need clearing twice. Four in a line leave an animal that clears its whole row or column. A corner or a T leaves one that clears the squares around it. Five in a line leave a pinwheel: swap it with an animal to clear every one of that kind. Swapping two specials sets both off.',
+    rules: 'Swipe an animal, or tap two neighbours, to swap them. Three or more of a kind in a line scamper off, clearing a layer of leaves from the squares they stood on. Clear every leaf before you run out of swaps; dark squares need clearing twice. Four in a line leave an animal that clears its whole row or column. A corner or a T leaves one that clears the squares around it. Five in a line leave a pinwheel: swap it with an animal to clear every one of that kind. Swapping two specials sets both off. On Easy, a good swap stirs if you stop to think for a while.',
   },
   logjam: {
     rules: 'Logs have jammed the river. Each one slides only along its own length: across, or up and down. Clear a way for the raft and slide it out through the gap on the right. Sliding one log any distance counts as one slide, and so does nudging the same log again. Best shows the fewest slides the river can be cleared in, so see how close you can get. On Hard there is a rock that never moves.',
   },
   clutch: {
     rules: 'Drag to aim and let go to drop an egg into the nest. Two matching eggs that touch become one bigger egg. The row at the top shows what each one grows into; the last is a baby dragon, and hatching it wins. If an egg is left sitting over the dashed rim, the nest is lost. Shake hops every egg about, which can free one that is stuck, and you only get a few. Harder levels need a bigger egg.',
+  },
+  rummy: {
+    rules: 'Collect sets (three or four of a kind) and runs (three or more in a row in one suit). Each turn, take a card from the stock or the pile, then throw one away. Cards that fit nowhere are left over: aces count 1, face cards 10. When you’d have 10 or less left over, you can knock. You score the difference between the two hands, and the other side may first add spare cards to the knocker’s sets and runs. Have nothing left over and it’s gin, worth 20 more. If the other hand has no more left over than the one who knocked, that’s an undercut: it scores the difference plus 10. If the stock runs down to two cards, nobody scores. You play Frog to 50 on Easy, Fox to 75 on Medium and Owl to 100 on Hard. They only know what they’ve seen, like you.',
   },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
@@ -130,6 +140,7 @@ export function openGameOptions(id, name) {
     sheetExtras[id] ? sheetExtras[id](close) : null,
     opts.rules ? h('p', { class: 'set-head mono' }, 'How to play') : null,
     opts.rules ? h('p', { class: 'sheet-rules' }, opts.rules) : null,
+    GUIDE[id] ? h('button', { class: 'btn sheet-guide', onclick: () => { const show = GUIDE[id]; sfx.tap(); close(); show?.(); } }, 'Show the picture guide') : null,
     // only on a computer, and only the keys this game has buttons for
     matchMedia('(hover: hover) and (pointer: fine)').matches && keys.length
       ? h('p', { class: 'sheet-none' }, 'Keyboard: ' + keys.join(', ') + '.') : null,

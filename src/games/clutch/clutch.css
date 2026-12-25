@@ -61,3 +61,6 @@
 .cl-board .mj-combo { top: 24%; }
 @media (min-height: 701px) { .cl-field { gap: 22px; } }
 @media (max-height: 600px) { .cl-next .cl-pic { width: 26px; height: 26px; } }
+.cl-minis { --u: 1px; --dk: var(--ink); --lt: var(--paper); display: flex; align-items: center; gap: 2px; }
+[data-tone="dark"] .cl-minis { --dk: var(--paper); --lt: var(--ink); }
+.cl-minis .cl-egg { position: relative; }

@@ -2,11 +2,12 @@
 //
 // An n x n wood split into n patches. One fox lives in each row, each column
 // and each patch, and no two foxes touch, not even at a corner. Every wood
-// has exactly one answer.
+// has exactly one answer, and it can be reasoned out without ever guessing.
+// sets: how many patches (or lines) a wood may ask you to weigh up together
 export const LEVELS = {
-  easy:   { label: 'Easy',   sub: '6 × 6', n: 6 },
-  medium: { label: 'Medium', sub: '8 × 8', n: 8 },
-  hard:   { label: 'Hard',   sub: '10 × 10', n: 10 },
+  easy:   { label: 'Easy',   sub: '6 × 6', n: 6, sets: 1 },
+  medium: { label: 'Medium', sub: '8 × 8', n: 8, sets: 2 },
+  hard:   { label: 'Hard',   sub: '10 × 10', n: 10, sets: 3 },
 };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 function shuffled(a) {
@@ -58,10 +59,20 @@ function holds(patch, n, p, i) {
   return seen.size === cells.length;
 }
 
+// A wood for this level, dealt again until it can be reasoned out.
+export function newWood(level) {
+  const { n, sets } = LEVELS[level];
+  for (let k = 0; ; k++) {
+    const w = growWood(n);
+    const done = (k) => reason(w.patch, n, [], [], { sets: k }).foxes.length === n;
+    // a Hard wood should need the last kind of step (but don't look for ever)
+    if (done(sets) && (sets < 3 || k > 4 || !done(1))) return w;
+  }
+}
+
 // Grow a patch out from each fox, then, while a second answer exists, hand
 // one of its cells to a neighbouring patch so that answer no longer works.
-export function newWood(level) {
-  const { n } = LEVELS[level];
+function growWood(n) {
   for (;;) {
     const ans = randomAnswer(n), home = ans.map((c, r) => r * n + c);
     const patch = Array(n * n).fill(-1), size = Array(n).fill(1);
@@ -88,6 +99,79 @@ export function newWood(level) {
       const [i, p] = pick(moves); patch[i] = p;
     }
   }
+}
+
+// ---- working it out ----------------------------------------------------------
+// The rows, columns and patches of a wood, each a list of squares.
+export function units(patch, n) {
+  const out = [];
+  for (let k = 0; k < n; k++) out.push({ kind: 'row', k, cells: Array.from({ length: n }, (_, c) => k * n + c) });
+  for (let k = 0; k < n; k++) out.push({ kind: 'column', k, cells: Array.from({ length: n }, (_, r) => r * n + k) });
+  for (let k = 0; k < n; k++) out.push({ kind: 'patch', k, cells: patch.map((p, i) => p === k ? i : -1).filter(i => i >= 0) });
+  return out;
+}
+
+// Work forward from the foxes and crosses already down, the way a person
+// would, by three kinds of step:
+//   only: a row, column or patch has one square left, so its fox is there
+//   rob:  a fox here would leave some row, column or patch with nowhere to go
+//   set:  a few patches fit in just as many lines (or the other way round),
+//         so nothing else can use those
+// Returns the steps in order and every fox found. `one` stops at the next fox.
+export function reason(patch, n, foxes = [], crosses = [], { sets = 3, one = false } = {}) {
+  const open = Array(n * n).fill(true), U = units(patch, n), found = foxes.slice(), steps = [];
+  crosses.forEach(i => { open[i] = false; });
+  const settle = (i) => { shuts(patch, n, i).forEach(j => { open[j] = false; }); };
+  foxes.forEach(settle);
+  const left = () => U.filter(u => !u.cells.some(i => found.includes(i))).map(u => ({ ...u, room: u.cells.filter(i => open[i]) }));
+  const cut = (how, why, gone) => { gone.forEach(i => { open[i] = false; }); steps.push({ how, why, gone }); };
+  for (;;) {
+    const todo = left();
+    if (!todo.length || todo.some(u => !u.room.length)) break;
+    const only = todo.filter(u => u.room.length === 1).sort((a, b) => b.k - a.k)[0];
+    if (only) {
+      const i = only.room[0];
+      found.push(i); settle(i); steps.push({ how: 'only', why: [only], fox: i });
+      if (one) break;
+      continue;
+    }
+    if (rob(todo) || (sets > 1 && set(todo))) continue;
+    break;
+  }
+  return { foxes: found, steps };
+
+  function rob(todo) {
+    for (const u of todo.sort((a, b) => a.room.length - b.room.length)) {
+      const [a, ...rest] = u.room.map(i => shuts(patch, n, i).filter(j => open[j]));
+      const gone = a.filter(j => !u.room.includes(j) && rest.every(s => s.includes(j)));
+      if (gone.length) { cut('rob', [u], gone); return true; }
+    }
+    return false;
+  }
+  function set(todo) {
+    const patches = todo.filter(u => u.kind === 'patch');
+    for (let size = 2; size <= sets; size++) for (const kind of ['row', 'column']) {
+      const lines = todo.filter(u => u.kind === kind);
+      const line = (i) => kind === 'row' ? Math.floor(i / n) : i % n;
+      // `size` patches in as many lines, then `size` lines in as many patches
+      for (const [from, of] of [[patches, line], [lines, (i) => patch[i]]]) {
+        for (const group of combos(from, size)) {
+          const into = new Set(group.flatMap(u => u.room.map(of)));
+          if (into.size !== size) continue;
+          const mine = new Set(group.flatMap(u => u.room));
+          const gone = open.map((o, i) => o && !mine.has(i) && into.has(of(i)) && !found.includes(i) ? i : -1).filter(i => i >= 0);
+          if (gone.length) { cut('set', group, gone); return true; }
+        }
+      }
+    }
+    return false;
+  }
+}
+function combos(a, k, from = 0) {
+  if (!k) return [[]];
+  const out = [];
+  for (let i = from; i <= a.length - k; i++) for (const rest of combos(a, k - 1, i + 1)) out.push([a[i], ...rest]);
+  return out;
 }
 
 // squares a fox at i rules out

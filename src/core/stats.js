@@ -29,6 +29,7 @@ export const GAME_META = {
   thicket:     { name: 'Thicket', fewest: 'swaps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   logjam:      { name: 'Logjam', fewest: 'slides', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   clutch:      { name: 'Clutch', fewest: 'eggs', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  rummy:       { name: 'Rummy', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
@@ -92,7 +93,12 @@ export function recordLoss(game, level, state) {
   put(game, level, rec);
 }
 
-export function clearRecords(game) { store.set('record.' + game, {}); listeners.forEach(fn => fn(game)); }
+// Wins that are cleared still count towards the forest (core/forest.js).
+export function clearRecords(game) {
+  const won = Object.values(allRecords(game)).reduce((n, r) => n + (r.won || 0), 0);
+  if (won) { const kept = store.get('forest.kept', {}); store.set('forest.kept', { ...kept, [game]: (kept[game] || 0) + won }); }
+  store.set('record.' + game, {}); listeners.forEach(fn => fn(game));
+}
 
 // Extra line for "throw this game away?" prompts.
 export function streakWarning(game, level) {
