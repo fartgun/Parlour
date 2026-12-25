@@ -77,7 +77,7 @@ function mergeFriends(base = [], mine = [], theirs = []) {
   return mergeList(ids(base), ids(mine), ids(theirs)).map(uid => byId.get(uid));
 }
 
-// Head to head tallies { friend: { day or week: result } }: every result.
+// Head to head tallies { friend: { day: result } }: every result.
 function mergeTallies(mine, theirs, mineNewer) {
   const out = {};
   for (const uid of new Set([...Object.keys(mine), ...Object.keys(theirs)])) out[uid] = mineNewer ? { ...theirs[uid], ...mine[uid] } : { ...mine[uid], ...theirs[uid] };
@@ -93,7 +93,8 @@ function mergeBadges(mine = {}, theirs = {}) {
 
 // Daily log { date: { time, late } }: every finished day from both; if a
 // day was finished on both, the on-the-day one, then the quicker one.
-// The weekly race's log { week: { time, moves } } merges the same way.
+// `race.log` { week: { time, moves } }, from the weekly Spider race since
+// removed, merges the same way: the forest still counts it.
 function mergeDailyLog(mine = {}, theirs = {}) {
   const out = { ...theirs };
   for (const [d, e] of Object.entries(mine)) {
@@ -140,7 +141,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if ((key === 'ach.feats' || key === 'forest.seen' || key === 'forest.kept' || key === 'larder.held') && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if (key === 'friends' && Array.isArray(m) && Array.isArray(t)) v = mergeFriends(Array.isArray(b) ? b : [], m, t);
-  else if ((key === 'h2h' || key === 'race.h2h') && isObj(m) && isObj(t)) v = mergeTallies(m, t, mineNewer);
+  else if (key === 'h2h' && isObj(m) && isObj(t)) v = mergeTallies(m, t, mineNewer);
   else if ((key === 'daily.log' || key === 'race.log') && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
   else if (key === 'spider.log' && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t, 200); // finished games, the same shape

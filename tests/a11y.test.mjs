@@ -21,7 +21,7 @@ async function open(id, saves = {}) {
 test('no screen has a control without a name or a wrong role', { timeout: 240000 }, async () => {
   const { ctx, page } = await open('');
   await page.close();
-  const ids = ['', 'settings', 'stats', 'achievements', 'friends', 'daily', 'race', 'forest', 'recap', ...gameIds()], bad = [];
+  const ids = ['', 'settings', 'stats', 'achievements', 'friends', 'daily', 'forest', 'recap', ...gameIds()], bad = [];
   await Promise.all([0, 1, 2].map(async (k) => {
     for (const id of ids.filter((_, i) => i % 3 === k)) {
       const p = await ctx.newPage();

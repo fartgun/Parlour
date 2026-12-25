@@ -3,7 +3,6 @@
 //   node tools/spider-deals.mjs <suits> <first seed> <how many to try>
 //
 // It prints the seeds it couldn't win, in the form won-deals.js keeps them.
-// Any other seed in that stretch is safe to add to race-deals.js as well.
 // The solver (src/games/spider/solver.js) plays knowing every card and keeps
 // to the strict rule (no dealing onto an empty column), so a deal it wins
 // can be won with that option on or off. Every win is replayed through
