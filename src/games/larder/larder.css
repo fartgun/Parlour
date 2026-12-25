@@ -81,7 +81,7 @@
 @media (max-height: 819px) { .stage:has(.ld-field) .game-foot > .seg { display: none; } }
 @media (max-height: 620px) { .stage:has(.ld-field) .streak-strip:not(.daily-strip) { display: none; }
   .ld-field { gap: 5px; padding: 4px 6px; } .ld-main { gap: 4px; } .ld-dock { height: 88px; } .ld-card { height: 52px; } .ld-card .ld-face svg { width: 29px; height: 30px; } .ld-card .ld-cost { font-size: 12px; } .ld-info { height: 32px; margin-top: 4px; } .ld-info p { font-size: 12px; line-height: 1.2; } .ld-who { height: 34px; } .ld-small { height: 32px; } .ld-panel { gap: 4px; } }
-@media (max-width: 360px) { .ld-count { padding-right: 5px; font-size: 14px; } .ld-count svg { width: 18px; height: 18px; } .ld-bug svg { width: 19px; height: 19px; } .ld-top { gap: 4px; } .ld-next { gap: 3px; } .ld-tray { gap: 3px; } .ld-small { padding: 0 5px; font-size: 12px; } .ld-small small { font-size: 9px; } .ld-title strong { font-size: 14px; } .ld-up-text { font-size: 11px; } .ld-up-text strong { font-size: 12.5px; } .ld-up { padding: 3px 5px; gap: 4px; }
+@media (max-width: 360px) { .ld-count { padding-right: 5px; font-size: 14px; } .ld-count svg { width: 18px; height: 18px; } .ld-bug svg { width: 19px; height: 19px; } .ld-top { gap: 4px; } .ld-next { gap: 3px; } .ld-next small { display: none; } .ld-tray { gap: 3px; } .ld-small { padding: 0 5px; font-size: 12px; } .ld-small small { font-size: 9px; } .ld-title strong { font-size: 14px; } .ld-up-text { font-size: 11px; } .ld-up-text strong { font-size: 12.5px; } .ld-up { padding: 3px 5px; gap: 4px; }
   .play-bar:has([data-id="woods"]) { gap: 5px; } .play-bar:has([data-id="woods"]) .play-label { font-size: 11px; letter-spacing: 0; } }
 
 /* a computer: the animals stand beside the wood with their names on */
