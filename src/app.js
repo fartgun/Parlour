@@ -1,21 +1,23 @@
 import { h, $, toast } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import './core/settings.js';
-import { store } from './core/store.js';
+import { store, putRaw, setStoreScope } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
-import { dailyBanner } from './daily.js';
+import { dailyBanner, challengeFor, isDayKey } from './daily.js';
+import { saveKey as raceSaveKey, thisWeek } from './core/race.js';
 import { raceBanner } from './race-screen.js';
 import { recapBanner } from './recap-screen.js';
 import { fireworks, watchMidnight } from './core/fireworks.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
-import { startSync } from './core/sync.js';
+import { startSync, sinceMove } from './core/sync.js';
 import { animalSVG } from './core/cardbacks.js';
 import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
 import { startStickers } from './core/stickers.js';
+import { newcomers } from './core/forest.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -45,6 +47,8 @@ const GAMES = [
   { id: 'thicket', name: 'Thicket', blurb: 'Line up animals. Clear the undergrowth.', kind: 'Arcade', tags: 'match three 3 swap animals forest leaves combo cascade cute', ink: 'var(--moss)', art: artThicket, load: () => import('./games/thicket/thicket.js') },
   { id: 'logjam', name: 'Logjam', blurb: 'Slide the logs. Let the raft through.', kind: 'Puzzles', tags: 'sliding block unblock slide logs river raft car park traffic escape animals puzzle', ink: 'var(--teal)', art: artLogjam, load: () => import('./games/logjam/logjam.js') },
   { id: 'clutch', name: 'Clutch', blurb: 'Drop eggs. Match two. Hatch a dragon.', kind: 'Arcade', tags: 'drop merge eggs dragon physics fruit combine nest cute falling', ink: 'var(--teal-deep)', art: artClutch, load: () => import('./games/clutch/clutch.js') },
+  { id: 'rummy', name: 'Rummy', blurb: 'Sets and runs. Knock before the animal does.', kind: 'Cards', tags: 'gin rummy melds sets runs card knock versus computer opponent animals frog fox owl', ink: 'var(--moss)', art: artRummy, load: () => import('./games/rummy/rummy.js') },
+  { id: 'rattle', name: 'Rattle', blurb: 'Five dice, three rolls, thirteen boxes.', kind: 'Versus', tags: 'dice yacht roll score card luck full house straight versus computer opponent animals', ink: 'var(--tomato)', art: artRattle, load: () => import('./games/rattle/rattle.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -53,6 +57,7 @@ setGameInks(Object.fromEntries(GAMES.map(g => [g.id, g.ink])));
 
 const root = $('#app');
 let unmount = null;
+let newVersion = false; // a newer Parlour is installed and waits for the next screen
 
 // Hub state that lives for the session, so coming back from a game keeps
 // whatever the player had searched or filtered.
@@ -190,6 +195,8 @@ function hub() {
         h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
         h('div', { class: 'hub-btns' },
           h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
+          h('button', { class: 'btn btn--icon hub-gear hub-forest', 'aria-label': 'Forest', title: 'Forest', onclick: () => { sfx.tap(); location.hash = '#/forest'; }, html: icon.tree },
+            newcomers() ? h('span', { class: 'hub-dot', role: 'img', 'aria-label': 'Someone new' }) : null),
           h('button', { class: 'btn btn--icon hub-gear hub-friends', 'aria-label': 'Friends', title: 'Friends', onclick: () => { sfx.tap(); location.hash = '#/friends'; }, html: icon.friends }),
           h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
@@ -211,85 +218,83 @@ window.addEventListener('keydown', (e) => {
   if (e.key === '/' && box && document.activeElement !== box) { e.preventDefault(); box.focus(); }
 });
 
-async function route() {
-  unmount?.(); unmount = null;
-  document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
-  const id = location.hash.replace(/^#\/?/, '');
-  if (id === 'settings') {
-    document.title = 'Settings · Parlour';
-    const mod = await import('./settings-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
-    return;
-  }
-  if (id === 'achievements' || id.startsWith('achievements/')) {
-    document.title = 'Achievements · Parlour';
-    const mod = await import('./achievements-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
-    return;
-  }
-  if (id === 'friends' || id.startsWith('friends/')) {
-    document.title = 'Friends · Parlour';
-    const mod = await import('./friends-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
-    return;
-  }
-  if (id === 'stats' || id.startsWith('stats/')) {
-    document.title = 'Stats · Parlour';
-    const mod = await import('./stats-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
-    return;
-  }
-  if (id === 'recap') {
-    document.title = 'So far · Parlour';
-    const mod = await import('./recap-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
-    return;
-  }
-  if (id === 'race' || id === 'race/play') {
-    document.title = 'Spider race · Parlour';
-    const mod = await import('./race-screen.js');
-    if (id === 'race/play') { unmount = await mod.mountRaceGame(root); return; }
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
-    return;
-  }
-  if (id === 'daily' || id.startsWith('daily/')) {
-    const mod = await import('./daily.js');
-    const day = id.split('/')[1];
-    if (day && mod.isDayKey(day) && day <= mod.todayKey()) {
-      const c = mod.challengeFor(day);
-      document.title = 'Daily ' + GAMES.find(g => g.id === c.game).name + ' · Parlour';
-      unmount = await mod.mountDailyGame(root, day, { games: GAMES, rerun: route });
-      return;
-    }
-    document.title = 'Daily · Parlour';
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: day });
-    return;
-  }
-  const game = GAMES.find(g => g.id === id && !g.soon);
-  if (!game) { document.title = 'Parlour'; return hub(); }
-  document.title = game.name + ' · Parlour';
-  const mod = await game.load();
+// Every screen besides the hub and the games. `load` fetches it, then it's
+// mounted with the part of the address after the slash as `focus`.
+const SCREENS = {
+  settings: { title: 'Settings', load: () => import('./settings-screen.js') },
+  achievements: { title: 'Achievements', load: () => import('./achievements-screen.js') },
+  friends: { title: 'Friends', load: () => import('./friends-screen.js') },
+  stats: { title: 'Stats', load: () => import('./stats-screen.js') },
+  forest: { title: 'Forest', load: () => import('./forest-screen.js') },
+  recap: { title: 'So far', load: () => import('./recap-screen.js') },
+  race: { title: 'Spider race', load: () => import('./race-screen.js') },
+  daily: { title: 'Daily', load: () => import('./daily.js') },
+};
+const exit = () => { location.hash = ''; };
+const gameById = (id) => GAMES.find(g => g.id === id && !g.soon);
+function mountOn(mod, opts) {
   const stage = h('div', { class: 'stage' });
   root.replaceChildren(stage);
-  unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
+  return mod.mount(stage, { exit, ...opts });
+}
+
+// Load what an address needs. Resolves to its title and a function that draws
+// it and returns its cleanup, or null for the hub.
+async function prepare(id) {
+  const [name, focus] = id.split('/');
+  const screen = SCREENS[name], game = gameById(id);
+  if (game) { const mod = await game.load(); return { title: game.name, draw: () => mountOn(mod) }; }
+  if (!screen) return null;
+  const mod = await screen.load();
+  if (id === 'race/play') { await gameById('spider').load(); return { title: screen.title, draw: () => mod.mountRaceGame(root) }; }
+  if (name === 'daily' && focus && mod.isDayKey(focus) && focus <= mod.todayKey()) {
+    const g = gameById(mod.challengeFor(focus).game);
+    await g.load();
+    return { title: 'Daily ' + g.name, draw: () => mod.mountDailyGame(root, focus, { games: GAMES, rerun: route }) };
+  }
+  return { title: screen.title, draw: () => mountOn(mod, { games: GAMES, focus }) };
+}
+
+let turn = 0; // goes up with every navigation, so a slow one can tell it's been overtaken
+async function route() {
+  const mine = ++turn, id = location.hash.replace(/^#\/?/, '');
+  try { unmount?.(); } catch (e) { console.error(e); }
+  unmount = null;
+  document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
+  // a new version has arrived: between screens is the moment to move to it
+  if (newVersion) { location.reload(); return; }
+  if (!SCREENS[id.split('/')[0]] && !gameById(id)) { document.title = 'Parlour'; return hub(); }
+  let next;
+  try { next = await prepare(id); }
+  catch (e) { console.error(e); if (mine === turn) trouble(id, false); return; }
+  if (mine !== turn) return;
+  document.title = next.title + ' · Parlour';
+  try {
+    const off = await next.draw();
+    if (mine === turn) unmount = off; else off?.();
+  } catch (e) { console.error(e); setStoreScope(null); if (mine === turn) trouble(id, true); }
+}
+
+// A screen that can't be shown: it didn't download, or a game can't make
+// sense of its save. The save is only ever set aside, never thrown away.
+function trouble(id, loaded) {
+  const save = loaded && openSave(id), has = save && localStorage.getItem('pp.' + save);
+  document.title = 'Parlour';
+  root.replaceChildren(h('main', { class: 'hub' }, h('div', { class: 'hub-empty panel', role: 'alert' },
+    h('strong', { class: 'ink-title' }, loaded ? 'That didn’t open' : 'Not downloaded yet'),
+    h('p', {}, !loaded ? 'This part of Parlour hasn’t been saved on this device. Check your connection and try again.'
+      : has ? 'The game you had going can’t be read. A new game sets it aside; your records and streaks stay.' : 'Something went wrong. Trying again usually fixes it.'),
+    h('button', { class: 'btn btn--teal', onclick: () => { sfx.tap(); location.reload(); } }, 'Try again'),
+    has ? h('button', { class: 'btn btn--tomato', onclick: () => { sfx.tap(); setAside(save); route(); } }, 'New game') : null,
+    h('button', { class: 'btn', onclick: () => { sfx.tap(); exit(); } }, 'All games'))));
+}
+function setAside(save) {
+  try { localStorage.setItem('parlour.unreadable.' + save, localStorage.getItem('pp.' + save)); } catch { /* no room for a copy */ }
+  for (const k of [save, save + '.undo', save + '.redo']) store.del(k);
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -303,14 +308,46 @@ function hubStreak(id) {
 window.addEventListener('hashchange', route);
 route();
 
+// The key the game on screen saves under (`null` if there isn't one).
+function openSave(id) {
+  if (GAMES.some(g => g.id === id)) return 'save.' + id;
+  if (id === 'race/play') return raceSaveKey(thisWeek());
+  const day = id.startsWith('daily/') && id.split('/')[1];
+  return day && isDayKey(day) ? `daily.${day}.save.${challengeFor(day).game}` : null;
+}
+// Open the same game again from its save. Closing it writes the copy it had
+// in memory, so the newer one is put back in between.
+function reopen(save) {
+  const name = 'pp.' + save, newer = localStorage.getItem(name);
+  try { unmount?.(); } finally { unmount = null; }
+  localStorage.removeItem(name + '.undo'); localStorage.removeItem(name + '.redo');
+  if (newer == null) localStorage.removeItem(name); else putRaw(name, newer);
+  route();
+  toast(newer && newer !== 'null' ? 'Picked up from your other device' : 'Finished on your other device');
+}
+
+// Nothing more can be saved: say so once, while there's still time to act.
+let toldFull = false;
+window.addEventListener('parlour:full', () => {
+  if (toldFull) return;
+  toldFull = true;
+  toast('This device is out of storage, so progress may not be saved');
+});
+// Ask the browser not to clear saves when the device runs low on space.
+// Firefox puts up a question for this, so it's left alone there.
+if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
+
 // Cloud sync: when another device's progress arrives, redraw the screens
-// that show it. A game in play is left alone (it keeps saving its own state).
+// that show it. The game on screen carries on from the other device's copy,
+// unless someone is playing it here right now.
 startSync();
 startFriends();
 startStickers();
-window.addEventListener('parlour:synced', () => {
+window.addEventListener('parlour:synced', (e) => {
   const id = location.hash.replace(/^#\/?/, '');
-  if (!id || ['stats', 'achievements', 'daily', 'race'].includes(id) || /^(stats|achievements)\//.test(id)) {
+  const save = openSave(id);
+  if (save && e.detail.keys.includes(save) && sinceMove() > 15000) return reopen(save);
+  if (!id || ['stats', 'achievements', 'daily', 'race', 'forest'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }
@@ -324,8 +361,23 @@ watchMidnight(() => {
   toast(`Happy New Year · ${new Date().getFullYear()}`);
 });
 
+// Offline copy and updates (sw.js). A new version installs in the background,
+// then takes over at the next change of screen, so a game is never cut short
+// and one page never runs a mix of old and new files.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let controlled = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { newVersion = controlled; controlled = true; });
+  // saving everything for offline waits until the first screen is up
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(ok => window.addEventListener('load', ok, { once: true }));
+  loaded.then(() => navigator.serviceWorker.register('./sw.js')).then((reg) => {
+    // an installed app can stay open for days, so look again when it's reopened
+    let looked = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || Date.now() - looked < 36e5) return;
+      looked = Date.now();
+      reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 
 // ---- Tile illustrations (inline SVG, drawn in the house style) -----------
@@ -624,5 +676,21 @@ function artClutch() {
     <svg x="36" y="8" width="50" height="50">${animalSVG('dragon')}</svg>
     <path d="M36 50l7 5 6-6 6 6 6-6 6 6 6-6 6 6 7-5c1 16-8 27-25 27S35 66 36 50z" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
     <g fill="none" stroke-linecap="round"><path d="M8 60q16 24 52 23 38 1 52-23" stroke="var(--ink)" stroke-width="11"/><path d="M8 60q16 24 52 23 38 1 52-23" stroke="var(--brown)" stroke-width="6"/><path d="M14 72l16 5M36 76l18 8M66 84l18-7M90 78l16-10" stroke="var(--ink)" stroke-width="2.5"/></g>
+  </svg>`;
+}
+function artRummy() {
+  // a run of three fanned out, with a frog keeping an eye on it
+  const card = (x, y, r, n) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-26" width="34" height="50" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><text x="-11" y="-9" font-family="var(--font-display)" font-weight="800" font-size="16" fill="var(--tomato)">${n}</text><path d="M4 13C4 13-5 6-5 0c0-6 7-7 9-2 2-5 9-4 9 2 0 6-9 13-9 13z" fill="var(--tomato)"/></g>`;
+  return `<svg viewBox="0 0 120 90">
+    <svg x="38" y="2" width="44" height="44">${animalSVG('frog')}</svg>
+    ${card(34, 58, -14, 7)}${card(60, 55, 0, 8)}${card(86, 58, 14, 9)}
+  </svg>`;
+}
+function artRattle() {
+  // three dice mid-tumble
+  const die = (x, y, r, fill, pips) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-16" y="-13" width="36" height="36" rx="8" fill="var(--ink)"/><rect x="-18" y="-18" width="36" height="36" rx="8" fill="var(--${fill})" stroke="var(--ink)" stroke-width="3"/>${pips.map(([a, b]) => `<circle cx="${a * 9}" cy="${b * 9}" r="3.6" fill="var(--ink)"/>`).join('')}</g>`;
+  return `<svg viewBox="0 0 120 90">
+    ${die(30, 56, -14, 'paper', [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]])}${die(88, 60, 12, 'mustard', [[-1, -1], [0, 0], [1, 1]])}${die(60, 27, 20, 'lilac', [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]])}
+    <path d="M14 22q5-8 13-9M100 14q8 4 9 12M8 34q0-3 1-5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 }

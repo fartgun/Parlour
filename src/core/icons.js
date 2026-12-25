@@ -7,6 +7,8 @@ export const icon = {
   jar: s('<path d="M7 4h10"/><path d="M8 4v14a4 4 0 0 0 8 0V4"/><path d="M8 13h8"/>'),
   // a filled square: Inkgram's fill mode
   square: s('<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>'),
+  // a die showing three: roll
+  dice: s('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01" stroke-width="3.2"/>'),
   // a tick: set a word
   check: s('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   undo: s('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
@@ -29,6 +31,8 @@ export const icon = {
   sliders: s('<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'),
   // a rosette with two ribbon tails: achievements
   friends: s('<circle cx="9" cy="8.5" r="3.3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="16.8" cy="9.5" r="2.6"/><path d="M16 14.6a5 5 0 0 1 5.5 5.4"/>'),
+  // a round tree: the forest
+  tree: s('<path d="M12 21v-8"/><path d="M12 16.5l3-2.5"/><path d="M8 16a4.5 4.5 0 0 1-2.5-8 6.5 6.5 0 0 1 13 0 4.5 4.5 0 0 1-2.5 8"/>'),
   award: s('<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-2.5 5 2.5-1.5-7"/>'),
   search: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>'),
   // a box with an arrow out of it: the iPhone Share button

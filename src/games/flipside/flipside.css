@@ -17,6 +17,8 @@
 .fs-sq.is-hint::before { animation: fs-hint 1.4s; }
 @keyframes fs-hint { 20%, 70% { width: 80%; height: 80%; opacity: 1; } }
 
+/* discs a move would turn over */
+.fs-sq.is-trap { background: color-mix(in srgb, var(--mustard) 45%, var(--teal-deep)); }
 .fs-disc { position: relative; width: 84%; height: 84%; transform-style: preserve-3d; transition: transform .28s var(--ease-out); }
 .fs-disc.is-moon { transform: rotateY(180deg); }
 .fs-face { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--dk); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -26,6 +28,11 @@
 .fs-face--1 { background: var(--mustard); }
 .fs-face--2 { background: var(--lilac); transform: rotateY(180deg); }
 .fs-disc.is-in { animation: fs-in .24s var(--ease-snap) both; }
+/* the animal hops when it does well and shakes its head when you do */
+.fs-pic.is-glad { animation: fs-glad .5s var(--ease-snap); }
+@keyframes fs-glad { 30% { transform: translateY(-9px) rotate(-8deg); } 60% { transform: none; } 80% { transform: translateY(-5px) rotate(6deg); } }
+.fs-pic.is-cross { animation: fs-cross .5s; }
+@keyframes fs-cross { 20%, 60% { transform: translateX(-4px) rotate(-9deg); } 40%, 80% { transform: translateX(4px) rotate(9deg); } }
 /* no opacity here: it would flatten the disc and show the wrong side */
 @keyframes fs-in { from { scale: .2; } }
 .fs-frame.is-over .fs-sq::before { display: none; }
@@ -44,3 +51,11 @@
 .fs-tide i { flex: 1 1 0; background: var(--lilac); transition: flex-grow .4s var(--ease-out); }
 .fs-tide i + i { background: var(--mustard); border-left: 2px solid var(--ink); }
 @media (max-height: 600px) { .fs-field { gap: 9px; padding: 8px; } .fs-side { padding: 2px 8px; } .fs-pic { width: 26px; height: 26px; } .fs-side b { font-size: 18px; } .fs-top { row-gap: 7px; } .fs-tide { height: 9px; } }
+
+/* drawings in the picture guide */
+.fs-mini { --dk: #1d1b2e; gap: 0; }
+.fs-mini > *, .fs-minicorner .fs-face { position: static; transform: none; width: 21px; height: 21px; flex: none; box-sizing: border-box; }
+.fs-mini > * { width: 18px; height: 18px; }
+.fs-mini i { border: 2px dashed var(--ink); border-radius: 50%; }
+.fs-minicorner { --dk: #1d1b2e; place-self: start; padding: 8px; border: solid var(--ink); border-width: 0 2px 2px 0; background: var(--paper); }
+.fs-minicorner .fs-face { width: 30px; height: 30px; }

@@ -34,6 +34,8 @@
 @keyframes dn-shake { 25% { transform: translateX(-4px) rotate(-6deg); } 75% { transform: translateX(4px) rotate(6deg); } }
 .dn-cell.is-hint { animation: dn-hint 1.1s; }
 @keyframes dn-hint { 15%, 60% { background: var(--ink); } }
+.dn-cell.is-why::before { content: ''; position: absolute; inset: 0; background: var(--ink); opacity: 0; animation: dn-why 2.6s; }
+@keyframes dn-why { 8%, 80% { opacity: .3; } }
 .dn-cell.is-in { animation: dn-in .3s var(--ease-snap) backwards; }
 @keyframes dn-in { from { transform: scale(0); } }
 .dn-frame.is-won .dn-cell:not([data-v="fox"]) .dn-in { opacity: 0; transition: opacity .3s; }
@@ -43,3 +45,10 @@
 .dn-tally span.is-on { opacity: 1; filter: none; }
 .dn-tally svg { width: 100%; height: 100%; display: block; overflow: visible; }
 @media (max-height: 600px) { .dn-field { gap: 8px; padding: 8px; } .dn-tally span { width: 22px; height: 22px; } }
+
+/* drawings in the picture guide */
+.dn-mini { display: grid; grid-template-columns: repeat(4, 17px); border: 2px solid var(--ink); }
+.dn-mini i, .dn-taps i { width: 17px; height: 17px; display: grid; place-items: center; background: var(--p, var(--paper)); box-shadow: inset 0 0 0 .5px var(--ink); }
+.dn-mini svg, .dn-taps svg { width: 14px; height: 14px; display: block; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.dn-mini svg:has(g, circle), .dn-taps svg:has(g, circle) { stroke: none; }
+.dn-taps b { font: 700 11px/1 var(--font-mono); }

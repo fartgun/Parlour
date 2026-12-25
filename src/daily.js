@@ -41,6 +41,7 @@ const ERAS = [
   { from: '2026-01-01', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper'] },
   { from: '2026-12-22', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro'] },
   { from: '2026-12-27', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket'] },
+  { from: '2027-01-02', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle'] },
 ];
 // Dates that step out of the rotation every year. Christmas Day is always a
 // two-suit Spider (evergreen and berry), wrapped up until it's opened, played
@@ -198,7 +199,11 @@ export async function mountDailyGame(root, key, { games, rerun }) {
 
   const stage = h('div', { class: 'stage is-daily' });
   root.replaceChildren(stage);
-  const cleanup = mod.mount(stage, { exit: () => { location.hash = '#/daily'; } });
+  // back to the player's own saves and real chance, however this ends
+  const restore = () => { setStoreScope(null); setRedealOverride(null); Math.random = random; borrowTheme(null); };
+  let cleanup;
+  try { cleanup = mod.mount(stage, { exit: () => { location.hash = '#/daily'; } }); }
+  catch (e) { restore(); throw e; }
 
   // the day's strip in place of the game's own streak strip
   const strip = h('button', { class: 'streak-strip daily-strip mono', 'aria-label': 'Open daily challenges', onclick: () => { sfx.tap(); location.hash = '#/daily'; } });
@@ -297,7 +302,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   return () => {
     stop(); clearInterval(tick); unwatch();
     try { cleanup?.(); } finally {
-      setStoreScope(null); setRedealOverride(null); Math.random = random; borrowTheme(null);
+      restore();
       if (restart) wipeSave(c);
     }
   };
