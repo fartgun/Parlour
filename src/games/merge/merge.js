@@ -168,7 +168,7 @@ export function mount(root, { exit }) {
         body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.moves} moves · score ${G.score}`),
           h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec)),
           h('p', {}, 'Keep sliding for a best score, or start fresh.')),
-        buttons: [{ label: 'Keep going', kind: 'btn--teal', dismiss: true }, { label: 'New game', onClick: () => start(G.level) }],
+        buttons: [{ label: 'Keep going', kind: 'btn--teal', dismiss: true }, { label: 'New game', deal: true, onClick: () => start(G.level) }],
       });
     }, SLIDE_MS + 250);
   }
@@ -186,7 +186,7 @@ export function mount(root, { exit }) {
       title: G.reached ? 'Board full.' : 'No moves left.',
       body: h('div', {}, h('p', { class: 'mono' }, `score ${G.score} · best ${top} · biggest tile ${val(Math.max(...G.tiles.map(t => t.e)))}`),
         G.reached ? null : h('p', {}, `The target was ${val(LEVELS[G.level].target)}. Streak reset.`)),
-      buttons: [{ label: 'New game', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'New game', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
     });
   }
 

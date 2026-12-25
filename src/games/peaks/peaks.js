@@ -168,7 +168,7 @@ export function mount(root, { exit }) {
         body: `${n} card${n === 1 ? '' : 's'} still on the peaks. This deal can be won, so an undo or two might find the way.`,
         buttons: [
           { label: 'Undo', kind: 'btn--teal', onClick: () => undo() },
-          { label: 'New deal', onClick: () => newGame() },
+          { label: 'New deal', deal: true, onClick: () => newGame() },
         ] });
     }, 600);
   }
@@ -187,7 +187,7 @@ export function mount(root, { exit }) {
         h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.draws} draws · best run ${S.best}`),
         h('p', {}, `Best (${lv().label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} draws`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Deal again', kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 1100);
   }
 
