@@ -34,13 +34,10 @@ function newState(suits, piles = openingPiles()) {
   return { suits, faces, piles, up, moves: 0, time: 0, started: false, won: false, hintsUsed: 0, start, log: [], logRedo: [] };
 }
 
-// `race` turns this into the weekly race (see src/race-screen.js): a fixed
-// deal that can only be restarted, with hooks for its strip and win card.
-export function mount(root, { exit, race = null }) {
-  // a daily or a race has one deal for everybody, whatever the settings say
-  const fixedDeal = !!race || isScoped();
-  const freshState = (suits) => (race ? newState(race.suits, race.opening())
-    : !fixedDeal && setting('spiderWinnable') ? { ...newState(suits, wonOpening(suits)), wonBefore: true } : newState(suits));
+export function mount(root, { exit }) {
+  // a daily has one deal for everybody, whatever the settings say
+  const fixedDeal = isScoped();
+  const freshState = (suits) => (!fixedDeal && setting('spiderWinnable') ? { ...newState(suits, wonOpening(suits)), wonBefore: true } : newState(suits));
   let S = store.get('save.spider') || freshState(store.get('spider.suits', 1));
   // undo history is saved with the game, so leaving and coming back keeps it
   let history = (store.get('save.spider') && store.get('save.spider.undo')) || [];
@@ -53,14 +50,14 @@ export function mount(root, { exit, race = null }) {
     h('button', { 'data-suits': n, onclick: () => pickLevel(+n) }, h('span', {}, label), h('small', { class: 'seg-sub' }, n === '1' ? '1 suit' : n + ' suits'))));
   const play = playBar([
     { id: 'hint', icon: 'bulb', label: 'Hint', onClick: () => hint() },
-    // not in a daily or a race: friends' times should be their own work
+    // not in a daily: friends' times should be their own work
     ...(fixedDeal ? [] : [{ id: 'rescue', icon: 'buoy', label: 'Rescue', onClick: () => rescue() }]),
     { id: 'undo', icon: 'undo', label: 'Undo', onClick: () => undo() },
     { id: 'redo', icon: 'redo', label: 'Redo', onClick: () => redo() },
   ]);
   const { bar, stats } = topBar({
     title: 'Spider', onBack: exit, game: 'spider',
-    actions: [actionBtn('redeal', race ? 'Restart this deal' : 'New game', () => confirmNew())],
+    actions: [actionBtn('redeal', 'New game', () => confirmNew())],
   });
   const strip = streakStrip('spider');
   bar.append(strip.el);
@@ -230,12 +227,7 @@ export function mount(root, { exit, race = null }) {
     const { rec, isBestTime, isFewest } = recordWin('spider', S.suits, S, { time: S.time, fewest: S.moves });
     save();
     const kept = S.start && S.log ? addReplay({ suits: S.suits, time: S.time, moves: S.moves, start: S.start, log: S.log }) : null;
-    const raced = race?.onWin(S);
     setTimeout(() => { sfx.win(); confetti(); haptic(40); }, 500);
-    if (raced) return setTimeout(() => modal({ owner: root, stamp: raced.stamp, title: 'Web spun.',
-      body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, raced.line)),
-      buttons: [{ label: 'Standings', kind: 'btn--teal', onClick: exit }, kept ? { label: 'Watch replay', onClick: () => watch(kept) } : null].filter(Boolean),
-    }), 1400);
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Web spun.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`),
@@ -248,14 +240,11 @@ export function mount(root, { exit, race = null }) {
 
   function newGame(suits = S.suits) {
     clearInterval(tick);
-    const old = S;
-    if (S.started && !S.won && !race) {
+    if (S.started && !S.won) {
       if (!fixedDeal && !S.rec) logGame(S, false);
       recordLoss('spider', S.suits, S);
     }
     S = freshState(suits);
-    // a restarted race keeps its clock and the hints already spent
-    if (race && !old.won) { S.time = old.time; S.hintsUsed = old.hintsUsed; }
     history = []; future = []; lastHint = null; plan = []; toldStuck = false;
     store.set('spider.suits', suits);
     buildCards(); save(); paintStats(); paintLevel(); strip.paint(S.suits);
@@ -274,8 +263,6 @@ export function mount(root, { exit, race = null }) {
   function confirmNew() {
     if (R) stopWatching();
     if (!S.started || S.won) return newGame();
-    if (race) return modal({ owner: root, title: 'Restart this deal?', body: 'Same deal, back to the start. Your clock keeps running, and hints you’ve used stay used.', buttons: [
-      { label: 'Restart', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep going', dismiss: true }] });
     modal({ owner: root, title: 'New deal?', body: 'This game will be thrown away.' + streakWarning('spider', S.suits), buttons: [
       { label: 'Deal', kind: 'btn--tomato', onClick: () => newGame() },
       S.start ? { label: 'Same deal again', onClick: () => startAgain() } : null,
@@ -460,7 +447,6 @@ export function mount(root, { exit, race = null }) {
     paintUndoRedo(play.btns, history.length && !S.won, future.length && !S.won);
     if (play.btns.rescue) play.btns.rescue.disabled = !S.moves || S.won;
     paintHint(play.btns.hint, hintsLeft(HINTS[S.suits], S.hintsUsed));
-    race?.onPaint(S);
   }
   function paintLevel() { [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', +b.dataset.suits === S.suits)); }
 

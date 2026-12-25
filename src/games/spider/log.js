@@ -1,5 +1,5 @@
 // The last MAX ordinary Spider games, won or lost, for the stats screen:
-// `spider.log`, newest first. Dailies and races have their own records and
+// `spider.log`, newest first. Dailies have their own records and
 // aren't in here. Cloud sync merges two devices' lists (core/sync-merge.js).
 import { store } from '../../core/store.js';
 

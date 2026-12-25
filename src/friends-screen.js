@@ -13,7 +13,6 @@ import {
 } from './core/friends.js';
 import { stickerButton, lastSticker } from './core/stickers.js';
 import { challengeFor, todayKey, dailyLog } from './daily.js';
-import { raceBanner } from './race-screen.js';
 
 const TABS = [['day', 'Today'], ['week', 'This week'], ['streak', 'Streaks']];
 const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -183,9 +182,9 @@ export function mount(root, { exit, games, focus }) {
         f.status === 'error' ? h('button', { class: 'btn', onclick: () => { sfx.tap(); startFriendsNow(); } }, 'Try again') : null));
     }
     const keep = document.activeElement?.classList.contains('fr-input') ? document.activeElement.selectionStart : null;
-    main.replaceChildren(...[boardView(), raceBanner(), addView(), meView(f.me), listView(),
+    main.replaceChildren(...[boardView(), addView(), meView(f.me), listView(),
       f.error ? h('p', { class: 'sync-err mono' }, f.error) : null,
-      h('p', { class: 'st-foot mono' }, 'Friends see your name, friend code, daily challenge times, Spider race results and the stickers you send them. Nothing else.')].filter(Boolean));
+      h('p', { class: 'st-foot mono' }, 'Friends see your name, friend code, daily challenge times and the stickers you send them. Nothing else.')].filter(Boolean));
     if (keep != null) { const i = main.querySelector('.fr-add .fr-input'); i?.focus(); i?.setSelectionRange(keep, keep); }
   }
 

@@ -75,7 +75,7 @@ test('games', { concurrency: 4 }, async (t) => {
 
 test('screens', async () => {
   const { ctx, page } = await phone(browser);
-  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'race', 'race/play', 'daily']) {
+  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'daily']) {
     for (const size of [[320, 568], [411, 891]]) {
       await resize(page, size);
       await page.goto(site.url + '#/' + id); await page.waitForTimeout(500);
