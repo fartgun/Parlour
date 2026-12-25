@@ -1,0 +1,44 @@
+/* Rummy: reuses the Solitaire table and cards (solitaire.css) */
+.rm-board .idx { left: 4%; right: 4%; }
+.rm-board .card { transition: transform .3s var(--ease-out); }
+/* cards in a set or run are printed on mustard */
+.rm-board .card.is-meld .front { background: color-mix(in srgb, var(--mustard) 42%, var(--cb-light, #f3ebdd)); }
+[data-tone="dark"] .rm-board .card.is-meld .front { background: #5b4a22; }
+.rm-board .card.is-new .front, .rm-board .card.is-picked .front { box-shadow: 0 0 0 3px var(--mustard), 2px 2px 0 rgba(29,27,46,.75); }
+.rm-board .card.is-foe { pointer-events: none; }
+.rm-spot { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); border: 2px dashed rgba(243,235,221,.3); border-radius: 8px; pointer-events: none; }
+.rm-count { position: absolute; left: 0; top: 0; width: 36px; text-align: right; font-size: 15px; color: rgba(243,235,221,.85); pointer-events: none; }
+
+.rm-face { flex: none; width: var(--face); height: var(--face); padding: 4px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 50%; }
+.rm-face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.rm-foe { position: absolute; left: 0; top: 0; width: var(--face); z-index: 30; pointer-events: none; }
+.rm-foe.is-turn .rm-face, .rm-row.is-turn .rm-face { background: var(--mustard); }
+.rm-tag { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding: 3px 8px 4px; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; font-size: 14px; }
+.rm-tag strong { font: 800 14px/1 var(--font-display); }
+.rm-foe .rm-tag { position: absolute; left: 0; top: calc(100% - 5px); }
+.rm-say { position: absolute; left: calc(100% + 8px); top: 8px; z-index: 4; white-space: nowrap; padding: 6px 10px; font: 800 16px/1 var(--font-display); background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--ink); }
+.rm-say.on { animation: rm-say .25s var(--ease-snap); }
+@keyframes rm-say { from { scale: .3; rotate: -12deg; } }
+.rm-row { position: absolute; height: 42px; display: flex; align-items: center; gap: 8px; z-index: 35; }
+.rm-you { display: flex; align-items: center; gap: 5px; margin-right: auto; }
+.rm-you .rm-face { width: 36px; height: 36px; padding: 2px; }
+.rm-msg { color: rgba(243,235,221,.94); font-weight: 700; font-size: 14px; line-height: 1.2; text-align: right; }
+.rm-btn { min-height: 40px; padding: 6px 12px; white-space: nowrap; font-size: 15px; }
+.rm-btn[hidden], .rm-msg[hidden], .rm-say[hidden] { display: none; }
+
+.rm-shows { display: grid; gap: 12px; margin-bottom: 12px; }
+.rm-show { display: grid; gap: 6px; }
+.rm-show > span { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink); }
+.rm-cards { display: flex; flex-wrap: wrap; gap: 7px; }
+.rm-group { display: flex; padding-right: 13px; }
+.rm-mini { --cw: 34px; --ch: 48px; position: relative; width: 21px; height: 48px; }
+.rm-mini .card { position: absolute; }
+.rm-mini .c-num, .rm-mini .c-face, .rm-mini .c-ace { display: none; }
+.rm-group.is-meld .front { background: color-mix(in srgb, var(--mustard) 42%, var(--cb-light, #f3ebdd)); }
+[data-tone="dark"] .rm-group.is-meld .front { background: #5b4a22; }
+.rm-group.is-laid .front { border-style: dashed; }
+.rm-sheet { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 15px; }
+.rm-sheet th, .rm-sheet td { padding: 6px 4px; text-align: center; color: var(--ink); }
+.rm-sheet thead tr > * { border-bottom: 2px solid var(--ink); font: 800 15px/1 var(--font-display); }
+.rm-sheet tbody th { color: var(--ink-soft); font-weight: 500; font-size: 13px; }
+.rm-sheet .is-total > * { border-top: 2px solid var(--ink); font-weight: 700; font-size: 18px; }

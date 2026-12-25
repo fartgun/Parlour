@@ -36,6 +36,7 @@ const GAME_NAMES = {
   thicket:     ['Path cleared', 'Brambles beaten', 'Thicket regular'],
   logjam:      ['Down the river', 'White water', 'Logjam regular'],
   clutch:      ['It’s a dragon', 'Full clutch', 'Clutch regular'],
+  rummy:       ['Knock knock', 'Wise to the owl', 'Rummy regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
@@ -116,6 +117,8 @@ const SPECIALS = [
   { group: 'dens', id: 'dens-unaided', mark: 'HRD', name: 'Tracker', desc: 'Solve a Hard Dens without a hint', test: s => !!s.feats['dens.unaided'] },
   { group: 'thicket', id: 'thicket-chain', mark: 'x6', name: 'Stampede', desc: 'Set off a chain of six from one swap in Thicket', goal: 6, value: s => s.feats['thicket.chain'] || 0 },
   { group: 'clutch', id: 'clutch-chain', mark: 'x5', name: 'Chain reaction', desc: 'Set off five joins with one egg in Clutch', goal: 5, value: s => s.feats['clutch.chain'] || 0 },
+  { group: 'rummy', id: 'rummy-gin', mark: 'GIN', name: 'Nothing left over', desc: 'Go gin 5 times in Rummy', goal: 5, value: s => s.feats['rummy.gin'] || 0 },
+  { group: 'rummy', id: 'rummy-undercut', mark: '+10', name: 'Undercut', desc: 'Undercut an animal that knocks in Rummy', test: s => !!s.feats['rummy.undercut'] },
   { group: 'logjam', id: 'logjam-par', mark: 'x5', name: 'No wasted slides', desc: 'Clear 5 Logjam rivers in the fewest slides, without a hint', goal: 5, value: s => s.feats['logjam.par'] || 0 },
   { group: 'words', id: 'words-quick', mark: '<3m', name: 'Sharp eyes', desc: 'Clear a Hard Wordsearch in under three minutes', test: () => bestTime('words', 'hard') < 180 },
   { group: 'pipes', id: 'pipes-quick', mark: '<2m', name: 'Plumber', desc: 'Connect a Hard Ink Pipes board in under two minutes', test: () => bestTime('pipes', 'hard') < 120 },
