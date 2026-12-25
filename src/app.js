@@ -39,6 +39,7 @@ const GAMES = [
   { id: 'words', name: 'Wordsearch', blurb: 'A theme, a grid, the words hidden in it.', kind: 'Words', tags: 'word search wordsearch find letters hidden themes', ink: 'var(--mustard)', art: artWords, load: () => import('./games/words/words.js') },
   { id: 'typetray', name: 'Type Tray', blurb: 'Spell words from a tray of letters.', kind: 'Words', tags: 'word anagram spell letters dictionary wheel connect scramble vocabulary', ink: 'var(--tomato)', art: artTypeTray, load: () => import('./games/typetray/typetray.js') },
   { id: 'crossword', name: 'Crossword', blurb: 'Quick clues. Small, medium and large grids.', kind: 'Words', tags: 'cross word clues puzzle quick crosswords letters grid across down vocabulary spelling', ink: 'var(--sky)', art: artCrossword, load: () => import('./games/crossword/crossword.js') },
+  { id: 'littlecross', name: 'Little Crossword', blurb: 'Everyday words. Friendly clues.', kind: 'Words', tags: 'easy crossword simple gentle mini beginner cross word clues puzzle letters grid across down', ink: 'var(--lilac)', art: artLittleCross, load: () => import('./games/littlecross/littlecross.js') },
   { id: 'merge', name: 'Doubles', blurb: 'Slide the board. Equal numbers merge.', kind: 'Puzzles', tags: 'merge numbers 2048 slide swipe tiles double combine', ink: 'var(--mustard)', art: artMerge, load: () => import('./games/merge/merge.js') },
   { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
   { id: 'ember', name: 'Ember', blurb: 'Puff, pop, and free the animals.', kind: 'Arcade', tags: 'bubble shooter dragon pop aim shoot match three colour color orbs animals rescue', ink: 'var(--teal-deep)', art: artEmber, load: () => import('./games/ember/ember.js') },
@@ -305,7 +306,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -725,6 +726,16 @@ function artCribbage() {
     <rect x="11" y="55" width="102" height="32" rx="9" fill="var(--ink)"/><rect x="8" y="52" width="102" height="32" rx="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
     <path d="M18 63h84" stroke="var(--mustard)" stroke-width="7" stroke-linecap="round"/><path d="M18 76h84" stroke="var(--lilac)" stroke-width="7" stroke-linecap="round"/>
     ${holes}${peg(40, 63, 'mustard')}${peg(80, 63, 'mustard')}${peg(30, 76, 'lilac')}${peg(60, 76, 'lilac')}
+  </svg>`;
+}
+function artLittleCross() {
+  // a small grid with an easy word in it, and a cat looking over the top
+  const sq = (x, y, l, ink = 'ink') => `<rect x="${x}" y="${y}" width="24" height="24" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.6"/><text x="${x + 12}" y="${y + 18.5}" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="18" fill="var(--${ink})">${l}</text>`;
+  return `<svg viewBox="0 0 120 90">
+    <g stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"><path d="M40 40V14l11 9h18l11-9v26z" fill="var(--mustard)"/></g>
+    <g fill="var(--ink)"><circle cx="52" cy="31" r="2.6"/><circle cx="68" cy="31" r="2.6"/></g>
+    <rect x="27" y="41" width="72" height="24" fill="var(--ink)"/><rect x="51" y="41" width="24" height="46" fill="var(--ink)"/>
+    ${sq(24, 38, 'C')}${sq(48, 38, 'A', 'tomato')}${sq(72, 38, 'T')}${sq(48, 62, 'T')}
   </svg>`;
 }
 function artCrossword() {
