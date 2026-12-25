@@ -45,6 +45,9 @@ export const GAME_META = {
   trails:      { name: 'Trails', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   longwalk:    { name: 'Long Walk', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   keepers:     { name: 'Keepers', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  tens:        { name: 'Strike Ten', fewest: 'extras', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  pileup:      { name: 'Pileup', fewest: 'drops', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  daisy:       { name: 'Daisy Chain', fewest: 'chains', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };

@@ -178,6 +178,15 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Every row and column has a total. Cross out numbers until the ones left in each line add up to it. Tap a number once to cross it out, again to circle it as one you’re keeping, and once more to clear it; drag to mark several. Circles are only notes. A total turns green when its line fits, though the right sum can still be the wrong numbers. Every square can be worked out without guessing. Easy is 4 by 4, Medium 6 by 6 and Hard 8 by 8.',
   },
+  tens: {
+    rules: 'Strike out digits two at a time. A pair can be two of the same, or two that add up to ten: 1 and 9, 2 and 8, 3 and 7, 4 and 6. They have to be neighbours along a row, down a column or on a diagonal, but digits already struck out don’t count as being in the way. The end of a row also carries on into the start of the next. A row with nothing left disappears. If you run out of pairs, More writes everything that’s left out again at the end: you get 3 on Easy, 2 on Medium and 1 on Hard. Every board can be cleared without it.',
+  },
+  pileup: {
+    rules: 'Tap one of the five columns to drop the block there. You can see the one that comes after it. When a block lands touching others with the same number, below it or beside it, they join into one: two make double, three make four times as much. Whatever was on top falls, and may join again. Make the block for your level to win: 512 on Easy, 1024 on Medium, 2048 on Hard. If there’s no column with room for the next block, the pile is lost. A full column still takes a block that matches its top one. On a computer, 1 to 5 drop on a column.',
+  },
+  daisy: {
+    rules: 'Draw a chain through daisies that touch, up, down, sideways or diagonally. The first two have to match. After that each one must be the same number as the one before it, or double it. Lift your finger and the whole chain grows into one daisy, where it ended, worth the total rounded up to the next doubling: 2, 2 and 4 make 8, and so do three 2s. New daisies drop in from the top. Go back along the chain to undo a step. Grow the daisy for your level before your chains run out: 512 on Easy, 1024 on Medium, 2048 on Hard. You can also tap daisies one by one, then tap the last again.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

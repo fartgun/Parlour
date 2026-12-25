@@ -46,6 +46,8 @@ export const icon = {
   // an arrow down into a tray: save a backup / an arrow up out of it: load one
   download: s('<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
   upload: s('<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
+  // a plus: more of the same (Strike Ten)
+  plus: s('<path d="M12 5v14M5 12h14"/>'),
   // two overlapping sheets: copy a code
   copy: s('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
   // a lifebuoy: Spider's rescue
