@@ -68,7 +68,12 @@ export function mount(root, { exit }) {
         for (const q of solid) { q.a = turn + q.k * SLICE; q.b = q.a + q.n * SLICE; q.mid = Math.sin((q.a + q.b) / 2); }
         for (const q of solid.sort((m, n) => m.mid - n.mid)) {
           const thorn = q.kind === 'x', top = p.ink(thorn ? 'tomato' : 'teal'), rim = p.mix(top, p.ink('cb-ink'), .68);
-          for (const a of [q.a, q.b]) p.shape([pt(a, IN, y), pt(a, 1, y), pt(a, 1, y + THICK), pt(a, IN, y + THICK)], rim, 2.2);
+          // a cut end shows only when it faces the front, and at the back only
+          // the part that sticks out past the core
+          for (const a of [q.a, q.b]) {
+            const cos = Math.cos(a), k = Math.sin(a) < 0 ? IN / Math.abs(cos) : IN;
+            if ((a === q.a ? -cos : cos) > 0 && k < 1) p.shape([pt(a, k, y), pt(a, 1, y), pt(a, 1, y + THICK), pt(a, k, y + THICK)], rim, 2.2);
+          }
           // the rim shows only along the front half
           const T = Math.PI * 2;
           for (let base = Math.floor(q.a / T) * T - T; base < q.b + T; base += T) { const lo = Math.max(q.a, base), hi = Math.min(q.b, base + Math.PI); if (hi > lo) { c.beginPath(); arc(lo, hi, 1, y); arc(lo, hi, 1, y + THICK, true); c.closePath(); p.fill(rim, 2.2); } }
