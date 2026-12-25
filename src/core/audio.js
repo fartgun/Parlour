@@ -644,29 +644,41 @@ const SCAPES = {
   // running water: lots of tiny bubbles, each one a quick rising note (the
   // sound real bubbles make as they pop), over the rush of the current
   stream: {
-    level: 2.2,
+    level: 1.1, // a gentle brook, sitting under the music
     start(out) {
       const a = layer(out, [['bandpass', 700, 0.5]], 0.09); lfo(a.fs[0].frequency, 0.11, 220); lfo(a.g.gain, 0.17, 0.03);
       const b = layer(out, [['lowpass', 220]], 0.06); lfo(b.g.gain, 0.06, 0.02); // the fall behind it
-      layer(out, [['highpass', 2500], ['lowpass', 6000]], 0.012); // spray
     },
     tick(t) {
-      const n = 7 + Math.floor(Math.random() * 6);
+      const n = 3 + Math.floor(Math.random() * 4);
       for (let i = 0; i < n; i++) {
-        const f = rnd(350, 1100), d = rnd(0.018, 0.05);
-        ping({ t: t + rnd(0, 0.25), freq: f, slideTo: f * rnd(1.6, 2.6), dur: d, peak: rnd(0.008, 0.03), a: 0.002, pan: rnd(-0.7, 0.7) });
+        const f = rnd(300, 800), d = rnd(0.025, 0.06);
+        ping({ t: t + rnd(0, 0.25), freq: f, slideTo: f * rnd(1.4, 2), dur: d, peak: rnd(0.006, 0.02), a: 0.006, pan: rnd(-0.6, 0.6) });
       }
-      if (Math.random() < 0.12) { const f = rnd(180, 320); ping({ t: t + rnd(0, 0.2), freq: f, slideTo: f * 2.2, dur: 0.09, peak: 0.035, pan: rnd(-0.4, 0.4) }); } // a deeper glug
+      if (Math.random() < 0.06) { const f = rnd(180, 300); ping({ t: t + rnd(0, 0.2), freq: f, slideTo: f * 1.8, dur: 0.1, peak: 0.02, a: 0.01, pan: rnd(-0.4, 0.4) }); } // a soft glug
       if (currentTheme().id === 'forest' && Math.random() < 0.03) { const f = rnd(2200, 3400), t0 = t + rnd(0, 0.2); for (let i = 0; i < 3; i++) ping({ t: t0 + i * 0.09, freq: f, slideTo: f * 1.4, dur: 0.05, peak: 0.02 }); }
     },
   },
+  // the sea: swells roll in and break, then the foam fizzes and hisses as
+  // the water draws back over the sand
   waves: {
-    start(out) { const a = layer(out, [['lowpass', 900]], 0.02); nat.wave = a; layer(out, [['lowpass', 180]], 0.04); },
+    start(out) {
+      nat.wave = layer(out, [['lowpass', 900]], 0.02);
+      nat.foam = layer(out, [['highpass', 2200], ['lowpass', 9000]], 0.002);
+      layer(out, [['lowpass', 180]], 0.04);
+    },
     tick(t) {
+      if (nat.foamUntil && t < nat.foamUntil) { // fizz while the foam runs back
+        const left = (nat.foamUntil - t) / nat.foamLen;
+        for (let i = 0; i < 10; i++) if (Math.random() < 0.8) blip({ t: t + rnd(0, 0.25), freq: rnd(3000, 8000), q: 4, dur: 0.006, peak: rnd(0.005, 0.02) * left, pan: rnd(-0.9, 0.9) });
+      }
       if (t < (nat.nextWave || 0)) return;
-      const g = nat.wave.g.gain, f = nat.wave.fs[0].frequency, len = rnd(6, 10);
+      const g = nat.wave.g.gain, f = nat.wave.fs[0].frequency, len = rnd(6, 10), crest = t + len * 0.38;
       g.setTargetAtTime(rnd(0.16, 0.24), t, len * 0.18); g.setTargetAtTime(0.02, t + len * 0.45, len * 0.2);
       f.setTargetAtTime(rnd(1300, 1800), t, len * 0.2); f.setTargetAtTime(600, t + len * 0.45, len * 0.25);
+      const fg = nat.foam.g.gain; // the foam swells as the wave breaks and lingers after it
+      fg.setTargetAtTime(rnd(0.05, 0.08), crest, 0.35); fg.setTargetAtTime(0.002, crest + len * 0.25, len * 0.18);
+      nat.foamLen = len * 0.55; nat.foamUntil = crest + nat.foamLen;
       nat.nextWave = t + len;
     },
   },
@@ -674,23 +686,34 @@ const SCAPES = {
     start(out) { const a = layer(out, [['bandpass', 500, 1.2]], 0.11); lfo(a.fs[0].frequency, 0.05, 220); lfo(a.g.gain, 0.09, 0.05); layer(out, [['lowpass', 200]], 0.04); },
     tick() {},
   },
-  // a fire in the hearth: a soft, flickering roar of flame, a gentle hiss
-  // and a few quiet ticks of burning wood, with a proper pop now and then
+  // a fire in the hearth. Fire is mostly crackle: lots of small, uneven
+  // snaps of burning wood, in little bursts, over the low lapping of the
+  // flames (short, quick puffs, not a steady whoosh, which sounds like wind),
+  // with the odd proper pop and its sparks
   fire: {
-    level: 1.6,
+    level: 6, // short sounds with gaps between, so it's lifted to match the others
     start(out) {
-      const a = layer(out, [['lowpass', 380], ['lowpass', 380]], 0.2); lfo(a.g.gain, 0.37, 0.05); lfo(a.g.gain, 0.13, 0.05); lfo(a.fs[0].frequency, 0.23, 120);
-      const b = layer(out, [['bandpass', 900, 0.6]], 0.025); lfo(b.g.gain, 0.29, 0.012);
-      layer(out, [['highpass', 5000]], 0.004);
+      layer(out, [['lowpass', 500], ['highpass', 60]], 0.03); // the glow underneath
+      layer(out, [['highpass', 3500]], 0.0015); // hiss of the sap
       nat.nextPop = ac().currentTime + rnd(8, 16);
+      nat.burst = 0;
     },
     tick(t) {
-      if (Math.random() < 0.5) blip({ t: t + rnd(0, 0.25), freq: rnd(900, 2400), q: 1.2, dur: rnd(0.006, 0.014), peak: rnd(0.015, 0.04), pan: rnd(-0.4, 0.4) });
+      // flames lapping: short, low puffs at uneven moments
+      for (let i = 0; i < 2; i++) if (Math.random() < 0.6) blip({ t: t + rnd(0, 0.25), freq: rnd(160, 420), q: 0.8, type: 'lowpass', dur: rnd(0.08, 0.22), peak: rnd(0.05, 0.12), a: rnd(0.02, 0.05), pan: rnd(-0.3, 0.3) });
+      // crackle comes in bursts: a few quiet moments, then a run of snaps
+      if (nat.burst <= 0 && Math.random() < 0.3) nat.burst = 2 + Math.floor(Math.random() * 5);
+      const snaps = nat.burst > 0 ? 6 + Math.floor(Math.random() * 6) : 2;
+      nat.burst--;
+      for (let i = 0; i < snaps; i++) {
+        const loud = Math.pow(Math.random(), 3); // mostly tiny, a few bigger
+        blip({ t: t + rnd(0, 0.25), freq: rnd(1200, 3800), q: rnd(0.8, 2), dur: rnd(0.002, 0.008), peak: 0.03 + loud * 0.22, pan: rnd(-0.5, 0.5) });
+      }
       if (t >= nat.nextPop) { // a pop, spaced well apart
         const at = t + rnd(0, 0.2), pan = rnd(-0.3, 0.3);
-        blip({ t: at, freq: rnd(700, 1100), q: 1.2, dur: 0.06, peak: 0.55, pan });
-        ping({ t: at, freq: rnd(140, 190), slideTo: 60, dur: 0.1, peak: 0.2, pan });
-        for (let k = 0; k < 3; k++) blip({ t: at + 0.05 + k * rnd(0.04, 0.09), freq: rnd(2500, 4500), q: 2, dur: 0.006, peak: 0.04, pan: pan + rnd(-0.2, 0.2) }); // sparks
+        blip({ t: at, freq: rnd(700, 1100), q: 1.2, dur: 0.06, peak: 0.2, pan });
+        ping({ t: at, freq: rnd(140, 190), slideTo: 60, dur: 0.1, peak: 0.07, pan });
+        for (let k = 0; k < 5; k++) blip({ t: at + 0.04 + k * rnd(0.03, 0.08), freq: rnd(2000, 4500), q: 2, dur: 0.004, peak: rnd(0.05, 0.12), pan: pan + rnd(-0.2, 0.2) }); // sparks
         nat.nextPop = t + rnd(12, 28);
       }
     },
