@@ -35,6 +35,12 @@ export const GAME_META = {
   cribbage:    { name: 'Cribbage', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   crossword:   { name: 'Crossword', fewest: 'helps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   littlecross: { name: 'Little Crossword', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  checkers:    { name: 'Checkers', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  mancala:     { name: 'Mancala', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  whales:      { name: 'Whale Watch', fewest: 'looks', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  fourrow:     { name: 'Four in a Row', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  tictactoe:   { name: 'Tic Tac Toe', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  dots:        { name: 'Dots and Boxes', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };

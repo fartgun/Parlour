@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v71';
+const VERSION = 'parlour-v72';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -52,6 +52,14 @@ const FILES = [
   'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
   'src/games/crossword/crossword.css', 'src/games/crossword/crossword.js', 'src/games/crossword/puzzles.js', 'src/games/crossword/rules.js',
   'src/games/littlecross/littlecross.js', 'src/games/littlecross/puzzles.js', 'src/games/littlecross/rules.js',
+  'src/core/board-art.js', 'src/core/dice.js', 'src/core/versus-worker.js', 'src/core/versus.js',
+  'src/games/checkers/checkers.css', 'src/games/checkers/checkers.js', 'src/games/checkers/rules.js',
+  'src/games/dots/dots.css', 'src/games/dots/dots.js', 'src/games/dots/rules.js',
+  'src/games/fourrow/fourrow.css', 'src/games/fourrow/fourrow.js', 'src/games/fourrow/rules.js',
+  'src/games/mancala/mancala.css', 'src/games/mancala/mancala.js', 'src/games/mancala/rules.js',
+  'src/games/tictactoe/rules.js', 'src/games/tictactoe/tictactoe.css', 'src/games/tictactoe/tictactoe.js',
+  'src/games/whales/rules.js', 'src/games/whales/whales.css', 'src/games/whales/whales.js',
+  'src/style/versus.css',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

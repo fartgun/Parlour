@@ -1,0 +1,37 @@
+/* What the board games against an animal share (core/versus.js) */
+.vs-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 12px 12px; overflow: hidden;
+  background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px;
+  --dk: #1d1b2e; --lt: #f3ebdd; }
+.vs-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; width: min(100%, 440px); flex: none; }
+.vs-side { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 10px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); }
+.vs-side.is-turn { box-shadow: 3px 3px 0 var(--ink); translate: -2px -2px; }
+/* room for the colour beside the ears */
+.vs-side:has(.vs-chip:not([hidden])) .vs-name { padding-left: 6px; }
+.vs-pic { width: 34px; height: 34px; flex: none; }
+.vs-pic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.vs-name { font: 800 16px/1.05 var(--font-display); flex: 1; min-width: 0; }
+/* the colour a side plays, pinned to its picture */
+.vs-chip { position: absolute; left: 32px; bottom: 1px; width: 19px; height: 19px; }
+.vs-chip[hidden] { display: none; }
+.vs-chip > * { width: 100%; height: 100%; display: block; }
+.vs-side b { font-size: 21px; font-weight: 500; text-align: right; }
+.vs-note { flex: none; margin: 0; min-height: 18px; font-size: 13px; line-height: 18px; text-align: center; color: var(--ink); }
+.vs-room { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; }
+.vs-pic.is-glad { animation: vs-glad .5s var(--ease-snap); }
+@keyframes vs-glad { 30% { transform: translateY(-9px) rotate(-8deg); } 60% { transform: none; } 80% { transform: translateY(-5px) rotate(6deg); } }
+.vs-pic.is-cross { animation: vs-cross .5s; }
+@keyframes vs-cross { 20%, 60% { transform: translateX(-4px) rotate(-9deg); } 40%, 80% { transform: translateX(4px) rotate(9deg); } }
+/* a square, pit, column or piece you can press */
+.vs-sq { all: unset; box-sizing: border-box; position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.vs-sq:focus-visible { outline: 3px solid var(--mustard); outline-offset: -3px; z-index: 3; }
+.vs-sq.is-no { animation: vs-no .25s; }
+@keyframes vs-no { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+.vs-frame { padding: 5px; background: var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--mustard); }
+@media (max-height: 600px) { .vs-field { gap: 6px; padding: 8px 10px; } .vs-side { padding: 2px 8px; gap: 6px; } .vs-pic { width: 26px; height: 26px; } .vs-side b { font-size: 18px; } .vs-name { font-size: 15px; } .vs-chip { left: 24px; bottom: -1px; width: 16px; height: 16px; } .vs-note { font-size: 12px; line-height: 15px; min-height: 15px; } }
+/* four levels have to share a narrow phone */
+.seg:has([data-level="pair"]) button { padding-inline: 10px; }
+.seg:has([data-level="pair"]) .seg-sub { white-space: nowrap; }
+@media (max-width: 340px) { .seg:has([data-level="pair"]) button { padding-inline: 7px; } }
+/* a new board lands on the table */
+.vs-room .is-new { animation: vs-new .28s var(--ease-snap); }
+@keyframes vs-new { from { rotate: -2.5deg; scale: .95; } }

@@ -1,0 +1,30 @@
+/* Mancala: a carved board stood on end */
+.mc-board { --h: 420px; --w: 300px; width: var(--w); height: var(--h); box-sizing: border-box; padding: 8px; display: grid; grid-template: 1.15fr repeat(6, 1fr) 1.15fr / 1fr 1fr; gap: 5px 10px; background: var(--brown); border: var(--line) solid var(--ink); border-radius: var(--radius-lg); box-shadow: 5px 5px 0 var(--mustard); }
+.mc-pit { position: relative; box-sizing: border-box; min-height: 0; border: 2.5px solid #1d1b2e; border-radius: 40px; background: #5a3722; }
+.mc-store { border-radius: 22px; }
+.mc-pit.mc-of-0 { background: color-mix(in srgb, var(--tomato) 45%, #4a2c1b); }
+.mc-pit.mc-of-1 { background: color-mix(in srgb, var(--teal) 45%, #3c2c22); }
+.mc-heap { position: absolute; inset: 0 34px 0 4px; }
+.mc-of-1 .mc-heap { inset: 0 4px 0 34px; }
+.mc-store .mc-heap { inset: 0 52px 0 14px; }
+.mc-acorn { position: absolute; width: clamp(13px, calc(var(--h) * .055), 28px); aspect-ratio: 1; translate: -50% -50%; stroke: #1d1b2e; stroke-width: 2.2; stroke-linejoin: round; overflow: visible; }
+.mc-acorn.is-in { animation: mc-in .2s var(--ease-snap); }
+@keyframes mc-in { from { translate: -50% -190%; scale: 1.3; } }
+.mc-n { position: absolute; top: 50%; right: 5px; translate: 0 -50%; min-width: 26px; height: 24px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; font-size: 15px; font-weight: 500; line-height: 1; background: #f3ebdd; color: #1d1b2e; border: 2px solid #1d1b2e; border-radius: 12px; }
+.mc-of-1 .mc-n { right: auto; left: 5px; }
+.mc-store .mc-n { left: auto; right: 10px; font-size: 19px; min-width: 38px; height: 30px; border-radius: 15px; }
+.mc-board.is-mine .mc-pit.is-open { box-shadow: 0 0 0 3px var(--mustard); }
+.mc-board.is-mine .mc-pit.lands .mc-n { background: var(--mustard); }
+.mc-pit.is-open:hover { filter: brightness(1.18); }
+.mc-pit.is-hint { animation: mc-hint .4s 4 alternate; }
+@keyframes mc-hint { to { background: var(--mustard); } }
+.mc-store.is-again { animation: mc-again .4s var(--ease-snap); }
+@keyframes mc-again { 40% { scale: 1.05; } }
+
+.mc-chip { border: 2px solid var(--ink); border-radius: 50%; box-sizing: border-box; }
+.mc-chip.mc-of-0 { background: var(--tomato); }
+.mc-chip.mc-of-1 { background: var(--teal); }
+.mc-minipit { position: relative; width: 38px; height: 34px; border: 2px solid #1d1b2e; border-radius: 17px; background: #7a4a2d; }
+.mc-minipit .mc-acorn, .mc-ministore .mc-acorn { width: 14px; }
+.mc-ministore .mc-minipit { width: 78px; }
+@media (max-height: 600px) { .mc-n { height: 20px; font-size: 13px; min-width: 24px; } .mc-store .mc-n { height: 23px; font-size: 16px; } }
