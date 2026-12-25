@@ -60,6 +60,8 @@
 .cl-board.is-lost .cl-eggs { filter: grayscale(1); opacity: .65; }
 .cl-board .mj-combo { top: 24%; }
 @media (min-height: 701px) { .cl-field { gap: 22px; } }
+/* a smaller mother where there's no room between her and the row of eggs */
+@media (max-height: 700px) { .cl-mother svg { scale: .74; transform-origin: 50% 100%; } }
 @media (max-height: 600px) { .cl-next .cl-pic { width: 26px; height: 26px; } }
 .cl-minis { --u: 1px; --dk: var(--ink); --lt: var(--paper); display: flex; align-items: center; gap: 2px; }
 [data-tone="dark"] .cl-minis { --dk: var(--paper); --lt: var(--ink); }

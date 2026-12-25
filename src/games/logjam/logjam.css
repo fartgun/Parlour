@@ -1,14 +1,16 @@
 /* Logjam: a river between two grassy banks, logs, and a raft */
 .lj-field { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden;
   background: var(--paper-2); background-image: radial-gradient(rgba(29,27,46,.08) 26%, transparent 29%); background-size: 8px 8px; }
-.lj-frame { --s: 50px; position: relative; width: calc(var(--s) * 6); height: calc(var(--s) * 6); border-radius: 4px; background: var(--teal-deep);
+.lj-frame { --s: 50px; position: relative; width: calc(var(--s) * 6); height: calc(var(--s) * 6); border-radius: 4px; background: var(--lj-water, var(--teal-deep));
   box-shadow: 0 0 0 3px var(--ink), 0 0 0 15px var(--moss), 0 0 0 18px var(--ink), 5px 5px 0 18px var(--mustard); }
 .lj-water { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; }
 .lj-water i { position: absolute; width: 11%; height: 6px; border-radius: 6px; background: rgba(243,235,221,.2); animation: lj-flow 6s linear infinite; }
 @keyframes lj-flow { from { transform: translateX(-60%); opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateX(130%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .lj-water i { animation: none; } }
+/* Autumn's deep teal is the brown of the logs */
+:root[data-theme="autumn"] { --lj-water: #35605f; }
 /* the way out: a gap in the right bank, level with the raft */
-.lj-mouth { position: absolute; left: 100%; top: calc(var(--s) * 2); width: 24px; height: var(--s); display: grid; place-items: center; background: var(--teal-deep); border: solid var(--ink); border-width: 3px 0; }
+.lj-mouth { position: absolute; left: 100%; top: calc(var(--s) * 2); width: 24px; height: var(--s); display: grid; place-items: center; background: var(--lj-water, var(--teal-deep)); border: solid var(--ink); border-width: 3px 0; }
 .lj-mouth svg { width: 16px; height: 40px; overflow: visible; }
 .lj-mouth path { fill: none; stroke: var(--mustard); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; animation: lj-point 1.4s ease-in-out infinite; }
 @keyframes lj-point { 50% { transform: translateX(6px); } }

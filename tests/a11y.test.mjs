@@ -69,9 +69,9 @@ test('leaving a game lands back on its tile, where the hub was scrolled to', asy
   await ctx.close();
 });
 
-for (const id of ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell']) {
+for (const id of ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'rummy']) {
   test(`${id} can be played from the keyboard`, async () => {
-    const { ctx, page, errors } = await open(id);
+    const { ctx, page, errors } = await open(id, { ['seen.' + id]: 1 });
     await page.waitForTimeout(1500); // the deal
     const names = new Set(), before = JSON.stringify(await saved(page, 'save.' + id));
     // walk the table, pressing everything on the way, until something moves

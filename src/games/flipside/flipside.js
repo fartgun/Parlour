@@ -6,7 +6,7 @@ import { fmtTime } from '../../core/store.js';
 import { setting } from '../../core/settings.js';
 import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
-import { critter } from '../../core/critters.js';
+import { critterAgainst } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, SUN, MOON, STONE, EMPTY, rng, newBoard, flips, moves, play, count, think, animalMove } from './rules.js';
 
@@ -81,8 +81,7 @@ export function mount(root, { exit }) {
     const a = count(G.board, SUN), b = count(G.board, MOON), L = LEVELS[G.level];
     you.querySelector('b').textContent = a; foe.querySelector('b').textContent = b;
     you.querySelector('.fs-name').textContent = 'You'; foe.querySelector('.fs-name').textContent = L.foe;
-    if (foe.dataset.art !== L.art) { foe.dataset.art = L.art; foe.querySelector('.fs-pic').innerHTML = animalSVG(L.art); }
-    if (!you.dataset.art) { you.dataset.art = 'me'; you.querySelector('.fs-pic').innerHTML = critter(); }
+    if (foe.dataset.art !== L.art) { foe.dataset.art = L.art; foe.querySelector('.fs-pic').innerHTML = animalSVG(L.art); you.querySelector('.fs-pic').innerHTML = critterAgainst(L.art); }
     you.classList.toggle('is-turn', sh.live() && G.turn === SUN); foe.classList.toggle('is-turn', sh.live() && G.turn === MOON);
     tide.firstChild.style.flexGrow = b; tide.lastChild.style.flexGrow = a;
     sh.paint();

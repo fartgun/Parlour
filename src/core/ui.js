@@ -44,9 +44,11 @@ function paintSound(btn) { btn.innerHTML = soundOn() ? icon.sound : icon.mute; }
 onSetting((key) => { if (key === 'sound') document.querySelectorAll('[data-sound]').forEach(paintSound); });
 
 // While a daily challenge is open, the new-game button restarts the day's
-// deal instead of dealing a different one.
-let redealOverride = null;
-export function setRedealOverride(fn) { redealOverride = fn; }
+// deal instead of dealing a different one. `again` does the same without
+// asking, for buttons on a win, loss or stuck card that would deal another
+// game (marked `deal: true`): everyone plays the same daily.
+let redealOverride = null, dealAgain = null;
+export function setRedealOverride(fn, again = null) { redealOverride = fn; dealAgain = again; }
 export function actionBtn(name, label, onClick, extra = '') {
   if (name === 'redeal' && redealOverride) { const fn = redealOverride; label = 'Restart this deal'; onClick = () => fn(); }
   return h('button', { class: `btn btn--icon ${extra}`, 'aria-label': label, title: label, html: icon[name], onclick: onClick });
@@ -105,6 +107,7 @@ export function paintUndoRedo(btns, canUndo, canRedo) {
 
 // Modal "print card" that slaps onto the screen.
 export function modal({ stamp, title, body, buttons, owner }) {
+  if (dealAgain) buttons = buttons.map(b => b.deal ? { ...b, label: 'Same deal again', onClick: dealAgain } : b);
   // a game's delayed card (win, stuck) must not pop up after leaving the game
   if (owner && !owner.isConnected) return () => {};
   const wrap = h('div', { class: 'modal-wrap' });

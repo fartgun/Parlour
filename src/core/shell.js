@@ -129,7 +129,7 @@ export function gameShell(root, o) {
         h('p', { class: 'mono' }, fmtTime(g.time) + count(fewest)),
         h('p', {}, `Best on ${o.levels[g.level].label}: ${fmtTime(rec.bestTime)}${count(rec.fewest)}`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
     }), delay + 600);
   }
   function lose({ title, body, stamp = 'Lost', delay = 700 }) {
@@ -139,7 +139,7 @@ export function gameShell(root, o) {
     save(); paint(); strip.paint(g.level);
     setTimeout(() => { if (closed) return; sfx.nope(); haptic(60); }, delay * .4);
     setTimeout(() => modal({ owner: root, stamp, title, body,
-      buttons: [{ label: 'Try again', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+      buttons: [{ label: 'Try again', kind: 'btn--tomato', deal: true, onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
     }), delay + 300);
   }
 

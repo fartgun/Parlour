@@ -51,7 +51,7 @@ export function write(D, box) {
 // this, so good boxes aren't spent on poor rolls.
 const PAR = [2.1, 5.3, 8.6, 12.2, 15.7, 19.2, 21.7, 13.1, 22.6, 29.5, 32.7, 16.9, 22];
 const WITS = {
-  easy:   { par: .15, bonus: 0,   slip: .6, looks: 1 },
+  easy:   { par: 0,   bonus: 0,   slip: .8, looks: 1 },
   medium: { par: .6,  bonus: .1,  slip: .4, looks: 2 },
   hard:   { par: 1,   bonus: .55, slip: 0,  looks: 2 },
 };

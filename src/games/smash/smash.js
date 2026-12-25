@@ -205,7 +205,7 @@ export function mount(root, { exit }) {
   function lostModal() {
     if (!G.failed || document.querySelector('.modal-wrap')) return;
     modal({ owner: root, stamp: 'Tray full', title: 'No room left.', body: 'Four tiles that don\'t match. Undo the last one, or start a new board.' + streakWarning('smash', G.level),
-      buttons: [{ label: 'Undo', kind: 'btn--teal', onClick: () => undo() }, { label: 'New board', onClick: () => start(G.level) }] });
+      buttons: [{ label: 'Undo', kind: 'btn--teal', onClick: () => undo() }, { label: 'New board', deal: true, onClick: () => start(G.level) }] });
   }
 
   function undo() {
@@ -269,7 +269,7 @@ export function mount(root, { exit }) {
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime ? 'New best' : 'Cleared', title: `${G.shape || 'Board'} smashed.`,
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · best combo ${G.best} · ${G.undos} undos`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Again', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
     }), 1200);
   }
 

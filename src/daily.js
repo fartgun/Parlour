@@ -190,12 +190,13 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   const random = Math.random;
   Math.random = rng(c.seed);
   setStoreScope({ map, preset });
+  const again = () => { restart = true; rerun(); };
   setRedealOverride(() => {
     sfx.tap();
     modal({ owner: stage, title: 'Restart this deal?', body: 'Same deal, back to the start. The daily only counts on ' + c.label + '.', buttons: [
-      { label: 'Restart', kind: 'btn--tomato', onClick: () => { restart = true; rerun(); } },
+      { label: 'Restart', kind: 'btn--tomato', onClick: again },
       { label: 'Keep going', dismiss: true }] });
-  });
+  }, again);
 
   const stage = h('div', { class: 'stage is-daily' });
   root.replaceChildren(stage);

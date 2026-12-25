@@ -13,4 +13,10 @@ export function critterName() {
   const back = currentBack();
   return back.id !== 'classic' ? back.id : FOR_THEME[currentTheme().id] || 'cat';
 }
+// The player's own animal for a game against animals: never the same as one
+// they're playing, so a theme's fox doesn't sit down opposite a fox.
+export function critterAgainst(...foes) {
+  const mine = critterName();
+  return foes.includes(mine) ? animalSVG(['cat', 'bunny'].find(a => !foes.includes(a))) : critter();
+}
 export const critter = () => animalSVG(critterName(), 'critter critter--' + critterName());
