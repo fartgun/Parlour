@@ -7,6 +7,8 @@ export const icon = {
   jar: s('<path d="M7 4h10"/><path d="M8 4v14a4 4 0 0 0 8 0V4"/><path d="M8 13h8"/>'),
   // a filled square: Inkgram's fill mode
   square: s('<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>'),
+  // a die showing three: roll
+  dice: s('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01" stroke-width="3.2"/>'),
   // a tick: set a word
   check: s('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   undo: s('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),

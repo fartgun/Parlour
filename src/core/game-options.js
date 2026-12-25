@@ -105,6 +105,9 @@ export const GAME_OPTIONS = {
   rummy: {
     rules: 'Collect sets (three or four of a kind) and runs (three or more in a row in one suit). Each turn, take a card from the stock or the pile, then throw one away. Cards that fit nowhere are left over: aces count 1, face cards 10. When you’d have 10 or less left over, you can knock. You score the difference between the two hands, and the other side may first add spare cards to the knocker’s sets and runs. Have nothing left over and it’s gin, worth 20 more. If the other hand has no more left over than the one who knocked, that’s an undercut: it scores the difference plus 10. If the stock runs down to two cards, nobody scores. You play Frog to 50 on Easy, Fox to 75 on Medium and Owl to 100 on Hard. They only know what they’ve seen, like you.',
   },
+  rattle: {
+    rules: 'Each turn you get three rolls. After a roll, tap the dice you want to keep and roll the rest. Then write a score in one of your open boxes. Ones to Sixes add up only that number, and 63 or more there earns 35 extra. Three alike, Four alike and Anything add up all five dice. Full house (three and two) is 25, a run of four 30, a run of five 40 and five alike 50. A box can be used once, and scores 0 if the dice don’t fit it. The small number in a box is the animal’s score. After thirteen turns the bigger total wins, and a tie is yours. You play Frog on Easy, Fox on Medium and Owl on Hard; they roll the same fair dice as you.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
