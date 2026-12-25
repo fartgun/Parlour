@@ -163,6 +163,21 @@ export const GAME_OPTIONS = {
   dots: {
     rules: 'Take turns to plant a hedge between two dots. If yours is the fourth side of a box, the box is yours and you go again. Most boxes at the end wins. The dark hedges were there before you started. Planting the third side of a box hands it over, so save those for as long as you can; near the end the last boxes come in long runs, and whoever has to open one gives it away. Easy is 4 by 4 against Hedgehog, Medium 5 by 5 against Fox and Hard 6 by 6 against Owl, who will leave you two boxes to win the rest. 2P is for two people passing one phone, and isn’t counted in your records.',
   },
+  plots: {
+    rules: 'Split the whole garden into rectangular beds. Every bed holds exactly one number, and covers that many squares: a 6 could be 2 by 3 or 1 by 6. Drag from one corner of a bed to the opposite one, or tap the two corners. A bed that could be right fills with plants; it may still be in the wrong place. Tap a bed to dig it up. Every garden has one answer. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
+  },
+  trails: {
+    rules: 'Every animal has a twin somewhere on the board. Drag from one to the other to walk a trail between them, up, down and sideways. Trails can’t cross: walking through another trail cuts it short. Joining every pair isn’t quite enough, because every square needs a trail on it too. Drag back along a trail to shorten it, or drag from its middle to take it another way. Every board has one answer. Easy is 5 by 5, Medium 7 by 7 and Hard 9 by 9.',
+  },
+  longwalk: {
+    rules: 'Walk over every square exactly once. Drag to move up, down or sideways; you can’t cross your own tracks or go through a bush. Drag back, or tap a square you’ve been on, to retrace your steps to it. There is often more than one way round, and any of them counts. A hint takes the next step, after going back to where it could still be done if you’ve gone wrong.',
+  },
+  keepers: {
+    toggles: [
+      { key: 'keepersCount', title: 'Running count', note: 'Under each total, how much still has to go from that line.' },
+    ],
+    rules: 'Every row and column has a total. Cross out numbers until the ones left in each line add up to it. Tap a number once to cross it out, again to circle it as one you’re keeping, and once more to clear it; drag to mark several. Circles are only notes. A total turns green when its line fits, though the right sum can still be the wrong numbers. Every square can be worked out without guessing. Easy is 4 by 4, Medium 6 by 6 and Hard 8 by 8.',
+  },
   chess: {
     toggles: [
       { key: 'chessBlack', title: 'Play the dark side', note: 'You take the dark pieces, and the animal goes first. Starts with your next game.' },

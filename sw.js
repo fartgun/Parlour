@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v73';
+const VERSION = 'parlour-v74';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -60,6 +60,13 @@ const FILES = [
   'src/games/tictactoe/rules.js', 'src/games/tictactoe/tictactoe.css', 'src/games/tictactoe/tictactoe.js',
   'src/games/whales/rules.js', 'src/games/whales/whales.css', 'src/games/whales/whales.js',
   'src/style/versus.css',
+  'src/games/plots/plots.css', 'src/games/plots/plots.js', 'src/games/plots/rules.js',
+  'src/games/trails/boards.js', 'src/games/trails/rules.js', 'src/games/trails/trails.css', 'src/games/trails/trails.js',
+  'src/games/longwalk/longwalk.css', 'src/games/longwalk/longwalk.js', 'src/games/longwalk/rules.js',
+  'src/games/keepers/keepers.css', 'src/games/keepers/keepers.js', 'src/games/keepers/rules.js',
+  'src/core/puzzle.js',
+  'src/core/squares.js',
+  'src/style/puzzle.css',
   'src/games/backgammon/backgammon.css', 'src/games/backgammon/backgammon.js', 'src/games/backgammon/rules.js',
   'src/games/chess/board.js', 'src/games/chess/chess.css', 'src/games/chess/chess.js', 'src/games/chess/rules.js',
   'src/games/chesspuzzles/chesspuzzles.css', 'src/games/chesspuzzles/chesspuzzles.js', 'src/games/chesspuzzles/puzzles.js', 'src/games/chesspuzzles/rules.js',
