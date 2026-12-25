@@ -6,7 +6,6 @@
 import { store } from './store.js';
 import { GAME_META, allRecords } from './stats.js';
 import { dailySummary } from '../daily.js';
-import { raceLog } from './race.js';
 
 // Each kind of game (its hub chip) grows its own sort of plant. A kind that
 // isn't listed grows flowers. `plots` is how many the scene has room for.
@@ -17,7 +16,7 @@ export const PLANTS = [
   { id: 'fern', kinds: ['Words'], one: 'fern', many: 'ferns', from: 'Word games', plots: 14 },
   { id: 'bush', kinds: ['Arcade'], one: 'berry bush', many: 'berry bushes', from: 'Arcade games', plots: 12 },
   { id: 'reed', kinds: ['Versus'], one: 'clump of reeds', many: 'clumps of reeds', from: 'Versus games', plots: 9 },
-  { id: 'bee', kinds: [], one: 'bee', many: 'bees', from: 'Dailies and Spider races', plots: 30 },
+  { id: 'bee', kinds: [], one: 'bee', many: 'bees', from: 'Dailies', plots: 30 },
 ];
 const plantFor = (kind) => (PLANTS.find(p => p.kinds.includes(kind)) || PLANTS[1]).id;
 
@@ -63,7 +62,9 @@ const winsOf = (id) => {
   const kept = store.get('forest.kept', {})[id] || 0;
   return Object.values(allRecords(id)).reduce((n, r) => n + (r.won || 0), kept);
 };
-const specials = () => dailySummary().done + Object.keys(raceLog()).length;
+// `race.log` holds finishes from the weekly Spider race, since removed. They
+// still count, because nothing in the forest may shrink.
+const specials = () => dailySummary().done + Object.keys(store.get('race.log', {})).length;
 export const totalWins = () => Object.keys(GAME_META).reduce((n, id) => n + winsOf(id), specials());
 
 // { total, wins: { tree: 12, ... } } for the games on the hub.

@@ -5,8 +5,6 @@ import { store, putRaw, setStoreScope } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
 import { dailyBanner, challengeFor, isDayKey } from './daily.js';
-import { saveKey as raceSaveKey, thisWeek } from './core/race.js';
-import { raceBanner } from './race-screen.js';
 import { recapBanner } from './recap-screen.js';
 import { fireworks, watchMidnight } from './core/fireworks.js';
 import { setGameInks, unlocked } from './core/achievements.js';
@@ -210,7 +208,6 @@ function hub() {
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
     dailyBanner(GAMES),
-    raceBanner(),
     recapBanner(),
     installCard(),
     h('div', { class: 'hub-tools' }, search, chips),
@@ -235,7 +232,6 @@ const SCREENS = {
   stats: { title: 'Stats', load: () => import('./stats-screen.js') },
   forest: { title: 'Forest', load: () => import('./forest-screen.js') },
   recap: { title: 'So far', load: () => import('./recap-screen.js') },
-  race: { title: 'Spider race', load: () => import('./race-screen.js') },
   daily: { title: 'Daily', load: () => import('./daily.js') },
 };
 const exit = () => { location.hash = ''; };
@@ -254,7 +250,6 @@ async function prepare(id) {
   if (game) { const mod = await game.load(); return { title: game.name, draw: () => mountOn(mod) }; }
   if (!screen) return null;
   const mod = await screen.load();
-  if (id === 'race/play') { await gameById('spider').load(); return { title: screen.title, draw: () => mod.mountRaceGame(root) }; }
   if (name === 'daily' && focus && mod.isDayKey(focus) && focus <= mod.todayKey()) {
     const g = gameById(mod.challengeFor(focus).game);
     await g.load();
@@ -331,7 +326,6 @@ route();
 // The key the game on screen saves under (`null` if there isn't one).
 function openSave(id) {
   if (GAMES.some(g => g.id === id)) return 'save.' + id;
-  if (id === 'race/play') return raceSaveKey(thisWeek());
   const day = id.startsWith('daily/') && id.split('/')[1];
   return day && isDayKey(day) ? `daily.${day}.save.${challengeFor(day).game}` : null;
 }
@@ -367,7 +361,7 @@ window.addEventListener('parlour:synced', (e) => {
   const id = location.hash.replace(/^#\/?/, '');
   const save = openSave(id);
   if (save && e.detail.keys.includes(save) && sinceMove() > 15000) return reopen(save);
-  if (!id || ['stats', 'achievements', 'daily', 'race', 'forest'].includes(id) || /^(stats|achievements)\//.test(id)) {
+  if (!id || ['stats', 'achievements', 'daily', 'forest'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }
@@ -544,7 +538,7 @@ function artSpider() {
       <rect x="20" y="10" width="40" height="56" rx="6" fill="var(--paper)"/>
       <rect x="20" y="22" width="40" height="56" rx="6" fill="var(--paper)"/>
     </g>
-    <text x="27" y="40" font-family="Bricolage" font-weight="800" font-size="14" fill="var(--ink)">K</text>
+    <text x="46" y="40" font-family="Bricolage" font-weight="800" font-size="14" fill="var(--ink)">K</text>
     <path d="M40 30c0 0-8 6-8 10 0 2.4 1.8 3.8 3.8 3.8 1.4 0 2.5-.7 3.1-1.6L38 47h4l-.9-4.8c.6.9 1.7 1.6 3.1 1.6 2 0 3.8-1.4 3.8-3.8 0-4-8-10-8-10z" fill="var(--ink)" transform="translate(4 12)"/>
     <g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" fill="none">
       <path d="M86 14v18"/>
