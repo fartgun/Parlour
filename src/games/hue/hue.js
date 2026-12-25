@@ -118,7 +118,9 @@ export function mount(root, { exit }) {
     row.style.top = rowY + 'px'; row.style.left = row.style.right = Math.max(10, W / 2 - 300) + 'px';
     table.style.cssText = `width:${w * 2 + 50}px;height:${ch + 22}px;transform:translate(${W / 2 - w - 31}px, ${L.midY - 11}px)`;
     now.style.transform = `translate(${W / 2 + w + 34}px, ${L.midY + ch / 2 - 17}px)`;
-    inks.style.top = L.midY + ch / 2 + 'px';
+    // the colour choice fits between the animals' names and your own
+    const gap = rowY - foeH - 7;
+    inks.classList.toggle('is-tight', gap < 118); inks.style.top = foeH + 5 + gap / 2 + 'px';
   }
   function layout() {
     const R = G.R, { w, ch } = L, placed = new Set(), over = R.winner >= 0;
