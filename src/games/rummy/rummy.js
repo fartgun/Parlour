@@ -18,6 +18,13 @@ function arrange(hand) {
   return { melds: b.melds.map(m => m.slice().sort((x, y) => rank(x) - rank(y) || x - y)), dead: b.dead.slice().sort(bySuit), left: b.left };
 }
 
+const mini = (...cs) => `<div class="intro-row rm-minis">${cs.map(([c, meld]) => `<div class="card up${meld ? ' is-meld' : ''}">${cardHTML(c)}</div>`).join('')}</div>`;
+const INTRO = [
+  { art: mini([19, 1], [20, 1], [21, 1]), text: 'Collect runs in one suit, or three or four of a kind. They turn mustard.' },
+  { art: '<div class="intro-row"><span class="rm-minidown">Knock</span></div>', text: 'Each go, take a card and throw one. With 10 or less left over, you can knock.' },
+  { art: `<div class="intro-row">${['frog', 'fox', 'owl'].map(a => animalSVG(a)).join('')}</div>`, text: 'The lower hand scores the difference. Nothing left over is gin, worth 20 more.' },
+];
+
 const usable = (g) => g.D && Array.isArray(g.D.hands) && Array.isArray(g.scores);
 function fresh(level) {
   const seed = Math.floor(Math.random() * 2 ** 31);
@@ -49,7 +56,7 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'rummy', title: 'Rummy', noun: 'game', levels: LEVELS, exit, field: board,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, onHint: hint,
+    hints: HINTS, onHint: hint, intro: INTRO,
     extra: [{ id: 'scores', icon: 'chart', label: 'Scores', onClick: () => showScores() }],
     stats: () => [['time', fmtTime(G.time)], ['hand', G.D.n + 1], ['left over', G.D.hands[0].length > 10 && G.sel != null ? after(G.D.hands[0], G.sel) : lowest()]],
     onNew: () => { clearTimeout(timer); sheet?.(); sheet = null; justGot = null; deal(); },

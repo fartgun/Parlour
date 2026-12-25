@@ -41,6 +41,13 @@ const eggSVG = (k, goal) => k >= goal
   ? `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="cl-cup" d="M3 52l12 10 11-11 12 11 12-11 12 11 12-11 11 11 12-10C99 82 77 98 50 98S1 82 3 52z"/></svg><div class="cl-hatch">${animalSVG('dragon')}</div>`
   : `<svg viewBox="0 0 100 100" aria-hidden="true"><path class="cl-shell" d="${SHELL}"/><g class="cl-print">${PRINTS[k]}</g>${face(k, goal)}<path class="cl-shine" d="M15 43c3-11 9-19 17-25"/></svg>`;
 
+const mini = (...ks) => `<div class="cl-minis">${ks.map(([k, d]) => `<div class="cl-egg cl-k${k}${k > 8 ? ' is-hatched' : ''}" style="--c:var(--${INKS[k]});--d:${d}"><div class="cl-in">${eggSVG(k, 9)}</div></div>`).join('')}</div>`;
+const INTRO = [
+  { art: mini([3, 32]), text: 'Drag to aim, then let go to drop an egg.' },
+  { art: mini([2, 23], [2, 23], [3, 29]), text: 'Two matching eggs that touch become one bigger egg.' },
+  { art: mini([9, 50]), text: 'Keep growing them until the last one hatches. Don’t leave an egg over the rim.' },
+];
+
 // the nest writes itself into the save as a short string
 const nestOf = (S) => Object.defineProperty(S, 'toJSON', { value: () => pack(S), enumerable: false });
 const usable = (g) => typeof g.nest === 'string' && g.n != null;
@@ -66,7 +73,7 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'clutch', title: 'Clutch', noun: 'nest', levels: LEVELS, exit, field,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, undos: UNDOS,
+    hints: HINTS, undos: UNDOS, intro: INTRO,
     onHint: () => { const at = bestDrop(G.nest, now(), goal()); x = at; mark.hidden = false; mark.style.transform = `translateX(${at * u}px)`; aim(); },
     extra: [{ id: 'shake', icon: 'shuffle', label: 'Shake', onClick: rattle }],
     snap: () => ({ nest: pack(G.nest), n: G.n, shakes: G.shakes }),

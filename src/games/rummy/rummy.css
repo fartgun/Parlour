@@ -42,3 +42,10 @@
 .rm-sheet thead tr > * { border-bottom: 2px solid var(--ink); font: 800 15px/1 var(--font-display); }
 .rm-sheet tbody th { color: var(--ink-soft); font-weight: 500; font-size: 13px; }
 .rm-sheet .is-total > * { border-top: 2px solid var(--ink); font-weight: 700; font-size: 18px; }
+.rm-minis { --cw: 34px; --ch: 48px; gap: 0; }
+.rm-minis .card { position: relative; margin-right: -9px; }
+.rm-minis .card:last-child { margin: 0; }
+.rm-minis .c-num { display: none; }
+.rm-minis .card.is-meld .front { background: color-mix(in srgb, var(--mustard) 42%, var(--cb-light, #f3ebdd)); }
+[data-tone="dark"] .rm-minis .card.is-meld .front { background: #5b4a22; }
+.rm-minidown { padding: 8px 12px; font: 800 15px/1 var(--font-display); background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); }
