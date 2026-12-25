@@ -34,6 +34,7 @@ export const GAME_META = {
   rattle:      { name: 'Rattle', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   cribbage:    { name: 'Cribbage', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   crossword:   { name: 'Crossword', fewest: 'helps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  littlecross: { name: 'Little Crossword', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   checkers:    { name: 'Checkers', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   mancala:     { name: 'Mancala', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   whales:      { name: 'Whale Watch', fewest: 'looks', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },

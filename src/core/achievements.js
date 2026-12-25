@@ -41,6 +41,7 @@ const GAME_NAMES = {
   rattle:      ['Lucky roll', 'Outrolled the owl', 'Rattle regular'],
   cribbage:    ['Round the board', 'Bandit beaten', 'Cribbage regular'],
   crossword:   ['First words', 'Big grid', 'Crossword regular'],
+  littlecross: ['Little by little', 'Nine by nine', 'Little regular'],
   checkers:    ['First crown', 'Bear beaten', 'Checkers regular'],
   mancala:     ['Full store', 'Raccoon robbed', 'Mancala regular'],
   whales:      ['Thar she blows', 'Dragon outspotted', 'Whale Watch regular'],
