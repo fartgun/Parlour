@@ -7,10 +7,12 @@ export const N = 8;
 export const EMPTY = 0, SUN = 1, MOON = 2, STONE = 3; // you are the sun
 export const other = (s) => 3 - s;
 
+// ahead: turns the animal looks ahead. finish: squares left when it plays the
+// board out exactly. slip: how often it just plays anywhere.
 export const LEVELS = {
   easy:   { label: 'Easy',   sub: 'Frog', foe: 'Frog', art: 'frog', stones: 1 },
-  medium: { label: 'Medium', sub: 'Fox',  foe: 'Fox',  art: 'fox',  stones: 2 },
-  hard:   { label: 'Hard',   sub: 'Owl',  foe: 'Owl',  art: 'owl',  stones: 2 },
+  medium: { label: 'Medium', sub: 'Fox',  foe: 'Fox',  art: 'fox',  stones: 2, ahead: 2, finish: 4, slip: .3 },
+  hard:   { label: 'Hard',   sub: 'Owl',  foe: 'Owl',  art: 'owl',  stones: 2, ahead: 3, finish: 6, slip: .2 },
 };
 
 // the squares met going out from each square, one list per direction
@@ -125,13 +127,16 @@ export function think(b, me, depth, finish = 0) {
   }
   return best;
 }
-export function animalMove(b, level, rnd) {
+export const WIDE_AWAKE = { ahead: 5, finish: 10, slip: 0 };
+export function animalMove(b, level, rnd, sharp = false) {
   const can = moves(b, MOON);
   if (level === 'easy') {
     // Frog likes turning over lots of discs, and is easily distracted
     if (rnd() < .45) return can[Math.floor(rnd() * can.length)];
     return can.reduce((x, y) => flips(b, y, MOON).length > flips(b, x, MOON).length ? y : x);
   }
-  if (level === 'medium') return rnd() < .12 ? can[Math.floor(rnd() * can.length)] : think(b, MOON, 2, 6);
-  return think(b, MOON, 5, 10);
+  const { ahead, finish, slip } = sharp && level === 'hard' ? WIDE_AWAKE : LEVELS[level];
+  // it never slips past a corner, which would look silly
+  const corner = can.some(i => CORNERS.some(c => c[0] === i));
+  return !corner && rnd() < slip ? can[Math.floor(rnd() * can.length)] : think(b, MOON, ahead, finish);
 }

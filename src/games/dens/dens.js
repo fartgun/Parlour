@@ -7,7 +7,7 @@ import { setting, onSetting } from '../../core/settings.js';
 import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
 import { noteFeat } from '../../core/achievements.js';
-import { LEVELS, newWood, shuts, clashes } from './rules.js';
+import { LEVELS, newWood, shuts, clashes, reason } from './rules.js';
 
 const HINTS = { easy: null, medium: 4, hard: 3 };
 const NONE = 0, MARK = 1, FOX = 2;
@@ -18,6 +18,13 @@ function fresh(level) {
   const { n, patch, ans } = newWood(level);
   return { level, n, patch, ans, cells: Array(n * n).fill(NONE), time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 };
 }
+
+const den = (cells) => `<div class="dn-mini">${cells.map(([p, v]) => `<i class="dn-p${p}">${v === FOX ? animalSVG('fox') : v ? PAW : ''}</i>`).join('')}</div>`;
+const INTRO = [
+  { art: den([[0, 1], [0, 2], [3, 1], [3, 1], [0, 1], [4, 1], [4, 1], [3], [1], [1, 1], [4], [3]]), text: 'One fox sleeps in every row, every column and every coloured patch.' },
+  { art: den([[0, 1], [0, 1], [0, 1], [3], [0, 1], [4, 2], [4, 1], [3, 1], [1, 1], [1, 1], [4, 1], [3]]), text: 'Foxes never sleep side by side, not even corner to corner.' },
+  { art: '<div class="intro-row dn-taps"><i></i><b>1</b><i>' + PAW + '</i><b>2</b><i>' + animalSVG('fox') + '</i></div>', text: 'Tap once to cross a square out, twice for a fox. Drag to cross out a few.' },
+];
 
 export function mount(root, { exit }) {
   let G = loadGame('dens', usable, fresh);
@@ -31,7 +38,7 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'dens', title: 'Dens', noun: 'wood', levels: LEVELS, exit, field,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, onHint: hint,
+    hints: HINTS, onHint: hint, intro: INTRO,
     snap: () => ({ cells: G.cells.slice() }),
     restore: (s) => { G.cells = s.cells.slice(); paintCells(); },
     stats: () => [['time', fmtTime(G.time)], ['foxes', `${foxes().length}/${G.n}`]],
@@ -105,7 +112,19 @@ export function mount(root, { exit }) {
       toast(fox ? 'No fox lives there' : 'That one isn’t ruled out');
       return;
     }
-    // otherwise the fox with the fewest squares left to choose from
+    // then work forward to the next fox, crossing out whatever that takes
+    const { steps } = reason(G.patch, G.n, foxes(), G.cells.map((v, i) => v === MARK ? i : -1).filter(i => i >= 0), { one: true });
+    const last = steps.at(-1);
+    if (last?.how === 'only') {
+      steps.forEach(s => s.gone?.forEach(i => { if (!G.cells[i]) G.cells[i] = MARK; }));
+      const [why] = last.why;
+      G.cells[last.fox] = FOX;
+      after(last.fox); replay(cells[last.fox], 'is-hint');
+      why.cells.forEach(i => { if (i !== last.fox) replay(cells[i], 'is-why'); });
+      if (sh.live()) toast(steps.length > 1 ? `With those crossed out, one square is left in this ${why.kind}` : `Only one square left in this ${why.kind}`, 3200);
+      return;
+    }
+    // (woods saved before they all could be worked out) the fox with the fewest squares left to choose from
     const f = foxes(), shut = new Set(f.flatMap(i => shuts(G.patch, G.n, i)));
     const room = (p) => G.patch.filter((q, i) => q === p && !shut.has(i) && G.cells[i] !== MARK).length;
     const i = G.ans.filter(a => G.cells[a] !== FOX).sort((a, b) => room(G.patch[a]) - room(G.patch[b]))[0];
@@ -116,6 +135,7 @@ export function mount(root, { exit }) {
     if (G.level === 'hard' && !G.hintsUsed) noteFeat('dens.unaided', 1);
     sh.win({ title: 'All tucked in.', stamp: 'Found them', fewest: G.hintsUsed, countName: G.hintsUsed === 1 ? 'hint' : 'hints', delay: 900 });
     frame.classList.add('is-won');
+    haptic([14, 60, 14, 60, 30]);
     G.ans.forEach((i, k) => setTimeout(() => { if (!sh.closed()) { replay(cells[i], 'is-pop'); sfx.score(k); } }, 80 + k * 60));
   }
 

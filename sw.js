@@ -41,6 +41,8 @@ const FILES = [
   'src/style/recap.css',
   'src/games/logjam/logjam.css', 'src/games/logjam/logjam.js', 'src/games/logjam/rivers.js', 'src/games/logjam/rules.js',
   'src/games/clutch/clutch.css', 'src/games/clutch/clutch.js', 'src/games/clutch/rules.js',
+  'src/core/intro.js',
+  'src/style/intro.css',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

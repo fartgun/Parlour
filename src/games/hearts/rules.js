@@ -10,10 +10,11 @@ export const QUEEN = 11, TWO_CLUBS = 40;
 export const points = (c) => c === QUEEN ? 13 : suit(c) === HEART ? 1 : 0;
 export const sum = (cards) => cards.reduce((n, c) => n + points(c), 0);
 
+// slip: how often an animal plays any old card instead of its best one
 export const LEVELS = {
-  easy:   { label: 'Easy',   sub: 'to 40', target: 40 },
-  medium: { label: 'Medium', sub: 'to 60', target: 60 },
-  hard:   { label: 'Hard',   sub: 'to 80', target: 80 },
+  easy:   { label: 'Easy',   sub: 'to 40', target: 40, slip: .6 },
+  medium: { label: 'Medium', sub: 'to 60', target: 60, slip: .35 },
+  hard:   { label: 'Hard',   sub: 'to 80', target: 80, slip: .18 },
 };
 // who each deal's three cards go to: left, right, across, then keep
 export const PASS = [1, 3, 2, 0];
@@ -87,6 +88,12 @@ export function collect(D) {
   D.last = D.trick; D.trick = []; D.turn = w;
   if (!D.hands[w].length) { D.phase = 'done'; D.turn = -1; }
   return w;
+}
+// Every point has been taken, so nothing left in hand can matter: finish here.
+export const settled = (D) => D.phase === 'play' && !D.trick.length && D.took.reduce((n, t) => n + sum(t), 0) === 26;
+export function stopEarly(D) {
+  D.hands.forEach((x, p) => { D.played.push(...x); D.hands[p] = []; });
+  D.phase = 'done'; D.turn = -1;
 }
 // Points for the deal; taking all 26 gives them to everyone else instead.
 export function tally(D) {
@@ -202,10 +209,16 @@ export function ponder(D, p, rnd, tries = 40) {
   return ok.reduce((b, c) => cost.get(c) < cost.get(b) ? c : b);
 }
 
-// What an animal plays. Easy ones follow their nose and slip up now and then.
+// What an animal does. On Easy they pass anything and like winning with a big
+// card; on Hard they rarely slip, and Owl thinks every card through.
+export const OWL = 2;
+export function animalPass(hand, level, rnd) {
+  return level === 'easy' ? shuffled(hand, rnd).slice(0, 3) : choosePass(hand);
+}
 export function animalPlay(D, level, rnd) {
-  if (level === 'hard') return ponder(D, D.turn, rnd, 30);
+  if (level === 'hard' && D.turn === OWL) return ponder(D, D.turn, rnd, 30);
   const ok = legal(D);
-  if (level === 'easy' && rnd() < .45) return ok[Math.floor(rnd() * ok.length)];
+  if (level === 'easy' && rnd() < .35) return maxBy(ok, high);
+  if (rnd() < LEVELS[level].slip) return ok[Math.floor(rnd() * ok.length)];
   return sense(D);
 }
