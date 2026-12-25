@@ -33,17 +33,20 @@ test('a second visit downloads nothing but the update check', async () => {
 test('an update waits for the game to be left, then takes over', async () => {
   const { ctx, page, errors } = await phone(browser, { sw: true });
   await page.goto(site.url); await installed(page);
-  await open(page, 'dens');
-  const was = await saved(page, 'save.dens');
+  await open(page, 'jars');
+  const was = await saved(page, 'save.jars');
   site.edit = (file, text) => file === 'sw.js' ? text.replace(/parlour-v\d+/, 'parlour-v99999') : file === 'src/app.js' ? text.replace("'printed in inkpress'", "'a newer print'") : null;
   try {
-    await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update(); });
+    await page.evaluate(async () => {
+      navigator.serviceWorker.addEventListener('controllerchange', () => { window.__updated = true; });
+      await (await navigator.serviceWorker.getRegistration()).update();
+    });
     await page.waitForFunction(async () => { const k = await caches.keys(); return k.length === 1 && k[0] === 'parlour-v99999'; });
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => window.__updated);
     assert.ok(await page.locator('.play-bar').isVisible(), 'the game is still on screen');
     await page.locator('[aria-label="Back to games"]').click();
     await page.waitForFunction(() => document.querySelector('.hub-foot')?.textContent === 'a newer print');
-    assert.deepEqual((await saved(page, 'save.dens')).dens, was.dens);
+    assert.deepEqual((await saved(page, 'save.jars')).jars, was.jars);
     assert.deepEqual(errors, []);
   } finally { site.edit = null; }
   await ctx.close();
