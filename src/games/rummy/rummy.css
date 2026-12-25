@@ -16,7 +16,7 @@
 .rm-tag { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; padding: 3px 8px 4px; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; font-size: 14px; }
 .rm-tag strong { font: 800 14px/1 var(--font-display); }
 .rm-foe .rm-tag { position: absolute; left: 0; top: calc(100% - 5px); }
-.rm-say { position: absolute; left: calc(100% + 8px); top: 8px; z-index: 4; white-space: nowrap; padding: 6px 10px; font: 800 16px/1 var(--font-display); background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--ink); }
+.rm-say { position: absolute; left: 0; top: calc(100% + 26px); z-index: 4; white-space: nowrap; padding: 6px 10px; font: 800 16px/1 var(--font-display); background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--ink); }
 .rm-say.on { animation: rm-say .25s var(--ease-snap); }
 @keyframes rm-say { from { scale: .3; rotate: -12deg; } }
 .rm-row { position: absolute; height: 42px; display: flex; align-items: center; gap: 8px; z-index: 35; }

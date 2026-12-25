@@ -98,7 +98,7 @@ export function mount(root, { exit }) {
     // short phones drop the line naming the odd jars (the jars show it anyway)
     const roomy = field.clientHeight >= 400;
     noteTag.hidden = !G.twists?.length || !roomy;
-    const H = field.clientHeight - (G.twists?.length ? (roomy ? 100 : 84) : 60);
+    const H = field.clientHeight - (G.twists?.length ? (roomy ? 112 : 96) : 72);
     const rows = Math.ceil(n / perRow);
     // jar width w, segment height .8w, jar height CAP segments + a neck
     let w = Math.floor(Math.min(62, (W - (perRow - 1) * 12) / perRow));

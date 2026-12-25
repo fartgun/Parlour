@@ -6,7 +6,8 @@
 .jc-0 { --c: var(--tomato); } .jc-1 { --c: var(--teal); } .jc-2 { --c: var(--mustard); } .jc-3 { --c: var(--lilac); }
 .jc-4 { --c: var(--moss); } .jc-5 { --c: var(--rose); } .jc-6 { --c: var(--sky); } .jc-7 { --c: var(--brown); }
 
-.jr-shelf { --jw: 52px; display: grid; grid-template-columns: repeat(var(--per), var(--jw)); justify-content: center; align-items: end;
+/* the space above lets a lifted jar clear the level's name */
+.jr-shelf { --jw: 52px; margin-top: 12px; display: grid; grid-template-columns: repeat(var(--per), var(--jw)); justify-content: center; align-items: end;
   column-gap: 12px; row-gap: 34px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .jr-jar { appearance: none; padding: 0; margin: 0; cursor: pointer; position: relative; width: var(--jw);
   height: calc(var(--jw) * .8 * var(--n, 4) + var(--jw) * .55 + 10px);

@@ -21,7 +21,7 @@ html { touch-action: manipulation; }
 @media (max-width: 400px) {
   .hub { padding-left: 14px; padding-right: 14px; }
   .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .tile-name { font-size: 20px; }
+  .tile-name { font-size: min(20px, 5vw); }
   .tile-text { padding: 10px 11px 12px; }
 }
 .tile {
@@ -320,7 +320,7 @@ html { touch-action: manipulation; }
   .set-row { padding: 11px 0; }
   .theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
   .theme-card { padding: 6px 6px 8px; }
-  .theme-card strong { font-size: 16px; margin-top: 4px; }
+  .theme-card strong { font-size: min(16px, 4.4vw); margin-top: 4px; }
   .theme-note { font-size: 11px; }
   .theme-sample { height: 50px; }
   .ts-tile { left: 7px; top: 7px; height: 34px; }
@@ -530,7 +530,7 @@ body:has(.play-bar) .toast { bottom: calc(150px + env(safe-area-inset-bottom)); 
   .ach-item { gap: 9px; padding: 8px 9px; }
   .ach-seal { width: 36px; height: 42px; }
   .ach-date { font-size: 10px; max-width: 52px; }
-  .ach-prog { width: 46px; }
+  .ach-prog { width: auto; min-width: 46px; }
 }
 
 /* unlock slip: slaps down from the top over everything, then lifts away */
