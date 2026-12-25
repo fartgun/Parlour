@@ -190,6 +190,11 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   const random = Math.random;
   Math.random = rng(c.seed);
   setStoreScope({ map, preset });
+  // winning a numbered game moves its number on; a daily always deals its own
+  if (NUMBERED.has(c.game)) for (const lv of Object.keys(LEVEL_NAMES)) {
+    const k = `${c.game}.next.${lv}`;
+    if (store.get(k) !== c.number) store.del(k);
+  }
   const again = () => { restart = true; rerun(); };
   setRedealOverride(() => {
     sfx.tap();

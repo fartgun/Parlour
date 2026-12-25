@@ -40,3 +40,24 @@ test('a lost daily is tried again on the same deal', async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test('a won daily keeps its deal number when it is played again', async () => {
+  for (const id of ['freecell', 'inkgram']) {
+    const { ctx, page, errors } = await phone(browser, { saved: { [id + '.next.hard']: 7 } });
+    await page.clock.install({ time: new Date(2027, 2, 20, 12) });
+    await page.goto(site.url);
+    const c = await page.evaluate(async (id) => {
+      const { challengeFor, todayKey } = await import('./src/daily.js');
+      for (let d = 2; ; d++) { const c = challengeFor(todayKey(new Date(2027, 0, d, 12))); if (c.game === id) return c; }
+    }, id);
+    // what a win leaves behind: no save, and the next number up
+    await page.evaluate(([k, n]) => localStorage.setItem(k, n), [`pp.daily.${c.key}.${id}.next.${c.level}`, c.number + 1]);
+    await page.goto(site.url + '#/daily/' + c.key);
+    const save = `daily.${c.key}.save.${id}`;
+    await page.waitForFunction(k => JSON.parse(localStorage.getItem('pp.' + k)), save);
+    assert.equal((await saved(page, save)).number, c.number, id);
+    assert.equal(await saved(page, id + '.next.hard'), 7, 'the player’s own numbers stay put');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
