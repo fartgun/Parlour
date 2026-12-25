@@ -176,6 +176,13 @@
 .st-table tbody tr:nth-child(even) { background: var(--paper-2); }
 .st-table td { font-weight: 700; }
 .st-hot { color: var(--tomato); }
+/* Spider's last games: a bar each, as tall as the sets cleared */
+.st-spider { border-top: var(--line) solid var(--ink); padding: 4px 0 6px; }
+.st-spider > p { padding: 0 12px; }
+.st-bars { display: flex; align-items: flex-end; gap: 3px; height: 52px; margin: 6px 12px 0; border-bottom: 1.5px solid var(--ink); }
+.st-bars i { flex: 1; max-width: 22px; height: calc(8% + 11.5% * var(--sets)); background: var(--paper-3, var(--paper-2)); border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 3px 3px 0 0; }
+.st-bars i.is-won { background: var(--tomato); }
+.st-key { margin: 6px 0 4px; font-size: 11px; color: var(--ink-soft); }
 .st-foot { font-size: 12px; color: var(--ink-soft); text-align: center; line-height: 1.5; }
 @media (max-width: 400px) {
   .st { padding-left: 10px; padding-right: 10px; }

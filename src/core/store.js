@@ -8,6 +8,8 @@ const NS = 'pp.';
 // nothing saved yet.
 let scope = null;
 export function setStoreScope(s) { scope = s; }
+// True while a daily or the weekly race is open: its deal is fixed.
+export const isScoped = () => !!scope;
 const real = (key) => (scope && scope.map(key)) || key;
 
 // Cloud sync (core/sync.js) listens for writes so it knows what changed and

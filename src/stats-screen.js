@@ -7,6 +7,7 @@ import { GAME_META, getRecord, clearRecords, winPct } from './core/stats.js';
 import { dailyStatsCard } from './daily.js';
 import { progress } from './core/achievements.js';
 import { icon } from './core/icons.js';
+import { listGames, clearGames, summary } from './games/spider/log.js';
 
 export function mount(root, { exit, games, focus }) {
   const { bar } = topBar({ title: 'Stats', onBack: exit });
@@ -73,13 +74,37 @@ export function mount(root, { exit, games, focus }) {
         h('h2', { class: 'st-name' }, meta.name),
         any ? h('button', { class: 'st-clear mono', onclick: () => confirmClear(g.id, meta.name) }, 'clear') : null,
         h('button', { class: 'btn st-play', onclick: () => { sfx.tap(); location.hash = '#/' + g.id; } }, 'Play')),
-      h('div', { class: 'st-scroll' }, table));
+      h('div', { class: 'st-scroll' }, table),
+      g.id === 'spider' ? spiderGames(meta) : null);
+  }
+
+  // Spider keeps its last games one by one, so it can say more: the latest
+  // twenty as bars (as tall as the sets cleared), then averages by level.
+  function spiderGames(meta) {
+    const games = listGames();
+    if (!games.length) return null;
+    const last = games.slice(0, 20).reverse();
+    const levels = meta.levels.map(([lv, label]) => ({ label, r: summary(+lv, games) }));
+    const row = (name, fn) => h('tr', {}, h('th', {}, name), ...levels.map(({ r }) => h('td', {}, (r && fn(r)) ?? '–')));
+    const wins = last.filter(g => g.won).length;
+    return h('div', { class: 'st-spider' },
+      h('p', { class: 'set-head mono' }, last.length === 1 ? 'Last game' : `Last ${last.length} games`),
+      h('div', { class: 'st-bars', role: 'img', 'aria-label': `${wins} won of the last ${last.length}` },
+        ...last.map(g => h('i', { class: g.won ? 'is-won' : '', style: `--sets:${g.sets}` }))),
+      h('p', { class: 'st-key mono' }, 'Taller is more sets cleared. Coloured is a win.'),
+      h('div', { class: 'st-scroll' }, h('table', { class: 'st-table mono' },
+        h('thead', {}, h('tr', {}, h('th', {}), ...levels.map(({ label }) => h('th', { scope: 'col' }, label)))),
+        h('tbody', {},
+          row('avg win', r => r.avgTime == null ? null : fmtTime(r.avgTime)),
+          row('avg moves', r => r.avgMoves == null ? null : Math.round(r.avgMoves)),
+          row('no-hint wins', r => r.noHints),
+          row('sets if lost', r => r.lostSets?.toFixed(1))))));
   }
 
   function confirmClear(id, name) {
     sfx.tap();
     modal({ title: `Clear ${name}?`, body: 'Wins, streaks and best times for every difficulty go back to zero.', buttons: [
-      { label: 'Clear', kind: 'btn--tomato', onClick: () => { clearRecords(id); render(); toast(`${name} stats cleared`); } },
+      { label: 'Clear', kind: 'btn--tomato', onClick: () => { clearRecords(id); if (id === 'spider') clearGames(); render(); toast(`${name} stats cleared`); } },
       { label: 'Keep', dismiss: true }] });
   }
 

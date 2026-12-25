@@ -19,9 +19,10 @@ export const sheetExtras = {};
 export const GAME_OPTIONS = {
   spider: {
     toggles: [
+      { key: 'spiderWinnable', title: 'Winnable deals', note: 'Every new deal is one that has been won before, on all four levels. Off deals any shuffle. Starts with your next deal.' },
       { key: 'spiderStrictDeal', title: 'Fill columns to deal', note: 'The classic rule: no dealing from the stock while a column is empty. Off lets you deal any time.' },
     ],
-    rules: 'Build each column down by rank. Runs of one suit move together. Complete a run from King to Ace and it leaves the table; clear all eight to win. Tap the stock to deal a card onto every column. Easy deals one suit, Medium two, Tricky three and Hard all four. Every win is kept as a replay you can watch from this sheet.',
+    rules: 'Build each column down by rank. Runs of one suit move together. Complete a run from King to Ace and it leaves the table; clear all eight to win. Tap the stock to deal a card onto every column. Easy deals one suit, Medium two, Tricky three and Hard all four. Rescue checks if your table can still be won. If it can’t find a way, it looks back through your moves for the last point where you could. Every win is kept as a replay you can watch from this sheet.',
   },
   solitaire: {
     rules: 'Build the four foundations up from Ace to King, one suit each. On the table, build down in alternating colours; only a King can fill an empty column. Easy turns one card at a time from the stock, and every Easy deal can be won. Medium turns three. Hard turns three and lets you go through the stock only three times.',

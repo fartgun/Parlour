@@ -18,6 +18,7 @@ const DEFAULTS = {
   cardBack: 'theme', // a BACKS id from core/cardbacks.js, or 'theme' for the theme's own   // buzz on satisfying moments, never on every tap
   densMarks: true, // Dens: faint crosses where a found fox rules squares out
   flipsidePlain: false, // Flipside: boards without the stones
+  spiderWinnable: true, // Spider: only deal games a solver has won
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };
 

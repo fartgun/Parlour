@@ -11,13 +11,14 @@ import { COLS } from './replay.js';
 const suitOf = (id) => Math.floor(id / 13);
 const rankOf = (id) => (id % 13) + 1;
 const HIDDEN = -1;
-const WIDTH = 60, DEPTH = 10;
-// with the stock gone there's no deal to fall back on, so look harder
-const LAST_WIDTH = 150, LAST_DEPTH = 14;
+// Tuned by playing whole deals on hints alone (160 Hard, 80 Tricky, 60 Medium
+// and Easy): it wins about 23%, 40%, 68% and 98% of them. Depth and width
+// matter most, then valuing same-suit links well above mixed ones.
+const WIDTH = 300, DEPTH = 24;
 export const W = {
-  down: 14,     // each face-down card still buried
+  down: 18,     // each face-down card still buried
   empty: 12,    // an empty column
-  suited: 6,    // a card sitting on the next rank of its own suit
+  suited: 10,   // a card sitting on the next rank of its own suit
   mixed: 1,     // ... or of another suit
   clash: 5,     // a card sitting on one it doesn't follow
   king: 6,      // a King at the very top of its column
@@ -93,7 +94,8 @@ const hashOf = (cols) => { let h = 0; for (const c of cols) h = (h + c.h) | 0; r
 export function bestLine(state, seen = new Set()) {
   const line = search(state, seen, WIDTH, DEPTH);
   if (line.length || state.piles.s.length) return line;
-  return search(state, seen, LAST_WIDTH, LAST_DEPTH, true);
+  // with the stock gone there's no deal to fall back on
+  return search(state, seen, WIDTH, DEPTH, true);
 }
 // `any`: settle for a line that doesn't improve things rather than give up
 function search(state, seen, width, maxDepth, any = false) {
@@ -125,3 +127,30 @@ const columnsOf = ({ piles, up, faces }) => COLS.map(k => {
 });
 // a position's key: the same whichever order the columns stand in
 export const keyOf = (state) => hashOf(columnsOf(state));
+
+// True when nothing left on the table can turn a card over or finish a set,
+// however the cards are shuffled about. Only asked once the stock is gone.
+// It looks at every position in reach, and says false if there are too many.
+export function isDead(state, limit = 4000) {
+  if (state.piles.s.length) return false;
+  const first = columnsOf(state), seen = new Set([hashOf(first)]), todo = [first];
+  while (todo.length) {
+    const cols = todo.pop();
+    const empty = cols.findIndex(c => !c.d && !c.u.length);
+    for (let a = 0; a < 10; a++) {
+      const { d, u } = cols[a];
+      for (let i = u.length - 1, start = runStart(u); i >= start && i >= 0; i--) for (let b = 0; b < 10; b++) {
+        const t = cols[b].u;
+        if (b === a || (t.length ? rankOf(t[t.length - 1]) !== rankOf(u[i]) + 1 : b !== empty || (i === 0 && !d))) continue;
+        if (i === 0 && d) return false; // turns a card over
+        const r = play(cols, a, i, b);
+        if (r.sets) return false;
+        const h = hashOf(r.cols);
+        if (seen.has(h)) continue;
+        if (seen.size >= limit) return false;
+        seen.add(h); todo.push(r.cols);
+      }
+    }
+  }
+  return true;
+}

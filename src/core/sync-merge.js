@@ -127,6 +127,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if ((key === 'daily.log' || key === 'race.log') && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
+  else if (key === 'spider.log' && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t, 200); // finished games, the same shape
   else if ((key === 'stickers.sent' || key === 'stickers.got') && isObj(m) && isObj(t)) v = mergeStickers(m, t, key === 'stickers.sent' ? 3 : 12);
   else if (/(^|\.)best(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
   else return newest();
