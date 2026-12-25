@@ -142,6 +142,42 @@ export const GAME_OPTIONS = {
     ],
     rules: 'The gentle crossword: everyday words and plain clues. Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. If a word won’t come, Clue 2 gives you another one, as often as you like. A hint fills in the selected square. Right answers lock in. Easy is 5 by 5 and gives you the first letter of every word, Medium is 7 by 7 with the first letters of the words across, and Hard is 9 by 9 with none. The new game button opens every puzzle. For something tougher, try Crossword.',
   },
+  checkers: {
+    rules: 'You are red and go first. Pieces move one square forward, corner to corner, on the dark squares. Jump over a piece next to you into the gap behind it to take it. If you can jump you must, and if the same piece can jump again it carries on. Reach the far side and your piece is crowned: a king can go backwards too, but its turn ends there. Take every piece, or leave them with no move, to win. Eighty moves without a jump or a plain piece moving is a draw, which counts for nobody. You play Bunny on Easy, Squirrel on Medium and Bear on Hard. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  mancala: {
+    rules: 'Your six pits run down the left to your store at the bottom. Pick a pit and its acorns are dropped one at a time into the pits that follow, round the board and into your store, but never into the other store. If the last one lands in your store you go again; a yellow number marks the pits that will. If it lands in an empty pit on your side, you take it and everything in the pit across from it. When one side has no acorns left, whatever is on the board goes to the side it’s on, and the fuller store wins. Easy starts with three acorns a pit against Hedgehog. Medium and Hard start with four, against Squirrel and Raccoon. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  whales: {
+    rules: 'Hide your animals first: drag one to move it, or tap it to turn it. Then take turns to look at one square of the other sea. Waves mean nobody is there. A tail means somebody is, and you look again. Once you have seen every square of an animal it surfaces: an otter is 2 squares long, a seal 3, a dolphin 4 and a whale 5. Animals can lie side by side. The first to find them all wins, and the record keeps your fewest looks. On a small phone you see one sea at a time. You play Penguin on Easy, who looks about at random, Octopus on Medium and Dragon on Hard, who works out where they could still be. They never peek.',
+  },
+  fourrow: {
+    rules: 'Take turns to drop a disc down one of the seven columns. It falls to the lowest gap. Get four of yours in a row to win: across, up or corner to corner. If the tray fills up first it’s a draw, which counts for nobody. You go first, with the acorns. You play Bunny on Easy, Raccoon on Medium and Bear on Hard, who looks six moves ahead. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  tictactoe: {
+    toggles: [
+      { key: 'tictactoeClassic', title: 'Marks that stay', note: 'The classic rule on every level: nothing is rubbed out, so a careful game is often a draw. Starts with your next match.' },
+    ],
+    rules: 'Get three of your marks in a line to win a round, and three rounds to win the match. You are the crosses, and you take turns to start. On Medium and Hard you may only have three marks down: when you play a fourth, your oldest is rubbed out, so watch for the faint one. A round that goes on too long, or fills up, is nobody’s, and after nine rounds whoever has won more takes the match. You play Frog on Easy, Cat on Medium and Owl on Hard. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  dots: {
+    rules: 'Take turns to plant a hedge between two dots. If yours is the fourth side of a box, the box is yours and you go again. Most boxes at the end wins. The dark hedges were there before you started. Planting the third side of a box hands it over, so save those for as long as you can; near the end the last boxes come in long runs, and whoever has to open one gives it away. Easy is 4 by 4 against Hedgehog, Medium 5 by 5 against Fox and Hard 6 by 6 against Owl, who will leave you two boxes to win the rest. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  plots: {
+    rules: 'Split the whole garden into rectangular beds. Every bed holds exactly one number, and covers that many squares: a 6 could be 2 by 3 or 1 by 6. Drag from one corner of a bed to the opposite one, or tap the two corners. A bed that could be right fills with plants; it may still be in the wrong place. Tap a bed to dig it up. Every garden has one answer. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
+  },
+  trails: {
+    rules: 'Every animal has a twin somewhere on the board. Drag from one to the other to walk a trail between them, up, down and sideways. Trails can’t cross: walking through another trail cuts it short. Joining every pair isn’t quite enough, because every square needs a trail on it too. Drag back along a trail to shorten it, or drag from its middle to take it another way. Every board has one answer. Easy is 5 by 5, Medium 7 by 7 and Hard 9 by 9.',
+  },
+  longwalk: {
+    rules: 'Walk over every square exactly once. Drag to move up, down or sideways; you can’t cross your own tracks or go through a bush. Drag back, or tap a square you’ve been on, to retrace your steps to it. There is often more than one way round, and any of them counts. A hint takes the next step, after going back to where it could still be done if you’ve gone wrong.',
+  },
+  keepers: {
+    toggles: [
+      { key: 'keepersCount', title: 'Running count', note: 'Under each total, how much still has to go from that line.' },
+    ],
+    rules: 'Every row and column has a total. Cross out numbers until the ones left in each line add up to it. Tap a number once to cross it out, again to circle it as one you’re keeping, and once more to clear it; drag to mark several. Circles are only notes. A total turns green when its line fits, though the right sum can still be the wrong numbers. Every square can be worked out without guessing. Easy is 4 by 4, Medium 6 by 6 and Hard 8 by 8.',
+  },
   spades: {
     toggles: [
       { key: 'spadesQuick', title: 'Quicker animals', note: 'They bid, play their cards and sweep up tricks in half the time.' },

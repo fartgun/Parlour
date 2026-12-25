@@ -1,0 +1,24 @@
+/* Long Walk: squares, bushes and somebody out for a stroll */
+.lw-frame { --pz-shadow: var(--mustard); overflow: hidden; background: color-mix(in srgb, var(--moss) 30%, var(--paper)); }
+.lw-cell { background: var(--paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
+.lw-cell.is-on { background: color-mix(in srgb, var(--mustard) 62%, var(--paper)); }
+.lw-cell.is-in, .lw-bush.is-in { animation: pz-pop .3s var(--ease-snap) backwards; }
+.lw-cell.is-hint { animation: pz-hint 1.2s; }
+.lw-bush { display: grid; place-items: center; }
+.lw-bush svg { width: 96%; height: 96%; overflow: visible; }
+.lw-bush .g, .lw-mini .g { fill: var(--moss); stroke: var(--ink); stroke-width: 2.4; }
+.lw-bush .d, .lw-mini .d { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.lw-mini .on svg { display: block; fill: var(--ink); }
+.lw-trail { position: absolute; inset: 0; pointer-events: none; }
+.lw-trail svg { display: block; width: 100%; height: 100%; }
+.lw-trail path { fill: none; stroke: var(--tomato); stroke-width: .17; stroke-dasharray: 0 .25; stroke-linecap: round; stroke-linejoin: round; }
+.lw-walker { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); pointer-events: none; transition: transform .1s linear; }
+.lw-walker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.lw-walker.is-shake svg { animation: pz-shake .26s; }
+.lw-walker.is-hop svg { animation: lw-hop .4s var(--ease-snap) 3; }
+@keyframes lw-hop { 50% { transform: translateY(-28%) rotate(8deg); } }
+.lw-frame.is-won .lw-cell { animation: lw-wave .4s var(--ease-snap) var(--d, 0ms); }
+@keyframes lw-wave { 50% { transform: scale(.82); } }
+.lw-mini i { width: 24px; height: 24px; box-sizing: border-box; display: grid; place-items: center; background: var(--paper); border: 1.5px solid var(--ink); }
+.lw-mini i svg { width: 20px; height: 20px; overflow: visible; }
+.lw-mini i.on { background: var(--mustard); } .lw-mini i.on svg { width: 13px; height: 13px; }

@@ -11,6 +11,7 @@ import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
 import { startSync, sinceMove } from './core/sync.js';
 import { animalSVG } from './core/cardbacks.js';
+import { artCheckers, artMancala, artWhales, artFourRow, artTicTacToe, artDots } from './core/board-art.js';
 import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
@@ -54,6 +55,16 @@ const GAMES = [
   { id: 'hue', name: 'Hue and Cry', blurb: 'Match the colour or the number. One card left? Shout.', kind: 'Cards', tags: 'colour cards color cards match number action skip reverse draw two wild eights shedding party versus computer opponent animals frog bunny fox cat owl raccoon', ink: 'var(--tomato)', art: artHue, load: () => import('./games/hue/hue.js') },
   { id: 'rattle', name: 'Rattle', blurb: 'Five dice, three rolls, thirteen boxes.', kind: 'Versus', tags: 'dice yacht roll score card luck full house straight versus computer opponent animals', ink: 'var(--tomato)', art: artRattle, load: () => import('./games/rattle/rattle.js') },
   { id: 'cribbage', name: 'Cribbage', blurb: 'Fifteens, pairs and runs. First round the board.', kind: 'Cards', tags: 'crib pegging board pegs fifteen two 15 31 card count scoring versus computer opponent animals hedgehog squirrel raccoon', ink: 'var(--teal)', art: artCribbage, load: () => import('./games/cribbage/cribbage.js') },
+  { id: 'checkers', name: 'Checkers', blurb: 'Jump their pieces. Crown your own.', kind: 'Versus', tags: 'draughts board game jump king versus computer opponent animals two player', ink: 'var(--teal)', art: artCheckers, load: () => import('./games/checkers/checkers.js') },
+  { id: 'mancala', name: 'Mancala', blurb: 'Sow acorns round the board. Fill your store.', kind: 'Versus', tags: 'kalah board game seeds stones acorns versus computer opponent animals two player', ink: 'var(--moss)', art: artMancala, load: () => import('./games/mancala/mancala.js') },
+  { id: 'whales', name: 'Whale Watch', blurb: 'Hide your sea animals. Find theirs first.', kind: 'Versus', tags: 'sea battle ships battleships battleship hidden grid guess board game versus computer opponent animals', ink: 'var(--teal)', art: artWhales, load: () => import('./games/whales/whales.js') },
+  { id: 'fourrow', name: 'Four in a Row', blurb: 'Drop discs. Line up four.', kind: 'Versus', tags: '4 in a row connect line drop discs board game versus computer opponent animals two player', ink: 'var(--lilac)', art: artFourRow, load: () => import('./games/fourrow/fourrow.js') },
+  { id: 'tictactoe', name: 'Tic Tac Toe', blurb: 'Three in a line, with a twist: marks that fade.', kind: 'Versus', tags: 'noughts and crosses xo x o three in a row board game versus computer opponent animals two player', ink: 'var(--mustard)', art: artTicTacToe, load: () => import('./games/tictactoe/tictactoe.js') },
+  { id: 'dots', name: 'Dots and Boxes', blurb: 'Plant hedges. Close the box to keep it.', kind: 'Versus', tags: 'squares paddocks lines pencil paper game versus computer opponent animals two player', ink: 'var(--moss)', art: artDots, load: () => import('./games/dots/dots.js') },
+  { id: 'plots', name: 'Plots', blurb: 'Split the garden. One number to a bed.', kind: 'Puzzles', tags: 'shikaku rectangles divide squares area grid logic puzzle garden vegetables numbers', ink: 'var(--moss)', art: artPlots, load: () => import('./games/plots/plots.js') },
+  { id: 'trails', name: 'Trails', blurb: 'Walk every animal home to its twin.', kind: 'Puzzles', tags: 'flow connect dots color colour lines pairs link numberlink path fill multi grid logic puzzle animals', ink: 'var(--lilac)', art: artTrails, load: () => import('./games/trails/trails.js') },
+  { id: 'longwalk', name: 'Long Walk', blurb: 'One walk. Every square. No going back.', kind: 'Puzzles', tags: 'one line stroke block fill path draw single hamiltonian grid puzzle walk animals fill squares', ink: 'var(--mustard)', art: artLongWalk, load: () => import('./games/longwalk/longwalk.js') },
+  { id: 'keepers', name: 'Keepers', blurb: 'Cross numbers out until every line adds up.', kind: 'Puzzles', tags: 'cross sums number sums math maths addition totals rows columns circle remove grid logic puzzle numbers', ink: 'var(--tomato)', art: artKeepers, load: () => import('./games/keepers/keepers.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -308,7 +319,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], sudoku: ['sudoku.level', 'easy'], spades: ['spades.level', 'easy'], hue: ['hue.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], sudoku: ['sudoku.level', 'easy'], spades: ['spades.level', 'easy'], hue: ['hue.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -615,6 +626,36 @@ function artInkgram() {
     ${rows.map((t, r) => `<text x="41" y="${36 + r * 12}" font-family="InkMono" font-size="9" text-anchor="end" fill="var(--ink)">${t}</text>`).join('')}
     ${cols.map((t, c) => `<text x="${52 + c * 12}" y="20" font-family="InkMono" font-size="9" text-anchor="middle" fill="var(--ink)">${t}</text>`).join('')}
   </svg>`;
+}
+function artPlots() {
+  const bed = (x, y, w, h, c, n) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--${c})" stroke="var(--ink)" stroke-width="3"/><text x="${x + 11}" y="${y + 17}" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="16" fill="#1d1b2e">${n}</text>`;
+  return `<svg viewBox="0 0 120 90">
+    <rect x="24" y="9" width="72" height="72" fill="var(--paper)"/>
+    ${bed(24, 9, 48, 24, 'mustard', 2)}${bed(72, 9, 24, 48, 'lilac', 2)}${bed(24, 33, 48, 48, 'moss', 4)}${bed(72, 57, 24, 24, 'tomato', 1)}
+    <path d="M58 72V56M58 64q-9 1-9-8 9-1 9 8 0-9 9-9 0 9-9 9z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="24" y="9" width="72" height="72" rx="3" fill="none" stroke="var(--ink)" stroke-width="3.5"/></svg>`;
+}
+function artTrails() {
+  const run = (d, c) => `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--${c})" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const who = (x, y, a, c) => `<circle cx="${x}" cy="${y}" r="12" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.5"/><svg x="${x - 9}" y="${y - 9}" width="18" height="18">${animalSVG(a)}</svg>`;
+  return `<svg viewBox="0 0 120 90"><rect x="16" y="5" width="88" height="80" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3.5"/>
+    ${run('M32 20v50h28', 'mustard')}${run('M58 20h30v50', 'lilac')}
+    ${who(32, 20, 'frog', 'mustard')}${who(60, 70, 'frog', 'mustard')}${who(58, 20, 'fox', 'lilac')}${who(88, 70, 'fox', 'lilac')}</svg>`;
+}
+function artLongWalk() {
+  const sq = (x, y, c) => `<rect x="${x}" y="${y}" width="22" height="22" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 120 90"><rect x="16" y="5" width="88" height="80" rx="6" fill="var(--moss)" stroke="var(--ink)" stroke-width="3.5"/>
+    ${sq(27, 12, 'mustard')}${sq(49, 12, 'mustard')}${sq(71, 12, 'mustard')}${sq(71, 34, 'mustard')}${sq(49, 34, 'mustard')}${sq(49, 56, 'mustard')}${sq(71, 56, 'paper')}${sq(27, 56, 'paper')}
+    <path d="M38 23h44v22H60v22" fill="none" stroke="var(--tomato)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <svg x="47" y="53" width="27" height="27">${animalSVG('fox')}</svg></svg>`;
+}
+function artKeepers() {
+  const n = (x, y, t, c = 'ink') => `<text x="${x}" y="${y}" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="19" fill="var(--${c})">${t}</text>`;
+  return `<svg viewBox="0 0 120 90"><rect x="24" y="9" width="72" height="72" fill="var(--paper)"/><path d="M24 9h72v24H48v48H24z" fill="var(--mustard)"/>
+    <path d="M48 9v72M72 9v72M24 33h72M24 57h72" stroke="var(--ink)" stroke-width="2"/><rect x="24" y="9" width="72" height="72" rx="3" fill="none" stroke="var(--ink)" stroke-width="3.5"/>
+    <g style="--ink:#1d1b2e">${n(60, 28, 7)}${n(84, 28, 4)}${n(36, 52, 4)}${n(36, 76, 7)}</g>${n(60, 52, 6)}${n(84, 52, 4)}${n(60, 76, 7)}${n(84, 76, 2)}
+    <path d="M51 37l18 17M69 37L51 54M75 61l18 17M93 61L75 78" stroke="var(--tomato)" stroke-width="3.5" stroke-linecap="round"/>
+    <g fill="none" stroke="var(--teal)" stroke-width="3"><circle cx="84" cy="45" r="10"/><circle cx="60" cy="69" r="10"/></g></svg>`;
 }
 function artSudoku() {
   return `<svg viewBox="0 0 120 90"><rect x="30" y="10" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>

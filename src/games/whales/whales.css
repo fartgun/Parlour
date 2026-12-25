@@ -1,0 +1,43 @@
+/* Whale Watch: two seas, yours and theirs */
+.ww-board { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.ww-sea { --s: 36px; --n: 8; padding: 4px; background: var(--ink); border-radius: var(--radius); }
+.ww-sea--1 { box-shadow: 4px 4px 0 var(--mustard); }
+.ww-water { position: relative; border-radius: 6px; overflow: hidden; background: #2b7f97; }
+.ww-grid { display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s); position: relative; }
+.ww-cell { width: var(--s); height: var(--s); box-sizing: border-box; display: grid; place-items: center; border: 1px solid rgba(243,235,221,.28); }
+.ww-cell.vs-sq:not(.is-hit):not(.is-miss):hover { background: rgba(243,235,221,.25); }
+.ww-cell svg { width: 76%; height: 76%; display: block; }
+.ww-cell.is-miss { color: #f3ebdd; background: rgba(29,27,46,.22); }
+.ww-cell.is-miss svg { opacity: .75; }
+.ww-cell.is-found svg { width: 40%; height: 40%; opacity: 0; }
+.ww-sea--0 .ww-cell.is-found svg, .ww-sea--0 .ww-cell.is-hit svg { opacity: 1; width: 62%; height: 62%; }
+.ww-cell.is-last { box-shadow: inset 0 0 0 2.5px var(--mustard); }
+.ww-cell.is-in svg { animation: ww-in .3s var(--ease-snap); }
+@keyframes ww-in { from { scale: .2; translate: 0 40%; } }
+.ww-cell.is-looked:empty { background: rgba(243,235,221,.4); }
+.ww-cell.is-hint { animation: ww-hint .4s 4 alternate; }
+@keyframes ww-hint { to { background: var(--mustard); } }
+.ww-pods { position: absolute; inset: 0; }
+.ww-pod { position: absolute; left: calc(var(--x) * var(--s)); top: calc(var(--y) * var(--s)); width: calc(var(--w) * var(--s)); height: calc(var(--h) * var(--s)); }
+.ww-pod svg { width: 100%; height: 100%; display: block; }
+.ww-sea--1 .ww-pod { animation: ww-up .4s var(--ease-snap); }
+@keyframes ww-up { from { scale: .6; translate: 0 20%; } }
+.ww-pod.is-missed { opacity: .5; }
+.ww-sea--0 .ww-pod.is-found { opacity: .45; }
+.is-hiding .ww-pods { z-index: 2; }
+.is-hiding .ww-pod { cursor: grab; touch-action: none; }
+.is-hiding .ww-pod.is-held { filter: drop-shadow(3px 3px 0 #1d1b2e); }
+.is-hiding .ww-pod.is-bad { opacity: .45; }
+.ww-setup { display: none; gap: 12px; }
+.is-hiding .ww-setup { display: flex; }
+.is-hiding .ww-sea--1 { display: none; }
+/* one sea at a time on short screens */
+.is-one:not(.is-hiding) .ww-sea--0, .is-one.is-theirs .ww-sea--1 { display: none; }
+.is-one.is-theirs .ww-sea--0 { display: block; }
+
+.ww-sea.is-mixed .ww-pod { animation: ww-up .3s var(--ease-snap); }
+.ww-mini { display: grid; grid-template-columns: repeat(3, 20px); grid-auto-rows: 20px; background: #2b7f97; color: #f3ebdd; border: 2px solid #1d1b2e; }
+.ww-mini i { display: grid; place-items: center; border: 1px solid rgba(243,235,221,.3); }
+.ww-mini svg { width: 16px; height: 16px; }
+.ww-minipod { display: grid; gap: 3px; justify-items: start; }
+.ww-minipod svg { height: 17px; display: block; }

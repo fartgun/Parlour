@@ -1,0 +1,23 @@
+/* Trails: pairs of animals and the paths between them */
+.tr-frame { --pz-shadow: var(--lilac); overflow: hidden; }
+.tr-cell { box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 40%, transparent); }
+.tr-cell.is-on { background: color-mix(in srgb, var(--c) 26%, transparent); }
+.tr-lines { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.tr-lines svg { width: 100%; height: 100%; display: block; }
+.tr-lines path { fill: none; stroke-width: .3; stroke-linecap: round; stroke-linejoin: round; }
+.tr-lines path.o { stroke: var(--ink); stroke-width: .42; }
+.tr-who { position: relative; width: 84%; height: 84%; box-sizing: border-box; padding: 7%; border: 2.5px solid var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--c) 55%, var(--paper)); }
+.tr-who svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* the animals stand on top of the trails */
+.tr-cell.is-end { z-index: 2; }
+.tr-cell.is-pop .tr-who { animation: tr-hop .34s var(--ease-snap); }
+@keyframes tr-hop { 40% { transform: translateY(-16%) scale(1.14); } }
+.tr-cell.is-in .tr-who { animation: pz-pop .32s var(--ease-snap) backwards; animation-delay: inherit; }
+.tr-frame.is-won .tr-lines path:not(.o) { stroke-dasharray: .5 .28; animation: tr-run .5s linear infinite; stroke-linecap: butt; }
+@keyframes tr-run { to { stroke-dashoffset: -.78; } }
+@media (prefers-reduced-motion: reduce) { .tr-frame.is-won .tr-lines path:not(.o) { animation: none; } }
+.tr-mini { position: relative; width: 84px; height: 56px; }
+.tr-mini svg { position: absolute; width: 24px; height: 24px; }
+.tr-mini svg:first-child { inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--tomato); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.tr-mini .b { stroke: var(--teal); }
+.tr-mini svg:nth-child(2) { left: 2px; top: 2px; } .tr-mini svg:nth-child(3) { right: 2px; bottom: 2px; }
