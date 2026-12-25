@@ -34,6 +34,8 @@ export const GAME_META = {
   rattle:      { name: 'Rattle', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   cribbage:    { name: 'Cribbage', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   crossword:   { name: 'Crossword', fewest: 'helps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  spades:      { name: 'Spades', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  hue:         { name: 'Hue and Cry', fewest: 'rounds', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
