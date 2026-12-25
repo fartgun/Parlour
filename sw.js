@@ -58,6 +58,7 @@ const FILES = [
   'src/core/puzzle.js',
   'src/core/squares.js',
   'src/style/puzzle.css',
+  'src/games/littlecross/littlecross.js', 'src/games/littlecross/puzzles.js', 'src/games/littlecross/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

@@ -147,7 +147,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if (key === 'spider.log' && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t, 200); // finished games, the same shape
   else if ((key === 'stickers.sent' || key === 'stickers.got') && isObj(m) && isObj(t)) v = mergeStickers(m, t, key === 'stickers.sent' ? 3 : 12);
   // finished crosswords { number: time }: all of them, with the better time
-  else if (key.startsWith('crossword.done.') && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(t), ...Object.keys(m)])].map(k => [k, minNum(m[k], t[k])]));
+  else if (/^(crossword|littlecross)\.done\./.test(key) && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(t), ...Object.keys(m)])].map(k => [k, minNum(m[k], t[k])]));
   // high scores, the furthest level reached in a numbered game, and where
   // its newer levels start
   else if (/(^|\.)(best|next|from)(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);

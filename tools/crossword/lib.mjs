@@ -1,10 +1,10 @@
 // Shared by the crossword tools: the clue bank, grid patterns and the filler.
 import fs from 'node:fs';
 const dir = new URL('.', import.meta.url);
-export function bank() {
+export function bank(files = ['bank-3-4.txt', 'bank-5.txt', 'bank-6-7.txt', 'bank-8-11.txt'], from = dir) {
   const out = new Map();
-  for (const f of ['bank-3-4.txt', 'bank-5.txt', 'bank-6-7.txt', 'bank-8-11.txt'])
-    for (const line of fs.readFileSync(new URL(f, dir), 'utf8').split('\n')) {
+  for (const f of files)
+    for (const line of fs.readFileSync(new URL(f, from), 'utf8').split('\n')) {
       if (!line.trim()) continue;
       const [w, plain, sly] = line.split('|');
       out.set(w, { w, plain, sly });

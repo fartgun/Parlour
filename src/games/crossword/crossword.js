@@ -1,5 +1,6 @@
 // Crossword: quick clues on three sizes of grid. The puzzles and their clues
-// are in puzzles.js, built from the clue banks in tools/crossword.
+// are in puzzles.js, built from the clue banks in tools/crossword. Little
+// Crossword (games/littlecross) is this same screen with its own puzzles.
 import { h, modal, toast } from '../../core/ui.js';
 import { sfx, haptic } from '../../core/audio.js';
 import { store, isScoped, fmtTime } from '../../core/store.js';
@@ -9,38 +10,47 @@ import { icon } from '../../core/icons.js';
 import { streakWarning } from '../../core/stats.js';
 import { LEVELS, COUNT, puzzle } from './rules.js';
 
-const HINTS = { easy: 10, medium: 8, hard: 6 };
 const KEYS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
-// finished puzzles on a level: { number: best time }
-const finished = (level) => store.get('crossword.done.' + level) || {};
-// the next one not finished yet, starting after `from` and going round
-function nextUp(level, from = 0) {
-  const done = finished(level);
-  for (let k = 0; k < COUNT; k++) { const n = (from + k) % COUNT + 1; if (!done[n]) return n; }
-  return from % COUNT + 1;
-}
-
-const sq = (l, cls = '') => `<b class="${cls}">${l}</b>`;
+export const sq = (l, cls = '') => `<b class="${cls}">${l}</b>`;
 const INTRO = [
   { art: `<div class="cw-intro">${sq('T')}${sq('E')}${sq('', 'is-on')}</div>`, text: 'Tap a square to see its clue. Tap it again to switch between across and down.' },
   { art: '<div class="cw-intro cw-intro--clue">Pub drink (4)</div>', text: 'The number after a clue is how many letters the answer has.' },
   { art: `<div class="cw-intro">${sq('R')}${sq('O', 'is-wrong')}${sq('D')}</div>`, text: 'Check crosses out wrong letters, and a hint fills one in. Try to need neither.' },
 ];
 
-const usable = (g) => LEVELS[g.level] && g.number > 0 && typeof g.vals === 'string' && g.vals.length === puzzle(g.level, g.number).answer.length;
+// What sets one crossword apart from another:
+//   hints    per level, null for no limit
+//   settles  whether right answers on a level lock in teal
+//   marks    the setting that crosses out wrong letters as they're typed
+//   starts   (level, puzzle) => squares filled in from the start
+//   gentle   every word has a second, easier clue, and mistakes aren't counted
+const FULL = {
+  id: 'crossword', title: 'Crossword', LEVELS, COUNT, puzzle, intro: INTRO, marks: 'crosswordMarks',
+  hints: { easy: 10, medium: 8, hard: 6 }, settles: (level) => level === 'easy', starts: () => [],
+};
 
-export function mount(root, { exit }) {
+export function mount(root, { exit }, V = FULL) {
+  const { LEVELS, COUNT, puzzle } = V;
+  // finished puzzles on a level: { number: best time }
+  const finished = (level) => store.get(V.id + '.done.' + level) || {};
+  // the next one not finished yet, starting after `from` and going round
+  function nextUp(level, from = 0) {
+    const done = finished(level);
+    for (let k = 0; k < COUNT; k++) { const n = (from + k) % COUNT + 1; if (!done[n]) return n; }
+    return from % COUNT + 1;
+  }
+  const usable = (g) => LEVELS[g.level] && g.number > 0 && typeof g.vals === 'string' && g.vals.length === puzzle(g.level, g.number).answer.length;
   let want = null; // a puzzle picked from the list
   function fresh(level) {
-    const number = want ?? (isScoped() ? store.get('crossword.next.' + level, 1000) : nextUp(level, G?.level === level ? G.number : 0));
+    const number = want ?? (isScoped() ? store.get(V.id + '.next.' + level, 1000) : nextUp(level, G?.level === level ? G.number : 0));
     want = null;
-    const P = puzzle(level, number);
-    return { level, number, vals: P.answer.replace(/[^#]/g, '.'), given: [], wrong: [], checks: 0, slips: 0,
-      sel: P.words[0].cells[0], dir: 'across', time: 0, state: 'ready', hintsUsed: 0 };
+    const P = puzzle(level, number), given = V.starts(level, P);
+    return { level, number, vals: [...P.answer].map((a, i) => (a === '#' || given.includes(i) ? a : '.')).join(''), given, wrong: [], checks: 0, slips: 0,
+      sel: P.words[0].cells.find(i => !given.includes(i)) ?? P.words[0].cells[0], dir: 'across', time: 0, state: 'ready', hintsUsed: 0, ...(V.gentle ? { more: [] } : {}) };
   }
   let G = null;
-  G = loadGame('crossword', usable, fresh);
+  G = loadGame(V.id, usable, fresh);
   let P = puzzle(G.level, G.number), cells = [], lists = null;
   const helps = () => G.hintsUsed + G.checks + G.slips;
 
@@ -53,13 +63,14 @@ export function mount(root, { exit }) {
   const field = h('div', { class: 'cw-field' }, main, clueBar);
 
   const sh = gameShell(root, {
-    id: 'crossword', title: 'Crossword', noun: 'crossword', levels: LEVELS, exit, field,
+    id: V.id, title: V.title, noun: 'crossword', levels: LEVELS, exit, field,
     game: () => G, fresh: (lv) => { G = fresh(lv); P = puzzle(G.level, G.number); },
-    hints: HINTS, onHint: hint, intro: INTRO, pick: showPuzzles,
-    extra: [{ id: 'clues', icon: 'list', label: 'Clues', onClick: showClues }, { id: 'check', icon: 'check', label: 'Check', onClick: check }],
+    hints: V.hints, onHint: hint, intro: V.intro, pick: showPuzzles,
+    extra: [{ id: 'clues', icon: 'list', label: 'Clues', onClick: showClues },
+      V.gentle ? { id: 'more', icon: 'more', label: 'Clue 2', onClick: more } : { id: 'check', icon: 'check', label: 'Check', onClick: check }],
     snap: () => ({ vals: G.vals, given: G.given.slice(), wrong: G.wrong.slice(), sel: G.sel, dir: G.dir }),
     restore: (s) => { Object.assign(G, s); paint(); },
-    stats: () => [['time', fmtTime(G.time)], [isScoped() ? 'daily' : 'no.', isScoped() ? 'grid' : G.number], ['helps', helps()]],
+    stats: () => [['time', fmtTime(G.time)], [isScoped() ? 'daily' : 'no.', isScoped() ? 'grid' : G.number], [V.gentle ? 'hints' : 'helps', helps()]],
     onNew: () => { build(); cells.forEach((c, i) => { if (c) { c.style.animationDelay = (Math.floor(i / P.n) + i % P.n) * 16 + 'ms'; replay(c, 'cw-in'); } }); },
     onPaint: () => { root.classList.toggle('cw-live', G.state === 'playing'); },
   });
@@ -84,7 +95,7 @@ export function mount(root, { exit }) {
   const word = () => wordAt(G.sel, G.dir) || wordAt(G.sel, G.dir === 'across' ? 'down' : 'across');
   const full = (w) => w.cells.every(val);
   // on Easy a right answer settles in teal and can't be typed over
-  const settled = (i) => G.level === 'easy' && P.words.some(w => w.cells.includes(i) && w.cells.every(right));
+  const settled = (i) => V.settles(G.level) && P.words.some(w => w.cells.includes(i) && w.cells.every(right));
   const locked = (i) => G.given.includes(i) || settled(i);
 
   function goTo(i, dir = G.dir) {
@@ -108,9 +119,9 @@ export function mount(root, { exit }) {
       if (val(i) !== l) {
         const before = P.words.filter(x => x.cells.includes(i) && x.cells.every(right));
         sh.mark(); put(i, l);
-        if (setting('crosswordMarks') && !right(i)) { G.wrong.push(i); G.slips++; sfx.nope(); replay(cells[i], 'cw-bump'); }
+        if (setting(V.marks) && !right(i)) { G.wrong.push(i); if (!V.gentle) G.slips++; sfx.nope(); replay(cells[i], 'cw-bump'); }
         else { sfx.pencil(); replay(cells[i], 'cw-pop'); }
-        const made = G.level === 'easy' ? P.words.filter(x => x.cells.includes(i) && x.cells.every(right) && !before.includes(x)) : [];
+        const made = V.settles(G.level) ? P.words.filter(x => x.cells.includes(i) && x.cells.every(right) && !before.includes(x)) : [];
         if (made.length) cheer(made, i); else if (!was && full(w)) sfx.place();
       } else sfx.pencil();
     } else sfx.tap();
@@ -120,7 +131,10 @@ export function mount(root, { exit }) {
   }
   function forward(w, i, was) {
     const at = w.cells.indexOf(i), rest = w.cells.slice(at + 1), skip = setting('crosswordSkip');
-    if (full(w) && !was) { // the word's just been filled: on to the next with a gap
+    // the gentle one waits at a crossed-out letter until it's put right
+    const off = V.gentle && full(w) ? w.cells.find(c => G.wrong.includes(c)) : null;
+    if (off != null) { G.sel = off; G.dir = w.dir; return paint(); }
+    if (full(w) && (!was || V.gentle)) { // the word's just been filled: on to the next with a gap
       const open = [...P.words.slice(w.id + 1), ...P.words.slice(0, w.id)].find(x => !full(x));
       if (open) { G.dir = open.dir; G.sel = open.cells.find(c => !val(c)); }
       return paint();
@@ -156,11 +170,11 @@ export function mount(root, { exit }) {
     if (!isScoped()) {
       const done = finished(G.level);
       done[G.number] = Math.min(done[G.number] ?? Infinity, G.time);
-      store.set('crossword.done.' + G.level, done);
+      store.set(V.id + '.done.' + G.level, done);
     }
     cells.forEach((c, i) => { if (c) setTimeout(() => replay(c, 'cw-wave'), (Math.floor(i / P.n) + i % P.n) * 40); });
     haptic([20, 40, 30]);
-    sh.win({ title: 'Every word fits.', stamp: n ? 'Filled in' : 'All your own', fewest: n, countName: n === 1 ? 'help' : 'helps', delay: 700,
+    sh.win({ title: 'Every word fits.', stamp: n ? 'Filled in' : 'All your own', fewest: n, countName: (V.gentle ? 'hint' : 'help') + (n === 1 ? '' : 's'), delay: 700,
       line: isScoped() ? '' : `${Object.keys(finished(G.level)).length} of ${COUNT} done on ${LEVELS[G.level].label}` });
     paint();
   }
@@ -176,13 +190,19 @@ export function mount(root, { exit }) {
     toast(off.length ? `${off.length} letter${off.length === 1 ? '' : 's'} crossed out` : 'All right so far');
     sh.paint(); paint(); sh.save();
   }
+  // the second clue for the word you're on, or away with it again
+  function more() {
+    const id = word().id, shown = G.more.includes(id);
+    sfx.flip(); G.more = shown ? G.more.filter(x => x !== id) : [...G.more, id];
+    paint(); if (!shown) replay(clueText.lastChild, 'cw-more-in'); sh.save();
+  }
   function hint() {
     const need = (i) => !right(i), w = word();
     const i = need(G.sel) ? G.sel : w.cells.find(need) ?? P.words.flatMap(x => x.cells).find(need);
     if (i == null) return false;
     sh.mark(); put(i, P.answer[i]); G.given.push(i);
     G.sel = i; paint(); replay(cells[i], 'cw-hint');
-    if (G.level === 'easy') cheer(P.words.filter(x => x.cells.includes(i) && x.cells.every(right)), i);
+    if (V.settles(G.level)) cheer(P.words.filter(x => x.cells.includes(i) && x.cells.every(right)), i);
     // the shell counts it once this returns; a hint can be the last letter
     setTimeout(() => { if (!sh.closed() && sh.live()) settle(); }, 0);
   }
@@ -191,14 +211,14 @@ export function mount(root, { exit }) {
   function clueList(onPick) {
     const items = new Map();
     const part = (dir) => h('section', {}, h('h3', { class: 'mono' }, dir), h('ol', {}, ...P.words.filter(w => w.dir === dir).map(w => {
-      const b = h('button', { class: 'cw-item', onclick: () => { sfx.tap(); onPick(w); } }, h('b', { class: 'mono' }, w.num), h('span', {}, `${w.clue} (${w.cells.length})`));
+      const b = h('button', { class: 'cw-item', onclick: () => { sfx.tap(); onPick(w); } }, h('b', { class: 'mono' }, w.num), h('span', {}, `${w.clue} (${w.cells.length})`, w.more ? h('em', {}, w.more) : null));
       items.set(w.id, b); return h('li', {}, b);
     })));
     return { els: [part('across'), part('down')], items };
   }
   function paintList(items) {
     const at = word().id;
-    for (const [id, b] of items) { b.classList.toggle('is-on', id === at); b.classList.toggle('is-full', full(P.words[id])); }
+    for (const [id, b] of items) { b.classList.toggle('is-on', id === at); b.classList.toggle('is-full', full(P.words[id])); b.classList.toggle('has-more', !!G.more?.includes(id)); }
   }
   function showClues() {
     let close;
@@ -223,14 +243,14 @@ export function mount(root, { exit }) {
       }));
       board.querySelector('.is-here, .is-next')?.scrollIntoView({ block: 'center' });
     }
-    close = modal({ owner: root, title: 'Crosswords', body: h('div', { class: 'cw-picker' }, seg, tally, board), buttons: [
+    close = modal({ owner: root, title: V.title + 's', body: h('div', { class: 'cw-picker' }, seg, tally, board), buttons: [
       { label: 'Next new one', kind: 'btn--teal', onClick: () => open(level, nextUp(level, level === G.level ? G.number : 0)) }, { label: 'Back', dismiss: true }] });
     draw();
   }
   function open(level, n) {
     const go = () => { want = n; sh.newGame(level); };
     if (G.state !== 'playing') return go();
-    modal({ owner: root, title: `Start number ${n}?`, body: 'The crossword you’re on will be thrown away.' + streakWarning('crossword', G.level), buttons: [
+    modal({ owner: root, title: `Start number ${n}?`, body: 'The crossword you’re on will be thrown away.' + streakWarning(V.id, G.level), buttons: [
       { label: `Start number ${n}`, kind: 'btn--tomato', onClick: go }, { label: 'Keep going', dismiss: true }] });
   }
 
@@ -266,7 +286,7 @@ export function mount(root, { exit }) {
       const at = [wordAt(i, 'across'), wordAt(i, 'down')].filter(Boolean).map(x => `${x.num} ${x.dir}`).join(', ');
       el.setAttribute('aria-label', `${at}, ${v || 'empty'}${bad ? ', wrong' : ''}`);
     });
-    clueText.replaceChildren(h('b', { class: 'mono' }, `${w.num} ${w.dir}`), h('span', {}, `${w.clue} (${w.cells.length})`));
+    clueText.replaceChildren(h('b', { class: 'mono' }, `${w.num} ${w.dir}`), h('span', {}, `${w.clue} (${w.cells.length})`), ...(G.more?.includes(w.id) ? [h('em', {}, w.more)] : []));
     if (lists) { paintList(lists.items); if (side.offsetParent) { const b = lists.items.get(w.id), t = b.offsetTop - side.offsetTop; if (t < side.scrollTop + 30 || t > side.scrollTop + side.clientHeight - 60) side.scrollTop = t - side.clientHeight / 2; } }
   }
 
