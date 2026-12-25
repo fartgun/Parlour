@@ -15,6 +15,7 @@ const FILES = [
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/hint.js', 'src/games/solitaire/solitaire.css',
   'src/games/minesweeper/minesweeper.js', 'src/games/minesweeper/minesweeper.css',
   'src/games/spider/spider.js', 'src/games/spider/replay.js', 'src/games/spider/hint.js', 'src/games/spider/race-deals.js',
+  'src/games/spider/log.js', 'src/games/spider/rescue.js', 'src/games/spider/solver.js', 'src/games/spider/won-deals.js',
   'src/games/sudoku/sudoku.js', 'src/games/sudoku/generator.js', 'src/games/sudoku/sudoku.css',
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
   'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/hint.js', 'src/games/smash/smash.css',
