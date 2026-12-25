@@ -6,7 +6,7 @@ ambition|Strong wish to succeed|Macbeth's fatal flaw
 anteater|Long-nosed insect lover|Animal that sucks up its lunch
 antelope|Gazelle, for one|Fast runner that sounds like a wedding dodger
 argument|Row|It takes two to have one
-avocados|Guacamole needs these|Bathroom suite colours, in the 1970s
+avocados|Guacamole needs these|Green fruits with a big stone
 baguette|Long French loaf|Stick from Paris
 balanced|Like a good diet|Like a book on a deportment pupil's head
 barbecue|Outdoor summer meal|Sausage burner's event
@@ -303,7 +303,7 @@ dictionary|Book of words and meanings|Where Friday comes before Thursday
 dangerous|Not safe|Like Michael Jackson's 1991 album
 earthquake|Shaking of the ground|Richter scale event
 everybody|All people|REM say they hurt
-everything|The whole lot|Hitchhiker's answer: life, the universe and this
+everything|The whole lot|It follows life and the universe, for Douglas Adams
 fisherman|One with a rod and net|St Peter, by trade
 footprint|Mark on wet sand|Friday's trace for Crusoe
 goalkeeper|Player who can use his hands|One picking the ball out of the net

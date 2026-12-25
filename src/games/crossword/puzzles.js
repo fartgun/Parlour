@@ -517,7 +517,7 @@ avenue|Tree-lined road|Fifth, for New York shoppers
 average|Neither good nor bad|Kind of Joe
 avid|Very keen|Like a real bookworm’s reading
 avocado|Green fruit for guacamole|Toast topping for hipsters
-avocados|Guacamole needs these|Bathroom suite colours, in the 1970s
+avocados|Guacamole needs these|Green fruits with a big stone
 award|Oscar, for example|Prize
 away|Not at home|Like half of a team’s matches
 awe|Great wonder|Feeling at the foot of a mountain
@@ -730,7 +730,7 @@ ceiling|Top of a room|Where Michelangelo worked on his back
 celebrity|Famous person|One in the jungle, wanting to get out
 celery|Crunchy green salad stalks|It’s crunched in a Bloody Mary
 cell|Prison room|Battery, or part of your body
-cement|Builder’s powder|Set firmly
+cement|Builder’s powder|Concrete ingredient
 central|In the middle|London’s red Underground line
 century|A hundred years|A batsman’s ton
 cereal|Cornflakes, for example|Bowlful that sounds like a story in parts
@@ -860,7 +860,7 @@ courage|Cowardly Lion’s wish|Dutch kind that comes from a glass
 cousin|Aunt’s child|Relative who might be once removed
 cover|Book’s outside|Cricket fielder’s position
 cow|Farm animal that moos|Low creature?
-cowboys|Rodeo riders|Indians’ film foes, or bad builders
+cowboys|Rodeo riders|Woody’s kind, or bad builders
 crab|Sideways walker|Rock pool nipper
 cracking|What you do to an egg|Toast’s description, to Wallace
 cradle|Baby’s rocking bed|It fell when the bough broke
@@ -1122,7 +1122,7 @@ event|Happening|Hurdles or high jump
 ever|At any time|How stories end: happily this after
 every|Each and all|“... little helps”
 everybody|All people|REM say they hurt
-everything|The whole lot|Hitchhiker’s answer: life, the universe and this
+everything|The whole lot|It follows life and the universe, for Douglas Adams
 evil|Very wicked|Money’s the root of it
 ewe|Female sheep|Ram’s mate
 exact|Precise|Right to the last detail
@@ -1329,7 +1329,7 @@ grave|Very serious|Where the bodies are buried
 gravel|Small stones on a drive|Formula One track’s trap
 gravity|It makes things fall|Newton’s discovery, with an apple
 gravy|Sunday roast sauce|It’s poured from a boat
-great|Fantastic|Kind of white shark
+great|Fantastic|Like Gatsby or Alexander
 greed|King Midas’s fault|Wanting too much
 greedy|Wanting more than your share|Like Augustus Gloop
 green|Colour of grass|Hole’s place on a golf course
@@ -1672,7 +1672,7 @@ lottery|Game with numbered balls|Saturday night’s draw
 loudspeaker|Station announcement source|One blaring at a rock concert
 low|Not high|Cattle’s comment
 lower|Bring down|Opposite of upper
-loyal|Always faithful|Like a card at the supermarket
+loyal|Always faithful|Like man’s best friend
 loyalty|Dog’s great quality|Kind of card for points
 luck|A four-leaf clover brings it|Beginner’s bonus
 lucky|Like a horseshoe|Winning the raffle, say
@@ -1831,7 +1831,7 @@ nine|Three threes|Number for a cat’s lives
 ninja|Black-clad Japanese fighter|Turtle’s martial role
 noble|Like a lord|Like helium and neon gas
 nobody|Not a single person|This person’s perfect, they say
-nod|Say yes without speaking|Head movement in bed
+nod|Say yes without speaking|Land of the sleepers
 node|Point where lines meet|Lump on a stem
 noise|Loud sound|Neighbour’s complaint
 noon|Midday|High time for a gunfight
@@ -1935,7 +1935,7 @@ painter|Van Gogh, for one|Decorator
 painting|The Mona Lisa, for one|Dorian Gray’s problem
 pair|Two socks, for example|Two aces
 pan|It’s used on a hob|Wendy’s flying friend
-pancake|It’s tossed on Shrove Tuesday|It’s flat as a proverb
+pancake|It’s tossed on Shrove Tuesday|Flipping good breakfast
 panda|Black and white bear|Bamboo eater from China
 panel|Judges on a talent show|Solar roof item
 panic|Sudden great fear|Corporal Jones’s advice: don’t do it
@@ -1966,7 +1966,7 @@ patient|Hospital visitor|Good at waiting, as in a doctor’s waiting room
 patrol|Guard’s walk|Go on the beat
 pattern|Stripes or spots|Knitter’s guide
 paw|Animal’s foot|It may be offered to shake
-pay|Hand over money|What comes in on payday
+pay|Hand over money|Wages
 payment|It’s made at the till|Cash, card or contactless
 pea|Small green vegetable|Princess’s mattress problem
 peace|It comes after war|Tolstoy’s second subject
@@ -1982,7 +1982,7 @@ peg|It holds washing on the line|Tent securer
 pelican|Bird with a big beak pouch|Kind of crossing
 pen|Writing tool|Where sheep are kept
 penalty|Spot kick|England’s shoot-out worry
-pencil|Drawing tool with lead|A rubber is its neighbour
+pencil|Drawing tool with lead|It may have a rubber on the end
 penguin|Bird in a dinner jacket|Batman’s enemy, or a chocolate bar
 pension|Retired person’s income|What a senior draws
 pepper|Salt’s partner|Peter Piper’s pickled pick
@@ -2187,7 +2187,7 @@ reed|River bank plant|Clarinet’s vital part
 reef|Coral structure|Knot on the Great Barrier?
 reel|Fishing line holder|Scottish dance
 refer|Send to a specialist|It reads the same backwards
-referee|Man with a whistle|One showing yellow cards
+referee|Match official with a whistle|One showing yellow cards
 refugee|Person fleeing a war|Paddington, in a way
 reign|Queen Victoria’s was long|Sounds like wet weather for a king
 reindeer|Santa’s sleigh puller|Dancer or Prancer
@@ -2219,7 +2219,7 @@ rhyme|Moon and June do it|What poems and nurseries have
 rhythm|Drummer’s beat|Beat without a vowel
 rib|Bone in your chest|Adam’s spare part
 ribbon|Present decoration|Gymnast’s twirler
-rich|Having lots of money|Like a fruit cake or a sheikh
+rich|Having lots of money|Like a fruit cake or a millionaire
 rid|Free, as in “get ... of”|Good start to a riddance?
 riddle|Sphinx’s question|What’s black and white and read all over, for one
 ride|Go on a horse|Fairground attraction
@@ -2810,7 +2810,7 @@ unite|Join together|What workers of the world should do
 universe|All of space|Miss, in a beauty contest
 university|Oxford or Durham|One of two in the Boat Race
 unknown|Not famous|Kind of soldier
-unlock|Open with a key|Get to the next level
+unlock|Open with a key|Use a key
 unlucky|Like thirteen|Breaking a mirror, perhaps
 until|Up to the time when|Not before
 upon|On top of|Stratford’s link to Avon

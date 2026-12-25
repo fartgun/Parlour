@@ -294,7 +294,7 @@ grape|Fruit that makes wine|One of a bunch
 graph|Maths chart|Line drawing with axes
 grass|Lawn material|It's greener on the other side
 grave|Very serious|Where the bodies are buried
-great|Fantastic|Kind of white shark
+great|Fantastic|Like Gatsby or Alexander
 greed|King Midas's fault|Wanting too much
 green|Colour of grass|Hole's place on a golf course
 greet|Say hello to|Welcome
@@ -382,7 +382,7 @@ logic|Mr Spock's strong point|Sudoku solver's need
 loose|Not tight|Like a cannon, or a wobbly tooth
 lorry|Large road vehicle|Juggernaut
 lower|Bring down|Opposite of upper
-loyal|Always faithful|Like a card at the supermarket
+loyal|Always faithful|Like man’s best friend
 lucky|Like a horseshoe|Winning the raffle, say
 lunar|Of the moon|Kind of eclipse
 lunch|Midday meal|There's no such thing as a free one

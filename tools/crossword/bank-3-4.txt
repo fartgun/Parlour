@@ -191,7 +191,7 @@ net|It separates tennis players|After tax
 new|Just bought|Kind of moon you can't see
 nib|Tip of a pen|Writer's point
 nil|Football score of none|Nothing in the net
-nod|Say yes without speaking|Head movement in bed
+nod|Say yes without speaking|Land of the sleepers
 nor|Neither's partner|"Neither here ... there"
 not|Word that makes a negative|"Waste ..., want ..."
 now|At this moment|There's no time like it
@@ -217,7 +217,7 @@ pad|Paper for notes|Lily's landing place
 pan|It's used on a hob|Wendy's flying friend
 pat|Touch gently|Portion of butter
 paw|Animal's foot|It may be offered to shake
-pay|Hand over money|What comes in on payday
+pay|Hand over money|Wages
 pea|Small green vegetable|Princess's mattress problem
 peg|It holds washing on the line|Tent securer
 pen|Writing tool|Where sheep are kept
@@ -932,7 +932,7 @@ rely|Depend|Count (on)
 rent|Tenant's payment|Torn
 rest|Take a break|Snooker player's long support
 rice|Curry's partner|It's thrown at newlyweds
-rich|Having lots of money|Like a fruit cake or a sheikh
+rich|Having lots of money|Like a fruit cake or a millionaire
 ride|Go on a horse|Fairground attraction
 ring|Fiancée's finger item|Frodo's burden
 riot|Violent street trouble|Police disperse it

@@ -67,7 +67,7 @@ castle|King's fortified home|Rook, to some
 cattle|Cows and bulls|Rustlers' haul
 caught|Out, in cricket|What thieves don't want to be
 celery|Crunchy green salad stalks|It's crunched in a Bloody Mary
-cement|Builder's powder|Set firmly
+cement|Builder's powder|Concrete ingredient
 cereal|Cornflakes, for example|Bowlful that sounds like a story in parts
 charge|Phone battery's need|What bulls and light brigades do
 cheery|Bright and happy|Full of smiles
@@ -284,7 +284,7 @@ parrot|Pirate's shoulder bird|It's dead, in a Python sketch
 pastry|Pie crust|It might be puff or filo
 patrol|Guard's walk|Go on the beat
 pebble|Small round beach stone|Brighton beach unit
-pencil|Drawing tool with lead|A rubber is its neighbour
+pencil|Drawing tool with lead|It may have a rubber on the end
 people|Human beings|Folk
 pepper|Salt's partner|Peter Piper's pickled pick
 person|Human|Any man or woman
@@ -442,7 +442,7 @@ twenty|Score|Two tens
 umpire|Tennis official|One in white coat who raises a finger
 unfair|Not right|Like the playing field that isn't level
 unique|One of a kind|Like every fingerprint
-unlock|Open with a key|Get to the next level
+unlock|Open with a key|Use a key
 useful|Handy|Like a Swiss Army knife
 valley|Low land between hills|Welsh choir's place
 vanity|Being too proud of your looks|Kind of fair by Thackeray
@@ -571,7 +571,7 @@ council|Town's bin collectors|Local authority
 counter|Tiddlywinks disc|Shop worker's place, over which goods are sold
 country|France or Spain|Dolly Parton's music
 courage|Cowardly Lion's wish|Dutch kind that comes from a glass
-cowboys|Rodeo riders|Indians' film foes, or bad builders
+cowboys|Rodeo riders|Woody's kind, or bad builders
 cricket|Game with wickets|Chirping insect at Lord's?
 crumble|Rhubarb pudding|Fall to pieces like a pudding
 crumpet|Tea-time treat with holes|Hot buttered item for the toaster
@@ -766,7 +766,7 @@ outside|In the open air|Not in
 package|Kind of holiday|Parcel
 painful|Hurting a lot|Like stepping on Lego
 painter|Van Gogh, for one|Decorator
-pancake|It's tossed on Shrove Tuesday|It's flat as a proverb
+pancake|It's tossed on Shrove Tuesday|Flipping good breakfast
 panther|Black big cat|Clouseau's was pink
 paradox|This sentence is false, for one|Two doctors, by the sound of it, in a puzzle
 parking|What a meter is for|Warden's concern
@@ -831,7 +831,7 @@ receipt|Shopper's proof|Refund seeker's need
 recipes|Cookery book contents|Mrs Beeton's collection
 recover|Get better|Upholster a chair again
 recycle|Use the green bin|Pedal once more, for the planet?
-referee|Man with a whistle|One showing yellow cards
+referee|Match official with a whistle|One showing yellow cards
 refugee|Person fleeing a war|Paddington, in a way
 relaxed|At ease|Like one in a hammock
 replace|Put a new one in|Put back
