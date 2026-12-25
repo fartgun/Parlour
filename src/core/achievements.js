@@ -39,6 +39,8 @@ const GAME_NAMES = {
   larder:      ['Safe for winter', 'Not on my watch', 'Larder regular'],
   rummy:       ['Knock knock', 'Wise to the owl', 'Rummy regular'],
   rattle:      ['Lucky roll', 'Outrolled the owl', 'Rattle regular'],
+  cribbage:    ['Round the board', 'Bandit beaten', 'Cribbage regular'],
+  crossword:   ['First words', 'Big grid', 'Crossword regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
@@ -47,6 +49,7 @@ const GAME_NAMES = {
 const FLAWLESS = {
   sudoku:  ['Clean grid', 'Solve a Sudoku with no mistakes'],
   dens: ['Good nose', 'Find every fox in a wood without a hint'],
+  crossword: ['No help needed', 'Finish a Crossword without a hint or a check'],
   larder: ['Every last acorn', 'Hold a Larder wood without losing an acorn'],
   kakuro:  ['Sharp sums', 'Solve a Kakuro with no mistakes'],
   typetray: ['Own words', 'Clear a Type Tray without a hint'],
@@ -128,6 +131,10 @@ const SPECIALS = [
   { group: 'rummy', id: 'rummy-undercut', mark: '+10', name: 'Undercut', desc: 'Undercut an animal that knocks in Rummy', test: s => !!s.feats['rummy.undercut'] },
   { group: 'rattle', id: 'rattle-five', mark: '5x', name: 'Five of them!', desc: 'Roll five alike in Rattle', test: s => !!s.feats['rattle.five'] },
   { group: 'rattle', id: 'rattle-250', mark: '250', name: 'High roller', desc: 'Score 250 in one game of Rattle', goal: 250, value: s => s.feats['rattle.best'] || 0 },
+  { group: 'cribbage', id: 'cribbage-dozen', mark: '12', name: 'A good dozen', desc: 'Count 12 or more in one hand of Cribbage', goal: 12, value: s => s.feats['cribbage.hand'] || 0 },
+  { group: 'cribbage', id: 'cribbage-mile', mark: '+31', name: 'By a mile', desc: 'Win a Medium or Hard Cribbage by more than 30', test: s => !!s.feats['cribbage.mile'] },
+  { group: 'crossword', id: 'crossword-unaided', mark: 'HRD', name: 'Wordsmith', desc: 'Finish a Hard Crossword without a hint or a check', test: () => getRecord('crossword', 'hard').fewest === 0 },
+  { group: 'crossword', id: 'crossword-quick', mark: '<2m', name: 'Tea break', desc: 'Finish an Easy Crossword in under two minutes', test: () => bestTime('crossword', 'easy') < 120 },
   { group: 'logjam', id: 'logjam-par', mark: 'x5', name: 'No wasted slides', desc: 'Clear 5 Logjam rivers in the fewest slides, without a hint', goal: 5, value: s => s.feats['logjam.par'] || 0 },
   { group: 'words', id: 'words-quick', mark: '<3m', name: 'Sharp eyes', desc: 'Clear a Hard Wordsearch in under three minutes', test: () => bestTime('words', 'hard') < 180 },
   { group: 'pipes', id: 'pipes-quick', mark: '<2m', name: 'Plumber', desc: 'Connect a Hard Ink Pipes board in under two minutes', test: () => bestTime('pipes', 'hard') < 120 },

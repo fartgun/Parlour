@@ -22,6 +22,8 @@ export function loadGame(id, usable, fresh) {
 //      snap(), restore(s) what undo keeps (leave out for a game without undo)
 //      stats()            [[label, value], ...] for the top bar
 //      extra              more thumb-bar buttons, placed after Hint
+//      pick()             what the new-game button does, for a game with a list to
+//                         choose from (otherwise it asks, then deals)
 //      intro              [{ art, text }, ...] the first-time picture guide
 //      paused()         true while the clock should stand still
 //      onPaint() }
@@ -40,7 +42,7 @@ export function gameShell(root, o) {
     ...(canUndo ? [{ id: 'undo', icon: 'undo', label: 'Undo', onClick: undo }, { id: 'redo', icon: 'redo', label: 'Redo', onClick: redo }] : []),
   ]);
   const noun = o.noun || 'game';
-  const { bar, stats } = topBar({ title: o.title, onBack: o.exit, game: o.id, actions: [actionBtn('redeal', 'New ' + noun, () => confirmNew())] });
+  const { bar, stats } = topBar({ title: o.title, onBack: o.exit, game: o.id, actions: [actionBtn('redeal', 'New ' + noun, () => (o.pick ? o.pick() : confirmNew()))] });
   const strip = streakStrip(o.id);
   bar.append(strip.el);
   root.append(bar, o.field, h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el));

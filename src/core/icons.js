@@ -11,6 +11,10 @@ export const icon = {
   dice: s('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01" stroke-width="3.2"/>'),
   // a tick: set a word
   check: s('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  // lines of writing: a crossword's list of clues
+  list: s('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3.4"/>'),
+  // a keyboard's delete key
+  rubout: s('<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l4.5 5M17 9.5l-4.5 5"/>'),
   undo: s('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
   redo: s('<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'),
   redeal: s('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>'),

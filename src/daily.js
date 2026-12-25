@@ -7,7 +7,7 @@
 // - the game's save, level and records are redirected to `daily.<date>.*`
 //   (store scope), so it never touches the player's own game or streaks;
 // - Math.random is seeded from the date, so the deal is the same every time;
-// - numbered games (Ink Jars, Inkgram, Ink Belt, FreeCell) get a deal number
+// - numbered games (Ink Jars, Inkgram, Ink Belt, FreeCell, Crossword) get a deal number
 //   made from the date;
 // - the new-game button restarts the same deal.
 import { h, topBar, modal, toast, confetti, setRedealOverride } from './core/ui.js';
@@ -33,7 +33,7 @@ const SPECIAL = {
   solitaire: { key: 'solitaire.mode', also: ['solitaire.draw'], rec: { easy: '1', medium: '3', hard: 'hard' } },
   minesweeper: { key: 'mines.level' },
 };
-const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell']);
+const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell', 'crossword']);
 // The rotation grows in eras so adding games never changes a date that has
 // already been played: each era starts on a fresh day with its own list.
 // To add games, append an era starting a day or two after the change ships.
@@ -42,7 +42,7 @@ const ERAS = [
   { from: '2026-12-22', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro'] },
   { from: '2026-12-27', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket'] },
   { from: '2027-01-02', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle'] },
-  { from: '2027-01-06', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle', 'larder'] },
+  { from: '2027-01-06', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle', 'larder', 'cribbage', 'crossword'] },
 ];
 // Dates that step out of the rotation every year. Christmas Day is always a
 // two-suit Spider (evergreen and berry), wrapped up until it's opened, played

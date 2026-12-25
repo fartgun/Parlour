@@ -20,6 +20,9 @@ const DEFAULTS = {
   flipsidePlain: false, // Flipside: boards without the stones
   flipsideSharp: false, // Flipside: the Owl on Hard looks further ahead
   inkMarks: false,   // Ink Jars and Ink Belt: a shape on each colour (core/marks.js)
+  cribbageQuick: false, // Cribbage: hands are counted all at once
+  crosswordMarks: false, // Crossword: wrong letters are crossed out as they're typed
+  crosswordSkip: true, // Crossword: typing jumps over squares that are already filled
   larderAuto: false, // Larder: the next wave starts by itself
   heartsQuick: false, // Hearts: the animals play their cards faster
   spiderWinnable: true, // Spider: only deal games a solver has won

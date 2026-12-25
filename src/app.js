@@ -40,6 +40,7 @@ const GAMES = [
   { id: 'pipes', name: 'Ink Pipes', blurb: 'Turn the pipes. Get ink to every one.', kind: 'Puzzles', tags: 'pipes plumber connect rotate net flow logic grid puzzle', ink: 'var(--teal)', art: artPipes, load: () => import('./games/pipes/pipes.js') },
   { id: 'words', name: 'Wordsearch', blurb: 'A theme, a grid, the words hidden in it.', kind: 'Words', tags: 'word search wordsearch find letters hidden themes', ink: 'var(--mustard)', art: artWords, load: () => import('./games/words/words.js') },
   { id: 'typetray', name: 'Type Tray', blurb: 'Spell words from a tray of letters.', kind: 'Words', tags: 'word anagram spell letters dictionary wheel connect scramble vocabulary', ink: 'var(--tomato)', art: artTypeTray, load: () => import('./games/typetray/typetray.js') },
+  { id: 'crossword', name: 'Crossword', blurb: 'Quick clues. Small, medium and large grids.', kind: 'Words', tags: 'cross word clues puzzle quick crosswords letters grid across down vocabulary spelling', ink: 'var(--sky)', art: artCrossword, load: () => import('./games/crossword/crossword.js') },
   { id: 'merge', name: 'Doubles', blurb: 'Slide the board. Equal numbers merge.', kind: 'Puzzles', tags: 'merge numbers 2048 slide swipe tiles double combine', ink: 'var(--mustard)', art: artMerge, load: () => import('./games/merge/merge.js') },
   { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
   { id: 'ember', name: 'Ember', blurb: 'Puff, pop, and free the animals.', kind: 'Arcade', tags: 'bubble shooter dragon pop aim shoot match three colour color orbs animals rescue', ink: 'var(--teal-deep)', art: artEmber, load: () => import('./games/ember/ember.js') },
@@ -51,6 +52,7 @@ const GAMES = [
   { id: 'larder', name: 'Larder', blurb: 'Animals guard the acorns. Bugs want them.', kind: 'Arcade', tags: 'tower defence defense td strategy towers waves animals bugs forest upgrade squirrel bear dragon', ink: 'var(--moss)', art: artLarder, load: () => import('./games/larder/larder.js') },
   { id: 'rummy', name: 'Rummy', blurb: 'Sets and runs. Knock before the animal does.', kind: 'Cards', tags: 'gin rummy melds sets runs card knock versus computer opponent animals frog fox owl', ink: 'var(--moss)', art: artRummy, load: () => import('./games/rummy/rummy.js') },
   { id: 'rattle', name: 'Rattle', blurb: 'Five dice, three rolls, thirteen boxes.', kind: 'Versus', tags: 'dice yacht roll score card luck full house straight versus computer opponent animals', ink: 'var(--tomato)', art: artRattle, load: () => import('./games/rattle/rattle.js') },
+  { id: 'cribbage', name: 'Cribbage', blurb: 'Fifteens, pairs and runs. First round the board.', kind: 'Cards', tags: 'crib pegging board pegs fifteen two 15 31 card count scoring versus computer opponent animals hedgehog squirrel raccoon', ink: 'var(--teal)', art: artCribbage, load: () => import('./games/cribbage/cribbage.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -308,7 +310,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -717,5 +719,25 @@ function artRattle() {
   return `<svg viewBox="0 0 120 90">
     ${die(30, 56, -14, 'paper', [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]])}${die(88, 60, 12, 'mustard', [[-1, -1], [0, 0], [1, 1]])}${die(60, 27, 20, 'lilac', [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]])}
     <path d="M14 22q5-8 13-9M100 14q8 4 9 12M8 34q0-3 1-5" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+function artCribbage() {
+  // the pegging board with a pair of pegs out in front, and fifteen in two cards
+  const card = (x, y, r, n, red) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-15" y="-21" width="30" height="44" rx="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="23" fill="var(--${red ? 'tomato' : 'ink'})">${n}</text></g>`;
+  const holes = [0, 1].map(r => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<circle cx="${20 + i * 10}" cy="${63 + r * 13}" r="2.1" fill="var(--ink)"/>`).join('')).join('');
+  const peg = (x, y, c) => `<circle cx="${x + 1.5}" cy="${y + 2}" r="6.5" fill="var(--ink)"/><circle cx="${x}" cy="${y}" r="6" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.6"/>`;
+  return `<svg viewBox="0 0 120 90">
+    ${card(38, 28, -12, 7)}${card(80, 28, 12, 8, 1)}
+    <rect x="11" y="55" width="102" height="32" rx="9" fill="var(--ink)"/><rect x="8" y="52" width="102" height="32" rx="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M18 63h84" stroke="var(--mustard)" stroke-width="7" stroke-linecap="round"/><path d="M18 76h84" stroke="var(--lilac)" stroke-width="7" stroke-linecap="round"/>
+    ${holes}${peg(40, 63, 'mustard')}${peg(80, 63, 'mustard')}${peg(30, 76, 'lilac')}${peg(60, 76, 'lilac')}
+  </svg>`;
+}
+function artCrossword() {
+  // two words crossing, one square still to fill
+  const sq = (x, y, l, on) => `<rect x="${x}" y="${y}" width="21" height="21" fill="var(--${on ? 'mustard' : 'paper'})" stroke="var(--ink)" stroke-width="2.6"/>${l ? `<text x="${x + 10.5}" y="${y + 16.5}" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="16" fill="var(--${on ? 'tomato' : 'ink'})">${l}</text>` : ''}`;
+  return `<svg viewBox="0 0 120 90">
+    <g fill="var(--ink)"><rect x="10.5" y="38" width="105" height="21"/><rect x="52.5" y="17" width="21" height="63"/></g>
+    ${sq(7.5, 34.5, 'O')}${sq(28.5, 34.5, 'T')}${sq(70.5, 34.5, 'E')}${sq(91.5, 34.5, 'R')}${sq(49.5, 13.5, 'F')}${sq(49.5, 34.5, '')}${sq(49.5, 34.5, 'T', true)}${sq(49.5, 55.5, 'X')}
   </svg>`;
 }

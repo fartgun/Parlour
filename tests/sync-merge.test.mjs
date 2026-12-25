@@ -79,3 +79,7 @@ test('a write that could not be applied is merged again, not overwritten', () =>
   const r2 = mergeAll({ local: local({ 'record.x': rec(2, 2) }), base: next, remote: r.remote });
   assert.equal(JSON.parse(r2.remote['record.x'].j).easy.won, 7);
 });
+test('finished crosswords from both devices are kept, with the better time', () => {
+  assert.deepEqual(merge('crossword.done.easy', { was: { 1: 90 }, mine: { 1: 90, 2: 40 }, theirs: { 1: 70, 3: 55 }, t: 50 }), { 1: 70, 2: 40, 3: 55 });
+  assert.deepEqual(merge('crossword.done.easy', { was: undefined, mine: { 4: 10 }, theirs: {} }), { 4: 10 });
+});
