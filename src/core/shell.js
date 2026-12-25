@@ -23,6 +23,7 @@ export function loadGame(id, usable, fresh) {
 //      stats()            [[label, value], ...] for the top bar
 //      extra              more thumb-bar buttons, placed after Hint
 //      intro              [{ art, text }, ...] the first-time picture guide
+//      paused()         true while the clock should stand still
 //      onPaint() }
 export function gameShell(root, o) {
   const KEY = 'save.' + o.id, G = () => o.game();
@@ -81,7 +82,7 @@ export function gameShell(root, o) {
   }
   function run() {
     clearInterval(tick);
-    tick = everySecond(() => { G().time++; paintStats(); if (G().time % 5 === 0) save(); });
+    tick = everySecond(() => { if (o.paused?.()) return; G().time++; paintStats(); if (G().time % 5 === 0) save(); });
   }
 
   // call before a move is made: undo comes back to here
@@ -116,8 +117,9 @@ export function gameShell(root, o) {
     sfx.hint(); paint(); save();
   }
 
-  // The game is over. `win` is { fewest, countName, title, stamp, delay }.
-  function win({ fewest = null, countName = '', title, stamp = 'Cleared', delay = 700, line = '' }) {
+  // The game is over. `win` is { fewest, countName, title, stamp, delay }, and
+  // `more` for extra buttons on its card.
+  function win({ fewest = null, countName = '', title, stamp = 'Cleared', delay = 700, line = '', more = [] }) {
     const g = G();
     clearInterval(tick); g.state = 'won';
     const { rec, isBestTime, isFewest } = recordWin(o.id, g.level, g, { time: g.time, fewest });
@@ -129,7 +131,7 @@ export function gameShell(root, o) {
         h('p', { class: 'mono' }, fmtTime(g.time) + count(fewest)),
         h('p', {}, `Best on ${o.levels[g.level].label}: ${fmtTime(rec.bestTime)}${count(rec.fewest)}`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, ...more, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
     }), delay + 600);
   }
   function lose({ title, body, stamp = 'Lost', delay = 700 }) {
@@ -151,16 +153,18 @@ export function gameShell(root, o) {
     o.fresh(level);
     strip.paint(level); save(); paint(); o.onNew(); sfx.shuffle();
   }
+  // a game that has been won already (and played on) can't be lost
+  const warning = () => G().rec ? '' : streakWarning(o.id, G().level);
   function confirmNew() {
     if (G().state !== 'playing') return newGame();
-    modal({ owner: root, title: `New ${noun}?`, body: `This ${noun} will be thrown away.` + streakWarning(o.id, G().level), buttons: [
+    modal({ owner: root, title: `New ${noun}?`, body: `This ${noun} will be thrown away.` + warning(), buttons: [
       { label: 'New ' + noun, kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep going', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (k === G().level) return;
     if (G().state !== 'playing') return newGame(k);
-    modal({ owner: root, title: `Switch to ${o.levels[k].label}?`, body: `This ${noun} will be thrown away.` + streakWarning(o.id, G().level), buttons: [
+    modal({ owner: root, title: `Switch to ${o.levels[k].label}?`, body: `This ${noun} will be thrown away.` + warning(), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(k) }, { label: 'Cancel', dismiss: true }] });
   }
 
