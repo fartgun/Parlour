@@ -1,7 +1,7 @@
 import { h, $, toast } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import './core/settings.js';
-import { store, putRaw } from './core/store.js';
+import { store, putRaw, setStoreScope } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
 import { dailyBanner, challengeFor, isDayKey } from './daily.js';
@@ -57,6 +57,7 @@ setGameInks(Object.fromEntries(GAMES.map(g => [g.id, g.ink])));
 
 const root = $('#app');
 let unmount = null;
+let newVersion = false; // a newer Parlour is installed and waits for the next screen
 
 // Hub state that lives for the session, so coming back from a game keeps
 // whatever the player had searched or filtered.
@@ -217,89 +218,79 @@ window.addEventListener('keydown', (e) => {
   if (e.key === '/' && box && document.activeElement !== box) { e.preventDefault(); box.focus(); }
 });
 
-async function route() {
-  unmount?.(); unmount = null;
-  document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
-  const id = location.hash.replace(/^#\/?/, '');
-  if (id === 'settings') {
-    document.title = 'Settings · Parlour';
-    const mod = await import('./settings-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
-    return;
-  }
-  if (id === 'achievements' || id.startsWith('achievements/')) {
-    document.title = 'Achievements · Parlour';
-    const mod = await import('./achievements-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
-    return;
-  }
-  if (id === 'friends' || id.startsWith('friends/')) {
-    document.title = 'Friends · Parlour';
-    const mod = await import('./friends-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
-    return;
-  }
-  if (id === 'stats' || id.startsWith('stats/')) {
-    document.title = 'Stats · Parlour';
-    const mod = await import('./stats-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
-    return;
-  }
-  if (id === 'forest') {
-    document.title = 'Forest · Parlour';
-    const mod = await import('./forest-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
-    return;
-  }
-  if (id === 'recap') {
-    document.title = 'So far · Parlour';
-    const mod = await import('./recap-screen.js');
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
-    return;
-  }
-  if (id === 'race' || id === 'race/play') {
-    document.title = 'Spider race · Parlour';
-    const mod = await import('./race-screen.js');
-    if (id === 'race/play') { unmount = await mod.mountRaceGame(root); return; }
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
-    return;
-  }
-  if (id === 'daily' || id.startsWith('daily/')) {
-    const mod = await import('./daily.js');
-    const day = id.split('/')[1];
-    if (day && mod.isDayKey(day) && day <= mod.todayKey()) {
-      const c = mod.challengeFor(day);
-      document.title = 'Daily ' + GAMES.find(g => g.id === c.game).name + ' · Parlour';
-      unmount = await mod.mountDailyGame(root, day, { games: GAMES, rerun: route });
-      return;
-    }
-    document.title = 'Daily · Parlour';
-    const stage = h('div', { class: 'stage' });
-    root.replaceChildren(stage);
-    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: day });
-    return;
-  }
-  const game = GAMES.find(g => g.id === id && !g.soon);
-  if (!game) { document.title = 'Parlour'; return hub(); }
-  document.title = game.name + ' · Parlour';
-  const mod = await game.load();
+// Every screen besides the hub and the games. `load` fetches it, then it's
+// mounted with the part of the address after the slash as `focus`.
+const SCREENS = {
+  settings: { title: 'Settings', load: () => import('./settings-screen.js') },
+  achievements: { title: 'Achievements', load: () => import('./achievements-screen.js') },
+  friends: { title: 'Friends', load: () => import('./friends-screen.js') },
+  stats: { title: 'Stats', load: () => import('./stats-screen.js') },
+  forest: { title: 'Forest', load: () => import('./forest-screen.js') },
+  recap: { title: 'So far', load: () => import('./recap-screen.js') },
+  race: { title: 'Spider race', load: () => import('./race-screen.js') },
+  daily: { title: 'Daily', load: () => import('./daily.js') },
+};
+const exit = () => { location.hash = ''; };
+const gameById = (id) => GAMES.find(g => g.id === id && !g.soon);
+function mountOn(mod, opts) {
   const stage = h('div', { class: 'stage' });
   root.replaceChildren(stage);
-  unmount = mod.mount(stage, { exit: () => { location.hash = ''; } });
+  return mod.mount(stage, { exit, ...opts });
+}
+
+// Load what an address needs. Resolves to its title and a function that draws
+// it and returns its cleanup, or null for the hub.
+async function prepare(id) {
+  const [name, focus] = id.split('/');
+  const screen = SCREENS[name], game = gameById(id);
+  if (game) { const mod = await game.load(); return { title: game.name, draw: () => mountOn(mod) }; }
+  if (!screen) return null;
+  const mod = await screen.load();
+  if (id === 'race/play') { await gameById('spider').load(); return { title: screen.title, draw: () => mod.mountRaceGame(root) }; }
+  if (name === 'daily' && focus && mod.isDayKey(focus) && focus <= mod.todayKey()) {
+    const g = gameById(mod.challengeFor(focus).game);
+    await g.load();
+    return { title: 'Daily ' + g.name, draw: () => mod.mountDailyGame(root, focus, { games: GAMES, rerun: route }) };
+  }
+  return { title: screen.title, draw: () => mountOn(mod, { games: GAMES, focus }) };
+}
+
+let turn = 0; // goes up with every navigation, so a slow one can tell it's been overtaken
+async function route() {
+  const mine = ++turn, id = location.hash.replace(/^#\/?/, '');
+  try { unmount?.(); } catch (e) { console.error(e); }
+  unmount = null;
+  document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
+  // a new version has arrived: between screens is the moment to move to it
+  if (newVersion) { location.reload(); return; }
+  if (!SCREENS[id.split('/')[0]] && !gameById(id)) { document.title = 'Parlour'; return hub(); }
+  let next;
+  try { next = await prepare(id); }
+  catch (e) { console.error(e); if (mine === turn) trouble(id, false); return; }
+  if (mine !== turn) return;
+  document.title = next.title + ' · Parlour';
+  try {
+    const off = await next.draw();
+    if (mine === turn) unmount = off; else off?.();
+  } catch (e) { console.error(e); setStoreScope(null); if (mine === turn) trouble(id, true); }
+}
+
+// A screen that can't be shown: it didn't download, or a game can't make
+// sense of its save. The save is only ever set aside, never thrown away.
+function trouble(id, loaded) {
+  const save = loaded && openSave(id), has = save && localStorage.getItem('pp.' + save);
+  document.title = 'Parlour';
+  root.replaceChildren(h('main', { class: 'hub' }, h('div', { class: 'hub-empty panel', role: 'alert' },
+    h('strong', { class: 'ink-title' }, loaded ? 'That didn’t open' : 'Not downloaded yet'),
+    h('p', {}, !loaded ? 'This part of Parlour hasn’t been saved on this device. Check your connection and try again.'
+      : has ? 'The game you had going can’t be read. A new game sets it aside; your records and streaks stay.' : 'Something went wrong. Trying again usually fixes it.'),
+    h('button', { class: 'btn btn--teal', onclick: () => { sfx.tap(); location.reload(); } }, 'Try again'),
+    has ? h('button', { class: 'btn btn--tomato', onclick: () => { sfx.tap(); setAside(save); route(); } }, 'New game') : null,
+    h('button', { class: 'btn', onclick: () => { sfx.tap(); exit(); } }, 'All games'))));
+}
+function setAside(save) {
+  try { localStorage.setItem('parlour.unreadable.' + save, localStorage.getItem('pp.' + save)); } catch { /* no room for a copy */ }
+  for (const k of [save, save + '.undo', save + '.redo']) store.del(k);
 }
 
 // level keys and where each game remembers the last one picked
@@ -370,8 +361,23 @@ watchMidnight(() => {
   toast(`Happy New Year · ${new Date().getFullYear()}`);
 });
 
+// Offline copy and updates (sw.js). A new version installs in the background,
+// then takes over at the next change of screen, so a game is never cut short
+// and one page never runs a mix of old and new files.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let controlled = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { newVersion = controlled; controlled = true; });
+  // saving everything for offline waits until the first screen is up
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(ok => window.addEventListener('load', ok, { once: true }));
+  loaded.then(() => navigator.serviceWorker.register('./sw.js')).then((reg) => {
+    // an installed app can stay open for days, so look again when it's reopened
+    let looked = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || Date.now() - looked < 36e5) return;
+      looked = Date.now();
+      reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 
 // ---- Tile illustrations (inline SVG, drawn in the house style) -----------

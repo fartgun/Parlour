@@ -199,7 +199,11 @@ export async function mountDailyGame(root, key, { games, rerun }) {
 
   const stage = h('div', { class: 'stage is-daily' });
   root.replaceChildren(stage);
-  const cleanup = mod.mount(stage, { exit: () => { location.hash = '#/daily'; } });
+  // back to the player's own saves and real chance, however this ends
+  const restore = () => { setStoreScope(null); setRedealOverride(null); Math.random = random; borrowTheme(null); };
+  let cleanup;
+  try { cleanup = mod.mount(stage, { exit: () => { location.hash = '#/daily'; } }); }
+  catch (e) { restore(); throw e; }
 
   // the day's strip in place of the game's own streak strip
   const strip = h('button', { class: 'streak-strip daily-strip mono', 'aria-label': 'Open daily challenges', onclick: () => { sfx.tap(); location.hash = '#/daily'; } });
@@ -298,7 +302,7 @@ export async function mountDailyGame(root, key, { games, rerun }) {
   return () => {
     stop(); clearInterval(tick); unwatch();
     try { cleanup?.(); } finally {
-      setStoreScope(null); setRedealOverride(null); Math.random = random; borrowTheme(null);
+      restore();
       if (restart) wipeSave(c);
     }
   };
