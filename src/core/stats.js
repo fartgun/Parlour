@@ -134,6 +134,7 @@ export function streakStrip(game) {
       `<span class="ss-cell"><b>best streak</b><em>${r.bestStreak}</em></span>` +
       `<span class="ss-cell"><b>won</b><em>${r.won}<small>/${r.played}</small></em></span>` +
       `<span class="ss-cell"><b>best time</b><em>${r.bestTime == null ? '–' : fmtTime(r.bestTime)}</em></span>`;
+    el.setAttribute('aria-label', `Open stats. Streak ${r.streak}, best streak ${r.bestStreak}, won ${r.won} of ${r.played}` + (r.bestTime == null ? '' : `, best time ${fmtTime(r.bestTime)}`));
     // a little pop when the streak goes up
     if (last != null && last.level === level && r.streak > last.streak) {
       const c = el.querySelector('.ss-cell'); c.classList.add('pop');

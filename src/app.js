@@ -18,6 +18,7 @@ import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
 import { startStickers } from './core/stickers.js';
 import { newcomers } from './core/forest.js';
+import { focusScreen } from './core/a11y.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -255,15 +256,27 @@ async function prepare(id) {
   return { title: screen.title, draw: () => mountOn(mod, { games: GAMES, focus }) };
 }
 
+let shown = null, hubAt = null; // the screen that's up, and the spot on the hub it was opened from
+function arrived(id) {
+  const from = shown;
+  shown = id;
+  if (from === null || from === id) return; // the first screen, or the same one redrawn
+  if (id) return focusScreen(root);
+  if (hubAt) window.scrollTo(0, hubAt.y);
+  const tile = root.querySelector(`[data-id="${CSS.escape(from.split('/')[0])}"] .tile`);
+  if (tile) tile.focus({ preventScroll: true }); else focusScreen(root);
+}
+
 let turn = 0; // goes up with every navigation, so a slow one can tell it's been overtaken
 async function route() {
   const mine = ++turn, id = location.hash.replace(/^#\/?/, '');
+  if (shown === '') hubAt = { y: window.scrollY };
   try { unmount?.(); } catch (e) { console.error(e); }
   unmount = null;
   document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
   // a new version has arrived: between screens is the moment to move to it
   if (newVersion) { location.reload(); return; }
-  if (!SCREENS[id.split('/')[0]] && !gameById(id)) { document.title = 'Parlour'; return hub(); }
+  if (!SCREENS[id.split('/')[0]] && !gameById(id)) { document.title = 'Parlour'; hub(); return arrived(''); }
   let next;
   try { next = await prepare(id); }
   catch (e) { console.error(e); if (mine === turn) trouble(id, false); return; }
@@ -271,7 +284,7 @@ async function route() {
   document.title = next.title + ' · Parlour';
   try {
     const off = await next.draw();
-    if (mine === turn) unmount = off; else off?.();
+    if (mine === turn) { unmount = off; arrived(id); } else off?.();
   } catch (e) { console.error(e); setStoreScope(null); if (mine === turn) trouble(id, true); }
 }
 

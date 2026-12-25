@@ -253,6 +253,7 @@ export function mount(root, { exit }) {
   // ---------- painting ----------
   function paint(i, delay = 0) {
     const el = cells[i];
+    el.setAttribute('aria-label', `Row ${Math.floor(i / G.c) + 1}, column ${i % G.c + 1}, ` + (!G.open[i] ? (G.flag[i] ? 'flagged' : 'covered') : G.mines?.[i] ? 'mine' : count(i) || 'clear'));
     if (G.open[i]) {
       const apply = () => {
         el.className = 'ms-cell is-open'; el.style.animationDelay = '';

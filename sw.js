@@ -47,6 +47,7 @@ const FILES = [
   'src/style/intro.css',
   'src/games/rummy/rules.js', 'src/games/rummy/rummy.css', 'src/games/rummy/rummy.js',
   'src/games/rattle/rattle.css', 'src/games/rattle/rattle.js', 'src/games/rattle/rules.js',
+  'src/core/a11y.js', 'src/core/marks.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

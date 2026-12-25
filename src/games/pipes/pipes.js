@@ -77,11 +77,13 @@ export function mount(root, { exit }) {
 
   // ink runs out from the pot; pieces it newly reaches fill in a ripple
   function paintFlow(fx = true) {
-    const f = flow(current(G.sol, G.turns), G.n, G.src);
+    const now = current(G.sol, G.turns), f = flow(now, G.n, G.src);
     let newLeaves = 0, newOn = 0;
     f.on.forEach((on, i) => {
       const was = lastOn ? lastOn[i] : on;
       cells[i].classList.toggle('is-on', on);
+      const ways = ['up', 'right', 'down', 'left'].filter((_, k) => now[i] & (1 << k)).join(' and ');
+      cells[i].setAttribute('aria-label', `${i === G.src ? 'Ink pot' : 'Pipe'} open ${ways}, ${on ? 'inked' : 'dry'}`);
       if (fx && on && !was) {
         newOn++;
         if (cells[i].classList.contains('is-leaf')) { newLeaves++; restart(cells[i], 'pp-fill'); }
