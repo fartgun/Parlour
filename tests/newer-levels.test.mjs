@@ -70,6 +70,32 @@ test('newer levels start past where the player had got to', async () => {
   }
 });
 
+test('a daily tried again is the same deal', async () => {
+  // Ink Belt after a full tray, and Ink Jars one pour from the end
+  for (const [id, end, button] of [
+    ['inkbelt', s => ({ ...s, started: true, over: true, tray: s.queues.map(q => q[0]).slice(0, s.tray.length), lostPot: s.queues.flat().at(-1) }), null],
+    ['jars', s => ({ ...s, state: 'playing', moves: 9, jars: [[0, 0, 0], [0], ...s.jars.slice(2).map((_, k) => (k < Math.max(...s.jars.flat()) ? Array(4).fill(k + 1) : []))] }), [1, 0]],
+  ]) {
+    const { ctx, page } = await open(id, {});
+    const day = await page.evaluate(async (id) => {
+      const { challengeFor } = await import('./src/daily.js');
+      for (let d = 1; ; d++) { const key = `2026-11-${String(d).padStart(2, '0')}`; if (challengeFor(key).game === id) return key; }
+    }, id);
+    const save = `daily.${day}.save.${id}`, address = site.url + '#/daily/' + day;
+    await page.goto(address); await page.waitForSelector('.is-daily .play-bar'); await page.waitForTimeout(700);
+    const dealt = await saved(page, save);
+    await page.goto(site.url + '#/daily'); await page.waitForSelector('.dl-card');
+    await page.evaluate(([k, v]) => localStorage.setItem('pp.' + k, JSON.stringify(v)), [save, end(dealt)]);
+    await page.goto(address); await page.waitForSelector('.is-daily .play-bar'); await page.waitForTimeout(700);
+    if (button) for (const i of button) await page.click(`.jr-jar[data-i="${i}"]`);
+    await page.locator('.modal button', { hasText: 'Same deal again' }).click();
+    await page.waitForFunction(k => { const s = JSON.parse(localStorage.getItem('pp.' + k)); return s && !s.over && !s.moves; }, save);
+    const again = await saved(page, save);
+    assert.deepEqual(id === 'jars' ? again.jars : [again.grid, again.queues], id === 'jars' ? dealt.jars : [dealt.grid, dealt.queues], id);
+    await ctx.close();
+  }
+});
+
 test('a daily keeps the original levels', async () => {
   // the first of this year's dates that fall on each game
   const { ctx, page } = await open('jars', {});

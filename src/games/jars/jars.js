@@ -319,7 +319,7 @@ export function mount(root, { exit }) {
       body: h('div', {}, print?.el, h('p', { class: 'mono' }, `${G.moves} moves · ${fmtTime(G.time)}`),
         h('p', {}, G.moves < G.par ? `Tidier than our solver's ${G.par}.` : G.moves === G.par ? `Level with our solver: ${G.par} moves.` : `Our solver took ${G.par}.`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: `Level ${next}`, kind: 'btn--teal', onClick: () => start(G.level, next) }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: `Level ${next}`, kind: 'btn--teal', deal: true, onClick: () => start(G.level, next) }, { label: 'Menu', onClick: exit }],
     }), after + 850);
   }
   function stuck() {

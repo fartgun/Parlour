@@ -372,7 +372,7 @@ export function mount(root, { exit }) {
     setTimeout(() => {
       const btns = [];
       if (!S.extra) btns.push({ label: 'Extra slot', kind: 'btn--teal', onClick: () => rescue() });
-      btns.push({ label: 'Try again', kind: S.extra ? 'btn--teal' : '', onClick: () => newRound(S.level, S.number) });
+      btns.push({ label: 'Try again', kind: S.extra ? 'btn--teal' : '', deal: true, onClick: () => newRound(S.level, S.number) });
       btns.push({ label: 'Menu', onClick: exit });
       modal({ owner: root, stamp: 'Tray full', title: 'No room to park.',
         body: S.extra ? 'You already used the extra slot on this picture.' : 'You can add one extra slot to the tray, once per picture, and carry on.',
@@ -411,7 +411,8 @@ export function mount(root, { exit }) {
         h('p', { class: 'mono' }, `${fmtTime(S.t)} · ${S.parks} parked · best run ${S.best}`),
         h('p', {}, `Best (${LEVELS[S.level].label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} parked`),
         h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: `Level ${nextNumber(S.level)}`, kind: 'btn--teal', onClick: () => newRound() }, { label: 'Levels', onClick: () => showLevels() }],
+      buttons: [{ label: `Level ${nextNumber(S.level)}`, kind: 'btn--teal', deal: true, onClick: () => newRound() },
+        daily ? { label: 'Menu', onClick: exit } : { label: 'Levels', onClick: () => showLevels() }],
     }), 1100);
     });
   }
