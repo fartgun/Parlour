@@ -1,0 +1,63 @@
+/* Clutch: a mother dragon, a twig nest, and eggs that grow when they meet */
+.cl-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; overflow: hidden;
+  background-color: var(--teal-deep); background-image: radial-gradient(rgba(243,235,221,.07) 26%, transparent 29%); background-size: 9px 9px;
+  --dk: var(--ink); --lt: var(--paper); }
+[data-tone="dark"] .cl-field { --dk: var(--paper); --lt: var(--ink); }
+.cl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: min(100%, 520px); }
+.cl-ladder { display: flex; align-items: flex-end; gap: min(3px, .6vw); }
+.cl-pic { position: relative; width: 30px; height: 30px; }
+.cl-pic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cl-ladder .cl-pic { width: calc(min(27px, 6.4vw) * var(--z)); height: calc(min(27px, 6.4vw) * var(--z)); }
+.cl-ladder .cl-pic:last-child { width: min(34px, 8vw); height: min(34px, 8vw); }
+.cl-next { display: flex; align-items: center; gap: 8px; }
+.cl-next span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: rgba(243,235,221,.85); }
+
+.cl-board { --u: 3px; position: relative; flex: none; width: calc(var(--u) * 100); height: calc(var(--u) * 127); touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.cl-line { position: absolute; left: 0; right: 0; top: calc(var(--u) * 27); border-top: 3px dashed rgba(243,235,221,.35); }
+.cl-twigs { position: absolute; inset: 0; pointer-events: none; }
+.cl-twigs svg { position: absolute; left: calc(var(--u) * -4); top: 0; width: calc(var(--u) * 108); height: calc(var(--u) * 127); overflow: visible; }
+.cl-twigs path { stroke-linecap: round; fill: none; }
+.cl-t0 { stroke: var(--ink); stroke-width: 3.6; } .cl-t1 { stroke: var(--brown); stroke-width: 2.2; } .cl-t2 { stroke: var(--mustard); stroke-width: 2.2; }
+.cl-eggs, .cl-fx { position: absolute; left: 0; top: 0; pointer-events: none; }
+.cl-fx { inset: 0; z-index: 6; }
+
+.cl-egg { position: absolute; left: 0; top: 0; width: calc(var(--u) * var(--d)); height: calc(var(--u) * var(--d)); pointer-events: none; will-change: transform; }
+.cl-in { position: relative; width: 100%; height: 100%; }
+.cl-in > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cl-shell { fill: var(--c); stroke: var(--dk); stroke-width: 5; }
+.cl-print { fill: var(--dk); opacity: .3; }
+.cl-print .is-line { fill: none; stroke: var(--dk); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.cl-k0 .cl-shell { stroke-width: 8; } .cl-k1 .cl-shell { stroke-width: 7; }
+.cl-shine { fill: none; stroke: var(--lt); stroke-width: 5; stroke-linecap: round; opacity: .8; }
+.cl-smile, .cl-crack { fill: none; stroke: var(--dk); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.cl-eyes { fill: var(--dk); } .cl-glint { fill: var(--lt); }
+.cl-cup { fill: var(--c); stroke: var(--dk); stroke-width: 4; stroke-linejoin: round; }
+.cl-hatch { position: absolute; left: 12%; top: -14%; width: 76%; height: 76%; }
+.cl-hatch svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.is-hatched > .cl-in > svg, .cl-pic.is-hatched > svg { position: relative; z-index: 1; }
+.cl-egg.is-hatched { z-index: 5; }
+.cl-egg.is-hatched .cl-hatch { animation: cl-hatch .7s .25s var(--ease-snap) backwards; }
+@keyframes cl-hatch { from { transform: translateY(60%) scale(.3); } }
+.cl-egg.is-born .cl-in { animation: cl-born .26s var(--ease-snap); }
+@keyframes cl-born { from { transform: scale(.55); } 60% { transform: scale(1.12); } }
+.cl-egg.is-high .cl-shell { stroke: var(--tomato); }
+.cl-egg.is-high .cl-in { animation: cl-high .3s infinite alternate; }
+@keyframes cl-high { from { translate: -2% 0; } to { translate: 2% 0; } }
+
+.cl-mother { position: absolute; left: 0; top: 0; width: calc(var(--u) * 18); height: calc(var(--u) * 18); margin-top: calc(var(--u) * -5); pointer-events: none; }
+.cl-mother svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cl-mother.is-drop svg { animation: cl-drop .3s var(--ease-snap); }
+@keyframes cl-drop { 35% { transform: translateY(-14%) scale(1.06, .94); } }
+.cl-cur.is-load .cl-in { animation: cl-load .3s .12s var(--ease-snap) backwards; }
+@keyframes cl-load { from { transform: scale(0); } }
+.cl-guide { position: absolute; left: 0; top: 0; width: 0; border-left: 3px dotted rgba(243,235,221,.55); pointer-events: none; }
+.cl-board.is-waiting .cl-guide { opacity: 0; }
+.cl-mark { position: absolute; left: -9px; top: calc(var(--u) * 27); bottom: calc(var(--u) * 5); width: 18px; border-radius: 9px; background: var(--mustard); opacity: .4; animation: cl-mark .6s infinite alternate; }
+.cl-mark[hidden] { display: none; }
+@keyframes cl-mark { to { opacity: .75; } }
+.cl-board.is-shaken { animation: cl-shake .4s; }
+@keyframes cl-shake { 15%, 60% { transform: translateX(-7px) rotate(-1deg); } 35%, 80% { transform: translateX(7px) rotate(1deg); } }
+.cl-board.is-lost .cl-eggs { filter: grayscale(1); opacity: .65; }
+.cl-board .mj-combo { top: 24%; }
+@media (min-height: 701px) { .cl-field { gap: 22px; } }
+@media (max-height: 600px) { .cl-next .cl-pic { width: 26px; height: 26px; } }

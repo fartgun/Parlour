@@ -99,6 +99,9 @@ export const GAME_OPTIONS = {
   logjam: {
     rules: 'Logs have jammed the river. Each one slides only along its own length: across, or up and down. Clear a way for the raft and slide it out through the gap on the right. Sliding one log any distance counts as one slide, and so does nudging the same log again. Best shows the fewest slides the river can be cleared in, so see how close you can get. On Hard there is a rock that never moves.',
   },
+  clutch: {
+    rules: 'Drag to aim and let go to drop an egg into the nest. Two matching eggs that touch become one bigger egg. The row at the top shows what each one grows into; the last is a baby dragon, and hatching it wins. If an egg is left sitting over the dashed rim, the nest is lost. Shake hops every egg about, which can free one that is stuck, and you only get a few. Harder levels need a bigger egg.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
