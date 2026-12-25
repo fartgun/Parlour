@@ -13,10 +13,6 @@
 // later, 2 playing it right now (seconds 0). The "playing" mark is how a
 // friend sees you're racing them.
 //
-// `days.spider` holds the weekly Spider race the same way (see core/race.js
-// for its shape). It rides in `days` because the published rules only allow
-// the profile fields above, and at most 40 entries in `days`.
-//
 // `days.stickers` holds the stickers you've sent: { <key>: [{ s, t }] }, the
 // sticker's id and when. It sits in `days` because the published rules fix
 // the profile's other fields (and cap `days` at 40 entries). The key is a
@@ -35,7 +31,6 @@
 // - `stickers.got`   { uid: [{ s, t, seen }] } what friends sent you (syncs)
 import { store, onStoreWrite } from './store.js';
 import { cloud, onSyncState } from './sync.js';
-import { raceProfile, readEntry, isRaceKey } from './race.js';
 import { hash } from './sync-merge.js';
 import { dailyLog, dailyStreak, todayKey, challengeFor, inProgress } from '../daily.js';
 
@@ -85,7 +80,7 @@ function myDays() {
 function myProfile(me) {
   const today = todayKey(), streak = dailyStreak();
   return {
-    v: 1, name: me.name, code: me.code, days: { ...myDays(), spider: raceProfile(), ...sentStickers() },
+    v: 1, name: me.name, code: me.code, days: { ...myDays(), ...sentStickers() },
     streak, streakEnd: dailyLog()[today] ? today : shiftDay(today, -1),
     best: Math.max(store.get('daily.best', 0), streak),
     done: Object.keys(dailyLog()).length,
@@ -258,7 +253,6 @@ function tally() {
     }
   }
   if (changed) store.set('h2h', all);
-  tallyRaces();
 }
 const countUp = (results) => {
   const out = { w: 0, l: 0, t: 0 };
@@ -266,22 +260,6 @@ const countUp = (results) => {
   return out;
 };
 export const headToHead = (uid) => countUp(store.get('h2h', {})[uid]);
-
-// The same for the weekly Spider race, kept in `race.h2h`.
-function tallyRaces() {
-  const mine = raceProfile(), all = store.get('race.h2h', {});
-  let changed = false;
-  for (const f of friendList()) {
-    for (const [week, e] of Object.entries(cache().people[f.uid]?.days?.spider || {})) {
-      const r = readEntry(e), m = readEntry(mine[week]);
-      if (r.state !== 'done' || m.state !== 'done') continue;
-      const res = m.time < r.time ? 'w' : m.time > r.time ? 'l' : 't';
-      if ((all[f.uid] || {})[week] !== res) { (all[f.uid] ||= {})[week] = res; changed = true; }
-    }
-  }
-  if (changed) store.set('race.h2h', all);
-}
-export const raceTally = (uid) => countUp(store.get('race.h2h', {})[uid]);
 
 // ---- stickers ----------------------------------------------------------------------------
 // Drawn, picked and shown by core/stickers.js. The newest few to each friend
@@ -391,15 +369,6 @@ function ranked(rows) {
   return rows;
 }
 
-// One week's Spider race: finishers by time, then whoever's still playing by
-// sets cleared. Rows: { name, me, rank, state, time, moves, sets }.
-export function raceBoard(week) {
-  return ranked(players().map((p) => {
-    const r = readEntry(p.days.spider?.[week]);
-    return { ...p, ...r, none: r.state === 'waiting', score: r.state === 'done' ? [0, r.time] : r.state === 'playing' ? [1, -r.sets] : [2, 0] };
-  }));
-}
-
 // For the daily screen: how friends did on one date.
 export function friendsOn(day) {
   return board('day', day).filter(r => !r.me);
@@ -420,13 +389,12 @@ export function startFriends() {
   // a daily done here, or on your other device, goes up to friends
   onStoreWrite((key) => {
     if (key === 'daily.log' || key === 'daily.best') { publishSoon(); setTimeout(tally, 100); }
-    else if (isRaceKey(key)) { publishSoon(key === 'race.log' ? 1500 : 3000); setTimeout(tally, 100); }
     // started today's daily: friends see you're racing
     else if (key.startsWith('daily.' + todayKey() + '.save.')) publishSoon(3000);
   });
   window.addEventListener('parlour:synced', (e) => {
     const keys = e.detail?.keys || [];
-    if (keys.some(k => k.startsWith('daily.') || k === 'stickers.sent' || isRaceKey(k))) publishSoon();
+    if (keys.some(k => k.startsWith('daily.') || k === 'stickers.sent')) publishSoon();
     if (keys.includes('friends')) refresh().catch(() => {}); // added on your other device
   });
   // a new day can end a streak, and friends may have sent something

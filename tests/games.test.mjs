@@ -46,7 +46,7 @@ test('games', { concurrency: 1 }, async (t) => {
 
 test('screens', async () => {
   const { ctx, page, errors } = await phone(browser);
-  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'race', 'race/play', 'daily', 'daily/2026-12-20']) {
+  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'daily', 'daily/2026-12-20']) {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(site.url + '#/' + id); await page.waitForTimeout(500);
     assert.ok(await page.locator('h1').count(), id + ' has a title');

@@ -135,6 +135,13 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. The arrows beside the clue move to the next one, and tapping the clue itself switches direction. Clues shows the whole list. Check crosses out any wrong letters, and a hint fills in the selected square; both count as helps, and the record keeps the fewest you’ve needed. Spellings are British. Easy grids are 7 by 7, Medium 9 by 9 and Hard 11 by 11, with sneakier clues. The new game button opens every puzzle, so you can pick one or play an old one again.',
   },
+  littlecross: {
+    toggles: [
+      { key: 'littlecrossMarks', title: 'Mark mistakes', note: 'Crosses out a wrong letter as soon as you type it. It costs nothing.' },
+      { key: 'crosswordSkip', title: 'Skip filled squares', note: 'Typing jumps over letters you already have.' },
+    ],
+    rules: 'The gentle crossword: everyday words and plain clues. Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. If a word won’t come, Clue 2 gives you another one, as often as you like. A hint fills in the selected square. Right answers lock in. Easy is 5 by 5 and gives you the first letter of every word, Medium is 7 by 7 with the first letters of the words across, and Hard is 9 by 9 with none. The new game button opens every puzzle. For something tougher, try Crossword.',
+  },
   snake: {
     rules: 'Swipe anywhere to turn the snake; you don’t have to lift your finger between turns. Every berry makes it one longer and a little faster. After every six berries an acorn turns up for a short while, worth three berries without making you longer. Eat enough berries to win. Easy is 20 berries, and the snake goes off one side and comes back on the other. Medium is 28 with a fence round the edge. Hard is 36, with logs lying about too.',
   },
@@ -151,7 +158,7 @@ export const GAME_OPTIONS = {
     rules: 'Blocks of coloured sand drop into the box and crumble where they land, and the sand slides downhill. Drag sideways to move a block, tap to turn it and flick down to drop it. When one colour is joined up all the way from the left wall to the right, every grain of it washes away. Grains count as joined if they touch, even at a corner. Don’t let the sand block the top. Easy has three colours, Medium four and Hard five.',
   },
   hollow: {
-    rules: 'An acorn bounces down the middle of a hollow tree. Drag sideways to turn the shelves and bring a gap under it. Brambles cost a life. Fall past three shelves without a bounce and the acorn turns red: it smashes the next shelf, brambles and all. Reach the leaves at the bottom to win. You have three lives. Easy is 20 shelves, Medium 35 and Hard 50, where some shelves turn by themselves.',
+    rules: 'An acorn bounces down the middle of a hollow tree. Drag sideways to turn the shelves and bring a gap under it. Brambles cost a life. Fall past three shelves without a bounce and the acorn turns red: it smashes the next shelf, brambles and all. Reach the leaves at the bottom to win. Easy is 20 shelves with three lives, Medium 35 with three, and Hard 50 with two, where some shelves turn by themselves.',
   },
   rollaway: {
     rules: 'The hedgehog rolls along by itself, faster and faster. Drag sideways to steer it. Falling through a gap or hitting a boulder costs a life, and it carries on from the next tile. A green row is a springboard that throws you over the missing stretch behind it, and you can still steer in the air. There’s always a way through. Reach the checkered line to win. Easy is 600 metres with three lives, Medium 1000 with three and Hard 1500 with two.',
@@ -160,7 +167,7 @@ export const GAME_OPTIONS = {
     rules: 'Wooden animals arrive one at a time. Drag to choose the spot and let go to drop one, and wait for the pile to stand still. Turn stands the animal on another side before you drop it. The box in the corner shows who’s next. If anybody falls off the log, it’s over. Keep the weight over the middle, and flat sides on flat sides. Easy is 8 animals on a wide log, Medium 12 on a shorter one and Hard 16 on the shortest.',
   },
   tangle: {
-    rules: 'Hold a finger where you want to go and your snake follows. Every seed makes you longer. If your nose runs into another snake or the fence you burst into seeds, lose a life and come back shorter. If somebody runs into you, they burst, and the big seeds they leave are worth two. Hold Dash to go faster, which slowly uses up your tail. The map in the corner shows everyone. Reach the length for your level to win: 80 on Easy, 130 on Medium and 180 on Hard.',
+    rules: 'Hold a finger where you want to go and your snake follows. Every seed makes you longer. If your nose runs into another snake or the fence you burst into seeds, lose a life and come back shorter. If somebody runs into you, they burst, and the big seeds they leave are worth two. Hold Dash to go faster, which slowly uses up your tail. The map in the corner shows everyone. Reach the length for your level to win: 60 on Easy, 90 on Medium and 120 on Hard.',
   },
   fidget: {
     rules: 'Something for your thumbs, with nothing to lose. The Toy button goes round three of them. Bubbles: pop every one, and slide a finger to pop a whole row. Switches: flick them all over. Sand: rake it until it’s all in lines, going round the stones. The level sets how much there is to do.',
@@ -190,7 +197,7 @@ export function openGameOptions(id, name) {
   });
 
   const keys = [['undo', 'Ctrl+Z to undo'], ['redo', 'Ctrl+Y to redo'], ['hint', 'H for a hint']]
-    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && (id === 'typetray' || id === 'crossword'))).map(k => k[1]);
+    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && (id === 'typetray' || id === 'crossword' || id === 'littlecross'))).map(k => k[1]);
   if (hasBoardKeys()) keys.unshift('arrows to move', 'Enter to play');
   const sheet = h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': `${name} options` },
     h('div', { class: 'sheet-head' },

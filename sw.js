@@ -3,18 +3,18 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v69';
+const VERSION = 'parlour-v72';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/bricolage.woff2', 'assets/fonts/dmmono.woff2',
-  'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css', 'src/style/friends.css', 'src/style/race.css', 'src/style/stickers.css',
+  'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css', 'src/style/friends.css', 'src/style/stickers.css',
   'src/core/audio.js', 'src/core/store.js', 'src/core/newer-levels.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js', 'src/core/settings.js', 'src/core/game-options.js', 'src/core/install.js', 'src/core/achievements.js', 'src/core/backup.js',
-  'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/ambient.js', 'src/core/critters.js', 'src/core/friends.js', 'src/core/stickers.js', 'src/friends-screen.js', 'src/core/race.js', 'src/race-screen.js',
+  'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/ambient.js', 'src/core/critters.js', 'src/core/friends.js', 'src/core/stickers.js', 'src/friends-screen.js',
   'src/stats-screen.js', 'src/achievements-screen.js', 'src/settings-screen.js',
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/hint.js', 'src/games/solitaire/solitaire.css',
   'src/games/minesweeper/minesweeper.js', 'src/games/minesweeper/minesweeper.css',
-  'src/games/spider/spider.js', 'src/games/spider/replay.js', 'src/games/spider/hint.js', 'src/games/spider/race-deals.js',
+  'src/games/spider/spider.js', 'src/games/spider/replay.js', 'src/games/spider/hint.js',
   'src/games/spider/log.js', 'src/games/spider/rescue.js', 'src/games/spider/solver.js', 'src/games/spider/won-deals.js',
   'src/games/sudoku/sudoku.js', 'src/games/sudoku/generator.js', 'src/games/sudoku/sudoku.css',
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
@@ -51,6 +51,19 @@ const FILES = [
   'src/core/a11y.js', 'src/core/marks.js',
   'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
   'src/games/crossword/crossword.css', 'src/games/crossword/crossword.js', 'src/games/crossword/puzzles.js', 'src/games/crossword/rules.js',
+  'src/games/littlecross/littlecross.js', 'src/games/littlecross/puzzles.js', 'src/games/littlecross/rules.js',
+  'src/core/arcade-tiles.js', 'src/core/arcade.js', 'src/core/chance.js', 'src/core/dropper.js', 'src/core/inks.js',
+  'src/games/fidget/fidget.js', 'src/games/fidget/rules.js',
+  'src/games/flutter/flutter.js', 'src/games/flutter/rules.js',
+  'src/games/hollow/hollow.js', 'src/games/hollow/rules.js',
+  'src/games/rollaway/rollaway.js', 'src/games/rollaway/rules.js',
+  'src/games/sandfall/rules.js', 'src/games/sandfall/sandfall.js',
+  'src/games/snake/rules.js', 'src/games/snake/snake.js',
+  'src/games/tangle/rules.js', 'src/games/tangle/tangle.js',
+  'src/games/totter/rules.js', 'src/games/totter/totter.js',
+  'src/games/treehouse/rules.js', 'src/games/treehouse/treehouse.js',
+  'src/games/woodpile/rules.js', 'src/games/woodpile/woodpile.js',
+  'src/style/arcade.css',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.
