@@ -240,7 +240,7 @@ export function mount(root, { exit, race = null }) {
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: 'Web spun.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} move${S.moves === 1 ? '' : 's'}`),
         h('p', {}, `Best on ${LEVELS[S.suits]}: ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() },
+      buttons: [{ label: 'Deal again', kind: 'btn--teal', deal: true, onClick: () => newGame() },
         kept ? { label: 'Watch replay', onClick: () => watch(kept) } : null,
         { label: 'Menu', onClick: exit }].filter(Boolean),
     }), 1400);
