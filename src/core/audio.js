@@ -343,6 +343,26 @@ const kit = {
   freed(k = 0) {
     [0, 5].forEach((d, i) => tone({ t: i * 0.08, freq: note(PENTA[Math.min(k, 6)] + d, 784), type: 'triangle', dur: 0.1, peak: 0.16, slideTo: note(PENTA[Math.min(k, 6)] + d + 4, 784) }));
   },
+  // Larder: animals at work. All short and quiet, since a wave sets off lots.
+  cone() { burst({ freq: 2400, q: 1.4, dur: 0.035, peak: 0.16, sweepTo: 3600 }); },
+  lob() { tone({ freq: jitter(240), type: 'triangle', dur: 0.12, peak: 0.12, slideTo: 420 }); },
+  splat() { burst({ freq: 520, type: 'lowpass', q: 1.4, dur: 0.12, peak: 0.42, sweepTo: 160 }); tone({ freq: jitter(190), dur: 0.1, peak: 0.16, slideTo: 90 }); },
+  quills() { for (let i = 0; i < 3; i++) burst({ t: i * 0.012, freq: 3400 + i * 500, q: 5, dur: 0.03, peak: 0.16 }); },
+  lick() { tone({ freq: jitter(380), dur: 0.07, peak: 0.13, slideTo: 820 }); burst({ t: 0.05, freq: 1300, q: 2, dur: 0.03, peak: 0.24 }); },
+  gulp() { tone({ freq: jitter(420), dur: 0.08, peak: 0.16, slideTo: 900 }); tone({ t: 0.1, freq: jitter(260), dur: 0.12, peak: 0.34, slideTo: 95 }); },
+  swoop() { burst({ freq: 700, q: 0.9, dur: 0.16, peak: 0.24, sweepTo: 2600, a: 0.05 }); burst({ t: 0.14, freq: 1500, q: 2, dur: 0.05, peak: 0.5 }); tone({ t: 0.14, freq: jitter(150), dur: 0.08, peak: 0.3, slideTo: 70 }); },
+  flame() { burst({ freq: 480, type: 'lowpass', q: 0.8, dur: 0.26, peak: 0.24, sweepTo: 1500, a: 0.04 }); },
+  tink() { tone({ freq: jitter(2100, .1), type: 'triangle', dur: 0.05, peak: 0.07 }); },
+  shellcrack() { burst({ freq: 1800, q: 5, dur: 0.05, peak: 0.6 }); burst({ t: 0.03, freq: 2900, q: 6, dur: 0.04, peak: 0.4 }); tone({ freq: jitter(420), type: 'triangle', dur: 0.06, peak: 0.16, slideTo: 210 }); },
+  munch() { for (let i = 0; i < 3; i++) burst({ t: i * 0.07, freq: 1100 - i * 160, q: 3, dur: 0.05, peak: 0.5 }); tone({ freq: 233, type: 'triangle', dur: 0.22, peak: 0.2, slideTo: 140 }); },
+  stomp() { burst({ freq: 260, type: 'lowpass', q: 0.7, dur: 0.24, peak: 0.85, sweepTo: 60 }); tone({ freq: 82, dur: 0.28, peak: 0.5, slideTo: 38 }); },
+  // somebody sits down: a note of their own each
+  sprout(k = 0) { tone({ t: 0.04, freq: note(PENTA[k % 8], 392), type: 'triangle', dur: 0.16, peak: 0.18 }); },
+  // an animal grows a step: a run up, longer each step
+  grow(lv = 2) { for (let i = 0; i <= lv; i++) tone({ t: i * 0.06, freq: note(PENTA[lv - 2 + i], 523.25), type: 'triangle', dur: 0.16, peak: 0.17 }); burst({ freq: 1500, q: 0.8, dur: 0.05, peak: 0.3 }); accent(lv); },
+  // a wave sets out: two blasts on a wooden horn, lower for a boss
+  horn(boss = false) { const base = boss ? 147 : 220; [[0, 0], [0.16, 7]].forEach(([t, s]) => { tone({ t, freq: note(s, base), type: 'triangle', dur: 0.22, peak: 0.26, a: 0.02 }); tone({ t, freq: note(s + 12, base), dur: 0.2, peak: 0.08, a: 0.02 }); }); },
+  cleared(n = 1) { [0, 2, 4].forEach((st, i) => tone({ t: i * 0.09, freq: note(PENTA[(n + st) % 8]), type: 'triangle', dur: 0.24, peak: 0.18 })); accent(n); },
   // the Christmas present: paper tearing, the lid popping, bells
   unwrap() {
     for (let i = 0; i < 5; i++) burst({ t: i * 0.045 + Math.random() * 0.02, freq: 2600 + i * 500, type: 'highpass', q: 0.7, dur: 0.07, peak: 0.22 });

@@ -1,0 +1,131 @@
+/* Larder: a wood, a trail, and eight animals to put beside it */
+.ld-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 6px 8px; overflow: hidden;
+  background-color: var(--teal-deep); background-image: radial-gradient(rgba(243,235,221,.07) 26%, transparent 29%); background-size: 9px 9px; }
+.ld-main { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.ld-top { display: flex; align-items: center; gap: 6px; width: 100%; height: 32px; }
+.ld-count { display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 8px 0 4px; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; font: 700 15px/1 var(--font-mono); }
+.ld-count svg { width: 21px; height: 21px; display: block; }
+.ld-count b { min-width: 2ch; font-weight: 700; }
+.ld-count.is-hurt { animation: ld-hurt .4s; }
+@keyframes ld-hurt { 20%, 60% { transform: translateX(-4px); background: var(--tomato); } 40%, 80% { transform: translateX(4px); } }
+.ld-next { flex: 1; min-width: 0; height: 30px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; appearance: none; border: 0; background: none; padding: 0 2px; color: rgba(243,235,221,.95); font: inherit; cursor: pointer; overflow: hidden; touch-action: manipulation; }
+[data-tone="dark"] .ld-next { color: var(--ink); }
+.ld-next small { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.ld-bug { position: relative; display: inline-flex; align-items: center; flex: none; padding: 0 5px 0 2px; height: 28px; background: var(--paper-2); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 7px; }
+.ld-bug svg { width: 22px; height: 22px; }
+.ld-bug i { font-style: normal; font-size: 12px; font-weight: 700; }
+.ld-bug.is-boss { background: var(--tomato); color: var(--paper); }
+.ld-send { flex: none; height: 30px; padding: 0 8px; gap: 5px; font-size: 13px; animation: ld-in .25s var(--ease-snap); }
+.ld-send[hidden] { display: none; }
+@keyframes ld-in { from { transform: scale(.4); } }
+
+.ld-board { position: relative; flex: none; border-radius: 10px; box-shadow: 0 0 0 2.5px var(--ink), 5px 5px 0 2px rgba(0,0,0,.3); overflow: hidden; }
+.ld-canvas { position: absolute; left: 0; top: 0; display: block; outline: none; }
+.ld-canvas[role] { touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.ld-boss { position: absolute; left: 14%; right: 14%; top: 6px; pointer-events: none; text-align: center; }
+.ld-boss[hidden] { display: none; }
+.ld-boss span { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; background: var(--ink); color: var(--paper); border-radius: 5px 5px 0 0; }
+.ld-boss-bar { height: 11px; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.ld-boss-bar i { display: block; height: 100%; background: var(--tomato); transform-origin: 0 0; }
+.ld-chain { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; font-size: 12px; text-transform: uppercase; background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 7px; transform: rotate(-3deg); opacity: 0; pointer-events: none; }
+.ld-chain.is-on { opacity: 1; }
+.ld-chain b { font-size: 17px; }
+.ld-chain.is-pop { animation: ld-pop .3s var(--ease-snap); }
+@keyframes ld-pop { 40% { transform: rotate(3deg) scale(1.3); } }
+.ld-paused { position: absolute; right: 10px; bottom: 10px; font-size: 16px; padding: 7px 10px; background: var(--paper); color: var(--tomato); pointer-events: none; }
+.ld-paused[hidden] { display: none; }
+
+.ld-dock { width: 100%; max-width: 460px; height: 106px; flex: none; color: var(--ink); }
+.ld-hand[hidden], .ld-panel[hidden] { display: none; }
+.ld-tray { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.ld-card { appearance: none; font: inherit; color: var(--ink); position: relative; min-width: 0; height: 62px; padding: 3px 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: var(--paper); border: 2px solid var(--ink); border-radius: 9px; box-shadow: 2px 2px 0 rgba(0,0,0,.35); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ld-face { display: block; line-height: 0; pointer-events: none; }
+.ld-card .ld-face svg { width: min(38px, 9vw); height: min(40px, 9.6vw); }
+.ld-name { display: none; font-weight: 700; font-size: 14px; }
+.ld-cost { font-size: 13px; line-height: 1; font-weight: 700; }
+.ld-card.is-dear .ld-face { opacity: .45; }
+.ld-card.is-dear .ld-cost { color: var(--tomato); }
+.ld-card.is-picked { background: var(--mustard); color: #1d1b2e; transform: translateY(-4px); }
+.ld-card.is-picked .ld-cost { color: inherit; }
+.ld-info { height: 38px; margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; color: rgba(243,235,221,.96); }
+[data-tone="dark"] .ld-info { color: var(--ink); }
+.ld-info p { margin: 0; font-size: 13px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.ld-info-art { flex: none; width: 34px; height: 34px; background: var(--paper-2); border: 1.5px solid var(--ink); border-radius: 8px; }
+.ld-info-art svg { width: 100%; height: 100%; }
+
+.ld-panel { height: 100%; display: flex; flex-direction: column; gap: 5px; animation: ld-rise .18s var(--ease-snap); }
+@keyframes ld-rise { from { transform: translateY(12px); } }
+.ld-who { display: flex; align-items: center; gap: 5px; height: 40px; color: rgba(243,235,221,.96); }
+[data-tone="dark"] .ld-who { color: var(--ink); }
+.ld-who .ld-face svg { width: 36px; height: 38px; }
+.ld-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1; }
+.ld-title strong { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+.ld-title small { font-size: 11px; opacity: .85; white-space: nowrap; }
+.ld-small { flex-direction: column; gap: 3px; height: 38px; padding: 0 7px; font-size: 13px; justify-content: center; white-space: nowrap; }
+.ld-small small { font-size: 9.5px; font-weight: 500; }
+.ld-close { width: 34px; padding: 0; }
+.ld-ups { flex: 1; min-height: 0; display: flex; gap: 6px; }
+.ld-up { appearance: none; font: inherit; text-align: left; color: var(--ink); flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--paper); border: 2px solid var(--ink); border-left-width: 7px; border-radius: 9px; box-shadow: 2px 2px 0 rgba(0,0,0,.35); cursor: pointer; touch-action: manipulation; }
+.ld-up:active { transform: translate(2px, 2px); box-shadow: none; }
+.ld-up.is-a { border-left-color: var(--mustard); } .ld-up.is-b { border-left-color: var(--sky); }
+.ld-up-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12px; line-height: 1.15; }
+.ld-up-text strong { font-size: 13.5px; }
+.ld-up .ld-cost { flex: none; font-size: 14px; padding: 4px 5px; background: var(--mustard); color: #1d1b2e; border-radius: 6px; }
+.ld-up.is-tip { box-shadow: 0 0 0 3px var(--mustard); }
+.ld-up.is-dear .ld-cost { background: none; color: var(--tomato); }
+.ld-up.is-dear .ld-up-text { opacity: .6; }
+.ld-done { margin: auto; font-size: 14px; color: rgba(243,235,221,.96); }
+[data-tone="dark"] .ld-done { color: var(--ink); }
+
+/* no room for the level switch on most phones: it's in the Woods sheet too */
+@media (max-height: 819px) { .stage:has(.ld-field) .game-foot > .seg { display: none; } }
+@media (max-height: 620px) { .stage:has(.ld-field) .streak-strip:not(.daily-strip) { display: none; }
+  .ld-field { gap: 5px; padding: 4px 6px; } .ld-main { gap: 4px; } .ld-dock { height: 88px; } .ld-card { height: 52px; } .ld-card .ld-face svg { width: 29px; height: 30px; } .ld-card .ld-cost { font-size: 12px; } .ld-info { height: 32px; margin-top: 4px; } .ld-info p { font-size: 12px; line-height: 1.2; } .ld-who { height: 34px; } .ld-small { height: 32px; } .ld-panel { gap: 4px; } }
+@media (max-width: 360px) { .ld-count { padding-right: 5px; font-size: 14px; } .ld-count svg { width: 18px; height: 18px; } .ld-bug svg { width: 19px; height: 19px; } .ld-top { gap: 4px; } .ld-next { gap: 3px; } .ld-tray { gap: 3px; } .ld-small { padding: 0 5px; font-size: 12px; } .ld-small small { font-size: 9px; } .ld-title strong { font-size: 14px; } .ld-up-text { font-size: 11px; } .ld-up-text strong { font-size: 12.5px; } .ld-up { padding: 3px 5px; gap: 4px; }
+  .play-bar:has([data-id="woods"]) { gap: 5px; } .play-bar:has([data-id="woods"]) .play-label { font-size: 11px; letter-spacing: 0; } }
+
+/* a computer: the animals stand beside the wood with their names on */
+.ld-field.is-wide { flex-direction: row; gap: 28px; }
+.is-wide .ld-dock { width: 330px; height: auto; display: flex; flex-direction: column; gap: 16px; }
+.is-wide .ld-tray { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.is-wide .ld-card { height: 58px; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 4px 10px 4px 6px; }
+.is-wide .ld-card:hover { transform: translate(-1px, -1px); }
+.is-wide .ld-card .ld-face svg { width: 42px; height: 44px; }
+.is-wide .ld-name { display: block; flex: 1; text-align: left; }
+.is-wide .ld-info { height: 58px; }
+.is-wide .ld-info p { font-size: 15px; }
+.is-wide .ld-panel { height: auto; gap: 10px; }
+.is-wide .ld-ups { flex-direction: column; }
+.is-wide .ld-up { flex: none; min-height: 58px; padding: 8px 12px; }
+.is-wide .ld-up-text { font-size: 13.5px; } .is-wide .ld-up-text strong { font-size: 15px; }
+
+/* cards */
+.ld-pics { gap: 4px; } .ld-pics > svg { width: 36px !important; height: 38px !important; }
+.ld-pics > svg:nth-child(3) { width: 24px !important; } .ld-pics:has(svg:nth-child(3)) > svg { width: 28px !important; }
+.ld-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.ld-list li { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 1.3; }
+.ld-list li > span:last-child { display: flex; flex-direction: column; }
+.ld-list strong { color: var(--ink); font-size: 16px; }
+.ld-list-art { flex: none; width: 54px; height: 54px; background: var(--paper-2); border: 2px solid var(--ink); border-radius: 10px; }
+.ld-list-art svg { width: 100%; height: 100%; }
+.ld-levels { display: grid; place-items: center; margin: 2px 0 14px; }
+.ld-woods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ld-wood { appearance: none; font: inherit; color: var(--ink); position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 4px 8px; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: pointer; min-width: 0; }
+.ld-wood:active { transform: translate(2px, 2px); box-shadow: none; }
+.ld-wood.is-here { background: var(--mustard); color: #1d1b2e; }
+.ld-wood strong { font-size: 13.5px; line-height: 1.1; } .ld-wood small { font-size: 11px; }
+.ld-wood-map svg { display: block; width: min(76px, 20vw); border: 2px solid var(--ink); border-radius: 7px; }
+.m-g { fill: var(--moss); } .m-w { fill: var(--sky); } .m-o, .m-t { fill: none; stroke-linecap: round; stroke-linejoin: round; } .m-o { stroke: var(--cb-ink, var(--ink)); stroke-width: 1; } .m-t { stroke: var(--cb-light, var(--paper)); stroke-width: .6; }
+.m-s { fill: var(--brown); } .m-l { fill: var(--tomato); stroke: var(--cb-ink, var(--ink)); stroke-width: .3; }
+.ld-tick { position: absolute; top: -7px; right: -6px; width: 24px; height: 24px; padding: 2px; color: var(--paper); background: var(--teal); border: 2px solid var(--ink); border-radius: 50%; }
+.ld-tick svg { width: 100%; height: 100%; display: block; }
+/* a phone on its side: four small cards to a row, and nothing taller than the board */
+@media (max-height: 560px) {
+  .is-wide .ld-dock { gap: 10px; }
+  .is-wide .ld-tray { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .is-wide .ld-card { height: 58px; flex-direction: column; justify-content: center; gap: 0; padding: 2px; }
+  .is-wide .ld-card .ld-name { display: none; }
+  .is-wide .ld-card .ld-face svg { width: 33px; height: 34px; }
+  .is-wide .ld-info { height: auto; min-height: 32px; margin-top: 0; }
+  .is-wide .ld-up { min-height: 44px; padding: 3px 10px; }
+}
