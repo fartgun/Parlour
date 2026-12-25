@@ -303,7 +303,8 @@ export function mount(root, { exit }) {
   function win() {
     G.state = 'won'; clearInterval(tick);
     const { rec, isBestTime, isFewest } = recordWin('jars', G.level, G, { time: G.time, fewest: G.moves });
-    store.set('jars.next.' + G.level, Math.max(nextNumber(G.level), G.number + 1));
+    // (a daily stays on its own number, so trying it again deals the same)
+    if (!daily) store.set('jars.next.' + G.level, Math.max(nextNumber(G.level), G.number + 1));
     save(); paintStats(); strip.paint(G.level);
     // along the shelf, each jar hops and spurts a step higher than the last
     const won = G, full = jarEls.map((_, i) => i).filter(i => G.jars[i].length), beat = calm.matches ? 0 : 85;

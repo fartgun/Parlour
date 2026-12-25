@@ -393,7 +393,8 @@ export function mount(root, { exit }) {
     if (closed) return;
     ended = true; combo.hide();
     const { rec, isBestTime, isFewest } = recordWin('inkbelt', S.level, S, { time: Math.floor(S.t), fewest: S.parks });
-    store.set('inkbelt.next.' + S.level, Math.max(nextNumber(S.level), S.number + 1));
+    // (a daily stays on its own number, so trying it again deals the same)
+    if (!daily) store.set('inkbelt.next.' + S.level, Math.max(nextNumber(S.level), S.number + 1));
     save();
     const won = S, egg = S.twists?.includes('egg');
     const print = printOf(S.level, S.number, S.from, S.n);
