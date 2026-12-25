@@ -6,6 +6,7 @@
 import { h, topBar, actionBtn, modal, confetti, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo, toast } from './ui.js';
 import { sfx, haptic } from './audio.js';
 import { store, fmtTime, everySecond } from './store.js';
+import { introFor } from './intro.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from './stats.js';
 
 // The saved game if there's a usable one, otherwise a new one.
@@ -21,6 +22,7 @@ export function loadGame(id, usable, fresh) {
 //      snap(), restore(s) what undo keeps (leave out for a game without undo)
 //      stats()            [[label, value], ...] for the top bar
 //      extra              more thumb-bar buttons, placed after Hint
+//      intro              [{ art, text }, ...] the first-time picture guide
 //      onPaint() }
 export function gameShell(root, o) {
   const KEY = 'save.' + o.id, G = () => o.game();
@@ -162,13 +164,14 @@ export function gameShell(root, o) {
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(k) }, { label: 'Cancel', dismiss: true }] });
   }
 
+  const introOff = o.intro ? introFor(root, o.id, o.title, o.intro) : null;
   strip.paint(G().level);
   save();
   if (G().state === 'playing') run();
   return {
     play, live, save, paint, paintStats, start, mark, win, lose, newGame,
     closed: () => closed,
-    dispose() { closed = true; clearInterval(tick); strip.dispose(); save(); },
+    dispose() { closed = true; clearInterval(tick); introOff?.(); strip.dispose(); save(); },
   };
 }
 

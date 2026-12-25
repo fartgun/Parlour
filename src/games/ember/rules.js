@@ -17,10 +17,12 @@ const C0 = 10;                        // cell value of the first animal
 export const isCritter = (v) => v >= C0;
 export const critterOf = (v) => CRITTERS[v - C0];
 
+// misses: puffs without a pop before the ceiling drops. mend: how many of
+// those a pop wins back.
 export const LEVELS = {
-  easy:   { label: 'Easy',   sub: '4 animals', colours: 4, rows: 8, critters: 4, misses: 7, guide: 99 },
-  medium: { label: 'Medium', sub: '6 animals', colours: 5, rows: 9, critters: 6, misses: 6, guide: 9 },
-  hard:   { label: 'Hard',   sub: '8 animals', colours: 5, rows: 9, critters: 8, misses: 4, guide: 5 },
+  easy:   { label: 'Easy',   sub: '4 animals', colours: 4, rows: 8, critters: 4, misses: 7, mend: 7, clump: .35, guide: 99 },
+  medium: { label: 'Medium', sub: '6 animals', colours: 5, rows: 9, critters: 6, misses: 4, mend: 1, clump: .25, guide: 9 },
+  hard:   { label: 'Hard',   sub: '8 animals', colours: 5, rows: 10, critters: 8, misses: 3, mend: 1, clump: .2, guide: 5 },
 };
 
 export const valid = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS - (r & 1);
@@ -67,7 +69,7 @@ export function newBoard(level) {
     if (!shape(r, x, L.rows)) continue;
     // orbs like to match a neighbour, so there are clusters to aim at
     const near = NEAR[i].map(j => grid[j]).filter(v => v >= 0);
-    grid[i] = near.length && Math.random() < .35 ? pick(near) : Math.floor(Math.random() * L.colours);
+    grid[i] = near.length && Math.random() < L.clump ? pick(near) : Math.floor(Math.random() * L.colours);
   }
   // the animals: high up, never two side by side
   const spots = [];
@@ -145,7 +147,7 @@ export function shoot(S, ang) {
   const before = S.grid;
   S.grid = res.grid;
   let dropped = false;
-  if (res.popped.length) S.misses = 0;
+  if (res.popped.length) S.misses = Math.max(0, S.misses - L.mend);
   else if (++S.misses >= L.misses) { S.misses = 0; S.drop++; dropped = true; }
   const cols = coloursLeft(S.grid, L.colours);
   S.cur = cols.includes(S.next) ? S.next : pick(cols);

@@ -16,6 +16,7 @@ import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
 import { startStickers } from './core/stickers.js';
+import { newcomers } from './core/forest.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
@@ -191,6 +192,8 @@ function hub() {
         h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
         h('div', { class: 'hub-btns' },
           h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
+          h('button', { class: 'btn btn--icon hub-gear hub-forest', 'aria-label': 'Forest', title: 'Forest', onclick: () => { sfx.tap(); location.hash = '#/forest'; }, html: icon.tree },
+            newcomers() ? h('span', { class: 'hub-dot', role: 'img', 'aria-label': 'Someone new' }) : null),
           h('button', { class: 'btn btn--icon hub-gear hub-friends', 'aria-label': 'Friends', title: 'Friends', onclick: () => { sfx.tap(); location.hash = '#/friends'; }, html: icon.friends }),
           h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
@@ -246,6 +249,14 @@ async function route() {
     const stage = h('div', { class: 'stage' });
     root.replaceChildren(stage);
     unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES, focus: id.split('/')[1] });
+    return;
+  }
+  if (id === 'forest') {
+    document.title = 'Forest · Parlour';
+    const mod = await import('./forest-screen.js');
+    const stage = h('div', { class: 'stage' });
+    root.replaceChildren(stage);
+    unmount = mod.mount(stage, { exit: () => { location.hash = ''; }, games: GAMES });
     return;
   }
   if (id === 'recap') {
@@ -311,7 +322,7 @@ startFriends();
 startStickers();
 window.addEventListener('parlour:synced', () => {
   const id = location.hash.replace(/^#\/?/, '');
-  if (!id || ['stats', 'achievements', 'daily', 'race'].includes(id) || /^(stats|achievements)\//.test(id)) {
+  if (!id || ['stats', 'achievements', 'daily', 'race', 'forest'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }

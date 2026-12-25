@@ -15,6 +15,8 @@
 .em-in { width: 100%; height: 100%; }
 .em-in > svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .em-c0 { --c: var(--tomato); } .em-c1 { --c: var(--teal); } .em-c2 { --c: var(--mustard); } .em-c3 { --c: var(--lilac); } .em-c4 { --c: var(--moss); }
+/* paler moss on light themes, further from the teal */
+:root:not([data-tone="dark"]) .em-c4 { --c: color-mix(in srgb, var(--moss) 72%, #f6f3cf); }
 /* outlines and marks are always the dark of the pair, so they read on every ink */
 .em-field { --dk: var(--ink); --lt: var(--paper); }
 [data-tone="dark"] .em-field { --dk: var(--paper); --lt: var(--ink); }
@@ -37,6 +39,9 @@
 @keyframes em-bump { 40% { transform: scale(1.16, .88); } }
 .em-board.em-thump .em-orbs { animation: em-thump .28s var(--ease-snap); }
 @keyframes em-thump { 40% { transform: translateY(5px); } }
+.em-board.is-tense .em-orb:not(.is-critter):nth-child(3n) .em-in { animation: em-tense .5s steps(2) infinite; }
+.em-board.is-tense .em-orb:not(.is-critter):nth-child(3n+1) .em-in { animation: em-tense .5s -.25s steps(2) infinite; }
+@keyframes em-tense { 50% { translate: 1px 2px; } }
 .em-board.is-lost .em-orbs { filter: grayscale(1); opacity: .6; }
 
 .em-guide { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -66,3 +71,10 @@
 .em-fx { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
 /* the combo count sits below the orbs, clear of the animals */
 .em-field .mj-combo { top: 56%; }
+
+/* drawings in the picture guide */
+.em-mini { --d: 24px; --dk: var(--ink); --lt: var(--paper); display: flex; align-items: center; justify-content: center; gap: 2px; width: 100%; height: 100%; background: var(--teal-deep); }
+[data-tone="dark"] .em-mini { --dk: var(--paper); --lt: var(--ink); }
+.em-mini .em-orb { position: relative; }
+.em-mini > svg { width: 28px; height: 28px; overflow: visible; }
+.em-mini b { width: 4px; height: 4px; border-radius: 50%; background: #f3ebdd; }
