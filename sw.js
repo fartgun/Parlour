@@ -51,6 +51,13 @@ const FILES = [
   'src/core/a11y.js', 'src/core/marks.js',
   'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
   'src/games/crossword/crossword.css', 'src/games/crossword/crossword.js', 'src/games/crossword/puzzles.js', 'src/games/crossword/rules.js',
+  'src/games/plots/plots.css', 'src/games/plots/plots.js', 'src/games/plots/rules.js',
+  'src/games/trails/boards.js', 'src/games/trails/rules.js', 'src/games/trails/trails.css', 'src/games/trails/trails.js',
+  'src/games/longwalk/longwalk.css', 'src/games/longwalk/longwalk.js', 'src/games/longwalk/rules.js',
+  'src/games/keepers/keepers.css', 'src/games/keepers/keepers.js', 'src/games/keepers/rules.js',
+  'src/core/puzzle.js',
+  'src/core/squares.js',
+  'src/style/puzzle.css',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

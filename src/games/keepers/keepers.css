@@ -1,0 +1,31 @@
+/* Keepers: a square of numbers with totals round the edge */
+.kp-frame { --pz-shadow: var(--tomato); overflow: hidden; }
+.kp-cell { box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 40%, transparent); }
+.kp-cell b { font: 700 calc(var(--s) * .5)/1 var(--font-display); color: var(--ink); }
+.kp-cell[data-v="1"] { background: var(--paper-2); }
+.kp-cell[data-v="1"] b { opacity: .5; }
+.kp-cell[data-v="2"] { background: color-mix(in srgb, var(--teal) 24%, var(--paper)); }
+.kp-mark { position: absolute; inset: 8%; pointer-events: none; }
+.kp-mark svg { width: 100%; height: 100%; display: block; }
+.kp-x, .kp-o { fill: none; stroke-linecap: round; }
+.kp-x { stroke: var(--tomato); stroke-width: 4; } .kp-o { stroke: var(--teal); stroke-width: 3.4; }
+.kp-cell.is-pop .kp-mark { animation: pz-pop .22s var(--ease-snap); }
+.kp-cell.is-in { animation: pz-pop .3s var(--ease-snap) backwards; }
+.kp-cell.is-hint { animation: pz-hint 1.3s; }
+.kp-cell.is-why::before { content: ''; position: absolute; inset: 0; background: var(--mustard); opacity: 0; animation: kp-why 2.8s; }
+@keyframes kp-why { 8%, 80% { opacity: .4; } }
+.kp-corner { background: var(--ink); }
+.kp-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--paper-3); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); min-width: 0; }
+.kp-head b { font: 800 calc(var(--s) * .42)/1 var(--font-display); }
+.kp-head small { font: 500 max(9px, calc(var(--s) * .24))/1 var(--font-mono); color: var(--ink); opacity: .8; }
+.kp-head small:empty { display: none; }
+.kp-head.is-right { background: var(--moss); color: #fff; }
+.kp-head.is-under { background: var(--tomato); color: #1d1b2e; } .kp-head.is-under small { color: #1d1b2e; }
+.kp-head.is-pop b { animation: pz-pop .3s var(--ease-snap); }
+.kp-frame.is-won .kp-cell[data-v="2"] { animation: kp-keep .4s var(--ease-snap); }
+@keyframes kp-keep { 50% { transform: scale(.84); } }
+.kp-mini { display: grid; grid-template-columns: repeat(3, 19px); border: 2px solid var(--ink); }
+.kp-mini i, .kp-mini em, .kp-taps i { position: relative; width: 19px; height: 19px; display: grid; place-items: center; font: 700 11px/1 var(--font-display); background: var(--paper); box-shadow: inset 0 0 0 .5px var(--ink); font-style: normal; }
+.kp-mini em { background: var(--paper-3); }
+.kp-mini svg, .kp-taps svg { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); }
+.kp-taps b { font: 700 11px/1 var(--font-mono); }

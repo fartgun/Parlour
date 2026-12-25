@@ -135,6 +135,21 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. The arrows beside the clue move to the next one, and tapping the clue itself switches direction. Clues shows the whole list. Check crosses out any wrong letters, and a hint fills in the selected square; both count as helps, and the record keeps the fewest you’ve needed. Spellings are British. Easy grids are 7 by 7, Medium 9 by 9 and Hard 11 by 11, with sneakier clues. The new game button opens every puzzle, so you can pick one or play an old one again.',
   },
+  plots: {
+    rules: 'Split the whole garden into rectangular beds. Every bed holds exactly one number, and covers that many squares: a 6 could be 2 by 3 or 1 by 6. Drag from one corner of a bed to the opposite one, or tap the two corners. A bed that could be right fills with plants; it may still be in the wrong place. Tap a bed to dig it up. Every garden has one answer. Easy is 6 by 6, Medium 8 by 8 and Hard 10 by 10.',
+  },
+  trails: {
+    rules: 'Every animal has a twin somewhere on the board. Drag from one to the other to walk a trail between them, up, down and sideways. Trails can’t cross: walking through another trail cuts it short. Joining every pair isn’t quite enough, because every square needs a trail on it too. Drag back along a trail to shorten it, or drag from its middle to take it another way. Every board has one answer. Easy is 5 by 5, Medium 7 by 7 and Hard 9 by 9.',
+  },
+  longwalk: {
+    rules: 'Walk over every square exactly once. Drag to move up, down or sideways; you can’t cross your own tracks or go through a bush. Drag back, or tap a square you’ve been on, to retrace your steps to it. There is often more than one way round, and any of them counts. A hint takes the next step, after going back to where it could still be done if you’ve gone wrong.',
+  },
+  keepers: {
+    toggles: [
+      { key: 'keepersCount', title: 'Running count', note: 'Under each total, how much still has to go from that line.' },
+    ],
+    rules: 'Every row and column has a total. Cross out numbers until the ones left in each line add up to it. Tap a number once to cross it out, again to circle it as one you’re keeping, and once more to clear it; drag to mark several. Circles are only notes. A total turns green when its line fits, though the right sum can still be the wrong numbers. Every square can be worked out without guessing. Easy is 4 by 4, Medium 6 by 6 and Hard 8 by 8.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
