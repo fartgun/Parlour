@@ -10,7 +10,7 @@
 .cw-cell { appearance: none; position: relative; min-width: 0; margin: 0; padding: 0; border: 0; box-shadow: inset 0 0 0 .75px var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; display: grid; place-items: center; touch-action: manipulation; }
 .cw-cell span { font: 800 calc(var(--s) * .62)/1 var(--font-display); translate: 0 calc(var(--s) * .07); }
 .cw-cell small { position: absolute; left: 7%; top: 6%; font: 500 max(8px, calc(var(--s) * .25))/1 var(--font-mono); letter-spacing: -.06em; color: var(--ink-soft); }
-@media (max-width: 360px) { .cw-cell span { font-size: calc(var(--s) * .56); } .cw-cell:has(small) span { translate: calc(var(--s) * .1) calc(var(--s) * .15); } }
+@media (max-width: 360px) { .cw-cell span { font-size: calc(var(--s) * .56); translate: calc(var(--s) * .07) calc(var(--s) * .14); } }
 .cw-cell.is-word { background: color-mix(in srgb, var(--mustard) 34%, var(--paper)); }
 .cw-cell.is-sel { background: var(--mustard); color: #1d1b2e; box-shadow: inset 0 0 0 2.5px var(--ink); z-index: 1; }
 .cw-cell.is-sel small { color: #1d1b2e; }
