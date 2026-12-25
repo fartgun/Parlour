@@ -26,6 +26,12 @@ const RAFT = `<svg viewBox="0 0 200 100" aria-hidden="true"><g class="lj-plank">
   <path class="lj-rope" d="M38 7v86M162 7v86"/></svg>`;
 const ROCK = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 72q-4-24 16-34 6-18 27-15 19 0 24 19 13 12 6 30-4 13-37 13T14 72z"/><path class="lj-moss" d="M31 37q5-15 25-13 14 0 20 9-8 7-16 2-6 8-14 2-6 6-15 0z"/></svg>';
 
+const INTRO = [
+  { art: `<div class="lj-mini">${logSVG(2, 2)}</div>`, text: 'Drag a log to slide it. Logs only move along their own length.' },
+  { art: `<div class="lj-mini">${RAFT}${animalSVG('frog', 'lj-rider')}</div>`, text: 'Clear a way for the raft and slide it out on the right.' },
+  { art: '<div class="lj-mini"><b class="mono">best 7</b></div>', text: 'Any distance counts as one slide. “Best” is the fewest it can take.' },
+];
+
 const usable = (g) => Array.isArray(g.logs) && Array.isArray(g.pos) && g.pos.length === g.logs.length;
 function fresh(level) {
   const seed = Math.floor(Math.random() * 2 ** 31), r = newRiver(level, seed);
@@ -46,7 +52,7 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'logjam', title: 'Logjam', noun: 'river', levels: LEVELS, exit, field,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, onHint: hint,
+    hints: HINTS, onHint: hint, intro: INTRO,
     extra: [{ id: 'reset', icon: 'redeal', label: 'Reset', onClick: reset }],
     snap: () => ({ pos: G.pos.slice(), slides: G.slides, last: G.last }),
     restore: (s) => { Object.assign(G, s); clearHint(); place(); },

@@ -102,6 +102,9 @@ export const GAME_OPTIONS = {
   clutch: {
     rules: 'Drag to aim and let go to drop an egg into the nest. Two matching eggs that touch become one bigger egg. The row at the top shows what each one grows into; the last is a baby dragon, and hatching it wins. If an egg is left sitting over the dashed rim, the nest is lost. Shake hops every egg about, which can free one that is stuck, and you only get a few. Harder levels need a bigger egg.',
   },
+  rummy: {
+    rules: 'Collect sets (three or four of a kind) and runs (three or more in a row in one suit). Each turn, take a card from the stock or the pile, then throw one away. Cards that fit nowhere are left over: aces count 1, face cards 10. When you’d have 10 or less left over, you can knock. You score the difference between the two hands, and the other side may first add spare cards to the knocker’s sets and runs. Have nothing left over and it’s gin, worth 20 more. If the other hand has no more left over than the one who knocked, that’s an undercut: it scores the difference plus 10. If the stock runs down to two cards, nobody scores. You play Frog to 50 on Easy, Fox to 75 on Medium and Owl to 100 on Hard. They only know what they’ve seen, like you.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
