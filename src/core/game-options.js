@@ -135,6 +135,13 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. The arrows beside the clue move to the next one, and tapping the clue itself switches direction. Clues shows the whole list. Check crosses out any wrong letters, and a hint fills in the selected square; both count as helps, and the record keeps the fewest you’ve needed. Spellings are British. Easy grids are 7 by 7, Medium 9 by 9 and Hard 11 by 11, with sneakier clues. The new game button opens every puzzle, so you can pick one or play an old one again.',
   },
+  littlecross: {
+    toggles: [
+      { key: 'littlecrossMarks', title: 'Mark mistakes', note: 'Crosses out a wrong letter as soon as you type it. It costs nothing.' },
+      { key: 'crosswordSkip', title: 'Skip filled squares', note: 'Typing jumps over letters you already have.' },
+    ],
+    rules: 'The gentle crossword: everyday words and plain clues. Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. If a word won’t come, Clue 2 gives you another one, as often as you like. A hint fills in the selected square. Right answers lock in. Easy is 5 by 5 and gives you the first letter of every word, Medium is 7 by 7 with the first letters of the words across, and Hard is 9 by 9 with none. The new game button opens every puzzle. For something tougher, try Crossword.',
+  },
   spades: {
     toggles: [
       { key: 'spadesQuick', title: 'Quicker animals', note: 'They bid, play their cards and sweep up tricks in half the time.' },
@@ -173,7 +180,7 @@ export function openGameOptions(id, name) {
   });
 
   const keys = [['undo', 'Ctrl+Z to undo'], ['redo', 'Ctrl+Y to redo'], ['hint', 'H for a hint']]
-    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && (id === 'typetray' || id === 'crossword'))).map(k => k[1]);
+    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && (id === 'typetray' || id === 'crossword' || id === 'littlecross'))).map(k => k[1]);
   if (hasBoardKeys()) keys.unshift('arrows to move', 'Enter to play');
   const sheet = h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': `${name} options` },
     h('div', { class: 'sheet-head' },

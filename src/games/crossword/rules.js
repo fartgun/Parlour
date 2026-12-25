@@ -15,6 +15,10 @@ const CLUE = new Map(CLUES.split('\n').map(l => { const [w, plain, sly] = l.spli
 export function puzzle(level, number) {
   const list = number >= 1000 ? DAILY[level] : PUZZLES[level];
   const [grid, picks] = list[(number >= 1000 ? number : number - 1) % list.length].split(' ');
+  return read(grid, (word, id) => ({ clue: CLUE.get(word)[+picks[id]] }));
+}
+// a grid's rows ('ab#/c.d/...') into numbered words; `about(word, id)` gives each its clue
+export function read(grid, about) {
   const rows = grid.split('/'), n = rows.length, flat = rows.join('').toUpperCase();
   const white = (r, c) => r >= 0 && c >= 0 && r < n && c < n && rows[r][c] !== '#';
   const starts = new Map(), across = [], down = [];
@@ -28,6 +32,6 @@ export function puzzle(level, number) {
       to.push({ dir, num: starts.get(at), cells });
     }
   }
-  const words = [...across, ...down].map((w, id) => ({ id, ...w, clue: CLUE.get(w.cells.map(i => flat[i]).join('').toLowerCase())[+picks[id]] }));
+  const words = [...across, ...down].map((w, id) => ({ id, ...w, ...about(w.cells.map(i => flat[i]).join('').toLowerCase(), id) }));
   return { n, answer: flat, words, starts };
 }

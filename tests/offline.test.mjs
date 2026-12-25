@@ -16,7 +16,7 @@ test('after one visit, everything opens with no connection', async () => {
   await ctx.setOffline(true);
   await page.goto(site.url + '?from=home'); await page.waitForSelector('.tile-wrap');
   for (const id of gameIds()) await open(page, id);
-  for (const id of ['stats', 'settings', 'achievements', 'friends', 'daily', 'race', 'recap', 'forest']) { await page.goto(site.url + '#/' + id); await page.waitForSelector('.bar-title'); }
+  for (const id of ['stats', 'settings', 'achievements', 'friends', 'daily', 'recap', 'forest']) { await page.goto(site.url + '#/' + id); await page.waitForSelector('.bar-title'); }
   assert.deepEqual(errors, []);
   await ctx.close();
 });

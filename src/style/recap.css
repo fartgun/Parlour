@@ -76,3 +76,19 @@
   62% { transform: translateY(3vh) rotate(var(--turn)) scale(1.03); opacity: 1; animation-timing-function: ease-in; }
   100% { transform: translateY(16vh) rotate(var(--turn)) scale(.7); opacity: 0; }
 }
+
+/* the hub button */
+.recap-banner {
+  appearance: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 10px 12px 10px 14px; margin: 0 0 18px;
+  transition: transform .15s var(--ease-snap), box-shadow .15s var(--ease-snap); touch-action: manipulation;
+}
+.recap-banner:active { transform: translate(3px, 3px); box-shadow: var(--shadow-press); }
+.recap-banner-text { min-width: 0; display: grid; gap: 4px; }
+.recap-banner-text strong { font: 800 18px/1.05 var(--font-display); letter-spacing: -.01em; }
+.recap-banner-text .mono { font-size: 12px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recap-banner-go {
+  flex: none; font-size: 13px; font-weight: 700; padding: 7px 10px;
+  border: var(--line) solid var(--ink); border-radius: var(--radius); background: var(--mustard); color: #1d1b2e;
+}
