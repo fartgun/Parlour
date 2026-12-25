@@ -1,16 +1,17 @@
 import { h, $, toast } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import './core/settings.js';
-import { store } from './core/store.js';
+import { store, putRaw } from './core/store.js';
 import { icon } from './core/icons.js';
 import { getRecord } from './core/stats.js';
-import { dailyBanner } from './daily.js';
+import { dailyBanner, challengeFor, isDayKey } from './daily.js';
+import { saveKey as raceSaveKey, thisWeek } from './core/race.js';
 import { raceBanner } from './race-screen.js';
 import { recapBanner } from './recap-screen.js';
 import { fireworks, watchMidnight } from './core/fireworks.js';
 import { setGameInks, unlocked } from './core/achievements.js';
 import { installCard } from './core/install.js';
-import { startSync } from './core/sync.js';
+import { startSync, sinceMove } from './core/sync.js';
 import { animalSVG } from './core/cardbacks.js';
 import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
@@ -303,13 +304,45 @@ function hubStreak(id) {
 window.addEventListener('hashchange', route);
 route();
 
+// The key the game on screen saves under (`null` if there isn't one).
+function openSave(id) {
+  if (GAMES.some(g => g.id === id)) return 'save.' + id;
+  if (id === 'race/play') return raceSaveKey(thisWeek());
+  const day = id.startsWith('daily/') && id.split('/')[1];
+  return day && isDayKey(day) ? `daily.${day}.save.${challengeFor(day).game}` : null;
+}
+// Open the same game again from its save. Closing it writes the copy it had
+// in memory, so the newer one is put back in between.
+function reopen(save) {
+  const name = 'pp.' + save, newer = localStorage.getItem(name);
+  try { unmount?.(); } finally { unmount = null; }
+  localStorage.removeItem(name + '.undo'); localStorage.removeItem(name + '.redo');
+  if (newer == null) localStorage.removeItem(name); else putRaw(name, newer);
+  route();
+  toast(newer && newer !== 'null' ? 'Picked up from your other device' : 'Finished on your other device');
+}
+
+// Nothing more can be saved: say so once, while there's still time to act.
+let toldFull = false;
+window.addEventListener('parlour:full', () => {
+  if (toldFull) return;
+  toldFull = true;
+  toast('This device is out of storage, so progress may not be saved');
+});
+// Ask the browser not to clear saves when the device runs low on space.
+// Firefox puts up a question for this, so it's left alone there.
+if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {});
+
 // Cloud sync: when another device's progress arrives, redraw the screens
-// that show it. A game in play is left alone (it keeps saving its own state).
+// that show it. The game on screen carries on from the other device's copy,
+// unless someone is playing it here right now.
 startSync();
 startFriends();
 startStickers();
-window.addEventListener('parlour:synced', () => {
+window.addEventListener('parlour:synced', (e) => {
   const id = location.hash.replace(/^#\/?/, '');
+  const save = openSave(id);
+  if (save && e.detail.keys.includes(save) && sinceMove() > 15000) return reopen(save);
   if (!id || ['stats', 'achievements', 'daily', 'race'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();

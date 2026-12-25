@@ -2,7 +2,7 @@
 // vibration. Anything that cares subscribes with onSetting() and is told
 // when a value changes, so the settings screen, the in-game mute button and
 // the audio engine always agree.
-import { noteWrite } from './store.js';
+import { noteWrite, putRaw } from './store.js';
 
 const NS = 'pp.';
 const DEFAULTS = {
@@ -29,8 +29,7 @@ function read(key) {
 const subs = new Set();
 export function setting(key) { return read(key); }
 export function setSetting(key, value) {
-  try { localStorage.setItem(NS + key, JSON.stringify(value)); } catch { /* storage full */ }
-  noteWrite(key);
+  if (putRaw(NS + key, JSON.stringify(value))) noteWrite(key);
   if (key === 'theme') applyTheme();
   subs.forEach(fn => fn(key, value));
 }

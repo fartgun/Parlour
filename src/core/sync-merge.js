@@ -32,7 +32,7 @@ export function hash(s) {
 }
 
 // Keys whose base keeps the full value, because their merge rule needs it.
-export const keepsFullBase = (key) => /(^|\.)record\./.test(key) || key === 'favs';
+export const keepsFullBase = (key) => /(^|\.)record\./.test(key) || key === 'favs' || key === 'friends';
 
 const parse = (s) => { try { return s == null ? undefined : JSON.parse(s); } catch { return undefined; } };
 const minNum = (a, b) => a == null ? b ?? null : b == null ? a : Math.min(a, b);
@@ -68,6 +68,20 @@ function mergeRecords(base = {}, mine = {}, theirs = {}, mineNewer) {
 function mergeList(base = [], mine = [], theirs = []) {
   const all = [...mine, ...theirs.filter(x => !mine.includes(x))];
   return all.filter(x => !(base.includes(x) && (!mine.includes(x) || !theirs.includes(x))));
+}
+
+// Friends [{ uid, name }]: the same as a list of names, going by uid.
+function mergeFriends(base = [], mine = [], theirs = []) {
+  const ids = (list) => list.map(f => f?.uid);
+  const byId = new Map([...theirs, ...mine].map(f => [f?.uid, f]));
+  return mergeList(ids(base), ids(mine), ids(theirs)).map(uid => byId.get(uid));
+}
+
+// Head to head tallies { friend: { day or week: result } }: every result.
+function mergeTallies(mine, theirs, mineNewer) {
+  const out = {};
+  for (const uid of new Set([...Object.keys(mine), ...Object.keys(theirs)])) out[uid] = mineNewer ? { ...theirs[uid], ...mine[uid] } : { ...mine[uid], ...theirs[uid] };
+  return out;
 }
 
 // Badges { id: date unlocked }: every badge from both, earliest date.
@@ -125,29 +139,49 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if (key === 'ach' && isObj(m) && isObj(t)) v = mergeBadges(m, t);
   else if (key === 'ach.feats' && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
+  else if (key === 'friends' && Array.isArray(m) && Array.isArray(t)) v = mergeFriends(Array.isArray(b) ? b : [], m, t);
+  else if ((key === 'h2h' || key === 'race.h2h') && isObj(m) && isObj(t)) v = mergeTallies(m, t, mineNewer);
   else if ((key === 'daily.log' || key === 'race.log') && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
   else if ((key === 'stickers.sent' || key === 'stickers.got') && isObj(m) && isObj(t)) v = mergeStickers(m, t, key === 'stickers.sent' ? 3 : 12);
-  else if (/(^|\.)best(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
+  // high scores, and the furthest level reached in a numbered game
+  else if (/(^|\.)(best|next)(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
   else return newest();
   const value = JSON.stringify(v);
   return { value, mine: value === mineJson };
 }
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 
+// What the base remembers about one agreed value.
+export const baseEntry = (key, value) => (keepsFullBase(key) ? { h: hash(value), j: value } : { h: hash(value) });
+
+// The base once the cloud is known to hold everything this device had when it
+// read `local`: each key's agreed value is simply what was read. `keys` lists
+// the ones to move on; the rest of the base stays as it was.
+export function advanceBase(base, local, keys) {
+  const out = { ...base };
+  for (const key of keys) {
+    if (local[key] === undefined) delete out[key];
+    else out[key] = baseEntry(key, local[key]);
+  }
+  return out;
+}
+
 // ---- The whole merge ---------------------------------------------------------
 // local:  { key: json }                 this device, synced keys only
 // base:   { key: { h, j? } }            last agreed values (hash, maybe full json)
 // remote: { key: { j: json|null, t } }  the cloud copy (j null = deleted there)
 // touched:{ key: ms }                   when this device last wrote each key
+// skip:   Set of keys to leave exactly as they are on both sides
 // Returns the new remote, the local writes to make, and the new base.
-export function mergeAll({ local, base, remote, touched = {}, now = Date.now() }) {
+export function mergeAll({ local, base, remote, touched = {}, now = Date.now(), skip = null }) {
   const nextRemote = {}, writes = {}, nextBase = {};
   let remoteChanged = false;
   const keys = new Set([...Object.keys(local), ...Object.keys(base), ...Object.keys(remote)]);
   for (const key of keys) {
     if (!isSynced(key)) continue;
     const L = local[key], B = base[key], R = remote[key];
+    if (skip?.has(key)) { if (R) nextRemote[key] = R; if (B) nextBase[key] = B; continue; }
     const RJ = R && R.j != null ? R.j : undefined;
     const bh = B ? B.h : '';
     const lChanged = hash(L) !== bh, rChanged = hash(RJ) !== bh;
@@ -162,7 +196,7 @@ export function mergeAll({ local, base, remote, touched = {}, now = Date.now() }
     else ({ value, mine } = mergeKey(key, B && B.j, L, RJ, tL, tR)), t = Math.max(tL, tR);
     if (!mine) writes[key] = value; // undefined = remove here
     if (value !== undefined) {
-      nextBase[key] = keepsFullBase(key) ? { h: hash(value), j: value } : { h: hash(value) };
+      nextBase[key] = baseEntry(key, value);
       nextRemote[key] = value === RJ && R ? R : { j: value, t };
     } else if (R) {
       // keep a small marker so the other device learns it was deleted
@@ -172,5 +206,5 @@ export function mergeAll({ local, base, remote, touched = {}, now = Date.now() }
     }
     if ((nextRemote[key] || null) !== (R || null)) remoteChanged = true;
   }
-  return { remote: nextRemote, writes, base: nextBase, remoteChanged };
+  return { remote: nextRemote, writes, base: nextBase, remoteChanged, skipped: skip || new Set() };
 }
