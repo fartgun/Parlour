@@ -1,0 +1,30 @@
+/* Four in a Row: discs fall behind a printed tray with holes in it */
+.ff-board { --s: 44px; padding-top: calc(var(--s) * .3); }
+.ff-tray { position: relative; display: flex; padding: 0 5px 5px; background: var(--ink); border-radius: 6px 6px var(--radius) var(--radius); box-shadow: 5px 5px 0 var(--mustard); }
+.ff-col { width: var(--s); display: block; }
+.ff-col::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--s) * -.3); height: calc(var(--s) * .3); }
+.ff-lip { position: absolute; left: 50%; top: calc(var(--s) * -.26); width: calc(var(--s) * .3); height: calc(var(--s) * .17); translate: -50% 0; background: var(--mustard); clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: 0; }
+.ff-col.is-open .ff-lip { opacity: .55; }
+.ff-col.is-open:hover .ff-lip, .ff-col.is-hint .ff-lip { opacity: 1; background: var(--tomato); }
+.ff-col.is-hint .ff-lip { animation: ff-nod .35s 4 alternate; }
+@keyframes ff-nod { to { translate: -50% -45%; scale: 1.5; } }
+.ff-cell { position: relative; display: block; width: var(--s); height: var(--s); background: var(--paper-3); clip-path: inset(-600% 0 0 0); }
+/* the front of the tray, with the hole cut out: hard edges, no fade */
+.ff-cell::after { content: ''; position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle, transparent 57%, var(--ink) 57.5% 62%, var(--teal-deep) 62.5%); background-size: 100% 100%; }
+.ff-cell.is-last::after { background: radial-gradient(circle, transparent 57%, var(--mustard) 57.5% 64%, var(--teal-deep) 64.5%); }
+.ff-disc { position: absolute; inset: 7%; z-index: 1; border-radius: 50%; border: 2px solid var(--dk, #1d1b2e); box-sizing: border-box; display: grid; place-items: center; }
+.ff-disc--0 { background: var(--mustard); }
+.ff-disc--1 { background: var(--tomato); }
+.ff-disc svg { width: 84%; height: 84%; fill: #1d1b2e; stroke: #1d1b2e; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.ff-disc .is-open { fill: none; }
+.ff-cell.is-in .ff-disc { animation: ff-fall .3s cubic-bezier(.5, 0, .9, .6) both; }
+@keyframes ff-fall { from { translate: 0 calc(var(--fall) * var(--s)); } 78% { translate: 0 0; } 88% { translate: 0 -9%; } }
+.ff-cell.is-line .ff-disc { animation: ff-win .5s var(--ease-snap) 3; }
+@keyframes ff-win { 50% { scale: .78; rotate: 20deg; } }
+.ff-tray.is-over .ff-cell:not(.is-line) .ff-disc { opacity: .45; }
+.ff-tray.is-new { animation: ff-new .3s var(--ease-snap); }
+@keyframes ff-new { from { translate: 0 18px; rotate: 1.5deg; } }
+.vs-chip .ff-disc { position: static; }
+.ff-mini { display: grid; grid-template-columns: repeat(4, 19px); gap: 2px; }
+.ff-mini > * { position: static; width: 19px; height: 19px; box-sizing: border-box; }
+.ff-mini i { border: 2px dashed var(--ink); border-radius: 50%; }

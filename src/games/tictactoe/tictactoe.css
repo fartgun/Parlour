@@ -1,0 +1,33 @@
+/* Tic Tac Toe: brush marks on a paper grid */
+.tt-board { --s: 90px; display: grid; justify-items: center; gap: 14px; }
+.tt-grid { position: relative; display: grid; grid-template-columns: repeat(3, var(--s)); grid-auto-rows: var(--s); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--teal); }
+.tt-cell { width: var(--s); height: var(--s); display: grid; place-items: center; }
+.tt-cell:not(:nth-child(3n)) { border-right: 3px solid var(--ink); }
+.tt-cell:nth-child(-n+6) { border-bottom: 3px solid var(--ink); }
+.tt-cell.is-open:hover { background: var(--paper-3); }
+.tt-cell.is-hint { animation: tt-hint 1.2s; }
+@keyframes tt-hint { 20%, 70% { background: var(--mustard); } }
+.tt-mark { width: 84%; height: 84%; display: block; fill: none; stroke-width: 13; stroke-linecap: round; overflow: visible; }
+.tt-mark--0 { stroke: var(--tomato); }
+.tt-mark--1 { stroke: var(--teal); }
+.tt-mark .tt-ghost { stroke: var(--mustard); translate: 5px 4px; }
+.tt-mark path { stroke-dasharray: 220; }
+.tt-mark.is-in path { animation: tt-draw .26s var(--ease-out) backwards; }
+.tt-mark.is-in path + path { animation-delay: .1s; }
+@keyframes tt-draw { from { stroke-dashoffset: 220; } }
+.tt-mark.is-fading { opacity: .38; }
+.tt-mark.is-fading path { stroke-dasharray: 9 17; }
+.tt-mark.is-out { animation: tt-out .25s both; }
+@keyframes tt-out { to { scale: .3; opacity: 0; } }
+.tt-strike { position: absolute; height: 10px; border-radius: 5px; background: var(--ink); pointer-events: none; z-index: 2; }
+.tt-strike[hidden] { display: none; }
+.tt-strike.is-in { animation: tt-strike .22s var(--ease-out); }
+@keyframes tt-strike { from { scale: 0 1; } }
+
+.tt-pips { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.tt-pips span { padding: 0 8px; }
+.tt-pip { width: 15px; height: 15px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.tt-pip--0.is-on { background: var(--tomato); }
+.tt-pip--1.is-on { background: var(--teal); }
+.tt-mini { display: grid; grid-template-columns: repeat(3, 21px); grid-auto-rows: 21px; }
+.tt-mini i { display: grid; place-items: center; border: 1px solid var(--ink); }
