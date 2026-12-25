@@ -163,9 +163,9 @@ export function mount(root, { exit }) {
         h('button', { class: 'btn ld-small', 'aria-label': `Send home for ${back} berries`, onclick: () => sendHome(t.id) }, h('small', { class: 'mono' }, 'send home'), '+' + back),
         h('button', { class: 'btn ld-small ld-close', 'aria-label': 'Close', html: icon.close, onclick: () => { sfx.tap(); drop(); paintAll(); } })),
       h('div', { class: 'ld-ups' }, ups.length ? ups.map(up => h('button', { class: 'ld-up' + (up.br ? ' is-' + up.br : '') + (tip && tip.br === up.br ? ' is-tip' : '') + (S().berries < up.cost ? ' is-dear' : ''), 'data-cost': up.cost, onclick: () => grow(t.id, up.br) },
-        h('span', { class: 'ld-up-text' }, h('strong', {}, up.name), h('span', {}, up.text)), h('span', { class: 'ld-cost mono' }, String(up.cost)))) : h('p', { class: 'ld-done' }, 'Fully grown. There’s nothing this one can’t handle.')));
+        h('strong', {}, up.name), h('span', { class: 'ld-cost mono' }, String(up.cost)), h('span', { class: 'ld-up-text' }, up.text))) : h('p', { class: 'ld-done' }, 'Fully grown. There’s nothing this one can’t handle.')));
   }
-  const killed = (t) => t.k === 'raccoon' ? 'finds berries' : t.k === 'bunny' ? 'keeps the beat' : `${t.kills} ${t.kills === 1 ? 'bug' : 'bugs'} beaten`;
+  const killed = (t) => t.k === 'raccoon' ? 'finds berries' : t.k === 'bunny' ? 'keeps the beat' : `${t.kills} beaten`;
 
   // ---------- your moves ----------
   function drop() { pick = null; ghost = null; sel = null; tip = null; for (const k of ORDER) { cards[k].classList.remove('is-picked'); cards[k].setAttribute('aria-pressed', 'false'); } }

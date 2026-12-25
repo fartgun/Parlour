@@ -71,7 +71,7 @@
 .ib-lv b { position: absolute; left: 3px; bottom: 3px; padding: 1px 5px; font-size: 12px; background: var(--paper);
   border: 1.5px solid var(--ink); border-radius: 5px; }
 .ib-lv.locked { opacity: .45; cursor: default; box-shadow: none; display: grid; place-items: center; }
-.ib-lv.locked b { position: static; }
+.ib-lv.locked > b:only-child { position: static; }
 .ib-lv.here { outline: 3px solid var(--tomato); outline-offset: 2px; }
 /* short phones: show only each queue's front pot so the picture gets the room */
 @media (max-height: 700px) {

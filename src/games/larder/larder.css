@@ -65,15 +65,15 @@
 .ld-small small { font-size: 9.5px; font-weight: 500; }
 .ld-close { width: 34px; padding: 0; }
 .ld-ups { flex: 1; min-height: 0; display: flex; gap: 6px; }
-.ld-up { appearance: none; font: inherit; text-align: left; color: var(--ink); flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 8px; background: var(--paper); border: 2px solid var(--ink); border-left-width: 7px; border-radius: 9px; box-shadow: 2px 2px 0 rgba(0,0,0,.35); cursor: pointer; touch-action: manipulation; }
+.ld-up { appearance: none; font: inherit; text-align: left; color: var(--ink); flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: center; gap: 1px 6px; padding: 3px 7px; background: var(--paper); border: 2px solid var(--ink); border-left-width: 7px; border-radius: 9px; box-shadow: 2px 2px 0 rgba(0,0,0,.35); cursor: pointer; touch-action: manipulation; }
 .ld-up:active { transform: translate(2px, 2px); box-shadow: none; }
 .ld-up.is-a { border-left-color: var(--mustard); } .ld-up.is-b { border-left-color: var(--sky); }
-.ld-up-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 12px; line-height: 1.15; }
-.ld-up-text strong { font-size: 13.5px; }
-.ld-up .ld-cost { flex: none; font-size: 14px; padding: 4px 5px; background: var(--mustard); color: #1d1b2e; border-radius: 6px; }
+.ld-up strong { font-size: 13.5px; line-height: 1.1; }
+.ld-up-text { grid-column: 1 / -1; font-size: 12px; line-height: 1.15; }
+.ld-up .ld-cost { font-size: 13px; padding: 2px 5px; background: var(--mustard); color: #1d1b2e; border-radius: 6px; }
 .ld-up.is-tip { box-shadow: 0 0 0 3px var(--mustard); }
 .ld-up.is-dear .ld-cost { background: none; color: var(--tomato); }
-.ld-up.is-dear .ld-up-text { opacity: .6; }
+.ld-up.is-dear :is(strong, .ld-up-text) { opacity: .6; }
 .ld-done { margin: auto; font-size: 14px; color: rgba(243,235,221,.96); }
 [data-tone="dark"] .ld-done { color: var(--ink); }
 
@@ -81,8 +81,13 @@
 @media (max-height: 819px) { .stage:has(.ld-field) .game-foot > .seg { display: none; } }
 @media (max-height: 620px) { .stage:has(.ld-field) .streak-strip:not(.daily-strip) { display: none; }
   .ld-field { gap: 5px; padding: 4px 6px; } .ld-main { gap: 4px; } .ld-dock { height: 88px; } .ld-card { height: 52px; } .ld-card .ld-face svg { width: 29px; height: 30px; } .ld-card .ld-cost { font-size: 12px; } .ld-info { height: 32px; margin-top: 4px; } .ld-info p { font-size: 12px; line-height: 1.2; } .ld-who { height: 34px; } .ld-small { height: 32px; } .ld-panel { gap: 4px; } }
-@media (max-width: 360px) { .ld-count { padding-right: 5px; font-size: 14px; } .ld-count svg { width: 18px; height: 18px; } .ld-bug svg { width: 19px; height: 19px; } .ld-top { gap: 4px; } .ld-next { gap: 3px; } .ld-next small { display: none; } .ld-tray { gap: 3px; } .ld-small { padding: 0 5px; font-size: 12px; } .ld-small small { font-size: 9px; } .ld-title strong { font-size: 14px; } .ld-up-text { font-size: 11px; } .ld-up-text strong { font-size: 12.5px; } .ld-up { padding: 3px 5px; gap: 4px; }
+@media (max-width: 360px) { .ld-count { padding-right: 5px; font-size: 14px; } .ld-count svg { width: 18px; height: 18px; } .ld-bug svg { width: 19px; height: 19px; } .ld-top { gap: 4px; } .ld-next { gap: 3px; } .ld-next small { display: none; } .ld-tray { gap: 3px; } .ld-small { padding: 0 5px; font-size: 12px; } .ld-small small { font-size: 9px; } .ld-up-text { font-size: 11px; } .ld-up strong { font-size: 12.5px; } .ld-up { padding: 2px 5px; }
   .play-bar:has([data-id="woods"]) { gap: 5px; } .play-bar:has([data-id="woods"]) .play-label { font-size: 11px; letter-spacing: 0; } }
+
+@media (max-width: 389px) { .ld-title strong { font-size: 14px; } .ld-small { padding: 0 6px; } }
+/* the wood already shows who's open, so their name gets the room */
+@media (max-width: 374px) { .ld-title strong { font-size: 13px; } }
+@media (max-width: 359px) { .ld-who > .ld-face { display: none; } .ld-title { padding-left: 4px; } .ld-title strong { font-size: 14px; } .ld-up { column-gap: 3px; } .ld-up strong { font-size: 12px; letter-spacing: -.02em; } .ld-up .ld-cost { font-size: 12px; padding: 2px 4px; } }
 
 /* a computer: the animals stand beside the wood with their names on */
 .ld-field.is-wide { flex-direction: row; gap: 28px; }
@@ -97,7 +102,8 @@
 .is-wide .ld-panel { height: auto; gap: 10px; }
 .is-wide .ld-ups { flex-direction: column; }
 .is-wide .ld-up { flex: none; min-height: 58px; padding: 8px 12px; }
-.is-wide .ld-up-text { font-size: 13.5px; } .is-wide .ld-up-text strong { font-size: 15px; }
+.is-wide .ld-up-text { font-size: 13.5px; } .is-wide .ld-up strong { font-size: 15px; }
+.is-wide .ld-who { flex-wrap: wrap; gap: 8px; height: auto; } .is-wide .ld-title { flex-basis: 200px; } .is-wide .ld-close { order: 1; } .is-wide .ld-small:not(.ld-close) { order: 2; flex: 1; }
 
 /* cards */
 .ld-pics { gap: 4px; } .ld-pics > svg { width: 36px !important; height: 38px !important; }
@@ -122,6 +128,7 @@
 /* a phone on its side: four small cards to a row, and nothing taller than the board */
 @media (max-height: 560px) {
   .is-wide .ld-dock { gap: 10px; }
+  .is-wide .ld-who { flex-wrap: nowrap; } .is-wide .ld-title { flex-basis: 0; } .is-wide .ld-small:not(.ld-close) { order: 0; flex: none; }
   .is-wide .ld-tray { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .is-wide .ld-card { height: 58px; flex-direction: column; justify-content: center; gap: 0; padding: 2px; }
   .is-wide .ld-card .ld-name { display: none; }

@@ -52,7 +52,7 @@ export const ANIMALS = {
     base: { range: 1.5, haste: .22 },
     at: { 2: { name: 'Louder drum', text: 'Everyone beside it is faster still', haste: .32 },
       a: { name: 'Marching band', text: ['Reaches further and drums faster', 'A full parade'], 3: { range: 2.3, haste: .42 }, 4: { range: 2.6, haste: .7 } },
-      b: { name: 'Look-out', text: ['Neighbours reach further, hit harder and stay awake', 'Much further, much harder'], 3: { far: .2, might: .25 }, 4: { far: .32, might: .6 } } } },
+      b: { name: 'Look-out', text: ['Others reach further, hit harder, stay awake', 'Much further, much harder'], 3: { far: .2, might: .25 }, 4: { far: .32, might: .6 } } } },
   dragon: { name: 'Dragon', job: 'Breathes fire through everything in a line.', cost: 340, up: [260, 480, 900], aims: true,
     base: { range: 2.5, dmg: 15, every: .25, air: 1, flame: .5 },
     at: { 2: { name: 'Hotter breath', text: 'Burns much harder', dmg: 27 },

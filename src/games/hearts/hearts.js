@@ -49,6 +49,8 @@ export function mount(root, { exit }) {
   // a line of text above your cards, where a toast would cover them
   const slip = h('div', { class: 'ht-note', role: 'status' });
   function note(text, ms = 2200) {
+    // beside your name, however much is written there
+    if (!L.wide) slip.style.maxWidth = L.W - 28 - seats[0].offsetWidth + 'px'; else slip.style.maxWidth = '';
     slip.textContent = text; replay(slip, 'on');
     clearTimeout(note.t); note.t = setTimeout(() => slip.classList.remove('on'), ms);
   }

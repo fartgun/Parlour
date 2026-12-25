@@ -65,6 +65,7 @@ export function mount(root, { exit }) {
   field.append(cribSpot, them, pegs, count, cribTag, startTag, you, note, panel);
   const cards = Array.from({ length: 52 }, (_, id) => {
     const el = h('div', { class: 'card', 'data-id': id, html: cardHTML(id) });
+    el.append(h('b', { class: 'cb-gain', hidden: true }));
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(id); });
     el.addEventListener('animationend', () => el.classList.remove('shake', 'hint', 'pop'));
     field.append(el); return el;
@@ -103,7 +104,7 @@ export function mount(root, { exit }) {
     note.style.cssText = `right:${x0 + 8}px;top:${rowY + 20}px`;
   }
   function layout() {
-    const D = G.D, { w, x0, R } = L, used = new Set(), laying = D.phase === 'lay';
+    const D = G.D, { w, x0, R } = L, used = new Set(), gains = new Map(), laying = D.phase === 'lay';
     const put = (c, x, y, z, up, cls = '') => {
       const el = cards[c]; used.add(c);
       el.classList.toggle('up', up);
@@ -120,7 +121,7 @@ export function mount(root, { exit }) {
       // covers the next one you're about to tap
       if (held) { clearTimeout(cards[c]._land); cards[c]._land = null; cards[c].style.zIndex = 40 + k; }
       const g = G.level === 'easy' && D.phase === 'play' && D.turn === 0 && !busy && sh.live() && can.includes(c) ? gain(D.row, c) : 0;
-      if (g) cards[c].dataset.gain = '+' + g; else delete cards[c].dataset.gain;
+      if (g) gains.set(c, g);
     });
     // theirs: a fan of backs beside their face
     const theirs = laying ? D.hands[1] : D.left[1], fs = Math.min(w * .42, 30, (R - 190 - w) / 5), fx = x0 + R - 10 - w - fs * (theirs.length - 1);
@@ -133,6 +134,8 @@ export function mount(root, { exit }) {
     D.crib.forEach((c, k) => put(c, L.crib[0] - k * 1.5, L.crib[1] - k * 1.5, 2 + k, false));
     put(D.start, L.deck[0], L.deck[1], 12, D.cut);
     cards.forEach((el, c) => { if (!used.has(c)) { el.classList.remove('up', 'is-gone', 'is-picked', 'is-off', 'is-lit'); placeCard(el, L.deck[0], L.deck[1] + (c % 3) * 1.5, c % 3); } });
+    // a card that has left your hand takes its badge off
+    cards.forEach((el, c) => { const b = el.lastChild, g = gains.get(c); b.hidden = !g; b.textContent = g ? '+' + g : ''; });
     cribSpot.hidden = false;
   }
   function drawBoard(roomy = field.clientHeight > 500) {

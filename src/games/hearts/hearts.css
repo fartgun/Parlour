@@ -40,6 +40,7 @@
   color: var(--ink); background: var(--mustard); border: 2px solid var(--ink); border-radius: 10px; pointer-events: none; }
 [data-tone="dark"] .ht-note { color: var(--paper); border-color: var(--paper); }
 .ht-note.on { display: block; animation: ht-say .25s var(--ease-snap); }
+@media (max-width: 374px) { .ht-note { padding: 5px 8px 6px; font-size: 12px; } }
 @media (min-width: 660px) { .ht-note { right: auto; left: 50%; translate: -50% 0; } }
 
 .ht-msg { position: absolute; left: 50%; transform: translate(-50%, -50%); display: none; justify-items: center; gap: 10px; z-index: 2; text-align: center; color: rgba(243,235,221,.92); font-weight: 700; width: 160px; line-height: 1.25; }

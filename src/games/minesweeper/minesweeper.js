@@ -196,6 +196,7 @@ export function mount(root, { exit }) {
   }
 
   function lose(i) {
+    const was = G; // a new board may be dealt before the last mine has shown
     G.state = 'lost'; clearInterval(tick); save();
     recordLoss('minesweeper', G.level, G);
     G.open[i] = 1; paint(i); cells[i].classList.add('ms-boom');
@@ -203,9 +204,9 @@ export function mount(root, { exit }) {
     scroller.classList.add('ms-shake');
     const rest = G.mines.map((m, j) => m && j !== i ? j : -1).filter(j => j >= 0)
       .sort((a, b) => dist(a, i) - dist(b, i));
-    rest.forEach((j, k) => setTimeout(() => { if (!G.flag[j]) { G.open[j] = 1; paint(j); if (k % 6 === 0) sfx.dig(0); } }, 300 + k * 35));
+    rest.forEach((j, k) => setTimeout(() => { if (G === was && !G.flag[j]) { G.open[j] = 1; paint(j); if (k % 6 === 0) sfx.dig(0); } }, 300 + k * 35));
     G.flag.forEach((f, j) => { if (f && !G.mines[j]) cells[j].classList.add('ms-wrong'); });
-    setTimeout(() => modal({ owner: root,
+    setTimeout(() => G === was && modal({ owner: root,
       stamp: 'Boom', title: 'Dug a mine.', body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, 'Streak reset.')),
       buttons: [{ label: 'Try again', kind: 'btn--tomato', deal: true, onClick: () => newGame() }, { label: 'Look at board', dismiss: true }],
     }), 700 + rest.length * 35);
@@ -213,13 +214,14 @@ export function mount(root, { exit }) {
   const dist = (a, b) => Math.hypot(a % G.c - b % G.c, Math.floor(a / G.c) - Math.floor(b / G.c));
 
   function win() {
+    const was = G;
     G.state = 'won'; clearInterval(tick); save();
 
     G.mines.forEach((m, j) => { if (m && !G.flag[j]) { G.flag[j] = 1; paint(j); } });
     paintStats();
     const { rec, isBestTime } = recordWin('minesweeper', G.level, G, { time: G.time });
     sfx.win(); confetti(); haptic(40);
-    setTimeout(() => modal({ owner: root,
+    setTimeout(() => G === was && modal({ owner: root,
       stamp: isBestTime ? 'New best' : 'Clear', title: 'Field cleared.',
       body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
       buttons: [{ label: 'Again', kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
@@ -252,7 +254,7 @@ export function mount(root, { exit }) {
 
   // ---------- painting ----------
   function paint(i, delay = 0) {
-    const el = cells[i];
+    const el = cells[i], was = G;
     el.setAttribute('aria-label', `Row ${Math.floor(i / G.c) + 1}, column ${i % G.c + 1}, ` + (!G.open[i] ? (G.flag[i] ? 'flagged' : 'covered') : G.mines?.[i] ? 'mine' : count(i) || 'clear'));
     if (G.open[i]) {
       const apply = () => {
@@ -262,7 +264,7 @@ export function mount(root, { exit }) {
         el.textContent = n || '';
         if (n) el.dataset.n = n;
       };
-      if (delay) setTimeout(apply, delay);
+      if (delay) setTimeout(() => { if (G === was) apply(); }, delay);
       else apply();
     } else {
       el.className = 'ms-cell' + (G.flag[i] ? ' is-flag' : '');

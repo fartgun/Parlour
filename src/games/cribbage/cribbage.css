@@ -9,7 +9,8 @@
 .cb-table > .card.is-lit .front { background: color-mix(in srgb, var(--mustard) 42%, var(--cb-light, #f3ebdd)); }
 [data-tone="dark"] .cb-table > .card.is-lit .front { background: #5b4a22; }
 /* Easy: what a card would score if you played it now */
-.cb-table > .card[data-gain]::after { content: attr(data-gain); position: absolute; left: 50%; top: -13px; translate: -50% 0; padding: 4px 7px; font: 700 14px/1 var(--font-mono);
+.cb-gain[hidden] { display: none; }
+.cb-gain { position: absolute; left: 50%; top: -13px; translate: -50% 0; padding: 4px 7px; font: 700 14px/1 var(--font-mono);
   background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 9px; }
 
 .cb-face { flex: none; width: var(--face); height: var(--face); padding: 3px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 50%; }
