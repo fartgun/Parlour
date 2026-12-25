@@ -186,7 +186,7 @@ export function mount(root, { exit }) {
         h('p', { class: 'mono' }, `${G.score} points · ${fmtTime(G.time)}`),
         h('p', {}, `Best on ${LEVELS[G.level].label}: ${top}`),
         G.reached ? null : h('p', {}, `The target was ${LEVELS[G.level].target}. Streak reset.`)),
-      buttons: [{ label: 'Again', kind: G.reached ? 'btn--teal' : 'btn--tomato', onClick: () => newGame() },
+      buttons: [{ label: 'Again', kind: G.reached ? 'btn--teal' : 'btn--tomato', deal: true, onClick: () => newGame() },
         ...(G.undo.length ? [{ label: 'Undo last', onClick: () => { frame.classList.remove('bk-over'); G.state = 'playing'; undo(); startClock(); } }] : []),
         { label: 'Menu', onClick: exit }],
     }), 800);

@@ -186,7 +186,7 @@ export function mount(root, { exit }) {
       title: 'Every pipe inked.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.taps} taps`),
         h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)} · ${rec.fewest} taps`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next board', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Next board', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
     }), n * 45 + 900);
   }
 

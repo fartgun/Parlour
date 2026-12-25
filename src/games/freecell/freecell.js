@@ -140,7 +140,7 @@ export function mount(root, { exit }) {
     if (!any) {
       sfx.nope(); haptic(60);
       modal({ owner: root, stamp: 'Stuck', title: 'No moves left.', body: 'Undo back to where it went wrong, or try a new deal.',
-        buttons: [{ label: 'Undo', kind: 'btn--teal', onClick: () => undo() }, { label: 'New deal', onClick: () => newDeal() }] });
+        buttons: [{ label: 'Undo', kind: 'btn--teal', onClick: () => undo() }, { label: 'New deal', deal: true, onClick: () => newDeal() }] });
     }
   }
   const targets = () => [...S().cells.map((_, i) => 'c' + i), 'f0', 'f1', 'f2', 'f3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'];
@@ -200,7 +200,7 @@ export function mount(root, { exit }) {
       title: `Deal ${G.number} done.`,
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.moves} moves`),
         h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: `Deal ${nextNumber(G.level)}`, kind: 'btn--teal', onClick: () => newDeal() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: `Deal ${nextNumber(G.level)}`, kind: 'btn--teal', deal: true, onClick: () => newDeal() }, { label: 'Menu', onClick: exit }],
     }), 1000);
   }
 

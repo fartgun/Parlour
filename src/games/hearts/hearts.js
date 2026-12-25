@@ -5,7 +5,7 @@ import { sfx, haptic } from '../../core/audio.js';
 import { fmtTime } from '../../core/store.js';
 import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
-import { critter } from '../../core/critters.js';
+import { critterAgainst } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
 import { setting } from '../../core/settings.js';
 import { cardHTML, placeCard, RANKS } from '../solitaire/cards.js';
@@ -42,7 +42,7 @@ export function mount(root, { exit }) {
   const board = h('div', { class: 'sol-board ht-board' });
   const spot = h('div', { class: 'ht-spot' });
   const seats = SEATS.map((s, p) => h('div', { class: `ht-seat ht-seat--${p}` },
-    h('div', { class: 'ht-face', html: p ? animalSVG(s.art) : critter() }),
+    h('div', { class: 'ht-face', html: p ? animalSVG(s.art) : critterAgainst('fox', 'owl', 'bear') }),
     h('div', { class: 'ht-tag' }, h('strong', {}, s.name), h('span', { class: 'mono' })),
     h('span', { class: 'ht-took mono', hidden: true }), h('span', { class: 'ht-say', hidden: true })));
   const msg = h('div', { class: 'ht-msg' }, h('span', {}), h('button', { class: 'btn btn--mustard', onclick: () => pass() }));

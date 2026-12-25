@@ -57,7 +57,7 @@ function holdTab(e, wrap) {
 
 // ---- Boards --------------------------------------------------------------
 const STOCK = '.sol-slot--stock, .pk-stock-slot';
-const PIECES = '.mj-board .mj-tile:not(.gone), .ms-cell, .pp-cell, .kk-cell, .sd-cell, .jr-jar, .ib-pot.front';
+const PIECES = '.mj-board .mj-tile:not(.gone), .ms-cell, .pp-cell, .kk-cell, .sd-cell, .jr-jar, .ib-pot.front, .card.is-stock';
 const RANKS = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' };
 
 // Where a piece can be seen and pressed: the first of a few spots on it that
@@ -83,7 +83,7 @@ function pieces() {
   return [...stock, ...[...stage.querySelectorAll('.card.up[data-id], ' + PIECES)].map(spot).filter(Boolean)];
 }
 function nameCard(el) {
-  if (el.matches(STOCK)) return 'Stock';
+  if (!el.matches('.card.up')) return 'Stock';
   const rank = el.querySelector('.rk')?.textContent, suit = SUITS.find(s => el.querySelector('.front.s-' + s));
   return `${RANKS[rank] || rank} of ${suit}s`;
 }
@@ -115,7 +115,10 @@ window.addEventListener('keydown', (e) => {
   if (at?.matches('input, textarea')) return;
   if ((e.key === 'Enter' || e.key === ' ') && at?.matches(`.card[data-id], ${STOCK}`)) {
     e.preventDefault();
-    if (!e.repeat) press(at);
+    if (e.repeat) return;
+    press(at);
+    // a card drawn from the stock has turned over: say which it is
+    if (at.matches('.card')) at.setAttribute('aria-label', nameCard(at));
     return;
   }
   const dir = STEP[e.key];

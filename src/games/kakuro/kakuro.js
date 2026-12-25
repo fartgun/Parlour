@@ -220,7 +220,7 @@ export function mount(root, { exit }) {
       stamp: isBestTime || isFewest ? 'New best' : 'Added up', title: 'Every sum adds up.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.mistakes} mistakes · ${G.hints} hints`),
         h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next puzzle', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Next puzzle', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
     }), 1300);
   }
 

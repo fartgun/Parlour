@@ -194,7 +194,7 @@ export function mount(root, { exit }) {
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared', title: `${G.shape || 'Board'} cleared.`,
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.shuffles} shuffles`), h('p', {}, `Best on ${LAYOUTS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Again', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Menu', onClick: exit }],
     }), 1000);
   }
 
