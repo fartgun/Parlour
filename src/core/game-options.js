@@ -50,7 +50,7 @@ export const GAME_OPTIONS = {
     toggles: [
       { key: 'inkMarks', title: 'Shapes on colours', note: 'Prints a different shape on each ink, for when the colours are hard to tell apart.' },
     ],
-    rules: 'Tap an ink pot to send it once round the belt. At each stop it stamps out the first square it sees if that square is its colour. Pots with ink left park in the tray; if the tray is full, the game ends. Clear the picture to win.',
+    rules: 'Tap an ink pot to send it once round the belt. At each stop it stamps out the first square it sees if that square is its colour. Pots with ink left park in the tray; if the tray is full, the game ends. Clear the picture to win. Further on you meet acorns, which drop when a square beside them is stamped out; squares with a folded corner, which have another colour underneath; and wrapped pots, which show their colour when they reach the front. Every tenth of these is a dragon’s egg.',
   },
   blocks: {
     rules: 'Drag blocks onto the board. Fill a whole row or column to clear it; clears in a row build a combo. Reach the target to win, then keep going for a best score until nothing fits.',
@@ -59,7 +59,7 @@ export const GAME_OPTIONS = {
     toggles: [
       { key: 'inkMarks', title: 'Shapes on colours', note: 'Prints a different shape on each ink, for when the colours are hard to tell apart.' },
     ],
-    rules: 'Tap a jar, then another, to pour. Ink only pours onto the same colour or into an empty jar. Finish with every jar holding one colour. Every level can be solved.',
+    rules: 'Tap a jar, then another, to pour. Ink only pours onto the same colour or into an empty jar. Finish with every jar holding one colour. Every level can be solved. Further on you meet hidden layers, which show their colour once they reach the top; labelled jars, which take only the colour on the label; little flasks, which hold two layers and must end up empty; and corked jars, which open once you have finished as many jars as the cork says. Each of these levels prints a strip of a picture, and ten finish it.',
   },
   inkgram: {
     rules: 'The numbers say how many filled squares run together in each row and column, in order, with gaps between runs. Fill the grid to match and a picture appears.',

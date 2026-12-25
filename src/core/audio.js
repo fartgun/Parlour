@@ -312,6 +312,13 @@ const kit = {
     tone({ t: dur * 0.6, freq: jitter(220 + from * 40), type: 'sine', dur: 0.08, peak: 0.16, slideTo: 330 + from * 40 });
   },
   park() { burst({ freq: 700, q: 2, dur: 0.07, peak: 0.4 }); tone({ freq: 196, type: 'triangle', dur: 0.1, peak: 0.18, slideTo: 150 }); },
+  // a cork pulled out of a jar, and an acorn knocked loose
+  cork() {
+    burst({ freq: 700, q: 3, dur: 0.05, peak: 0.35 });
+    tone({ t: 0.05, freq: jitter(260), type: 'sine', dur: 0.09, peak: 0.45, slideTo: 760 });
+    burst({ t: 0.05, freq: 1300, q: 2, dur: 0.05, peak: 0.45 });
+  },
+  acorn() { [0, 0.1, 0.17].forEach((t, i) => { burst({ t, freq: 1500 - i * 250, q: 6, dur: 0.04, peak: 0.45 - i * 0.1 }); tone({ t, freq: jitter(620 - i * 90), type: 'triangle', dur: 0.04, peak: 0.12 }); }); },
   // a combo reaches a new word: a quick rising fanfare, a step higher each tier
   combo(tier = 0) {
     const base = [0, 2, 4, 7, 9, 12, 14][tier % 7] + (tier >= 7 ? 5 : 0) - (tier >= 14 ? 12 : 0);
