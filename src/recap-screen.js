@@ -10,14 +10,13 @@ import { GAME_META, getRecord } from './core/stats.js';
 import { SEASONS } from './core/settings.js';
 import { progress, seal, inkFor } from './core/achievements.js';
 import { dailySummary } from './daily.js';
-import { raceLog } from './core/race.js';
 import { critter } from './core/critters.js';
 
 const plural = (n, one, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 // Everything the screen says, worked out from the records. Wins in dailies
-// and races are kept apart from a game's own records, so they have lines of
-// their own and aren't in the totals.
+// are kept apart from a game's own records, so they have a line of their own
+// and aren't in the totals.
 export function recap() {
   const games = [];
   let streak = null, quick = null;
@@ -40,11 +39,10 @@ export function recap() {
     untried: games.filter(g => !g.played), unbeaten: games.filter(g => g.played && !g.topWon),
     hardest: games.filter(g => g.topWon).length, count: games.length,
     daily: { done: daily.done, best: Math.max(daily.best, daily.streak) },
-    races: Object.keys(raceLog()).length,
     badges: badges.length, earned: badges.filter(b => b.at).sort((a, b) => (a.at < b.at ? 1 : -1)),
   };
 }
-const anything = (r) => r.played || r.daily.done || r.races;
+const anything = (r) => r.played || r.daily.done;
 
 export function recapText(r) {
   const lines = [`My Parlour so far: ${plural(r.played, 'game')} played, ${r.won.toLocaleString()} won.`];
@@ -75,11 +73,11 @@ export function recapBanner() {
   if (!SEASONS.newyear.open(now.getMonth(), now.getDate()) || store.get('recap.seen') === newYear(now)) return null;
   const r = recap();
   if (r.played < 5) return null; // too little to look back on
-  return h('button', { class: 'race-banner recap-banner panel', onclick: () => { sfx.tap(); location.hash = '#/recap'; } },
-    h('span', { class: 'race-banner-text' },
+  return h('button', { class: 'recap-banner panel', onclick: () => { sfx.tap(); location.hash = '#/recap'; } },
+    h('span', { class: 'recap-banner-text' },
       h('strong', {}, 'Your Parlour so far'),
       h('span', { class: 'mono' }, `${plural(r.played, 'game')}, looked back on`)),
-    h('span', { class: 'race-banner-go mono' }, 'Open'));
+    h('span', { class: 'recap-banner-go mono' }, 'Open'));
 }
 
 // ---- the screen ----------------------------------------------------------------
@@ -118,7 +116,6 @@ export function mount(root, { exit, games }) {
     r.quick && fact(fmtTime(r.quick.time), 'quickest win', `${r.quick.name}, ${r.quick.label}`),
     r.hardest && fact(String(r.hardest), r.hardest === 1 ? 'game beaten at its hardest' : 'games beaten at their hardest', `out of ${r.count}`),
     r.daily.done && fact(String(r.daily.done), r.daily.done === 1 ? 'daily done' : 'dailies done', r.daily.best ? `best streak ${plural(r.daily.best, 'day')}` : 'all caught up later'),
-    r.races && fact(String(r.races), r.races === 1 ? 'Spider race finished' : 'Spider races finished', 'one deal a week'),
   ].filter(Boolean);
 
   const badges = () => card('Badges',
@@ -142,7 +139,7 @@ export function mount(root, { exit, games }) {
     r.earned.length ? badges() : null,
     next(),
     anything(r) ? h('button', { class: 'btn btn--tomato rc-share', html: icon.share + '<span>Share it</span>', onclick: () => share(r) }) : null,
-    h('p', { class: 'st-foot mono' }, 'Worked out from your stats. Dailies and races are counted on their own, not in the games played.'),
+    h('p', { class: 'st-foot mono' }, 'Worked out from your stats. Dailies are counted on their own, not in the games played.'),
   ].filter(Boolean));
   if (r.played) haptic(12);
   return () => {};

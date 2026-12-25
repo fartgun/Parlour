@@ -1,7 +1,6 @@
 // Deals for "Winnable deals", as stretches of seeds for openingPiles(). The
 // solver has won every one (tools/spider-deals.mjs) except those in `skip`,
 // counted from `first`, which it gave up on and which are never dealt.
-// The race has its own list in race-deals.js.
 import { openingPiles, seeded } from './replay.js';
 import { store } from '../../core/store.js';
 
