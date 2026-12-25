@@ -42,7 +42,7 @@ const ERAS = [
   { from: '2026-12-22', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro'] },
   { from: '2026-12-27', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket'] },
   { from: '2027-01-02', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle'] },
-  { from: '2027-01-06', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle', 'cribbage', 'crossword'] },
+  { from: '2027-01-06', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle', 'larder', 'cribbage', 'crossword'] },
 ];
 // Dates that step out of the rotation every year. Christmas Day is always a
 // two-suit Spider (evergreen and berry), wrapped up until it's opened, played

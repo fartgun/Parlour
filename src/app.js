@@ -49,6 +49,7 @@ const GAMES = [
   { id: 'thicket', name: 'Thicket', blurb: 'Line up animals. Clear the undergrowth.', kind: 'Arcade', tags: 'match three 3 swap animals forest leaves combo cascade cute', ink: 'var(--moss)', art: artThicket, load: () => import('./games/thicket/thicket.js') },
   { id: 'logjam', name: 'Logjam', blurb: 'Slide the logs. Let the raft through.', kind: 'Puzzles', tags: 'sliding block unblock slide logs river raft car park traffic escape animals puzzle', ink: 'var(--teal)', art: artLogjam, load: () => import('./games/logjam/logjam.js') },
   { id: 'clutch', name: 'Clutch', blurb: 'Drop eggs. Match two. Hatch a dragon.', kind: 'Arcade', tags: 'drop merge eggs dragon physics fruit combine nest cute falling', ink: 'var(--teal-deep)', art: artClutch, load: () => import('./games/clutch/clutch.js') },
+  { id: 'larder', name: 'Larder', blurb: 'Animals guard the acorns. Bugs want them.', kind: 'Arcade', tags: 'tower defence defense td strategy towers waves animals bugs forest upgrade squirrel bear dragon', ink: 'var(--moss)', art: artLarder, load: () => import('./games/larder/larder.js') },
   { id: 'rummy', name: 'Rummy', blurb: 'Sets and runs. Knock before the animal does.', kind: 'Cards', tags: 'gin rummy melds sets runs card knock versus computer opponent animals frog fox owl', ink: 'var(--moss)', art: artRummy, load: () => import('./games/rummy/rummy.js') },
   { id: 'rattle', name: 'Rattle', blurb: 'Five dice, three rolls, thirteen boxes.', kind: 'Versus', tags: 'dice yacht roll score card luck full house straight versus computer opponent animals', ink: 'var(--tomato)', art: artRattle, load: () => import('./games/rattle/rattle.js') },
   { id: 'cribbage', name: 'Cribbage', blurb: 'Fifteens, pairs and runs. First round the board.', kind: 'Cards', tags: 'crib pegging board pegs fifteen two 15 31 card count scoring versus computer opponent animals hedgehog squirrel raccoon', ink: 'var(--teal)', art: artCribbage, load: () => import('./games/cribbage/cribbage.js') },
@@ -309,7 +310,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -404,6 +405,17 @@ function artSolitaire() {
     </g>
     <path d="M74 30c-6-8-16-2-10 7l10 11 10-11c6-9-4-15-10-7z" fill="var(--tomato)" stroke="var(--ink)" stroke-width="2.5" transform="rotate(9 74 43)"/>
     <path d="M38 34l8 10-8 10-8-10z" fill="var(--ink)" transform="rotate(-12 44 47) translate(2 0)"/>
+  </svg>`;
+}
+function artLarder() {
+  // a squirrel on a stump over a bend in the trail, and an ant on its way
+  const s = 'stroke="var(--cb-ink, var(--ink))" stroke-linejoin="round" stroke-linecap="round"', i = 'var(--cb-ink, var(--ink))', p = 'var(--cb-light, var(--paper))';
+  return `<svg viewBox="0 0 120 90">
+    <path d="M-4 66H70Q88 66 88 48V-4" fill="none" ${s} stroke-width="25"/><path d="M-4 66H70Q88 66 88 48V-4" fill="none" stroke="${p}" stroke-width="19"/>
+    <g ${s} stroke-width="2.6"><path d="M22 58l-3 9M29 59v9M36 58l3 9M43 50q2-8 7-9M40 50q-1-8 3-12" fill="none"/><ellipse cx="17" cy="56" rx="10" ry="8" fill="var(--tomato)"/><ellipse cx="29" cy="57" rx="5" ry="4.6" fill="var(--tomato)"/><circle cx="41" cy="54" r="8.6" fill="var(--tomato)"/><circle cx="44" cy="52" r="2.8" fill="${p}" stroke-width="1.5"/></g><circle cx="45" cy="52" r="1.3" fill="${i}"/>
+    <g ${s} stroke-width="3"><path d="M98 66q0-17 13-17t13 17q-13 6-26 0z" fill="var(--brown)" transform="translate(-24 0) translate(0 5)"/><path d="M76 72q0 13 11 17 11-4 11-17-11 4-22 0z" fill="var(--mustard)"/></g>
+    <g transform="translate(27 1) scale(.74)">${animalSVG('squirrel').replace('<svg class=""', '<svg width="60" height="60"')}</g>
+    <circle cx="87" cy="27" r="4.5" fill="var(--brown)" ${s} stroke-width="2.4"/><path d="M75 26h5M74 21l5 1" ${s} stroke-width="2.4"/>
   </svg>`;
 }
 function artPyramid() {

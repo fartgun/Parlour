@@ -110,6 +110,12 @@ export const GAME_OPTIONS = {
   clutch: {
     rules: 'Drag to aim and let go to drop an egg into the nest. Two matching eggs that touch become one bigger egg. The row at the top shows what each one grows into; the last is a baby dragon, and hatching it wins. If an egg is left sitting over the dashed rim, the nest is lost. Shake hops every egg about, which can free one that is stuck, and you only get a few. Harder levels need a bigger egg.',
   },
+  larder: {
+    toggles: [
+      { key: 'larderAuto', title: 'Waves keep coming', note: 'The next wave starts by itself a few seconds after the last one is beaten, unless you’re busy placing.' },
+    ],
+    rules: 'Bugs follow the trail to your larder and carry off acorns. Pick an animal and tap a square beside the trail, or drag it there. Every bug you beat drops berries to spend on more animals, or on growing the ones you have: tap one to see how. The third step is a choice of two paths. Animals on a stump reach further, and only a frog can sit on a lily pad. The top row shows who is coming next; tap it to learn about them. Once a wave is all out you can send the next one early for extra berries. Undo takes back anything since the last wave. If the larder empties you can go back three waves: three times on Easy, twice on Medium, once on Hard. After the last wave you can stay and see how long you last. On a computer, 1 to 8 pick an animal, Space starts and pauses, F changes speed, N sends the next wave, U grows and X sends home.',
+  },
   rummy: {
     rules: 'Collect sets (three or four of a kind) and runs (three or more in a row in one suit). Each turn, take a card from the stock or the pile, then throw one away. Cards that fit nowhere are left over: aces count 1, face cards 10. When you’d have 10 or less left over, you can knock. You score the difference between the two hands, and the other side may first add spare cards to the knocker’s sets and runs. Have nothing left over and it’s gin, worth 20 more. If the other hand has no more left over than the one who knocked, that’s an undercut: it scores the difference plus 10. If the stock runs down to two cards, nobody scores. You play Frog to 50 on Easy, Fox to 75 on Medium and Owl to 100 on Hard. They only know what they’ve seen, like you.',
   },
