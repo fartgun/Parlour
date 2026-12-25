@@ -28,6 +28,13 @@ const PINWHEEL = `<svg class="tk-wheel" viewBox="0 0 100 100" aria-hidden="true"
 const usable = (g) => Array.isArray(g.cells) && g.cells.length === SIZE && Array.isArray(g.under);
 const fresh = (level) => ({ ...newBoard(level, Math.floor(Math.random() * 2 ** 31)), used: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 });
 
+const face = (k, s = 0) => `<i>${s ? `<svg class="tk-ring" viewBox="0 0 100 100">${RING[s]}</svg>` : ''}${animalSVG(k, 'tk-face')}</i>`;
+const INTRO = [
+  { art: `<div class="tk-mini">${face('fox')}${face('fox')}${face('fox')}</div>`, text: 'Swipe an animal to swap it with its neighbour. Line up three to send them off.' },
+  { art: `<div class="tk-mini is-leafy"><i>${LEAF}</i><i>${LEAF}</i><i>${LEAF}</i></div>`, text: 'They clear the leaves they stand on. Clear them all before your swaps run out.' },
+  { art: `<div class="tk-mini">${face('owl', ROW)}${face('frog', BURST)}<i>${PINWHEEL}</i></div>`, text: 'Lines of four or five leave a special animal that clears a lot at once.' },
+];
+
 export function mount(root, { exit }) {
   let G = loadGame('thicket', usable, fresh);
   let busy = false, picked = -1, drag = null, run = 0;
@@ -46,7 +53,7 @@ export function mount(root, { exit }) {
   const sh = gameShell(root, {
     id: 'thicket', title: 'Thicket', noun: 'board', levels: LEVELS, exit, field,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, undos: UNDOS, busy: () => busy,
+    hints: HINTS, undos: UNDOS, intro: INTRO, busy: () => busy,
     snap: () => ({ cells: G.cells, under: G.under, r: G.r, id: G.id, swaps: G.swaps, used: G.used }),
     restore: (s) => { Object.assign(G, s); pick(-1); sync(G.cells); paintGround(); },
     stats: () => [['time', fmtTime(G.time)], ['leaves', G.under.reduce((a, b) => a + b, 0)]],
@@ -103,6 +110,14 @@ export function mount(root, { exit }) {
     const w = field.clientWidth - 36, hh = field.clientHeight - field.firstChild.offsetHeight - 58;
     board.style.setProperty('--s', Math.floor(Math.min(w / W, hh / H, 68)) + 'px');
   }
+
+  // on Easy, a good swap stirs now and then while you think it over
+  let still = 0;
+  const nudger = setInterval(() => {
+    if (G.level !== 'easy' || !sh.live() || busy || picked >= 0 || drag || document.hidden || document.querySelector('.modal-wrap')) { still = 0; return; }
+    if (++still % 12) return;
+    bestSwap(G)?.forEach(i => replay(els.get(G.cells[i].id), 'is-nudge'));
+  }, 1000);
 
   // ---------- a swap ----------
   const wait = (ms) => new Promise(r => setTimeout(r, calm.matches ? 60 : ms));
@@ -178,6 +193,7 @@ export function mount(root, { exit }) {
     return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x;
   };
   board.addEventListener('pointerdown', (e) => {
+    still = 0;
     if (!sh.live() || busy) return;
     const i = cellAt(e); if (i < 0) return;
     drag = { id: e.pointerId, i, x: e.clientX, y: e.clientY };
@@ -220,5 +236,5 @@ export function mount(root, { exit }) {
   const ro = new ResizeObserver(fit); ro.observe(field);
   fit(); sync(G.cells); paintGround(); sh.paint();
   if (G.state === 'ready') entrance();
-  return () => { ro.disconnect(); combo.hide(); sh.dispose(); };
+  return () => { clearInterval(nudger); ro.disconnect(); combo.hide(); sh.dispose(); };
 }

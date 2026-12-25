@@ -26,6 +26,13 @@ function fresh(level) {
   return { level, seed, board: newBoard(seed, setting('flipsidePlain') ? 0 : LEVELS[level].stones), turn: SUN, last: -1, ply: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 };
 }
 
+const mini = (row) => `<div class="intro-row fs-mini">${row.map(s => s ? face(s) : '<i></i>').join('')}</div>`;
+const INTRO = [
+  { art: mini([SUN, MOON, MOON, 0]), text: 'You are the suns. Trap a line of moons between two of them…' },
+  { art: mini([SUN, SUN, SUN, SUN]), text: '…and every moon in between turns over to your side.' },
+  { art: '<div class="fs-minicorner">' + face(SUN) + '</div>', text: 'Corners can never be turned back. Most discs at the end wins.' },
+];
+
 export function mount(root, { exit }) {
   let G = loadGame('flipside', usable, fresh);
   let timer = null, busy = false;
@@ -50,7 +57,8 @@ export function mount(root, { exit }) {
     snap: () => ({ board: G.board, last: G.last, ply: G.ply }),
     restore: (s) => { clearTimeout(timer); Object.assign(G, s, { turn: SUN }); draw(); },
     stats: () => [['time', fmtTime(G.time)], ['left', count(G.board, EMPTY)]],
-    onHint: () => { replay(squares[think(G.board, SUN, 5, 9)], 'is-hint'); },
+    intro: INTRO,
+    onHint: () => { const i = think(G.board, SUN, 5, 9); replay(squares[i], 'is-hint'); trap(i); clearTimeout(trap.t); trap.t = setTimeout(() => trap(-1), 1400); },
     onNew: () => { clearTimeout(timer); busy = false; frame.classList.remove('is-over'); draw(true); },
   });
 
@@ -84,6 +92,18 @@ export function mount(root, { exit }) {
     frame.style.setProperty('--s', Math.floor(Math.min(W - 14, H - 14, 560) / 8) + 'px');
   }
 
+  // ring the discs a move would turn over (mouse, keyboard and hints)
+  function trap(i) {
+    const f = i >= 0 && sh.live() && !busy && G.turn === SUN ? flips(G.board, i, SUN) : [];
+    squares.forEach((el, j) => el.classList.toggle('is-trap', f.includes(j)));
+  }
+  squares.forEach((el, i) => {
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') trap(i); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') trap(-1); });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) trap(i); });
+    el.addEventListener('blur', () => trap(-1));
+  });
+
   // ---------- moves ----------
   function tap(i) {
     if (!sh.live() || busy || G.turn !== SUN) return;
@@ -92,6 +112,7 @@ export function mount(root, { exit }) {
     put(i, SUN);
   }
   function put(i, who) {
+    trap(-1);
     const f = flips(G.board, i, who), mine = G;
     G.board = play(G.board, i, who);
     G.last = i; G.ply++; G.turn = 3 - who;
@@ -108,6 +129,8 @@ export function mount(root, { exit }) {
     }, 90 + far(j) * FLIP));
     const corner = [0, 7, 56, 63].includes(i);
     if (who === SUN && (f.length >= 5 || corner)) { haptic(corner ? 30 : 20); if (corner) toast('Corner! That one can’t be turned'); else toast(`${f.length} turned over`); }
+    if (f.length >= 5 || corner) replay(foe.querySelector('.fs-pic'), who === MOON ? 'is-glad' : 'is-cross');
+    if (who === MOON && corner) { sfx.park(); haptic(24); toast(`${LEVELS[G.level].foe} takes a corner`); }
     G.over = !moves(G.board, SUN).length && !moves(G.board, MOON).length;
     paint(); sh.save();
     clearTimeout(timer);
@@ -125,7 +148,7 @@ export function mount(root, { exit }) {
     paint(); sh.save();
     if (G.turn === MOON) {
       const mine = G;
-      timer = setTimeout(() => { if (mine === G && !sh.closed()) put(animalMove(G.board, G.level, rng(G.seed + G.ply)), MOON); }, 480);
+      timer = setTimeout(() => { if (mine === G && !sh.closed()) put(animalMove(G.board, G.level, rng(G.seed + G.ply), setting('flipsideSharp')), MOON); }, 480);
     }
   }
   function finish() {
@@ -151,5 +174,5 @@ export function mount(root, { exit }) {
   const ro = new ResizeObserver(fit); ro.observe(field);
   fit(); draw(G.state === 'ready');
   if (G.turn === MOON || G.over) timer = setTimeout(next, 500);
-  return () => { clearTimeout(timer); document.removeEventListener('keydown', onKey); ro.disconnect(); sh.dispose(); };
+  return () => { clearTimeout(timer); clearTimeout(trap.t); document.removeEventListener('keydown', onKey); ro.disconnect(); sh.dispose(); };
 }
