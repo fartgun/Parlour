@@ -21,6 +21,7 @@ const DEFAULTS = {
   flipsideSharp: false, // Flipside: the Owl on Hard looks further ahead
   inkMarks: false,   // Ink Jars and Ink Belt: a shape on each colour (core/marks.js)
   heartsQuick: false, // Hearts: the animals play their cards faster
+  spiderWinnable: true, // Spider: only deal games a solver has won
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };
 

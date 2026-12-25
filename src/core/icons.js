@@ -42,6 +42,8 @@ export const icon = {
   upload: s('<path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
   // two overlapping sheets: copy a code
   copy: s('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  // a lifebuoy: Spider's rescue
+  buoy: s('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.8 5.8l3.6 3.6M14.6 14.6l3.6 3.6M18.2 5.8l-3.6 3.6M9.4 14.6l-3.6 3.6"/>'),
   // replay controls: play, pause, step back/forward, speed
   play: s('<path d="M8 5v14l11-7z" fill="currentColor"/>'),
   pause: s('<path d="M8 5v14M16 5v14"/>'),

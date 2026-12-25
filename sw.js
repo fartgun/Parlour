@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v63';
+const VERSION = 'parlour-v64';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -15,6 +15,7 @@ const FILES = [
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/hint.js', 'src/games/solitaire/solitaire.css',
   'src/games/minesweeper/minesweeper.js', 'src/games/minesweeper/minesweeper.css',
   'src/games/spider/spider.js', 'src/games/spider/replay.js', 'src/games/spider/hint.js', 'src/games/spider/race-deals.js',
+  'src/games/spider/log.js', 'src/games/spider/rescue.js', 'src/games/spider/solver.js', 'src/games/spider/won-deals.js',
   'src/games/sudoku/sudoku.js', 'src/games/sudoku/generator.js', 'src/games/sudoku/sudoku.css',
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
   'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/hint.js', 'src/games/smash/smash.css',
