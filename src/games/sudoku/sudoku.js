@@ -258,6 +258,7 @@ export function mount(root, { exit }) {
         el.innerHTML = '<div class="sd-notes">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d =>
           !has(d) ? '<i></i>' : `<i${sv === d ? ' class="hl"' : ''}>${d}</i>`).join('') + '</div>';
       } else el.textContent = '';
+      el.setAttribute('aria-label', `Row ${ROW(i) + 1}, column ${COL(i) + 1}, ` + (!v ? 'empty' : v + (given(i) ? ', given' : v !== G.solution[i] ? ', wrong' : '')));
     }
     // keypad shows how many of each digit are still to place
     const left = Array(10).fill(9);
@@ -293,6 +294,7 @@ export function mount(root, { exit }) {
       const r = ROW(G.sel), c = COL(G.sel);
       const [dr, dc] = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
       select(((r + dr + 9) % 9) * 9 + (c + dc + 9) % 9);
+      cells[G.sel].focus({ preventScroll: true });
     } else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (e.shiftKey && (k === 'z' || k === 'Z')))) redo();
     else if ((e.ctrlKey || e.metaKey) && k === 'z') undo();
     else return;

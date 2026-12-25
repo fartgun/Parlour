@@ -19,6 +19,10 @@
 .jr-ink { display: flex; flex-direction: column-reverse; padding: 0 3px 4px; overflow: hidden;
   border-radius: 0 0 calc(var(--jw) * .42) calc(var(--jw) * .42); }
 .jr-seg { display: block; height: calc(var(--jw) * .8); background: var(--c); border-top: 2px solid rgba(0,0,0,.18); }
+/* a shape on each ink (the "Shapes on colours" switch) */
+.jc-0 { --mk: var(--mk-0); } .jc-1 { --mk: var(--mk-1); } .jc-2 { --mk: var(--mk-2); } .jc-3 { --mk: var(--mk-3); } .jc-4 { --mk: var(--mk-4); } .jc-5 { --mk: var(--mk-5); } .jc-6 { --mk: var(--mk-6); } .jc-7 { --mk: var(--mk-7); }
+.has-marks .jr-seg { overflow: hidden; }
+.has-marks .jr-seg::after { content: ''; display: block; height: 62%; aspect-ratio: 1; margin: 8% auto 0; background: #1d1b2e; clip-path: var(--mk); }
 .jr-seg:last-child { border-top: 2px solid var(--ink); }
 .jr-seg:first-child { border-radius: 0 0 calc(var(--jw) * .38) calc(var(--jw) * .38); }
 .jr-jar.is-sel { transform: translateY(-16px) rotate(-4deg); box-shadow: 6px 8px 0 var(--ink); }

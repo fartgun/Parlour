@@ -19,6 +19,7 @@ const DEFAULTS = {
   densMarks: true, // Dens: faint crosses where a found fox rules squares out
   flipsidePlain: false, // Flipside: boards without the stones
   flipsideSharp: false, // Flipside: the Owl on Hard looks further ahead
+  inkMarks: false,   // Ink Jars and Ink Belt: a shape on each colour (core/marks.js)
   heartsQuick: false, // Hearts: the animals play their cards faster
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing
 };

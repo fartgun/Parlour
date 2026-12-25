@@ -6,7 +6,7 @@ import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paint
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
-import { tileSVG, matchKey } from '../mahjong/tiles.js';
+import { tileSVG, tileName, matchKey } from '../mahjong/tiles.js';
 import { LAYOUTS, isFree, newBoard } from '../mahjong/board.js';
 import { smashPair, comboBanner } from '../mahjong/fx.js';
 import { bestTap } from './hint.js';
@@ -301,6 +301,8 @@ export function mount(root, { exit }) {
       el.classList.toggle('gone', !G.alive[i]);
       if (!G.alive[i]) el.classList.add('smashed');
       el.classList.toggle('blocked', G.alive[i] && !free(i));
+      el.inert = !G.alive[i];
+      el.setAttribute('aria-label', tileName(G.faces[i]) + (free(i) ? '' : ', blocked'));
     });
     paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done && !G.failed);
     paintHint(play.btns.hint, hintsLeft(HINTS[G.level], G.hintsUsed));

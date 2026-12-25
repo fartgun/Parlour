@@ -270,6 +270,7 @@ export function mount(root, { exit }) {
       if (v) el.textContent = v;
       else if (G.notes[i]) el.innerHTML = '<div class="sd-notes kk-notes">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => G.notes[i] & (1 << d) ? `<i>${d}</i>` : '<i></i>').join('') + '</div>';
       else el.textContent = '';
+      el.setAttribute('aria-label', runsAt(i).map(r => `${r.dir} ${r.sum}`).join(', ') + (!v ? ', empty' : `, holds ${v}` + (v === G.solution[i] ? '' : ', wrong')));
     });
     // what the selected square is part of, and the digits that could fit
     const rs = runsAt(s);
@@ -307,7 +308,7 @@ export function mount(root, { exit }) {
       let r = Math.floor(G.sel / n), c = G.sel % n;
       for (let step = 0; step < n; step++) {
         r = (r + dr + n) % n; c = (c + dc + n) % n;
-        if (G.white[r * n + c]) { select(r * n + c); break; }
+        if (G.white[r * n + c]) { select(r * n + c); cells[G.sel].focus({ preventScroll: true }); break; }
       }
     } else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (e.shiftKey && (k === 'z' || k === 'Z')))) redo();
     else if ((e.ctrlKey || e.metaKey) && k === 'z') undo();

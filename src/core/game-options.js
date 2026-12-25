@@ -10,6 +10,7 @@ import { h } from './ui.js';
 import { icon } from './icons.js';
 import { sfx } from './audio.js';
 import { setting, setSetting } from './settings.js';
+import { hasBoardKeys } from './a11y.js';
 
 // A mounted game can add its own section to the sheet (Spider lists its
 // replays): sheetExtras[id] = (close) => elements. The game removes it when
@@ -45,12 +46,18 @@ export const GAME_OPTIONS = {
     rules: 'Tap any free tile to send it up to the tray. Two of a kind in the tray smash together. Fill the tray with tiles that don’t match and the round is lost. A combo only breaks on a tap that can’t go anywhere.',
   },
   inkbelt: {
+    toggles: [
+      { key: 'inkMarks', title: 'Shapes on colours', note: 'Prints a different shape on each ink, for when the colours are hard to tell apart.' },
+    ],
     rules: 'Tap an ink pot to send it once round the belt. At each stop it stamps out the first square it sees if that square is its colour. Pots with ink left park in the tray; if the tray is full, the game ends. Clear the picture to win.',
   },
   blocks: {
     rules: 'Drag blocks onto the board. Fill a whole row or column to clear it; clears in a row build a combo. Reach the target to win, then keep going for a best score until nothing fits.',
   },
   jars: {
+    toggles: [
+      { key: 'inkMarks', title: 'Shapes on colours', note: 'Prints a different shape on each ink, for when the colours are hard to tell apart.' },
+    ],
     rules: 'Tap a jar, then another, to pour. Ink only pours onto the same colour or into an empty jar. Finish with every jar holding one colour. Every level can be solved.',
   },
   inkgram: {
@@ -134,6 +141,7 @@ export function openGameOptions(id, name) {
 
   const keys = [['undo', 'Ctrl+Z to undo'], ['redo', 'Ctrl+Y to redo'], ['hint', 'H for a hint']]
     .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && id === 'typetray')).map(k => k[1]);
+  if (hasBoardKeys()) keys.unshift('arrows to move', 'Enter to play');
   const sheet = h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': `${name} options` },
     h('div', { class: 'sheet-head' },
       h('h2', { class: 'ink-title' }, name),

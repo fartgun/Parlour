@@ -30,6 +30,10 @@
   border-radius: 3px; background: var(--paper); }
 .ib-pot b { font: 700 calc(var(--size) * .4)/1 var(--font-mono); background: var(--paper); border: 1.5px solid var(--ink);
   border-radius: 6px; padding: 1px 4px; min-width: 1.6em; text-align: center; }
+/* a shape on each ink (the "Shapes on colours" switch) */
+.has-marks .ib-pot::after { content: ''; position: absolute; left: 50%; bottom: 5%; width: 24%; aspect-ratio: 1; translate: -50% 0; background: #1d1b2e; clip-path: var(--mk); }
+.has-marks .ib-pot.dark::after { background: #f3ebdd; }
+.has-marks .ib-pot b { margin-bottom: 22%; }
 .ib-pot.on-belt { --size: var(--pot); position: absolute; left: calc(var(--size) / -2); top: calc(var(--size) / -2);
   z-index: 20; cursor: default; box-shadow: 1.5px 2px 0 var(--ink); }
 .ib-pot.on-belt::before { top: -4px; height: 5px; border-width: 1.5px; }

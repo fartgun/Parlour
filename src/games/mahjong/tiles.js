@@ -91,6 +91,14 @@ function season(i) {
   return arms + `<circle cx="20" cy="26" r="3" fill="${INK}"/>`;
 }
 
+// what a screen reader calls it
+export function tileName(k) {
+  if (k < 27) return `${k % 9 + 1} of ${['dots', 'bars', 'numbers'][Math.floor(k / 9)]}`;
+  if (k < 31) return ['East', 'South', 'West', 'North'][k - 27] + ' wind';
+  if (k < 34) return `Dragon ${k - 30}`;
+  return k < 38 ? `Flower ${k - 33}` : `Season ${k - 37}`;
+}
+
 export function tileSVG(k) {
   let body;
   if (k < 9) body = dots(k + 1);

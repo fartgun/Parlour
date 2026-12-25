@@ -128,7 +128,7 @@ export function mount(root, { exit }) {
   const paintKinds = () => {
     const on = setting('natureKind');
     kinds.replaceChildren(...[{ id: 'theme', name: `Theme · ${natureFor(document.documentElement.dataset.theme).name}` }, ...NATURE].map(n =>
-      h('button', { class: 'chip', role: 'radio', 'aria-pressed': String(on === n.id), 'aria-checked': String(on === n.id),
+      h('button', { class: 'chip', role: 'radio', 'aria-checked': String(on === n.id),
         onclick: () => { if (setting('natureKind') === n.id) return; setSetting('natureKind', n.id); if (!setting('nature')) { setSetting('nature', true); paintNature(); } paintKinds(); sfx.tap(); } }, n.name)));
   };
   const natureToggle = toggle('nature', 'Nature sounds', () => { paintKinds(); sfx.tap(); });

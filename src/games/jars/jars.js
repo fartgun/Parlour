@@ -5,8 +5,11 @@ import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paint
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { setting, onSetting } from '../../core/settings.js';
+import { MARKS, markClip } from '../../core/marks.js';
 import { CAP, LEVELS, newGame, canPour, pour, done, solved, solve, topRun } from './rules.js';
 
+const INKS = ['tomato', 'teal', 'mustard', 'lilac', 'moss', 'rose', 'sky', 'brown'];
 const HINTS = { easy: null, medium: 5, hard: 3 };
 const nextNumber = (level) => store.get('jars.next.' + level, 1);
 
@@ -43,6 +46,10 @@ export function mount(root, { exit }) {
   const strip = streakStrip('jars');
   bar.append(strip.el);
   const shelf = h('div', { class: 'jr-shelf' });
+  MARKS.forEach((_, i) => shelf.style.setProperty(`--mk-${i}`, markClip(i)));
+  const paintMarks = () => shelf.classList.toggle('has-marks', setting('inkMarks'));
+  paintMarks();
+  const unhear = onSetting((k) => { if (k === 'inkMarks') paintMarks(); });
   const levelTag = h('div', { class: 'jr-tag mono' });
   const field = h('div', { class: 'jr-field' }, levelTag, shelf);
   const foot = h('div', { class: 'jr-foot game-foot' }, levelSeg, play.el);
@@ -74,6 +81,7 @@ export function mount(root, { exit }) {
   function paintJar(i) {
     const el = jarEls[i], j = G.jars[i];
     el.querySelector('.jr-ink').replaceChildren(...j.map(c => h('i', { class: `jr-seg jc-${c}` })));
+    el.setAttribute('aria-label', `Jar ${i + 1}, ` + (j.length ? 'from the top: ' + [...j].reverse().map(c => INKS[c]).join(', ') : 'empty'));
     el.classList.toggle('is-done', j.length === CAP && done(j));
     el.classList.toggle('is-sel', sel === i);
   }
@@ -309,5 +317,5 @@ export function mount(root, { exit }) {
   strip.paint(G.level);
   requestAnimationFrame(() => { build(); save(); if (G.state === 'playing') startClock(); });
 
-  return () => { closed = true; clearInterval(tick); ro.disconnect(); strip.dispose(); save(); };
+  return () => { closed = true; clearInterval(tick); ro.disconnect(); unhear(); strip.dispose(); save(); };
 }
