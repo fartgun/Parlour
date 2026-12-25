@@ -1,0 +1,32 @@
+/* Dots and Boxes: hedges planted between dots */
+.db-yard { --s: 50px; --n: 5; position: relative; width: calc(var(--s) * var(--n)); height: calc(var(--s) * var(--n)); box-sizing: content-box; padding: 12px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--moss); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.db-yard > * { position: absolute; left: calc(12px + var(--x) * var(--s)); top: calc(12px + var(--y) * var(--s)); }
+.db-dot { width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: var(--ink); pointer-events: none; z-index: 2; }
+.db-edge { width: calc(var(--s) - 12px); height: 24px; margin: -12px 0 0 6px; display: grid; place-items: center; border-radius: 6px; }
+.db-edge.is-down { width: 24px; height: calc(var(--s) - 12px); margin: 6px 0 0 -12px; }
+.db-edge i { width: 100%; height: 8px; box-sizing: border-box; border-radius: 4px; }
+.db-edge.is-down i { width: 8px; height: 100%; }
+.db-yard.is-mine .db-edge:not(.is-on) i { background: var(--paper-3); }
+.db-yard.is-mine .db-edge:not(.is-on):hover i { background: var(--mustard); }
+.db-edge.is-on i { border: 1.5px solid var(--ink); background: var(--ink); }
+.db-edge.is-on { cursor: default; }
+.db-edge.by-1 i { background: var(--tomato); }
+.db-edge.by-2 i { background: var(--sky); }
+.db-edge.is-last i { outline: 2.5px solid var(--mustard); }
+.db-edge.is-in i { animation: db-grow .2s var(--ease-snap); }
+@keyframes db-grow { from { scale: .1 1; } }
+.db-edge.is-down.is-in i { animation-name: db-growdown; }
+@keyframes db-growdown { from { scale: 1 .1; } }
+.db-edge.is-hint i { animation: db-hint .4s 4 alternate; }
+@keyframes db-hint { to { background: var(--mustard); scale: 1.12; } }
+.db-box { width: var(--s); height: var(--s); display: grid; place-items: center; pointer-events: none; }
+.db-box.by-1 { background: color-mix(in srgb, var(--tomato) 38%, var(--paper)); }
+.db-box.by-2 { background: color-mix(in srgb, var(--sky) 38%, var(--paper)); }
+.db-box svg { width: 66%; height: 66%; overflow: visible; }
+.db-box.is-in { animation: db-in .3s var(--ease-snap); }
+@keyframes db-in { from { scale: .3; rotate: -25deg; } }
+
+.db-chip { border: 2px solid var(--ink); border-radius: 5px; box-sizing: border-box; }
+.db-chip--0 { background: var(--tomato); }
+.db-chip--1 { background: var(--sky); }
+.db-mini { width: 76px; height: 54px; }

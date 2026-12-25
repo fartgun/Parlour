@@ -27,6 +27,8 @@ export function loadGame(id, usable, fresh) {
 //      intro              [{ art, text }, ...] the first-time picture guide
 //      paused()         true while the clock should stand still
 //      onPaint() }
+// A level marked `casual: true` (two people sharing a phone) is never counted
+// in the records.
 export function gameShell(root, o) {
   const KEY = 'save.' + o.id, G = () => o.game();
   const canUndo = !!o.snap;
@@ -47,6 +49,7 @@ export function gameShell(root, o) {
   bar.append(strip.el);
   root.append(bar, o.field, h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el));
 
+  const counts = () => !o.levels[G().level].casual;
   const live = () => G().state === 'ready' || G().state === 'playing';
   function save() {
     store.set(KEY, live() ? G() : null);
@@ -136,6 +139,15 @@ export function gameShell(root, o) {
       buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, ...more, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
     }), delay + 600);
   }
+  // An ending that counts for nobody: a draw, or a game between two people.
+  function over({ title, body, stamp = 'Draw', delay = 700, cheer = false }) {
+    clearInterval(tick); G().state = 'over';
+    save(); paint();
+    setTimeout(() => { if (closed) return; if (cheer) { sfx.win(); confetti(); haptic(40); } else sfx.open(); }, delay * .6);
+    setTimeout(() => modal({ owner: root, stamp, title, body,
+      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+    }), delay + 400);
+  }
   function lose({ title, body, stamp = 'Lost', delay = 700 }) {
     const g = G();
     clearInterval(tick); g.state = 'lost';
@@ -149,14 +161,14 @@ export function gameShell(root, o) {
 
   function newGame(level = G().level) {
     clearInterval(tick);
-    if (G().state === 'playing') recordLoss(o.id, G().level, G());
+    if (G().state === 'playing' && counts()) recordLoss(o.id, G().level, G());
     store.set(o.id + '.level', level);
     history = []; future = [];
     o.fresh(level);
     strip.paint(level); save(); paint(); o.onNew(); sfx.shuffle();
   }
   // a game that has been won already (and played on) can't be lost
-  const warning = () => G().rec ? '' : streakWarning(o.id, G().level);
+  const warning = () => G().rec || !counts() ? '' : streakWarning(o.id, G().level);
   function confirmNew() {
     if (G().state !== 'playing') return newGame();
     modal({ owner: root, title: `New ${noun}?`, body: `This ${noun} will be thrown away.` + warning(), buttons: [
@@ -175,7 +187,9 @@ export function gameShell(root, o) {
   save();
   if (G().state === 'playing') run();
   return {
-    play, live, save, paint, paintStats, start, mark, win, lose, newGame,
+    play, live, save, paint, paintStats, start, mark, win, lose, over, newGame,
+    // the turn has passed for good: nothing before now can be undone
+    forget() { history = []; future = []; },
     closed: () => closed,
     dispose() { closed = true; clearInterval(tick); introOff?.(); strip.dispose(); save(); },
   };
