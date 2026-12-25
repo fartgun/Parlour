@@ -560,11 +560,11 @@ export const musicPlaying = () => !!timer;
 // music. "Theme" picks the one that suits the theme; the player can also
 // pick one. Pauses while the app is in the background, like the music.
 export const NATURE = [
-  { id: 'rain', name: 'Rain' }, { id: 'stream', name: 'Stream' }, { id: 'waves', name: 'Waves' },
+  { id: 'rain', name: 'Window rain' }, { id: 'rainfall', name: 'Rainfall' }, { id: 'stream', name: 'Stream' }, { id: 'waves', name: 'Waves' },
   { id: 'wind', name: 'Wind' }, { id: 'fire', name: 'Fire' }, { id: 'night', name: 'Night' },
 ];
 const NATURE_FOR = {
-  paper: 'rain', night: 'rain', sweetpea: 'stream', forest: 'stream', dragon: 'fire', ocean: 'waves',
+  paper: 'rain', night: 'rainfall', sweetpea: 'stream', forest: 'stream', dragon: 'fire', ocean: 'waves',
   candy: 'stream', space: 'wind', snow: 'wind', christmas: 'fire', newyear: 'fire', blossom: 'stream', autumn: 'rain', halloween: 'night',
   valentine: 'fire', sunset: 'waves', gold: 'fire',
 };
@@ -591,34 +591,72 @@ function lfo(param, rate, depth) {
   nat.stops.push(o);
 }
 // one short sound on the nature bus (drops, crackles, crickets, birds)
-function blip({ t, freq, q = 1, type = 'bandpass', dur = 0.03, peak = 0.1 }) {
+// `pan` (-1..1) places it left or right, so drops and bubbles feel spread out
+function panned(node, pan) {
+  if (!pan || !ac().createStereoPanner) return node.connect(nat.out);
+  const p = ac().createStereoPanner(); p.pan.value = pan;
+  node.connect(p).connect(nat.out);
+}
+function blip({ t, freq, q = 1, type = 'bandpass', dur = 0.03, peak = 0.1, a = 0.002, pan = 0 }) {
   const c = ac(), n = noise(), f = c.createBiquadFilter(), g = c.createGain();
   f.type = type; f.frequency.value = freq; f.Q.value = q;
-  env(g, t, 0.002, peak, dur);
-  n.connect(f).connect(g).connect(nat.out);
+  env(g, t, a, peak, dur);
+  n.connect(f).connect(g); panned(g, pan);
   n.start(t, Math.random()); n.stop(t + dur + 0.05);
 }
-function ping({ t, freq, slideTo, dur = 0.05, peak = 0.03, type = 'sine' }) {
+function ping({ t, freq, slideTo, dur = 0.05, peak = 0.03, type = 'sine', a = 0.004, pan = 0 }) {
   const c = ac(), o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-  env(g, t, 0.004, peak, dur);
-  o.connect(g).connect(nat.out); o.start(t); o.stop(t + dur + 0.05);
+  env(g, t, a, peak, dur);
+  o.connect(g); panned(g, pan); o.start(t); o.stop(t + dur + 0.05);
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 // what each soundscape is made of: steady layers, plus events every so often
 const SCAPES = {
+  // rain tapping on a window: glassy taps of every size spread across the
+  // pane, the odd drop gathering and running down, and the muffled rain
+  // outside behind the glass
   rain: {
-    start(out) { layer(out, [['highpass', 500], ['lowpass', 5200]], 0.09); layer(out, [['lowpass', 320]], 0.05); },
-    tick(t) { for (let i = 0; i < 5; i++) if (Math.random() < 0.7) blip({ t: t + rnd(0, 0.25), freq: rnd(2500, 6500), q: 3, dur: 0.012, peak: rnd(0.02, 0.06) }); },
+    level: 3.5, // mostly quiet taps, so it's lifted to sit with the others
+    start(out) { layer(out, [['lowpass', 1400], ['highpass', 180]], 0.035); layer(out, [['lowpass', 260]], 0.03); },
+    tick(t) {
+      const n = Math.random() < 0.15 ? 9 : 4 + Math.floor(Math.random() * 4); // now and then a gust of drops
+      for (let i = 0; i < n; i++) {
+        const at = t + rnd(0, 0.25), f = rnd(1800, 5200), pan = rnd(-0.8, 0.8), big = Math.random() < 0.25;
+        blip({ t: at, freq: f, q: 9, dur: big ? 0.03 : 0.012, peak: big ? rnd(0.08, 0.14) : rnd(0.02, 0.06), pan }); // the tap on the glass
+        ping({ t: at, freq: f * rnd(0.45, 0.6), dur: big ? 0.05 : 0.02, peak: big ? 0.02 : 0.008, a: 0.001, pan }); // the pane ringing
+      }
+      if (Math.random() < 0.06) { // a drop running down the glass
+        const at = t + rnd(0, 0.2), pan = rnd(-0.6, 0.6);
+        for (let k = 0; k < 4; k++) ping({ t: at + k * rnd(0.07, 0.13), freq: rnd(900, 1400) - k * 90, slideTo: rnd(1500, 2200), dur: 0.035, peak: 0.012, pan });
+      }
+    },
   },
-  stream: {
+  // steady rainfall outside: a soft, even hush with a little patter
+  rainfall: {
     start(out) {
-      const a = layer(out, [['bandpass', 900, 0.6]], 0.14); lfo(a.fs[0].frequency, 0.13, 260); lfo(a.g.gain, 0.21, 0.04);
-      const b = layer(out, [['lowpass', 260]], 0.08); lfo(b.g.gain, 0.07, 0.03); // the fall behind it
+      const a = layer(out, [['lowpass', 3200], ['lowpass', 3200], ['highpass', 300]], 0.16); lfo(a.g.gain, 0.05, 0.025);
+      layer(out, [['lowpass', 400]], 0.05);
+    },
+    tick(t) { for (let i = 0; i < 6; i++) if (Math.random() < 0.6) blip({ t: t + rnd(0, 0.25), freq: rnd(1500, 4000), q: 2, dur: 0.008, peak: rnd(0.012, 0.03), pan: rnd(-0.9, 0.9) }); },
+  },
+  // running water: lots of tiny bubbles, each one a quick rising note (the
+  // sound real bubbles make as they pop), over the rush of the current
+  stream: {
+    level: 2.2,
+    start(out) {
+      const a = layer(out, [['bandpass', 700, 0.5]], 0.09); lfo(a.fs[0].frequency, 0.11, 220); lfo(a.g.gain, 0.17, 0.03);
+      const b = layer(out, [['lowpass', 220]], 0.06); lfo(b.g.gain, 0.06, 0.02); // the fall behind it
+      layer(out, [['highpass', 2500], ['lowpass', 6000]], 0.012); // spray
     },
     tick(t) {
-      if (Math.random() < 0.5) ping({ t: t + rnd(0, 0.25), freq: rnd(300, 700), slideTo: rnd(800, 1400), dur: rnd(0.03, 0.06), peak: 0.018 });
+      const n = 7 + Math.floor(Math.random() * 6);
+      for (let i = 0; i < n; i++) {
+        const f = rnd(350, 1100), d = rnd(0.018, 0.05);
+        ping({ t: t + rnd(0, 0.25), freq: f, slideTo: f * rnd(1.6, 2.6), dur: d, peak: rnd(0.008, 0.03), a: 0.002, pan: rnd(-0.7, 0.7) });
+      }
+      if (Math.random() < 0.12) { const f = rnd(180, 320); ping({ t: t + rnd(0, 0.2), freq: f, slideTo: f * 2.2, dur: 0.09, peak: 0.035, pan: rnd(-0.4, 0.4) }); } // a deeper glug
       if (currentTheme().id === 'forest' && Math.random() < 0.03) { const f = rnd(2200, 3400), t0 = t + rnd(0, 0.2); for (let i = 0; i < 3; i++) ping({ t: t0 + i * 0.09, freq: f, slideTo: f * 1.4, dur: 0.05, peak: 0.02 }); }
     },
   },
@@ -636,9 +674,26 @@ const SCAPES = {
     start(out) { const a = layer(out, [['bandpass', 500, 1.2]], 0.11); lfo(a.fs[0].frequency, 0.05, 220); lfo(a.g.gain, 0.09, 0.05); layer(out, [['lowpass', 200]], 0.04); },
     tick() {},
   },
+  // a fire in the hearth: a soft, flickering roar of flame, a gentle hiss
+  // and a few quiet ticks of burning wood, with a proper pop now and then
   fire: {
-    start(out) { const a = layer(out, [['lowpass', 220]], 0.09); lfo(a.g.gain, 0.3, 0.025); layer(out, [['bandpass', 1200, 0.8]], 0.015); },
-    tick(t) { for (let i = 0; i < 3; i++) if (Math.random() < 0.45) blip({ t: t + rnd(0, 0.25), freq: rnd(1800, 5000), q: 1.5, type: 'highpass', dur: rnd(0.004, 0.012), peak: rnd(0.05, 0.16) }); },
+    level: 1.6,
+    start(out) {
+      const a = layer(out, [['lowpass', 380], ['lowpass', 380]], 0.2); lfo(a.g.gain, 0.37, 0.05); lfo(a.g.gain, 0.13, 0.05); lfo(a.fs[0].frequency, 0.23, 120);
+      const b = layer(out, [['bandpass', 900, 0.6]], 0.025); lfo(b.g.gain, 0.29, 0.012);
+      layer(out, [['highpass', 5000]], 0.004);
+      nat.nextPop = ac().currentTime + rnd(8, 16);
+    },
+    tick(t) {
+      if (Math.random() < 0.5) blip({ t: t + rnd(0, 0.25), freq: rnd(900, 2400), q: 1.2, dur: rnd(0.006, 0.014), peak: rnd(0.015, 0.04), pan: rnd(-0.4, 0.4) });
+      if (t >= nat.nextPop) { // a pop, spaced well apart
+        const at = t + rnd(0, 0.2), pan = rnd(-0.3, 0.3);
+        blip({ t: at, freq: rnd(700, 1100), q: 1.2, dur: 0.06, peak: 0.55, pan });
+        ping({ t: at, freq: rnd(140, 190), slideTo: 60, dur: 0.1, peak: 0.2, pan });
+        for (let k = 0; k < 3; k++) blip({ t: at + 0.05 + k * rnd(0.04, 0.09), freq: rnd(2500, 4500), q: 2, dur: 0.006, peak: 0.04, pan: pan + rnd(-0.2, 0.2) }); // sparks
+        nat.nextPop = t + rnd(12, 28);
+      }
+    },
   },
   night: {
     start(out) { const a = layer(out, [['bandpass', 400, 1]], 0.05); lfo(a.g.gain, 0.06, 0.02); },
@@ -654,7 +709,7 @@ function startNature(id) {
   const c = ac();
   const out = c.createGain();
   out.gain.setValueAtTime(0.0001, c.currentTime);
-  out.gain.linearRampToValueAtTime(0.55, c.currentTime + 2.5);
+  out.gain.linearRampToValueAtTime(0.55 * (SCAPES[id].level || 1), c.currentTime + 2.5);
   out.connect(master);
   nat = { id, out, stops: [] };
   SCAPES[id].start(out);
