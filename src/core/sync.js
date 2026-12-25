@@ -67,6 +67,16 @@ function loadBackend() {
       put: (path, data) => fs.setDoc(fs.doc(db, path), { ...data, at: fs.serverTimestamp() }),
       del: (path) => fs.deleteDoc(fs.doc(db, path)),
       list: async (path) => (await fs.getDocs(fs.collection(db, path))).docs.map(d => ({ id: d.id, ...d.data() })),
+      // for games between friends (core/match.js). fn(data or null) returns the
+      // new data, or null to leave it; resolves to what was written, or null
+      transactDoc: (path, fn) => fs.runTransaction(db, async (tx) => {
+        const at = fs.doc(db, path), snap = await tx.get(at), next = fn(snap.exists() ? snap.data() : null);
+        if (next) tx.set(at, { ...next, at: fs.serverTimestamp() });
+        return next;
+      }),
+      // every document in `coll` whose list `field` holds `value`, live
+      watchMine: (coll, field, value, cb, fail) => fs.onSnapshot(fs.query(fs.collection(db, coll), fs.where(field, 'array-contains', value)),
+        (s) => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), fail),
       watchDoc: (path, cb) => fs.onSnapshot(fs.doc(db, path), (s) => cb(s.exists() ? s.data() : null), () => {}),
     };
   })().catch((e) => { loading = null; throw e; });

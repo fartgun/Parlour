@@ -304,9 +304,10 @@ export const stickersFrom = (uid) => store.get('stickers.got', {})[uid] || [];
 export function unseenStickers() {
   return friendList().flatMap(f => stickersFrom(f.uid).filter(x => !x.seen).map(x => ({ uid: f.uid, s: x.s, t: x.t }))).sort((a, b) => a.t - b.t);
 }
-export function markStickersSeen() {
+// everyone's, or one friend's
+export function markStickersSeen(uid) {
   const all = store.get('stickers.got', {});
-  for (const list of Object.values(all)) for (const x of list) x.seen = true;
+  for (const list of uid ? [all[uid] || []] : Object.values(all)) for (const x of list) x.seen = true;
   store.set('stickers.got', all);
 }
 

@@ -14,6 +14,8 @@ import { animalSVG } from './core/cardbacks.js';
 import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
+import { startMatches, canVersus, engineFor } from './core/match.js';
+import { matchBanner, startMatchNews } from './core/match-sheet.js';
 import { startStickers } from './core/stickers.js';
 import { newcomers } from './core/forest.js';
 import { focusScreen } from './core/a11y.js';
@@ -203,6 +205,7 @@ function hub() {
           h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
             Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
           h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
+    matchBanner(),
     dailyBanner(GAMES),
     recapBanner(),
     installCard(),
@@ -228,6 +231,7 @@ const SCREENS = {
   stats: { title: 'Stats', load: () => import('./stats-screen.js') },
   forest: { title: 'Forest', load: () => import('./forest-screen.js') },
   recap: { title: 'So far', load: () => import('./recap-screen.js') },
+  vs: { title: 'Friends', load: () => import('./versus-screen.js') },
   daily: { title: 'Daily', load: () => import('./daily.js') },
 };
 const exit = () => { location.hash = ''; };
@@ -245,6 +249,11 @@ async function prepare(id) {
   const screen = SCREENS[name], game = gameById(id);
   if (game) { const mod = await game.load(); return { title: game.name, draw: () => mountOn(mod) }; }
   if (!screen) return null;
+  if (name === 'vs') { // #/vs/<game>/<friend's uid>
+    const g = gameById(focus), uid = id.split('/')[2];
+    const [mod, engine, play] = await Promise.all([screen.load(), engineFor(focus), g.load()]);
+    return { title: g.name, draw: () => { const stage = h('div', { class: 'stage' }); root.replaceChildren(stage); return mod.mountVersus(stage, { mod: play, engine, game: focus, title: g.name, uid, exit }); } };
+  }
   const mod = await screen.load();
   if (name === 'daily' && focus && mod.isDayKey(focus) && focus <= mod.todayKey()) {
     const g = gameById(mod.challengeFor(focus).game);
@@ -265,6 +274,7 @@ function arrived(id) {
   if (tile) tile.focus({ preventScroll: true }); else focusScreen(root);
 }
 
+const known = (id) => { const [name, focus, uid] = id.split('/'); return name === 'vs' ? !!uid && canVersus(focus) && !!gameById(focus) : !!SCREENS[name] || !!gameById(id); };
 let turn = 0; // goes up with every navigation, so a slow one can tell it's been overtaken
 async function route() {
   const mine = ++turn, id = location.hash.replace(/^#\/?/, '');
@@ -274,7 +284,7 @@ async function route() {
   document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
   // a new version has arrived: between screens is the moment to move to it
   if (newVersion) { location.reload(); return; }
-  if (!SCREENS[id.split('/')[0]] && !gameById(id)) { document.title = 'Parlour'; hub(); return arrived(''); }
+  if (!known(id)) { document.title = 'Parlour'; hub(); return arrived(''); }
   let next;
   try { next = await prepare(id); }
   catch (e) { console.error(e); if (mine === turn) trouble(id, false); return; }
@@ -353,6 +363,8 @@ if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch((
 startSync();
 startFriends();
 startStickers();
+startMatches();
+startMatchNews();
 window.addEventListener('parlour:synced', (e) => {
   const id = location.hash.replace(/^#\/?/, '');
   const save = openSave(id);

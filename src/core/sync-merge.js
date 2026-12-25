@@ -10,7 +10,7 @@
 // Which `pp.*` keys travel between devices (the key without `pp.`).
 // Sound, volume, music, theme and vibration stay per device, as do undo and
 // redo histories (big, and only useful on the device that made them).
-const LOCAL_ONLY = new Set(['sound', 'volume', 'music', 'theme', 'themeSounds', 'nature', 'natureKind', 'vibration', 'friends.cache']);
+const LOCAL_ONLY = new Set(['sound', 'volume', 'music', 'theme', 'themeSounds', 'nature', 'natureKind', 'vibration', 'friends.cache', 'vs.cache', 'vs.out']);
 export function isSynced(key) {
   if (LOCAL_ONLY.has(key)) return false;
   if (key.startsWith('sync.') || key.startsWith('install.')) return false;
@@ -138,7 +138,7 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   if (m === undefined || t === undefined) return newest(); // one side deleted it
   if (/(^|\.)record\./.test(key) && isObj(m) && isObj(t)) v = mergeRecords(isObj(b) ? b : {}, m, t, mineNewer);
   else if (key === 'ach' && isObj(m) && isObj(t)) v = mergeBadges(m, t);
-  else if ((key === 'ach.feats' || key === 'forest.seen' || key === 'forest.kept' || key === 'larder.held') && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
+  else if ((key === 'ach.feats' || key === 'forest.seen' || key === 'forest.kept' || key === 'vs.seen' || key === 'larder.held') && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if (key === 'friends' && Array.isArray(m) && Array.isArray(t)) v = mergeFriends(Array.isArray(b) ? b : [], m, t);
   else if (key === 'h2h' && isObj(m) && isObj(t)) v = mergeTallies(m, t, mineNewer);

@@ -8,6 +8,7 @@ import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
 import { critterAgainst } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
+import { mirror } from './versus.js';
 import { LEVELS, SUN, MOON, STONE, EMPTY, rng, newBoard, flips, moves, play, count, think, animalMove } from './rules.js';
 
 const HINTS = { easy: null, medium: 5, hard: 3 };
@@ -33,8 +34,12 @@ const INTRO = [
   { art: '<div class="fs-minicorner">' + face(SUN) + '</div>', text: 'Corners can never be turned back. Most discs at the end wins.' },
 ];
 
-export function mount(root, { exit }) {
-  let G = loadGame('flipside', usable, fresh);
+// a friend's board, turned so that you're the suns
+const against = ({ S, seat, over }) => ({ level: 'easy', board: seat ? mirror(S.board) : S.board, turn: S.turn === seat ? SUN : MOON, last: S.last, ply: S.ply, over: !!S.over, time: 0, state: over ? 'won' : 'playing', hintsUsed: 0, undosUsed: 0 });
+
+export function mount(root, { exit, vs }) {
+  let G = vs ? against(vs) : loadGame('flipside', usable, fresh);
+  const rival = () => vs?.foe || LEVELS[G.level];
   let timer = null, busy = false;
 
   const squares = Array.from({ length: 64 }, (_, i) => {
@@ -51,7 +56,7 @@ export function mount(root, { exit }) {
   const field = h('div', { class: 'fs-field' }, h('div', { class: 'fs-top' }, foe, you, tide), frame);
 
   const sh = gameShell(root, {
-    id: 'flipside', title: 'Flipside', noun: 'board', levels: LEVELS, exit, field,
+    id: 'flipside', title: 'Flipside', noun: 'board', levels: LEVELS, exit, field, vs,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
     hints: HINTS, undos: UNDOS, busy: () => busy || G.turn !== SUN,
     snap: () => ({ board: G.board, last: G.last, ply: G.ply }),
@@ -78,7 +83,7 @@ export function mount(root, { exit }) {
     const mine = sh.live() && G.turn === SUN && !busy;
     const can = mine ? moves(G.board, SUN) : [];
     squares.forEach((el, i) => { el.classList.toggle('is-open', can.includes(i)); el.classList.toggle('is-last', i === G.last); });
-    const a = count(G.board, SUN), b = count(G.board, MOON), L = LEVELS[G.level];
+    const a = count(G.board, SUN), b = count(G.board, MOON), L = rival();
     you.querySelector('b').textContent = a; foe.querySelector('b').textContent = b;
     you.querySelector('.fs-name').textContent = 'You'; foe.querySelector('.fs-name').textContent = L.foe;
     if (foe.dataset.art !== L.art) { foe.dataset.art = L.art; foe.querySelector('.fs-pic').innerHTML = animalSVG(L.art); you.querySelector('.fs-pic').innerHTML = critterAgainst(L.art); }
@@ -108,6 +113,7 @@ export function mount(root, { exit }) {
     if (!sh.live() || busy || G.turn !== SUN) return;
     if (!flips(G.board, i, SUN).length) { if (!G.board[i]) { sfx.nope(); replay(squares[i], 'is-no'); } return; }
     sh.mark();
+    vs?.send(i);
     put(i, SUN);
   }
   function put(i, who) {
@@ -129,7 +135,7 @@ export function mount(root, { exit }) {
     const corner = [0, 7, 56, 63].includes(i);
     if (who === SUN && (f.length >= 5 || corner)) { haptic(corner ? 30 : 20); if (corner) toast('Corner! That one can’t be turned'); else toast(`${f.length} turned over`); }
     if (f.length >= 5 || corner) replay(foe.querySelector('.fs-pic'), who === MOON ? 'is-glad' : 'is-cross');
-    if (who === MOON && corner) { sfx.park(); haptic(24); toast(`${LEVELS[G.level].foe} takes a corner`); }
+    if (who === MOON && corner) { sfx.park(); haptic(24); toast(`${rival().foe} takes a corner`); }
     G.over = !moves(G.board, SUN).length && !moves(G.board, MOON).length;
     paint(); sh.save();
     clearTimeout(timer);
@@ -139,7 +145,7 @@ export function mount(root, { exit }) {
   function next() {
     if (!sh.live()) return;
     if (!moves(G.board, SUN).length && !moves(G.board, MOON).length) return finish();
-    const foeName = LEVELS[G.level].foe;
+    const foeName = rival().foe;
     if (!moves(G.board, G.turn).length) {
       toast(G.turn === SUN ? `You can’t go, so ${foeName} moves again` : `${foeName} can’t go, so it’s you again`);
       G.turn = 3 - G.turn;
@@ -147,12 +153,17 @@ export function mount(root, { exit }) {
     paint(); sh.save();
     if (G.turn === MOON) {
       const mine = G;
+      if (vs) { // wait for their move, then show it
+        if (vs.waiting()) { clearTimeout(timer); timer = setTimeout(() => { const i = sh.closed() ? undefined : vs.next(); if (i !== undefined) put(i, MOON); }, 480); }
+        return;
+      }
       timer = setTimeout(() => { if (mine === G && !sh.closed()) put(animalMove(G.board, G.level, rng(G.seed + G.ply), setting('flipsideSharp')), MOON); }, 480);
     }
   }
   function finish() {
-    const a = count(G.board, SUN), b = count(G.board, MOON), foeName = LEVELS[G.level].foe;
+    const a = count(G.board, SUN), b = count(G.board, MOON), foeName = rival().foe;
     frame.classList.add('is-over');
+    if (vs) return sh.win({ title: a === b ? 'A dead heat.' : `${Math.max(a, b)} to ${Math.min(a, b)}.`, line: a === b ? '' : a > b ? `You beat ${foeName} by ${a - b}.` : `${foeName} finished ${b - a} ahead.` });
     if (a >= b) {
       noteFeat('flipside.margin', a - b);
       sh.win({ title: a === b ? 'A dead heat.' : `${a} to ${b}.`, stamp: a === b ? 'Yours on a tie' : a - b >= 30 ? 'Landslide' : 'Winner', line: a === b ? 'Ties go to you.' : `You beat ${foeName} by ${a - b}.` });
@@ -170,8 +181,9 @@ export function mount(root, { exit }) {
   }
   document.addEventListener('keydown', onKey);
 
+  if (vs) vs.wake = () => { if (!busy) next(); };
   const ro = new ResizeObserver(fit); ro.observe(field);
-  fit(); draw(G.state === 'ready');
+  fit(); draw(G.state === 'ready' || (!!vs && !G.ply));
   if (G.turn === MOON || G.over) timer = setTimeout(next, 500);
   return () => { clearTimeout(timer); clearTimeout(trap.t); document.removeEventListener('keydown', onKey); ro.disconnect(); sh.dispose(); };
 }
