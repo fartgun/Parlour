@@ -5,7 +5,7 @@ import { sfx, haptic } from '../../core/audio.js';
 import { fmtTime } from '../../core/store.js';
 import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
-import { critter } from '../../core/critters.js';
+import { critter, critterName } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, ROUNDS, ROLLS, BONUS, BONUS_AT, BOXES, rng, newGame, roll, points, upper, total, write, bestBox, chooseKeep } from './rules.js';
 
@@ -63,7 +63,7 @@ export function mount(root, { exit }) {
   // ---------- drawing ----------
   function draw() {
     const D = G.D, T = foe(), mine = myGo(), rolled = D.rolls > 0;
-    if (them.dataset.art !== T.art) { them.dataset.art = T.art; them.firstChild.innerHTML = animalSVG(T.art); const me = critter(); you.firstChild.innerHTML = me === animalSVG(T.art) ? animalSVG('cat') : me; }
+    if (them.dataset.art !== T.art) { them.dataset.art = T.art; them.firstChild.innerHTML = animalSVG(T.art); you.firstChild.innerHTML = critterName() === T.art ? animalSVG('cat') : critter(); }
     them.children[1].textContent = T.foe; you.children[1].textContent = 'You';
     const a = total(D.card[0]), b = total(D.card[1]);
     you.lastChild.textContent = a; them.lastChild.textContent = b;
