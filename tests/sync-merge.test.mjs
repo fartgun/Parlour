@@ -37,6 +37,7 @@ test('a game in play goes to whoever played last', () => {
 });
 test('levels reached and high scores never go down', () => {
   assert.equal(merge('jars.next.easy', { was: 4, mine: 5, theirs: 9, t: 50 }), 9);
+  assert.equal(merge('jars.from.easy', { was: undefined, mine: 11, theirs: 42, t: 50 }), 42);
   assert.equal(merge('blocks.best.hard', { was: 100, mine: 300, theirs: 200, t: 5 }), 300);
 });
 test('friends added on either device are kept, and removed ones stay removed', () => {

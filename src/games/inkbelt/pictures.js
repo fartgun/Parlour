@@ -4,8 +4,9 @@
 // on top. `outline: true` inks the edge of every shape, like a pixel print.
 //
 // Inks: 0 tomato · 1 teal · 2 mustard · 3 lilac · 4 ink · 5 paper (background)
-export const INK_VARS = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)', 'var(--ink)', 'var(--paper-3)'];
-export const INK_NAMES = ['tomato', 'teal', 'mustard', 'lilac', 'ink', 'paper'];
+// and, for the animals in animals.js: 6 moss · 7 rose · 8 brown · 9 sky
+export const INK_VARS = ['var(--tomato)', 'var(--teal)', 'var(--mustard)', 'var(--lilac)', 'var(--ink)', 'var(--paper-3)', 'var(--moss)', 'var(--rose)', 'var(--brown)', 'var(--sky)'];
+export const INK_NAMES = ['tomato', 'teal', 'mustard', 'lilac', 'ink', 'paper', 'moss', 'rose', 'brown', 'sky'];
 export const BG = 5;
 export const R = 0, T = 1, M = 2, L = 3, K = 4;
 
@@ -85,6 +86,8 @@ export const PICTURES = [
 
 // Print a scene onto an n×n grid of ink numbers, -1 for empty. With `fill`
 // the empty squares get the background ink, so the whole grid is printed.
+// A scene can bring its own background (`bg`, layers printed only where the
+// picture itself is empty, after its outline).
 export function pictureGrid(p, n, fill = false) {
   const g = new Array(n * n).fill(-1);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -102,6 +105,11 @@ export function pictureGrid(p, n, fill = false) {
       });
       if (edge) g[k] = K;
     }
+  }
+  if (p.bg) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (g[y * n + x] >= 0) continue;
+    const u = (x + .5) / n, v = (y + .5) / n;
+    for (const [ink, shape] of p.bg) if (shape(u, v)) g[y * n + x] = ink;
   }
   if (fill) for (let k = 0; k < g.length; k++) if (g[k] < 0) g[k] = BG;
   return g;

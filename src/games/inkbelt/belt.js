@@ -7,8 +7,9 @@
 // its own colour and it has ink left, it stamps that square out. A pot that
 // comes round empty is done; one with ink left parks in the tray. A pot that
 // needs to park when the tray is full ends the game. Clear the picture to win.
-import { pictureGrid } from './pictures.js';
-import { sceneFor } from './scenes.js';
+import { pictureGrid, INK_VARS } from './pictures.js';
+import { sceneFor, rng } from './scenes.js';
+import { newScene } from './animals.js';
 
 export const GAP = 2;   // stops between pots on the belt
 export const LAP = 4.6; // seconds for a pot to go once round, whatever the size
@@ -68,26 +69,107 @@ export function exposed(grid) {
 // pots scale with the picture's area so a level always has a similar number.
 export const sizeFor = (level, number) => { const L = LEVELS[level]; return Math.min(L.to, L.from + 2 * Math.floor((number - 1) / 8)); };
 
-export function newGame(level, number = 1) {
+// ---------- the twists ----------
+// Levels past `from` (where the player stood when these arrived) print the
+// animals from animals.js and bring in one new idea at a time:
+//   acorns  sit in the picture and block the view until a square beside one
+//           is stamped out, then drop
+//   coats   some squares are printed twice: stamping the top one shows
+//           another colour underneath (`under`)
+//   wraps   some pots in the queues keep their colour hidden until they
+//           reach the front
+// and every tenth level is a dragon's egg, a whole picture under another.
+export const TWISTS = {
+  acorns: { name: 'Acorns', note: 'No pot can stamp an acorn. Clear a square beside one and it drops.' },
+  coats:  { name: 'Double prints', note: 'A folded corner means there is another colour underneath.' },
+  wraps:  { name: 'Wrapped pots', note: 'A wrapped pot shows its colour when it gets to the front.' },
+  egg:    { name: 'Dragon’s egg', note: 'Something is asleep under the shell. Stamp it all out to hatch it.' },
+};
+export const ACORN = 50; // what an acorn's four squares hold in the grid
+const COURSE = [['acorns'], ['acorns'], [], ['coats'], ['coats'], [], ['wraps'], ['wraps'], []];
+const saltOf = (level) => Object.keys(LEVELS).indexOf(level);
+export const isNew = (number, from) => from != null && number >= from;
+export function twistsFor(level, number, from) {
+  if (!isNew(number, from)) return [];
+  const rel = number - from;
+  if (rel % 10 === 9) return ['egg'];
+  const t = Math.min(rel, number - 3); // a new player gets two plain levels first
+  if (t < 0) return [];
+  if (t < COURSE.length) return COURSE[t];
+  const r = rng(rel * 40503 + saltOf(level) * 977 + 5), x = r();
+  return r.shuffle(['acorns', 'coats', 'wraps']).slice(0, x < .25 ? 0 : x < .75 ? 1 : 2);
+}
+// the picture on level `number`, for someone whose newer levels start at `from`
+export const pictureFor = (level, number, from) => isNew(number, from) ? newScene(number - from, saltOf(level)) : sceneFor(number);
+// the finished print: what's left to look at once every coat is stamped
+export function printOf(level, number, from, n) {
+  const s = pictureFor(level, number, from);
+  return pictureGrid(s.under || s, n, true);
+}
+
+// Every level: `from` is null for one of the original levels (the dailies are
+// always those), which are dealt exactly as they always were.
+export function newGame(level, number = 1, from = null) {
   const L = LEVELS[level];
   // Hard levels must make even the bot park pots, so the tray matters; the
   // fallback keeps the best level that is still winnable within the tray
   let fallback = null;
   for (let tries = 0; tries < 200; tries++) {
-    const g = build(level, number);
+    const g = build(level, number, from);
     const r = botPlay(clone(g), { trayCap: 12 });
     if (!r.won || r.peak > L.peak) continue;
     if (r.peak >= L.minPeak) return g;
     fallback = fallback || g;
   }
-  return fallback || build(level, number);
+  return fallback || build(level, number, from);
 }
 
-function build(level, number) {
+// Acorns: two squares by two, inside the picture and apart from each other,
+// on squares that would otherwise be one or two plain colours.
+function placeAcorns(grid, n, count, r) {
+  const acorns = [];
+  for (let tries = 0; tries < 400 && acorns.length < count; tries++) {
+    const x = r.int(1, n - 3), y = r.int(1, n - 3), k = y * n + x, cells = [k, k + 1, k + n, k + n + 1];
+    // there has to be picture all round it, so something can knock it loose
+    const round = [k - n, k - n + 1, k - 1, k + n - 1, k + 2, k + n + 2, k + 2 * n, k + 2 * n + 1];
+    if ([...cells, ...round].some(c => grid[c] < 0 || grid[c] === ACORN)) continue;
+    cells.forEach(c => { grid[c] = ACORN; });
+    acorns.push(cells);
+  }
+  return acorns;
+}
+// Double prints: a few round patches with another of the picture's colours
+// underneath.
+function placeCoats(grid, n, patches, r) {
+  const under = new Array(n * n).fill(-1), inks = [...new Set(grid)].filter(c => c >= 0 && c !== ACORN);
+  for (let p = 0; p < patches; p++) {
+    const cx = r.range(.2, .8) * n, cy = r.range(.2, .8) * n, rad = r.range(.1, .15) * n, ink = r.pick(inks);
+    grid.forEach((c, k) => {
+      if (c < 0 || c === ACORN) return;
+      if (Math.hypot(k % n + .5 - cx, Math.floor(k / n) + .5 - cy) <= rad) under[k] = c === ink ? inks[(inks.indexOf(ink) + 1) % inks.length] : ink;
+    });
+  }
+  return under;
+}
+
+function build(level, number, from) {
   const L = LEVELS[level];
-  const n = sizeFor(level, number), scene = sceneFor(number);
+  const n = sizeFor(level, number), scene = pictureFor(level, number, from);
   const grid = pictureGrid(scene, n, L.fill);
-  const scale = (n * n) / (L.n * L.n), ammo = L.ammo.map(a => Math.max(4, Math.round(a * scale)));
+  const twists = twistsFor(level, number, from), lv = saltOf(level), extra = {};
+  if (twists.length) {
+    // laid out by level number, so a restart meets the same picture
+    const r = rng(number * 7727 + lv * 101 + 9);
+    if (twists.includes('egg')) {
+      const below = pictureGrid(scene.under, n, L.fill);
+      extra.under = grid.map((c, k) => (below[k] === c ? -1 : below[k]));
+    }
+    if (twists.includes('acorns')) extra.acorns = placeAcorns(grid, n, [2, 3, 4][lv], r);
+    if (twists.includes('coats')) extra.under = placeCoats(grid, n, [1, 2, 3][lv], r);
+    extra.twists = twists;
+  }
+  const coats = (extra.under || []).filter(c => c >= 0).length, size0 = grid.filter(c => c >= 0 && c !== ACORN).length;
+  const scale = (n * n) / (L.n * L.n) * (1 + coats / size0 * .6), ammo = L.ammo.map(a => Math.max(4, Math.round(a * scale)));
   const mix = L.mix + Math.min(4, number / 25);
   // how deep each square sits: the fewest squares in front of it from any side
   const depth = grid.map((c, k) => {
@@ -103,14 +185,17 @@ function build(level, number) {
   // each colour's squares, outside first, cut into pots
   const pots = [];
   let id = 0;
-  for (let color = 0; color < 6; color++) {
-    const cells = grid.map((c, k) => k).filter(k => grid[k] === color).sort((a, b) => depth[a] - depth[b] + (Math.random() - 0.5) * 1.5);
+  // (a second coat counts as deeper in than the square on top of it)
+  const deep = (k) => k < n * n ? depth[k] : depth[k - n * n] + 3;
+  const inkAt = extra.under ? [...grid, ...extra.under] : grid;
+  for (let color = 0; color < INK_VARS.length; color++) {
+    const cells = inkAt.map((c, k) => k).filter(k => inkAt[k] === color).sort((a, b) => deep(a) - deep(b) + (Math.random() - 0.5) * 1.5);
     let at = 0;
     while (at < cells.length) {
       let size = ammo[0] + Math.floor(Math.random() * (ammo[1] - ammo[0] + 1));
       if (cells.length - at - size < ammo[0] / 2) size = cells.length - at; // no tiny leftovers
       const chunk = cells.slice(at, at + size);
-      const when = chunk.reduce((s, k) => s + depth[k], 0) / chunk.length;
+      const when = chunk.reduce((s, k) => s + deep(k), 0) / chunk.length;
       pots.push({ id: id++, color, ammo: chunk.length, when: when + Math.random() * mix });
       at += size;
     }
@@ -118,9 +203,15 @@ function build(level, number) {
   pots.sort((a, b) => a.when - b.when);
   const queues = Array.from({ length: L.cols }, () => []);
   pots.forEach((p, k) => { delete p.when; queues[k % L.cols].push(p); });
-  return { level, number, name: scene.name, n, grid, queues, tray: Array(L.tray).fill(null), belt: [], gate: [], extra: false, over: false, won: false, t: 0 };
+  // the first pot in line behind the front of one queue is always wrapped
+  const sure = Math.floor(twists.includes('wraps') ? Math.random() * L.cols : 0);
+  if (twists.includes('wraps')) queues.forEach((qu, q) => qu.forEach((p, k) => { if (k && (Math.random() < [.35, .45, .6][lv] || (k === 1 && q === sure))) p.wrap = true; }));
+  if (from != null) extra.from = from;
+  return { level, number, ...extra, name: scene.name, n, grid, queues, tray: Array(L.tray).fill(null), belt: [], gate: [], extra: false, over: false, won: false, t: 0 };
 }
 
+// squares still to stamp, counting both coats
+export const leftIn = (g) => g.grid.filter(c => c >= 0 && c !== ACORN).length + (g.under ? g.under.filter(c => c >= 0).length : 0);
 export const clone = (g) => JSON.parse(JSON.stringify(g));
 const traySlots = (g) => g.tray.length;
 export const onBelt = (g) => g.belt.length + g.gate.length;
@@ -134,6 +225,7 @@ export function launch(g, { q, slot }) {
   if (q != null) pot = g.queues[q]?.shift() ?? null;
   else if (slot != null) { pot = g.tray[slot]; g.tray[slot] = null; }
   if (!pot) return null;
+  delete pot.wrap;
   g.gate.push(pot);
   return pot;
 }
@@ -141,7 +233,8 @@ export function launch(g, { q, slot }) {
 // Advance by dt seconds. Returns events for the renderer:
 // { kind: 'shot', pot, cell, color } · { kind: 'done', pot } (came round empty)
 // { kind: 'park', pot, slot } · { kind: 'full', pot } (lost) · { kind: 'enter', pot }
-// { kind: 'cleared', color } (last square of a colour) · { kind: 'won' }
+// { kind: 'acorn', cells } (dropped) · { kind: 'cleared', color } (last square of a colour) · { kind: 'won' }
+const beside = (a, b, n) => Math.abs(a % n - b % n) + Math.abs(Math.floor(a / n) - Math.floor(b / n)) === 1;
 export function step(g, dt, ev = []) {
   if (g.over || !(dt > 0)) return ev;
   g.t += dt;
@@ -160,9 +253,18 @@ export function step(g, dt, ev = []) {
       if (!look || p.ammo <= 0) continue;
       const c = firstSeen(g.grid, look, g.n);
       if (c >= 0 && g.grid[c] === p.color) {
-        g.grid[c] = -1; p.ammo--;
-        ev.push({ kind: 'shot', pot: p, cell: c, color: p.color, stop: k });
-        if (!g.grid.some(x => x === p.color)) ev.push({ kind: 'cleared', color: p.color });
+        const next = g.under ? g.under[c] : -1;
+        g.grid[c] = next; p.ammo--;
+        if (next >= 0) g.under[c] = -1;
+        ev.push({ kind: 'shot', pot: p, cell: c, color: p.color, stop: k, next });
+        // an acorn beside a square that has gone drops too
+        if (g.acorns && next < 0) g.acorns = g.acorns.filter(cells => {
+          if (!cells.some(a => beside(a, c, g.n))) return true;
+          cells.forEach(a => { g.grid[a] = -1; });
+          ev.push({ kind: 'acorn', cells });
+          return false;
+        });
+        if (!g.grid.some(x => x === p.color) && !g.under?.includes(p.color)) ev.push({ kind: 'cleared', color: p.color });
       }
     }
     p.pos = to;
