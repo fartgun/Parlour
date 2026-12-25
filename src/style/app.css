@@ -1,5 +1,15 @@
 /* App shell: hub, bars, modals. Built on inkpress.css tokens. */
 #app { min-height: 100dvh; }
+/* Two fingers zoom in everywhere but on a game's own screen, where they'd
+   get in the way of play. A quick double tap never does. */
+html { touch-action: manipulation; }
+.stage:has(.bar) { touch-action: pan-x pan-y; }
+/* where the keyboard is */
+:where(:focus-visible) { outline: 3px solid var(--tomato); outline-offset: 2px; }
+:where([tabindex="-1"]:not(.card, .sol-slot)):focus { outline: none; }
+.sd-cell:focus-visible, .kk-cell:focus-visible, .ms-cell:focus-visible, .pp-cell:focus-visible { outline-offset: -3px; }
+.card:focus-visible, .sol-slot:focus-visible { outline: 4px solid var(--mustard); outline-offset: 2px; border-radius: 8px; }
+.sr-only { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Hub ---------- */
 .hub { max-width: 760px; overflow-x: clip; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 18px 40px; }
@@ -222,7 +232,7 @@
 }
 .chip svg { width: 16px; height: 16px; margin: -2px 0; }
 .chip:active { transform: translate(1px, 1px); box-shadow: none; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--ink); color: var(--paper); }
 .chip[data-f="fav"][aria-pressed="true"] svg { color: var(--mustard); }
 .chip[data-f="fav"][aria-pressed="true"] svg path { fill: currentColor; }
 .hub-section { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-soft); margin: 0 4px 12px; font-weight: 500; }

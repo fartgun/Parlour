@@ -2,7 +2,7 @@ import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paint
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime, everySecond } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
-import { tileSVG, matchKey } from './tiles.js';
+import { tileSVG, tileName, matchKey } from './tiles.js';
 import { LAYOUTS, isFree, bestPair, assign, newBoard } from './board.js';
 import { smashPair, comboBanner } from './fx.js';
 
@@ -225,6 +225,8 @@ export function mount(root, { exit }) {
     els.forEach((el, i) => {
       el.classList.toggle('gone', !G.alive[i]);
       el.classList.toggle('blocked', G.alive[i] && !free(i));
+      el.inert = !G.alive[i];
+      el.setAttribute('aria-label', tileName(G.faces[i]) + (free(i) ? '' : ', blocked'));
       el.classList.toggle('sel', sel === i);
     });
     paintUndoRedo(play.btns, history.length && !G.done, future.length && !G.done);

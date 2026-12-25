@@ -5,6 +5,8 @@ import { h, topBar, actionBtn, modal, confetti, toast, playBar, hintsLeft, paint
 import { sfx, haptic } from '../../core/audio.js';
 import { store, fmtTime } from '../../core/store.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from '../../core/stats.js';
+import { setting, onSetting } from '../../core/settings.js';
+import { markClip, markPath } from '../../core/marks.js';
 import { comboBanner, shatter } from '../mahjong/fx.js';
 import { INK_VARS, INK_NAMES, pictureGrid } from './pictures.js';
 import { sceneFor } from './scenes.js';
@@ -51,6 +53,9 @@ export function mount(root, { exit }) {
   const play = h('div', { class: 'ib-play' }, area, h('div', { class: 'ib-lower' }, tray, queues));
   root.append(bar, play, h('div', { class: 'sol-foot game-foot' }, levelSeg, pbar.el));
   const combo = comboBanner(area);
+  const paintMarks = () => play.classList.toggle('has-marks', setting('inkMarks'));
+  paintMarks();
+  const unhear = onSetting((k) => { if (k === 'inkMarks') { paintMarks(); paintPicture(); } });
 
   const potEls = new Map(); // pot id -> element
 
@@ -59,11 +64,13 @@ export function mount(root, { exit }) {
     if (!el) {
       el = h('button', { class: 'ib-pot', 'data-id': p.id, 'aria-label': `${INK_NAMES[p.color]} pot` }, h('b', {}));
       el.style.setProperty('--c', INK_VARS[p.color]);
+      el.style.setProperty('--mk', markClip(p.color));
       if (p.color === 4) el.classList.add('dark');
       el.addEventListener('animationend', () => el.classList.remove('hint', 'nope', 'land'));
       potEls.set(p.id, el);
     }
     el.querySelector('b').textContent = p.ammo;
+    el.setAttribute('aria-label', `${INK_NAMES[p.color]} pot, ${p.ammo} left`);
     return el;
   }
 
@@ -80,6 +87,7 @@ export function mount(root, { exit }) {
     const cols = INK_VARS.map(v => css.getPropertyValue(v.slice(4, -1)).trim());
     const line = Math.max(1, Math.round(dpr / 2));
     x.clearRect(0, 0, side, side);
+    const marks = setting('inkMarks');
     S.grid.forEach((c, k) => {
       if (c < 0) return;
       const l = (k % S.n) * cd, t = Math.floor(k / S.n) * cd;
@@ -87,6 +95,7 @@ export function mount(root, { exit }) {
       x.fillStyle = 'rgba(29,27,46,.2)';
       x.fillRect(l, t, cd, line); x.fillRect(l, t + cd - line, cd, line);
       x.fillRect(l, t + line, line, cd - 2 * line); x.fillRect(l + cd - line, t + line, line, cd - 2 * line);
+      if (marks) { x.fillStyle = c === 4 ? '#f3ebdd' : '#1d1b2e'; markPath(x, c, l + cd * .27, t + cd * .27, cd * .46); x.fill(); }
     });
   }
   // a printed square pops off the canvas as a little tile of its own
@@ -444,5 +453,5 @@ export function mount(root, { exit }) {
   });
   if (!store.get(KEY)) save();
 
-  return () => { closed = true; cancelAnimationFrame(raf); ro.disconnect(); zoom.removeEventListener('change', onZoom); strip.dispose(); combo.hide(); save(); };
+  return () => { closed = true; cancelAnimationFrame(raf); ro.disconnect(); zoom.removeEventListener('change', onZoom); unhear(); strip.dispose(); combo.hide(); save(); };
 }
