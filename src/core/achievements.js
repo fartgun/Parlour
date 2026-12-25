@@ -41,11 +41,11 @@ const GAME_NAMES = {
   rattle:      ['Lucky roll', 'Outrolled the owl', 'Rattle regular'],
   cribbage:    ['Round the board', 'Bandit beaten', 'Cribbage regular'],
   crossword:   ['First words', 'Big grid', 'Crossword regular'],
+  littlecross: ['Little by little', 'Nine by nine', 'Little regular'],
   plots:       ['First bed', 'Head gardener', 'Plots regular'],
   trails:      ['Home safe', 'Every which way home', 'Trails regular'],
   longwalk:    ['Out for a stroll', 'The long way round', 'Walk regular'],
   keepers:     ['It adds up', 'Head for figures', 'Keepers regular'],
-  littlecross: ['Little by little', 'Nine by nine', 'Little regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };

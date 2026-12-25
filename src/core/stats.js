@@ -34,11 +34,11 @@ export const GAME_META = {
   rattle:      { name: 'Rattle', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   cribbage:    { name: 'Cribbage', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   crossword:   { name: 'Crossword', fewest: 'helps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  littlecross: { name: 'Little Crossword', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   plots:       { name: 'Plots', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   trails:      { name: 'Trails', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   longwalk:    { name: 'Long Walk', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   keepers:     { name: 'Keepers', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
-  littlecross: { name: 'Little Crossword', fewest: 'hints', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
