@@ -3,13 +3,13 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v59';
+const VERSION = 'parlour-v60';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
   'assets/fonts/bricolage.woff2', 'assets/fonts/dmmono.woff2',
   'src/app.js', 'src/daily.js', 'src/style/inkpress.css', 'src/style/app.css', 'src/style/daily.css', 'src/style/friends.css', 'src/style/race.css', 'src/style/stickers.css',
-  'src/core/audio.js', 'src/core/store.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js', 'src/core/settings.js', 'src/core/game-options.js', 'src/core/install.js', 'src/core/achievements.js', 'src/core/backup.js',
+  'src/core/audio.js', 'src/core/store.js', 'src/core/newer-levels.js', 'src/core/ui.js', 'src/core/icons.js', 'src/core/stats.js', 'src/core/settings.js', 'src/core/game-options.js', 'src/core/install.js', 'src/core/achievements.js', 'src/core/backup.js',
   'src/core/sync.js', 'src/core/sync-merge.js', 'src/core/sync-config.js', 'src/core/cardbacks.js', 'src/core/ambient.js', 'src/core/critters.js', 'src/core/friends.js', 'src/core/stickers.js', 'src/friends-screen.js', 'src/core/race.js', 'src/race-screen.js',
   'src/stats-screen.js', 'src/achievements-screen.js', 'src/settings-screen.js',
   'src/games/solitaire/solitaire.js', 'src/games/solitaire/cards.js', 'src/games/solitaire/hint.js', 'src/games/solitaire/solitaire.css',
@@ -19,7 +19,7 @@ const FILES = [
   'src/games/mahjong/mahjong.js', 'src/games/mahjong/tiles.js', 'src/games/mahjong/mahjong.css',
   'src/games/mahjong/board.js', 'src/games/mahjong/fx.js', 'src/games/smash/smash.js', 'src/games/smash/hint.js', 'src/games/smash/smash.css',
   'src/games/peaks/peaks.js', 'src/games/peaks/rules.js', 'src/games/peaks/peaks.css',
-  'src/games/inkbelt/inkbelt.js', 'src/games/inkbelt/belt.js', 'src/games/inkbelt/pictures.js', 'src/games/inkbelt/scenes.js', 'src/games/inkbelt/inkbelt.css',
+  'src/games/inkbelt/inkbelt.js', 'src/games/inkbelt/belt.js', 'src/games/inkbelt/pictures.js', 'src/games/inkbelt/scenes.js', 'src/games/inkbelt/animals.js', 'src/games/inkbelt/print.js', 'src/games/inkbelt/inkbelt.css',
   'src/games/blocks/blocks.js', 'src/games/blocks/rules.js', 'src/games/blocks/blocks.css',
   'src/games/jars/jars.js', 'src/games/jars/rules.js', 'src/games/jars/jars.css',
   'src/games/pyramid/pyramid.js', 'src/games/pyramid/rules.js', 'src/games/pyramid/pyramid.css',
