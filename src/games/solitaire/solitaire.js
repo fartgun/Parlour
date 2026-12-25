@@ -256,7 +256,7 @@ export function mount(root, { exit }) {
       stamp: isBestTime || isFewest ? 'New best' : 'Cleared',
       title: 'You did it.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(S.time)} · ${S.moves} moves`), h('p', {}, `Best (${M().label}): ${fmtTime(rec.bestTime)} · ${rec.fewest} moves`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Deal again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Deal again', kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 1100);
   }
 

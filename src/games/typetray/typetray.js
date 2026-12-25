@@ -248,7 +248,7 @@ export function mount(root, { exit }) {
       title: 'Every word set.',
       body: h('div', {}, h('p', { class: 'mono' }, `${fmtTime(G.time)} · ${G.hintsUsed} hints · ${G.bonus.length} bonus`),
         h('p', {}, `The tray spelled ${G.seed.toUpperCase()}. Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next tray', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Next tray', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
     }), 1000);
   }
 

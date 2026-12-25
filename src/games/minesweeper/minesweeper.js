@@ -207,7 +207,7 @@ export function mount(root, { exit }) {
     G.flag.forEach((f, j) => { if (f && !G.mines[j]) cells[j].classList.add('ms-wrong'); });
     setTimeout(() => modal({ owner: root,
       stamp: 'Boom', title: 'Dug a mine.', body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, 'Streak reset.')),
-      buttons: [{ label: 'Try again', kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Look at board', dismiss: true }],
+      buttons: [{ label: 'Try again', kind: 'btn--tomato', deal: true, onClick: () => newGame() }, { label: 'Look at board', dismiss: true }],
     }), 700 + rest.length * 35);
   }
   const dist = (a, b) => Math.hypot(a % G.c - b % G.c, Math.floor(a / G.c) - Math.floor(b / G.c));
@@ -222,7 +222,7 @@ export function mount(root, { exit }) {
     setTimeout(() => modal({ owner: root,
       stamp: isBestTime ? 'New best' : 'Clear', title: 'Field cleared.',
       body: h('div', {}, h('p', { class: 'mono' }, fmtTime(G.time)), h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Again', kind: 'btn--teal', onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Again', kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Menu', onClick: exit }],
     }), 900);
   }
 

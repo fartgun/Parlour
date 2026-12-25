@@ -5,7 +5,7 @@ import { sfx, haptic } from '../../core/audio.js';
 import { fmtTime } from '../../core/store.js';
 import { gameShell, loadGame, replay } from '../../core/shell.js';
 import { animalSVG } from '../../core/cardbacks.js';
-import { critter } from '../../core/critters.js';
+import { critterAgainst } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
 import { cardHTML, placeCard } from '../solitaire/cards.js';
 import { LEVELS, KNOCK, GIN, UNDERCUT, suit, rank, rng, newDeal, best, leftOver, after, draw, discard, wantsPile, chooseDiscard } from './rules.js';
@@ -113,6 +113,8 @@ export function mount(root, { exit }) {
     D.pile.forEach((c, k) => { const t = D.pile.length - 1 - k; put(c, L.pile[0] + (t > 1 ? 0 : t ? -1 : 0), L.pile[1] + Math.min(t, 2) * 2, 1 + Math.min(k, 60) * .01, true); if (t > 2) cards[c].style.zIndex = 0; });
     D.stock.forEach((c, k) => { const t = D.stock.length - 1 - k; put(c, L.stock[0], L.stock[1] + Math.min(t, 3) * 2, 1, false); });
     D.pile.slice(-2).forEach((c, k) => { cards[c].dataset.z = 2 + k; if (!cards[c]._land) cards[c].style.zIndex = 2 + k; });
+    // only the top of the stock can be reached with the arrow keys (core/a11y.js)
+    cards.forEach((el, c) => el.classList.toggle('is-stock', c === D.stock.at(-1)));
     D.stock.slice(-3).forEach((c, k) => { cards[c].dataset.z = 2 + k; if (!cards[c]._land) cards[c].style.zIndex = 2 + k; });
   }
   // where to break the hand over two rows: near the middle, not through a meld
@@ -123,7 +125,7 @@ export function mount(root, { exit }) {
   }
   function paintTable() {
     const D = G.D, live = sh.live(), mine = live && D.turn === 0 && D.phase !== 'done', T = foe();
-    if (them.dataset.art !== T.art) { them.dataset.art = T.art; them.querySelector('.rm-face').innerHTML = animalSVG(T.art); row.querySelector('.rm-face').innerHTML = critter(); }
+    if (them.dataset.art !== T.art) { them.dataset.art = T.art; them.querySelector('.rm-face').innerHTML = animalSVG(T.art); row.querySelector('.rm-face').innerHTML = critterAgainst(T.art); }
     them.querySelector('strong').textContent = T.foe; them.querySelector('.rm-tag span').textContent = G.scores[1];
     row.querySelector('.rm-tag span').textContent = G.scores[0];
     them.classList.toggle('is-turn', live && D.turn === 1 && D.phase !== 'done'); row.classList.toggle('is-turn', mine);

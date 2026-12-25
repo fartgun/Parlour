@@ -55,7 +55,7 @@ export function mount(root, { exit }) {
     hints: HINTS, onHint: hint, intro: INTRO,
     extra: [{ id: 'reset', icon: 'redeal', label: 'Reset', onClick: reset }],
     snap: () => ({ pos: G.pos.slice(), slides: G.slides, last: G.last }),
-    restore: (s) => { Object.assign(G, s); clearHint(); place(); },
+    restore: (s) => { letGo(); Object.assign(G, s); clearHint(); place(); },
     stats: () => [['time', fmtTime(G.time)], ['slides', G.slides], ['best', G.par]],
     onNew: () => { build(); entrance(); },
     onPaint: () => { sh?.play && (sh.play.btns.reset.disabled = !sh.live() || !G.slides); },
@@ -72,7 +72,7 @@ export function mount(root, { exit }) {
       el.addEventListener('pointerdown', (e) => grab(e, i));
       el.addEventListener('pointermove', pull);
       el.addEventListener('pointerup', drop);
-      el.addEventListener('pointercancel', () => { if (drag) { els[drag.i].classList.remove('is-held'); drag = null; place(); } });
+      el.addEventListener('pointercancel', () => { letGo(); place(); });
       return el;
     });
     pieces.replaceChildren(...G.rocks.map(c => { const el = h('div', { class: 'lj-rock', html: ROCK }); el.style.transform = at(c % N, Math.floor(c / N)); return el; }), ...els);
@@ -114,6 +114,7 @@ export function mount(root, { exit }) {
     if (hit && !drag.hit && lo !== hi) sfx.park();
     drag.hit = hit;
   }
+  function letGo() { if (drag) els[drag.i].classList.remove('is-held'); drag = null; }
   function drop(e) {
     if (!drag || e.pointerId !== drag.id) return;
     const { i, p } = drag;

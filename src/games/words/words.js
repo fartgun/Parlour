@@ -210,7 +210,7 @@ export function mount(root, { exit }) {
       title: `${G.theme}, done.`,
       body: h('div', {}, h('p', { class: 'mono' }, `${G.words.length} words · ${fmtTime(G.time)}${G.hintsUsed ? ` · ${G.hintsUsed} hint${G.hintsUsed === 1 ? '' : 's'}` : ''}`),
         h('p', {}, `Best on ${LEVELS[G.level].label}: ${fmtTime(rec.bestTime)}`), h('p', { class: 'mono' }, streakLine(rec))),
-      buttons: [{ label: 'Next board', kind: 'btn--teal', onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
+      buttons: [{ label: 'Next board', kind: 'btn--teal', deal: true, onClick: () => start(G.level) }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: exit }],
     }), n * 22 + 900);
   }
 

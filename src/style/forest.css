@@ -5,6 +5,7 @@
 .fst-view:active { cursor: grabbing; }
 .fst-view:focus-visible { outline: 3px solid var(--tomato); outline-offset: -3px; }
 .fst-scene { display: block; height: clamp(270px, 54dvh, 470px); width: auto; aspect-ratio: 1200 / 444; max-width: none; user-select: none; -webkit-user-select: none; }
+@media (min-width: 760px) { .fst-scene { width: 100%; height: auto; } } /* room for all of it at once */
 .fst-says { margin: 0; padding: 12px 14px; font-size: 13px; line-height: 1.4; min-height: 61px; display: grid; align-items: center; border-top: var(--line) solid var(--ink); overflow-wrap: anywhere; }
 
 .fst-animal { cursor: pointer; outline: none; }
