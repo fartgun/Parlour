@@ -179,3 +179,5 @@ export function sceneFor(number) {
   return SCENES[kind](r);
 }
 export const SCENE_COUNT = SCENES.length;
+// one of the generated kinds by number, for the newer levels' own order
+export const generated = (k, r) => SCENES[k % SCENES.length](r);

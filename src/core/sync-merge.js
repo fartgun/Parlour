@@ -144,8 +144,9 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   else if ((key === 'daily.log' || key === 'race.log') && isObj(m) && isObj(t)) v = mergeDailyLog(m, t);
   else if (/(^|\.)replays$/.test(key) && Array.isArray(m) && Array.isArray(t)) v = mergeReplays(m, t);
   else if ((key === 'stickers.sent' || key === 'stickers.got') && isObj(m) && isObj(t)) v = mergeStickers(m, t, key === 'stickers.sent' ? 3 : 12);
-  // high scores, and the furthest level reached in a numbered game
-  else if (/(^|\.)(best|next)(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
+  // high scores, the furthest level reached in a numbered game, and where
+  // its newer levels start
+  else if (/(^|\.)(best|next|from)(\.|$)/.test(key) && typeof m === 'number' && typeof t === 'number') v = Math.max(m, t);
   else return newest();
   const value = JSON.stringify(v);
   return { value, mine: value === mineJson };
