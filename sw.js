@@ -1,7 +1,8 @@
-// Offline support: cache the whole app on first visit, then serve from cache
-// and refresh it in the background. Bump VERSION when shipping changes.
-// Installing a new version skips the browser's HTTP cache, so it never
-// stores the previous version's files under the new name.
+// Offline support: the whole app is saved on the first visit, and every file
+// comes from that saved copy afterwards. Bump VERSION when shipping changes:
+// it's the only thing that brings new files to a device (tests/ checks it).
+// Installing a new version asks the server about every file, so it never
+// stores an old one under the new name, but only downloads what changed.
 const VERSION = 'parlour-v55';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
@@ -45,19 +46,26 @@ const FILES = [
   'src/style/intro.css',
   'src/games/rummy/rules.js', 'src/games/rummy/rummy.css', 'src/games/rummy/rummy.js',
 ];
+// Firebase, for players who sign in. Its address holds its version, so a saved
+// copy never goes out of date and stays when Parlour itself is updated.
+const SDK = 'https://www.gstatic.com/firebasejs/', SDK_CACHE = 'parlour-firebase';
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== SDK_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then(hit => {
-    const net = fetch(e.request).then(res => {
-      if (res.ok) caches.open(VERSION).then(c => c.put(e.request, res.clone()));
-      return res;
-    }).catch(() => hit);
-    return hit || net;
-  }));
+  const { request } = e, ours = request.url.startsWith(self.registration.scope);
+  // Everything else (sign-in, sync, friends) is live data: leave it alone.
+  if (request.method !== 'GET' || !(ours || request.url.startsWith(SDK))) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(ours ? VERSION : SDK_CACHE);
+    const hit = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });
+    if (hit) return hit;
+    const res = await fetch(request);
+    if (res.ok && !ours) e.waitUntil(cache.put(request, res.clone()));
+    return res;
+  })());
 });

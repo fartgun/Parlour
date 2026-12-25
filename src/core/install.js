@@ -70,6 +70,7 @@ export function installControl() {
 
 // The hub card. Always returns an element (empty when there's nothing to
 // offer) so it can fill in later if beforeinstallprompt fires after paint.
+let offCard = () => {};
 export function installCard() {
   const slot = h('div', { class: 'install-slot' });
   const paint = () => {
@@ -91,7 +92,9 @@ export function installCard() {
       close));
   };
   paint();
-  // the hub is rebuilt on every visit, so an old card stops listening once it's gone
-  const off = onInstallChange(() => (slot.isConnected ? paint() : off()));
+  // the hub is rebuilt on every visit, and an old card that kept listening
+  // would hold its whole hub in memory
+  offCard();
+  offCard = onInstallChange(paint);
   return slot;
 }

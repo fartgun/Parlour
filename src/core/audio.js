@@ -23,8 +23,20 @@ function ac() {
     comp.threshold.value = -14; comp.ratio.value = 4;
     master.connect(comp).connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') ctx.resume();
+  used = performance.now();
+  resting ??= setTimeout(rest, REST);
   return ctx;
+}
+// Switch the audio hardware off when nothing has played for a while, and when
+// the app is in the background: left on, it drains a phone's battery even in
+// silence. The next sound switches it on again.
+const REST = 20000;
+let used = 0, resting = null;
+function rest() {
+  resting = null;
+  if (!document.hidden && (timer || nat || performance.now() - used < REST)) { resting = setTimeout(rest, REST); return; }
+  if (ctx.state === 'running') ctx.suspend();
 }
 
 const jitter = (v, amt = 0.06) => v * (1 + (Math.random() * 2 - 1) * amt);
@@ -647,7 +659,10 @@ onSetting((key, v) => {
   if (key === 'sound' || key === 'music') syncMusic();
   if (key === 'sound' || key === 'nature' || key === 'natureKind' || key === 'theme') syncNature();
 });
-document.addEventListener('visibilitychange', () => { syncMusic(); syncNature(); });
+document.addEventListener('visibilitychange', () => {
+  syncMusic(); syncNature();
+  if (document.hidden && ctx) { clearTimeout(resting); resting = setTimeout(rest, 1500); } // once they've faded out
+});
 
 // unlock audio on first gesture (mobile browsers require this)
 const unlock = () => {
