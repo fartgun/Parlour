@@ -19,3 +19,5 @@ A personal, ad-free games collection built as an installable web app (PWA). It's
 - The forest (`#/forest`, `src/core/forest.js`) is worked out from the win records, so games need no code for it. A game's `kind` in `GAMES` decides which plant its wins grow (`PLANTS`; an unknown kind grows flowers). Nothing in it may ever shrink, so never raise a number in `ANIMALS` or lower a plot count.
 - When adding or renaming files, update the list in `sw.js` and bump `VERSION`.
 - Test with Playwright against `python3 -m http.server` (Pixel 7 emulation, service workers blocked).
+- `tests/` runs on every pull request (`.github/workflows/checks.yml`): the offline file list and `VERSION`, sync merging, saves and backup, and every game opening on a small phone. Run it with `cd tests && npm install && npm test`. New games are picked up by themselves; add a test there when you fix a bug in shared code.
+- Two devices can hold different copies of everything. Never write a synced key straight to `localStorage`, and never assume a save on screen is still the newest: `parlour:synced` reopens the game on screen when the other device has played on.

@@ -91,15 +91,21 @@ export async function readBackup(text) {
   if (!b || b.parlour !== 1 || typeof b.data !== 'object' || !b.data) throw new Error('That isn’t a Parlour backup.');
   for (const [k, v] of Object.entries(b.data)) {
     if (typeof v !== 'string') throw new Error('That backup is damaged.');
-    try { JSON.parse(v); } catch { throw new Error('That backup is damaged.'); }
+    let val;
+    try { val = JSON.stringify(JSON.parse(v)); } catch { throw new Error('That backup is damaged.'); }
+    // Parlour never saves markup, so a backup holding some was tampered with
+    // (names people type are the exception, and are always shown as plain text)
+    if (val.includes('<') && !k.startsWith('friends')) throw new Error('That backup is damaged.');
     if (KEEP.test(k)) delete b.data[k];
   }
   if (isNaN(new Date(b.saved))) b.saved = new Date().toISOString();
   return b;
 }
 
+const withoutHistory = (data) => Object.fromEntries(Object.entries(data).filter(([k]) => !/\.(undo|redo)$/.test(k)));
+
 // Swap this device's progress for the backup's. If the new data doesn't fit,
-// put the old back untouched. The caller reloads the page afterwards so every
+// even without its undo histories, put the old back untouched. The caller reloads the page afterwards so every
 // screen and game reads the restored state fresh.
 function replaceWith(data) {
   for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -110,9 +116,12 @@ function replaceWith(data) {
 }
 export function restore(b) {
   const before = snapshot();
-  try { replaceWith(b.data); }
-  catch { replaceWith(before.data); throw new Error('This device is out of storage space, so nothing was changed.'); }
-  try { localStorage.setItem(UNDO_KEY, JSON.stringify(before)); } catch { localStorage.removeItem(UNDO_KEY); }
+  try {
+    try { replaceWith(b.data); } catch { replaceWith(withoutHistory(b.data)); }
+  } catch { replaceWith(before.data); throw new Error('This device is out of storage space, so nothing was changed.'); }
+  localStorage.removeItem(UNDO_KEY);
+  try { localStorage.setItem(UNDO_KEY, JSON.stringify(before)); }
+  catch { try { localStorage.setItem(UNDO_KEY, JSON.stringify({ ...before, data: withoutHistory(before.data) })); } catch { /* no room for a way back */ } }
   try { sessionStorage.setItem(JUST, 'restore'); } catch { /* private mode */ }
 }
 
