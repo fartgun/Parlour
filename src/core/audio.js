@@ -560,7 +560,7 @@ export const musicPlaying = () => !!timer;
 // music. "Theme" picks the one that suits the theme; the player can also
 // pick one. Pauses while the app is in the background, like the music.
 export const NATURE = [
-  { id: 'rain', name: 'Window rain' }, { id: 'rainfall', name: 'Rainfall' }, { id: 'stream', name: 'Stream' }, { id: 'waves', name: 'Waves' },
+  { id: 'rain', name: 'Window rain' }, { id: 'rainfall', name: 'Rainfall' }, { id: 'stream', name: 'Stream' }, { id: 'waterfall', name: 'Waterfall' }, { id: 'fountain', name: 'Fountain' }, { id: 'waves', name: 'Waves' },
   { id: 'wind', name: 'Wind' }, { id: 'fire', name: 'Fire' }, { id: 'night', name: 'Night' },
 ];
 const NATURE_FOR = {
@@ -661,6 +661,31 @@ const SCAPES = {
   },
   // the sea: swells roll in and break, then the foam fizzes and hisses as
   // the water draws back over the sand
+  // a waterfall: a full, steady rush of falling water, the deep roar where
+  // it lands, and endless splashes spread all around
+  waterfall: {
+    level: 0.95,
+    start(out) {
+      const a = layer(out, [['lowpass', 2600], ['highpass', 250]], 0.12); lfo(a.g.gain, 0.9, 0.012); lfo(a.g.gain, 0.23, 0.015);
+      layer(out, [['lowpass', 160]], 0.09); // where it lands
+      layer(out, [['bandpass', 1400, 0.7]], 0.03);
+    },
+    tick(t) {
+      for (let i = 0; i < 12; i++) blip({ t: t + rnd(0, 0.25), freq: rnd(700, 3000), q: rnd(1, 3), dur: rnd(0.01, 0.03), peak: rnd(0.01, 0.035), pan: rnd(-0.9, 0.9) });
+    },
+  },
+  // a garden fountain: water splashing back into a basin, light and lively
+  fountain: {
+    level: 1.6,
+    start(out) { layer(out, [['highpass', 900], ['lowpass', 5000]], 0.03); layer(out, [['lowpass', 300]], 0.02); },
+    tick(t) {
+      for (let i = 0; i < 9; i++) {
+        const at = t + rnd(0, 0.25), pan = rnd(-0.6, 0.6);
+        blip({ t: at, freq: rnd(1200, 4500), q: rnd(2, 5), dur: rnd(0.008, 0.025), peak: rnd(0.012, 0.05), pan });
+        if (Math.random() < 0.25) { const f = rnd(600, 1300); ping({ t: at, freq: f, slideTo: f * rnd(1.5, 2.2), dur: rnd(0.02, 0.04), peak: rnd(0.005, 0.014), a: 0.003, pan }); }
+      }
+    },
+  },
   waves: {
     start(out) {
       nat.wave = layer(out, [['lowpass', 900]], 0.02);
