@@ -62,6 +62,13 @@ const FILES = [
   'src/games/tictactoe/rules.js', 'src/games/tictactoe/tictactoe.css', 'src/games/tictactoe/tictactoe.js',
   'src/games/whales/rules.js', 'src/games/whales/whales.css', 'src/games/whales/whales.js',
   'src/style/versus.css',
+  'src/games/plots/plots.css', 'src/games/plots/plots.js', 'src/games/plots/rules.js',
+  'src/games/trails/boards.js', 'src/games/trails/rules.js', 'src/games/trails/trails.css', 'src/games/trails/trails.js',
+  'src/games/longwalk/longwalk.css', 'src/games/longwalk/longwalk.js', 'src/games/longwalk/rules.js',
+  'src/games/keepers/keepers.css', 'src/games/keepers/keepers.js', 'src/games/keepers/rules.js',
+  'src/core/puzzle.js',
+  'src/core/squares.js',
+  'src/style/puzzle.css',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

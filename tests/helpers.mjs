@@ -42,4 +42,6 @@ export async function phone(browser, { sw = false, saved = {} } = {}) {
   return { ctx, page, errors };
 }
 export const saved = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem('pp.' + k)), key);
-export const gameIds = () => [...fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8').matchAll(/^ {2}\{ id: '(\w+)'/gm)].map(m => m[1]);
+// ONLY=plots,trails npm test looks at just those games while you work on them
+const only = process.env.ONLY?.split(',');
+export const gameIds = () => [...fs.readFileSync(path.join(ROOT, 'src/app.js'), 'utf8').matchAll(/^ {2}\{ id: '(\w+)'/gm)].map(m => m[1]).filter(id => !only || only.includes(id));

@@ -48,6 +48,10 @@ const GAME_NAMES = {
   fourrow:     ['Four!', 'Bear blocked', 'Four in a Row regular'],
   tictactoe:   ['Three in a line', 'Owl out-crossed', 'Tic Tac Toe regular'],
   dots:        ['Boxed in', 'Owl outfenced', 'Dots and Boxes regular'],
+  plots:       ['First bed', 'Head gardener', 'Plots regular'],
+  trails:      ['Home safe', 'Every which way home', 'Trails regular'],
+  longwalk:    ['Out for a stroll', 'The long way round', 'Walk regular'],
+  keepers:     ['It adds up', 'Head for figures', 'Keepers regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
@@ -55,6 +59,10 @@ const GAME_NAMES = {
 // a feat of its own. `fewest` in the records is that count.
 const FLAWLESS = {
   sudoku:  ['Clean grid', 'Solve a Sudoku with no mistakes'],
+  plots: ['Straight furrows', 'Plant a whole garden in Plots without a hint'],
+  trails: ['Knows the way', 'Finish a Trails board without a hint'],
+  longwalk: ['No map needed', 'Finish a Long Walk without a hint'],
+  keepers: ['In your head', 'Finish Keepers without a hint'],
   dens: ['Good nose', 'Find every fox in a wood without a hint'],
   crossword: ['No help needed', 'Finish a Crossword without a hint or a check'],
   larder: ['Every last acorn', 'Hold a Larder wood without losing an acorn'],
@@ -128,6 +136,10 @@ const SPECIALS = [
   { group: 'ember', id: 'ember-few', mark: '<20', name: 'Sharpshooter', desc: 'Free everyone on Hard in under 20 shots', test: () => (getRecord('ember', 'hard').fewest ?? 99) < 20 },
   { group: 'flipside', id: 'flipside-landslide', mark: '+30', name: 'Landslide', desc: 'Win Flipside by 30 discs or more', goal: 30, value: s => s.feats['flipside.margin'] || 0 },
   { group: 'dens', id: 'dens-unaided', mark: 'HRD', name: 'Tracker', desc: 'Solve a Hard Dens without a hint', test: s => !!s.feats['dens.unaided'] },
+  { group: 'plots', id: 'plots-unaided', mark: 'HRD', name: 'Prize marrow', desc: 'Plant a Hard garden without a hint', test: s => !!s.feats['plots.unaided'] },
+  { group: 'trails', id: 'trails-unaided', mark: 'HRD', name: 'Pathfinder', desc: 'Finish a Hard Trails board without a hint', test: s => !!s.feats['trails.unaided'] },
+  { group: 'longwalk', id: 'longwalk-unaided', mark: 'HRD', name: 'Rambler', desc: 'Finish a Hard Long Walk without a hint', test: s => !!s.feats['longwalk.unaided'] },
+  { group: 'keepers', id: 'keepers-unaided', mark: 'HRD', name: 'Bookkeeper', desc: 'Finish a Hard Keepers without a hint', test: s => !!s.feats['keepers.unaided'] },
   { group: 'thicket', id: 'thicket-chain', mark: 'x6', name: 'Stampede', desc: 'Set off a chain of six from one swap in Thicket', goal: 6, value: s => s.feats['thicket.chain'] || 0 },
   { group: 'clutch', id: 'clutch-chain', mark: 'x5', name: 'Chain reaction', desc: 'Set off five joins with one egg in Clutch', goal: 5, value: s => s.feats['clutch.chain'] || 0 },
   { group: 'larder', id: 'larder-chain', mark: 'x25', name: 'Bug stampede', desc: 'Beat 25 bugs in a row in Larder, each within a second of the last', goal: 25, value: s => s.feats['larder.chain'] || 0 },
