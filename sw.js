@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v73';
+const VERSION = 'parlour-v74';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -60,6 +60,13 @@ const FILES = [
   'src/games/tictactoe/rules.js', 'src/games/tictactoe/tictactoe.css', 'src/games/tictactoe/tictactoe.js',
   'src/games/whales/rules.js', 'src/games/whales/whales.css', 'src/games/whales/whales.js',
   'src/style/versus.css',
+  'src/games/plots/plots.css', 'src/games/plots/plots.js', 'src/games/plots/rules.js',
+  'src/games/trails/boards.js', 'src/games/trails/rules.js', 'src/games/trails/trails.css', 'src/games/trails/trails.js',
+  'src/games/longwalk/longwalk.css', 'src/games/longwalk/longwalk.js', 'src/games/longwalk/rules.js',
+  'src/games/keepers/keepers.css', 'src/games/keepers/keepers.js', 'src/games/keepers/rules.js',
+  'src/core/puzzle.js',
+  'src/core/squares.js',
+  'src/style/puzzle.css',
   'src/core/arcade-tiles.js', 'src/core/arcade.js', 'src/core/chance.js', 'src/core/dropper.js', 'src/core/inks.js',
   'src/games/fidget/fidget.js', 'src/games/fidget/rules.js',
   'src/games/flutter/flutter.js', 'src/games/flutter/rules.js',
