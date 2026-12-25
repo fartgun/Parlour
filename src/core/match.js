@@ -27,13 +27,22 @@
 // last round whose ending you've been shown (this one syncs).
 import { store } from './store.js';
 import { toast } from './ui.js';
+import { setting } from './settings.js';
 import { cloud, syncState, onSyncState } from './sync.js';
 import { friendList } from './friends.js';
 
+// The board games' rules.js already has this shape (see core/versus.js), and
+// their 'pair' level is the one made for two people.
+const board = (load, options) => async () => { const R = await load(); return { newGame: (seed, opts) => R.newGame(seed, 'pair', opts), play: R.play, options }; };
 export const VERSUS = {
   flipside: () => import('../games/flipside/versus.js'),
   rummy: () => import('../games/rummy/versus.js'),
   rattle: () => import('../games/rattle/versus.js'),
+  checkers: board(() => import('../games/checkers/rules.js')),
+  fourrow: board(() => import('../games/fourrow/rules.js')),
+  mancala: board(() => import('../games/mancala/rules.js')),
+  dots: board(() => import('../games/dots/rules.js')),
+  tictactoe: board(() => import('../games/tictactoe/rules.js'), () => ({ classic: !!setting('tictactoeClassic') })),
 };
 export const canVersus = (game) => Object.hasOwn(VERSUS, game);
 export const engineFor = (game) => VERSUS[game]();

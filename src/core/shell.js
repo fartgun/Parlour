@@ -32,7 +32,9 @@ export function loadGame(id, usable, fresh) {
 //                         versus-screen.js): no levels, records, hints, undo,
 //                         clock or saving here, and win/lose show that screen's card
 //      onPaint() }
-// A game listed in core/match.js gets a Friend button beside its levels.
+// A level marked `casual: true` (two people sharing a phone) is never counted
+// in the records. A game listed in core/match.js gets a Friend button beside
+// its levels, which opens a sheet of friends; its casual level is in there too.
 export function gameShell(root, o) {
   const KEY = 'save.' + o.id, G = () => o.game(), vs = o.vs;
   const canUndo = !!o.snap && !vs;
@@ -40,9 +42,10 @@ export function gameShell(root, o) {
   let future = (canUndo && store.get(KEY) && store.get(KEY + '.redo')) || [];
   let tick = null, closed = false;
 
-  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).map(([k, v]) =>
+  const casual = canVersus(o.id) && Object.keys(o.levels).find(k => o.levels[k].casual);
+  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).filter(([, v]) => !casual || !v.casual).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), v.sub ? h('small', { class: 'seg-sub' }, v.sub) : null)),
-    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root }); } }, h('span', {}, 'Friend'), h('small', { class: 'seg-sub' }, 'Online')) : null);
+    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root, onPhone: casual && (() => pickLevel(casual)) }); } }, h('span', {}, 'Friend'), h('small', { class: 'seg-sub' }, 'Online')) : null);
   const play = playBar([
     ...(o.onHint && !vs ? [{ id: 'hint', icon: 'bulb', label: 'Hint', onClick: hint }] : []),
     ...(o.extra || []),
@@ -55,6 +58,7 @@ export function gameShell(root, o) {
   bar.append(strip.el);
   root.append(bar, o.field, h('div', { class: 'sol-foot game-foot' }, vs ? null : levelSeg, play.el));
 
+  const counts = () => !o.levels[G().level].casual;
   const live = () => G().state === 'ready' || G().state === 'playing';
   function save() {
     if (vs) return; // the match itself is the save
@@ -70,6 +74,8 @@ export function gameShell(root, o) {
     const g = G();
     paintStats();
     [...levelSeg.querySelectorAll('[data-level]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === g.level)));
+    const friend = levelSeg.querySelector('.seg-friend');
+    if (friend && casual) { friend.setAttribute('aria-pressed', String(g.level === casual)); friend.lastChild.textContent = g.level === casual ? o.levels[casual].sub : 'Online'; }
     if (play.btns.hint) {
       paintHint(play.btns.hint, hintsLeft(o.hints[g.level], g.hintsUsed));
       play.btns.hint.disabled = !live();
@@ -148,6 +154,15 @@ export function gameShell(root, o) {
       buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, ...more, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
     }), delay + 600);
   }
+  // An ending that counts for nobody: a draw, or a game between two people.
+  function over({ title, body, stamp = 'Draw', delay = 700, cheer = false }) {
+    clearInterval(tick); G().state = 'over';
+    save(); paint();
+    setTimeout(() => { if (closed) return; if (cheer) { sfx.win(); confetti(); haptic(40); } else sfx.open(); }, delay * .6);
+    setTimeout(() => modal({ owner: root, stamp, title, body,
+      buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
+    }), delay + 400);
+  }
   function lose({ title, body, line = '', stamp = 'Lost', delay = 700 }) {
     const g = G();
     clearInterval(tick); g.state = 'lost';
@@ -162,14 +177,14 @@ export function gameShell(root, o) {
 
   function newGame(level = G().level) {
     clearInterval(tick);
-    if (G().state === 'playing') recordLoss(o.id, G().level, G());
+    if (G().state === 'playing' && counts()) recordLoss(o.id, G().level, G());
     store.set(o.id + '.level', level);
     history = []; future = [];
     o.fresh(level);
     strip.paint(level); save(); paint(); o.onNew(); sfx.shuffle();
   }
   // a game that has been won already (and played on) can't be lost
-  const warning = () => G().rec ? '' : streakWarning(o.id, G().level);
+  const warning = () => G().rec || !counts() ? '' : streakWarning(o.id, G().level);
   function confirmNew() {
     if (G().state !== 'playing') return newGame();
     modal({ owner: root, title: `New ${noun}?`, body: `This ${noun} will be thrown away.` + warning(), buttons: [
@@ -188,7 +203,9 @@ export function gameShell(root, o) {
   save();
   if (G().state === 'playing') run();
   return {
-    play, live, save, paint, paintStats, start, mark, win, lose, newGame,
+    play, live, save, paint, paintStats, start, mark, win, lose, over, newGame,
+    // the turn has passed for good: nothing before now can be undone
+    forget() { history = []; future = []; },
     closed: () => closed,
     dispose() { closed = true; clearInterval(tick); introOff?.(); strip.dispose(); save(); },
   };

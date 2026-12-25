@@ -102,6 +102,8 @@ function makeCloud() {
 const LONG = 'Maximilian Featherstonehaugh'.slice(0, 20);
 const open = async (d, hash, size) => { if (size) await d.page.setViewportSize({ width: size[0], height: size[1] }); await d.page.goto(site.url + hash); };
 const board = (d) => d.page.waitForSelector('.is-versus .play-bar');
+// tap at a board game until this phone's go has passed to the other
+const playBoard = (d) => d.page.evaluate(() => { for (let k = 0; k < 60; k++) { const o = [...document.querySelectorAll('.is-versus .vs-room button')].filter(b => !b.disabled); o[Math.floor(Math.random() * o.length)]?.click(); } });
 async function readable(page, what) {
   let last = null;
   for (let i = 0; i < 9; i++) { const now = await page.evaluate(look); last = last ? last.filter(x => now.includes(x)) : now; if (!last.length) return; await page.waitForTimeout(300); }
@@ -158,6 +160,31 @@ test('the same player on a phone and a PC sees one game', async () => {
   await a.page.waitForFunction(() => document.querySelector('.rt-tray.is-foe:not(.is-idle)'));
   assert.deepEqual([...a.errors, ...pc.errors, ...b.errors], []);
   for (const d of [a, pc, b]) await d.ctx.close();
+});
+
+test('board games: both phones follow the same game', { concurrency: 3 }, async (t) => {
+  await Promise.all(['checkers', 'fourrow', 'mancala', 'dots', 'tictactoe'].map(game => t.test(game, async () => {
+    const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', 'Rosie', { ['seen.' + game]: 1 }), b = await cloud.join('bbb', 'aaa', LONG, { ['seen.' + game]: 1 });
+    await open(a, `#/vs/${game}/bbb`); await a.page.locator('.btn', { hasText: 'Start one' }).click(); await board(a);
+    await open(b, `#/vs/${game}/aaa`, [320, 568]); await board(b);
+    const went = new Set();
+    await until(async () => {
+      const m = only(cloud); if (m.state === 'over' || (m.moves.length >= 8 && went.size === 2)) return true;
+      const d = m.turn === 'aaa' ? a : b, n = m.moves.length; await playBoard(d); await d.page.waitForTimeout(150); if (only(cloud).moves.length > n) went.add(d.uid); return false;
+    }, 'eight moves');
+    assert.equal(went.size, 2); await a.page.waitForTimeout(2500);
+    const tidy = (d) => d.page.evaluate(() => [...document.querySelectorAll('.vs-side b')].map(x => +x.textContent).sort().join());
+    assert.equal(await tidy(a), await tidy(b));
+    await readable(b.page, game);
+    assert.deepEqual([...a.errors, ...b.errors], []); await a.ctx.close(); await b.ctx.close();
+  })));
+});
+
+test('passing one phone round is on the Friend sheet', async () => {
+  const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', 'Rosie', { 'seen.fourrow': 1 });
+  await open(a, '#/fourrow', [320, 568]); await a.page.locator('.seg-friend').click(); await a.page.locator('.vs-pick', { hasText: 'On this phone' }).click();
+  await a.page.waitForFunction(() => document.querySelector('.seg-friend[aria-pressed=true]') && /to play/.test(document.querySelector('.vs-note').textContent));
+  await readable(a.page, 'one phone'); assert.deepEqual(a.errors, []); await a.ctx.close();
 });
 
 test('before the cloud allows it, everything says so and nothing breaks', async () => {

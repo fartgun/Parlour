@@ -13,6 +13,8 @@ export const icon = {
   check: s('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   // lines of writing: a crossword's list of clues
   list: s('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3.4"/>'),
+  // a speech bubble: another way of putting it
+  more: s('<path d="M4 5h16v11h-8l-4 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/>'),
   // a keyboard's delete key
   rubout: s('<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l4.5 5M17 9.5l-4.5 5"/>'),
   undo: s('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
