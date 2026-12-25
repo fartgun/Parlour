@@ -31,6 +31,8 @@ export const GAME_META = {
   clutch:      { name: 'Clutch', fewest: 'eggs', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   rummy:       { name: 'Rummy', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   rattle:      { name: 'Rattle', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  cribbage:    { name: 'Cribbage', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  crossword:   { name: 'Crossword', fewest: 'helps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };

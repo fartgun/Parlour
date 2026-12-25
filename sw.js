@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v65';
+const VERSION = 'parlour-v66';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -48,6 +48,8 @@ const FILES = [
   'src/games/rummy/rules.js', 'src/games/rummy/rummy.css', 'src/games/rummy/rummy.js',
   'src/games/rattle/rattle.css', 'src/games/rattle/rattle.js', 'src/games/rattle/rules.js',
   'src/core/a11y.js', 'src/core/marks.js',
+  'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
+  'src/games/crossword/crossword.css', 'src/games/crossword/crossword.js', 'src/games/crossword/puzzles.js', 'src/games/crossword/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

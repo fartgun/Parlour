@@ -1,0 +1,103 @@
+/* Crossword: a printed grid, a clue strip under it and a keyboard for thumbs */
+.cw-field { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--paper-2); background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 26%, transparent 29%); background-size: 8px 8px; }
+.cw-main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 30px; overflow: hidden; }
+.cw-frame { flex: none; padding: 2.5px; background: var(--ink); border-radius: 7px; box-shadow: 4px 4px 0 var(--sky); }
+.cw-grid { --s: 30px; display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* a crossword is ink on paper, so dark themes keep light squares and dark blocks */
+[data-tone="dark"] .cw-frame { --light: var(--ink); --dark: var(--paper); }
+[data-tone="dark"] .cw-grid { --paper: var(--light); --ink: var(--dark); --ink-soft: color-mix(in srgb, var(--dark) 75%, var(--light)); --teal: #0b6b6a; --tomato: #c9361d; }
+.cw-black { background: var(--ink); }
+.cw-cell { appearance: none; position: relative; min-width: 0; margin: 0; padding: 0; border: 0; box-shadow: inset 0 0 0 .75px var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; display: grid; place-items: center; touch-action: manipulation; }
+.cw-cell span { font: 800 calc(var(--s) * .62)/1 var(--font-display); translate: 0 calc(var(--s) * .07); }
+.cw-cell small { position: absolute; left: 7%; top: 6%; font: 500 max(8px, calc(var(--s) * .25))/1 var(--font-mono); letter-spacing: -.06em; color: var(--ink-soft); }
+.cw-cell.is-word { background: color-mix(in srgb, var(--mustard) 34%, var(--paper)); }
+.cw-cell.is-sel { background: var(--mustard); color: #1d1b2e; box-shadow: inset 0 0 0 2.5px var(--ink); z-index: 1; }
+.cw-cell.is-sel small { color: #1d1b2e; }
+.cw-cell.is-right:not(.is-sel) span { color: var(--teal); }
+.cw-cell.is-given::after { content: ''; position: absolute; right: 8%; bottom: 8%; width: 16%; aspect-ratio: 1; border-radius: 50%; background: var(--lilac); border: 1px solid var(--ink); }
+.cw-cell.is-wrong span { color: var(--tomato); }
+.cw-cell.is-wrong::before { content: ''; position: absolute; left: 10%; right: 10%; top: 50%; height: 2.5px; background: var(--tomato); rotate: -45deg; }
+.cw-cell.is-sel.is-wrong span { color: #1d1b2e; } .cw-cell.is-sel.is-wrong::before { background: #1d1b2e; }
+.cw-cell:focus-visible { outline-offset: -3px; }
+.cw-cell.cw-in { animation: cw-in .3s var(--ease-snap) both; }
+@keyframes cw-in { from { scale: .3; opacity: 0; } }
+.cw-cell.cw-pop span { animation: cw-pop .2s var(--ease-snap); }
+@keyframes cw-pop { from { scale: 1.45; } }
+.cw-cell.cw-bump { animation: cw-bump .3s; }
+@keyframes cw-bump { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+.cw-cell.cw-wave { animation: cw-wave .45s var(--ease-snap); }
+@keyframes cw-wave { 40% { background: var(--teal); scale: .84; } }
+.cw-cell.cw-hint { animation: cw-hint .9s; }
+@keyframes cw-hint { 20%, 60% { background: var(--lilac); } }
+
+/* the clue you're on */
+.cw-clue { flex: none; display: flex; align-items: stretch; min-height: 54px; background: var(--mustard); color: #1d1b2e; border-top: var(--line) solid var(--ink); }
+.cw-clue button { appearance: none; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation; }
+.cw-step { flex: none; width: 48px; display: grid; place-items: center; padding: 0; }
+.cw-step svg { width: 24px; height: 24px; }
+.cw-step:last-child svg { rotate: 180deg; }
+.cw-step:active { background: color-mix(in srgb, var(--mustard) 70%, #1d1b2e); }
+.cw-text { flex: 1; min-width: 0; padding: 6px 0 7px; text-align: center; display: grid; align-content: center; gap: 3px; }
+.cw-text b { font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.cw-text span { font: 700 16px/1.15 var(--font-body); text-wrap: balance; }
+
+/* the keyboard */
+.cw-pad { display: grid; gap: 6px; width: min(100%, 520px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.cw-keys { display: flex; justify-content: center; gap: 5px; }
+.cw-key { appearance: none; flex: 0 1 9.1%; min-width: 0; height: 46px; padding: 0; display: grid; place-items: center; font: 800 20px/1 var(--font-display); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 7px; box-shadow: 1.5px 1.5px 0 var(--ink); cursor: pointer; }
+.cw-key--back { flex-basis: 15%; background: var(--paper-3); }
+.cw-key svg { width: 22px; height: 22px; }
+.cw-key:active { translate: 1.5px 1.5px; box-shadow: none; background: var(--mustard); color: #1d1b2e; }
+.cw-key.is-down { animation: cw-key .16s; }
+@keyframes cw-key { from { background: var(--mustard); color: #1d1b2e; } }
+.stage:has(.cw-field) .game-foot { gap: 10px; padding-left: 8px; padding-right: 8px; }
+.stage:has(.cw-field) .play-bar { gap: 6px; }
+.stage:has(.cw-field) .play-label { font-size: 11px; letter-spacing: .02em; }
+body:has(.cw-pad) .toast { bottom: calc(188px + env(safe-area-inset-bottom)); }
+
+/* once you're typing, the grid gets the room the switch and streaks took */
+@media (max-width: 899px) and (max-height: 800px) {
+  .cw-live .game-foot > .seg, .cw-live .streak-strip:not(.daily-strip) { display: none; }
+  .stage:has(.cw-field) .play-btn { min-height: 44px; padding: 4px 2px; gap: 1px; }
+  .stage:has(.cw-field) .play-btn svg { width: 21px; height: 21px; }
+  .stage:has(.cw-field) .game-foot { gap: 7px; padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .cw-key { height: 42px; }
+}
+/* no room for the switch at all: the new game button's list has the levels */
+@media (max-width: 899px) and (max-height: 700px) { .stage:has(.cw-field) :is(.game-foot > .seg, .streak-strip:not(.daily-strip)) { display: none; } body:has(.cw-pad) .toast { bottom: calc(165px + env(safe-area-inset-bottom)); } }
+@media (max-height: 620px) {
+  .cw-key { height: 37px; font-size: 18px; } .cw-pad { gap: 5px; } .cw-keys { gap: 4px; }
+  .cw-clue { min-height: 46px; } .cw-text { padding: 4px 0 5px; } .cw-text span { font-size: 15px; }
+  .stage:has(.cw-field) .play-btn { min-height: 38px; } .stage:has(.cw-field) .play-label { font-size: 10px; }
+}
+
+/* both lists of clues, beside the grid on a computer and on a card on a phone */
+.cw-side { display: none; }
+.cw-side h3, .cw-list h3 { margin: 0 0 6px; font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.cw-side ol, .cw-list ol { list-style: none; margin: 0 0 14px; padding: 0; }
+.cw-item { appearance: none; width: 100%; display: flex; gap: 9px; padding: 6px 7px; text-align: left; font: 500 15px/1.3 var(--font-body); color: var(--ink); background: none; border: 0; border-radius: 7px; cursor: pointer; }
+.cw-item b { flex: none; width: 1.6em; text-align: right; font-size: 13px; font-weight: 500; line-height: 1.5; }
+.cw-item.is-full { color: var(--ink-soft); text-decoration: line-through 1.5px; }
+.cw-item.is-on { background: var(--mustard); color: #1d1b2e; }
+.cw-list { text-align: left; max-height: min(58dvh, 520px); overflow-y: auto; margin: 0 -8px; }
+@media (min-width: 900px) {
+  .cw-side { display: block; width: 330px; max-height: calc(100% - 24px); overflow-y: auto; padding: 14px 10px 4px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+  .stage:has(.cw-field) .play-btn[data-id="clues"] { display: none; }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) { .cw-pad { display: none; } body:has(.cw-pad) .toast { bottom: 104px; } }
+
+/* every puzzle, by number */
+.cw-picker { display: grid; gap: 10px; justify-items: center; }
+.cw-tally { margin: 0; font-size: 13px; }
+.cw-numbers { width: 100%; max-height: min(44dvh, 380px); overflow-y: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; padding: 3px 5px 5px 3px; }
+.cw-num { appearance: none; min-width: 0; height: 46px; display: grid; place-content: center; justify-items: center; gap: 2px; padding: 0; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; cursor: pointer; }
+.cw-num b { font: 800 17px/1 var(--font-display); } .cw-num small { font-size: 10px; line-height: 1; }
+.cw-num.is-done { background: color-mix(in srgb, var(--teal) 26%, var(--paper)); }
+.cw-num.is-next { box-shadow: 2px 2px 0 var(--ink); background: var(--mustard); color: #1d1b2e; }
+.cw-num.is-here { background: var(--ink); color: var(--paper); }
+
+.cw-intro { display: flex; }
+.cw-intro b { width: 26px; height: 30px; display: grid; place-items: center; font: 800 18px/1 var(--font-display); background: var(--paper); border: 2px solid var(--ink); margin-left: -2px; }
+.cw-intro b.is-on { background: var(--mustard); }
+.cw-intro b.is-wrong { color: var(--tomato); text-decoration: line-through 2.5px; }
+.cw-intro--clue { padding: 9px 6px; font: 700 12px/1.1 var(--font-body); background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 7px; white-space: nowrap; }

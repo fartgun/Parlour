@@ -1,0 +1,101 @@
+/* Cribbage: reuses the Solitaire table and cards (solitaire.css) */
+.cb-table .idx { left: 4%; right: 4%; }
+.cb-table > .card { transition: transform .32s var(--ease-out), opacity .3s; }
+.cb-table > .card.is-gone { opacity: 0; pointer-events: none; }
+.cb-table > .card.is-theirs { pointer-events: none; }
+.cb-table > .card.is-off .front { background: var(--paper-3); }
+.cb-table > .card.is-off .front > * { opacity: .5; }
+.cb-table > .card.is-picked .front, .cb-table > .card.is-lit .front { box-shadow: 0 0 0 3px var(--mustard), 2px 2px 0 rgba(29,27,46,.75); }
+.cb-table > .card.is-lit .front { background: color-mix(in srgb, var(--mustard) 42%, var(--cb-light, #f3ebdd)); }
+[data-tone="dark"] .cb-table > .card.is-lit .front { background: #5b4a22; }
+/* Easy: what a card would score if you played it now */
+.cb-table > .card[data-gain]::after { content: attr(data-gain); position: absolute; left: 50%; top: -13px; translate: -50% 0; padding: 4px 7px; font: 700 14px/1 var(--font-mono);
+  background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 9px; }
+
+.cb-face { flex: none; width: var(--face); height: var(--face); padding: 3px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 50%; }
+.cb-face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cb-side { display: flex; align-items: center; gap: 6px; }
+.cb-side--1 { position: absolute; z-index: 30; }
+.is-turn .cb-face { background: var(--mustard); }
+.cb-tag { display: flex; align-items: center; gap: 7px; white-space: nowrap; padding: 4px 8px; background: var(--paper); border: 2px solid var(--ink); border-radius: 8px; }
+.cb-tag strong { font: 800 15px/1 var(--font-display); }
+.cb-tag span { min-width: 1.4em; padding: 3px 5px; text-align: center; font-size: 15px; font-weight: 700; line-height: 1; border-radius: 5px; color: #1d1b2e; }
+.cb-side--0 .cb-tag span { background: var(--mustard); }
+.cb-side--1 .cb-tag span { background: var(--lilac); }
+.cb-say { position: absolute; left: calc(100% + 8px); top: 8px; z-index: 4; white-space: nowrap; padding: 6px 12px; font: 800 17px/1 var(--font-display); background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 2px 2px 0 var(--ink); }
+.cb-say.on { animation: cb-in .25s var(--ease-snap); }
+@keyframes cb-in { from { scale: .3; rotate: -10deg; } }
+
+/* the pegging board: your lane is mustard, theirs is lilac */
+.cb-board { position: absolute; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 rgba(29,27,46,.75); }
+.cb-board svg { display: block; width: 100%; height: auto; }
+.cb-track { fill: none; stroke-width: 7; stroke-linecap: round; opacity: .55; }
+.cb-track--0 { stroke: var(--mustard); } .cb-track--1 { stroke: var(--lilac); }
+.cb-holes { fill: var(--ink); opacity: .62; }
+.cb-flag circle { fill: var(--teal); stroke: var(--ink); stroke-width: 1.8; }
+.cb-flag path { fill: none; stroke: var(--paper); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.cb-peg { fill: var(--ink); }
+.cb-pin { stroke: var(--ink); stroke-width: 1.8; }
+.cb-peg--0 .cb-pin { fill: var(--mustard); } .cb-peg--1 .cb-pin { fill: var(--lilac); }
+.cb-dot { fill: #1d1b2e; }
+.cb-peg.is-back .cb-dot { display: none; }
+
+.cb-spot { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); border: 2px dashed rgba(243,235,221,.35); border-radius: calc(var(--cw) * .1); pointer-events: none; }
+.cb-cribtag { position: absolute; font-size: 11px; line-height: 1; letter-spacing: .02em; color: rgba(243,235,221,.92); white-space: nowrap; pointer-events: none; }
+.cb-count { position: absolute; z-index: 36; translate: -50% 0; min-width: 44px; padding: 5px 8px; text-align: center; font-size: 21px; font-weight: 700; line-height: 1; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); pointer-events: none; }
+.cb-count[hidden], .cb-note[hidden], .cb-say[hidden], .cb-btn[hidden], .cb-panel[hidden] { display: none; }
+.cb-count.on { animation: cb-pop .25s var(--ease-snap); }
+@keyframes cb-pop { 40% { scale: 1.25; } }
+.cb-note { position: absolute; z-index: 560; translate: 0 -50%; max-width: 64%; padding: 9px 14px 10px; text-align: center; font: 800 19px/1.1 var(--font-display); color: #1d1b2e; border: var(--line) solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); pointer-events: none; rotate: -1.5deg; }
+.cb-note--0 { background: var(--mustard); } .cb-note--1 { background: var(--lilac); }
+.cb-note.is-big { font-size: 25px; }
+.cb-note.on { animation: cb-in .28s var(--ease-snap); }
+
+.cb-row { position: absolute; height: 40px; display: flex; align-items: center; gap: 8px; z-index: 35; }
+.cb-row .cb-side { margin-right: auto; }
+.cb-row .cb-face { width: 36px; height: 36px; padding: 2px; }
+.cb-msg { color: rgba(243,235,221,.95); font-weight: 700; font-size: 14px; line-height: 1.15; text-align: right; text-wrap: balance; }
+.cb-btn { min-height: 38px; padding: 6px 12px; white-space: nowrap; font-size: 15px; }
+
+/* the count: a hand laid out, and each way it scores, one line at a time */
+.cb-panel { position: absolute; inset: 0; z-index: 600; display: grid; place-items: center; padding: 8px; background: rgba(29,27,46,.4); }
+.cb-card { width: min(100%, 420px); max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; background: var(--paper); animation: cb-in .28s var(--ease-snap); }
+.cb-head { display: flex; align-items: center; gap: 10px; }
+.cb-head h2 { flex: 1; margin: 0; font-size: 26px; }
+.cb-sum { min-width: 50px; padding: 6px 8px; text-align: center; font: 800 28px/1 var(--font-display); background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 10px; }
+.cb-sum.on { animation: cb-pop .25s var(--ease-snap); }
+.cb-hand { display: flex; justify-content: center; gap: 6px; padding-top: 6px; }
+.cb-mini { --cw: min(58px, 15.5vw); --ch: calc(var(--cw) * 1.42); position: relative; width: var(--cw); height: var(--ch); transition: translate .15s var(--ease-snap); }
+.cb-mini.is-start { margin-left: 8px; }
+.cb-mini.is-lit { translate: 0 -6px; }
+.cb-mini.is-lit .front { background: color-mix(in srgb, var(--mustard) 42%, var(--cb-light, #f3ebdd)); }
+[data-tone="dark"] .cb-mini.is-lit .front { background: #5b4a22; }
+.cb-mini .card { cursor: default; }
+.cb-lines { list-style: none; margin: 0; padding: 0; min-height: 132px; flex: 0 1 auto; overflow-y: auto; display: grid; align-content: start; }
+.cb-lines li { display: flex; align-items: baseline; gap: 8px; padding: 5px 2px; border-bottom: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent); font-size: 15px; line-height: 1.15; animation: cb-line .2s var(--ease-out); }
+@keyframes cb-line { from { translate: -14px 0; opacity: 0; } }
+.cb-lines li span { flex: 1; font-size: 13px; color: var(--ink-soft); }
+.cb-lines li.is-none { color: var(--ink-soft); border: 0; }
+.cb-lines.is-many li { padding: 2.5px 2px; font-size: 14px; }
+.cb-go { align-self: center; justify-content: center; min-width: 150px; }
+
+.cb-minis { --cw: 32px; --ch: 45px; display: flex; gap: 0; }
+.cb-minis .card { position: relative; margin-right: -12px; cursor: default; }
+.cb-minis .card:last-child { margin: 0; }
+.cb-minis .c-num, .cb-minis .c-face, .cb-minis .c-ace { display: none; }
+.cb-introcount { padding: 9px 13px; font-size: 25px; font-weight: 700; line-height: 1; background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+.cb-scoring { display: grid; gap: 5px; text-align: left; }
+.cb-scoring > div { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; font-size: 14px; line-height: 1.2; color: var(--ink); }
+.cb-scoring p { margin: 6px 0 0; font-size: 13px; line-height: 1.4; }
+
+@media (max-height: 640px) {
+  /* the difficulty switch makes way for the cards until the next new game */
+  .stage:has(.cb-table.is-live) .game-foot .seg { display: none; }
+  .cb-card { gap: 6px; padding: 8px 12px 10px; }
+  .cb-head h2 { font-size: 21px; } .cb-sum { font-size: 23px; padding: 4px 7px; }
+  .cb-mini { --cw: 44px; }
+  .cb-lines { min-height: 100px; } .cb-lines li { padding: 3px 2px; font-size: 14px; }
+  .cb-go { min-height: 40px; padding: 7px 14px; }
+  .cb-scoring .cb-minis { --cw: 26px; --ch: 36px; }
+  .cb-scoring > div { font-size: 13px; }
+}

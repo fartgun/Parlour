@@ -116,6 +116,19 @@ export const GAME_OPTIONS = {
   rattle: {
     rules: 'Each turn you get three rolls. After a roll, tap the dice you want to keep and roll the rest. Then write a score in one of your open boxes. Ones to Sixes add up only that number, and 63 or more there earns 35 extra. Three alike, Four alike and Anything add up all five dice. Full house (three and two) is 25, a run of four 30, a run of five 40 and five alike 50. A box can be used once, and scores 0 if the dice don’t fit it. The small number in a box is the animal’s score. After thirteen turns the bigger total wins, and a tie is yours. You play Frog on Easy, Fox on Medium and Owl on Hard; they roll the same fair dice as you.',
   },
+  cribbage: {
+    toggles: [
+      { key: 'cribbageQuick', title: 'Quick counting', note: 'Shows a whole hand’s score at once instead of a line at a time.' },
+    ],
+    rules: 'You each get six cards and lay two away. Those four make the crib, an extra hand that belongs to the dealer, and you take turns to deal. A starter card is turned up; if it’s a jack, the dealer scores 2. Then you take turns playing cards onto one running count, which can’t go over 31. Making 15 or 31 scores 2, a pair 2, three alike 6, four alike 12, and a run of three or more a point a card, in any order. If you can’t play without passing 31 the other side carries on alone, and whoever plays last scores 1. Then the hands are counted, with the starter as a fifth card in each: 2 for every set of cards that adds up to 15, pairs and runs as before, 4 for a hand all in one suit (5 with the starter; a crib needs all five), and 1 for the jack of the starter’s suit. The dealer counts second, then the crib. Aces are 1 and faces are 10. The first to reach the end of the board wins on the spot. You play Hedgehog to 61 on Easy, and Squirrel or Raccoon to 121. They only know what they’ve seen, like you.',
+  },
+  crossword: {
+    toggles: [
+      { key: 'crosswordMarks', title: 'Mark mistakes', note: 'Crosses out a wrong letter as soon as you type it. Each one counts as a help.' },
+      { key: 'crosswordSkip', title: 'Skip filled squares', note: 'Typing jumps over letters you already have.' },
+    ],
+    rules: 'Tap a square to see its clue, and tap it again to switch between across and down. The number after a clue is how many letters the answer has. The arrows beside the clue move to the next one, and tapping the clue itself switches direction. Clues shows the whole list. Check crosses out any wrong letters, and a hint fills in the selected square; both count as helps, and the record keeps the fewest you’ve needed. Spellings are British. Easy grids are 7 by 7, Medium 9 by 9 and Hard 11 by 11, with sneakier clues. The new game button opens every puzzle, so you can pick one or play an old one again.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
@@ -141,7 +154,7 @@ export function openGameOptions(id, name) {
   });
 
   const keys = [['undo', 'Ctrl+Z to undo'], ['redo', 'Ctrl+Y to redo'], ['hint', 'H for a hint']]
-    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && id === 'typetray')).map(k => k[1]);
+    .filter(([b]) => document.querySelector(`.play-btn[data-id="${b}"]`) && !(b === 'hint' && (id === 'typetray' || id === 'crossword'))).map(k => k[1]);
   if (hasBoardKeys()) keys.unshift('arrows to move', 'Enter to play');
   const sheet = h('div', { class: 'sheet panel', role: 'dialog', 'aria-label': `${name} options` },
     h('div', { class: 'sheet-head' },
