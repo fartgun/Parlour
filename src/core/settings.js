@@ -25,6 +25,7 @@ const DEFAULTS = {
   littlecrossMarks: true, // Little Crossword: the same, and free there
   crosswordSkip: true, // both Crosswords: typing jumps over squares that are already filled
   tictactoeClassic: false, // Tic Tac Toe: no marks are rubbed out, on any level
+  chessBlack: false, // Chess: you play the dark pieces
   larderAuto: false, // Larder: the next wave starts by itself
   heartsQuick: false, // Hearts: the animals play their cards faster
   spiderWinnable: true, // Spider: only deal games a solver has won

@@ -33,13 +33,13 @@ export const PAIR = { label: '2P', sub: 'One phone', casual: true };
 //      ready()           nothing is moving any more: mark what can be played
 //      hint(move)        point at a move
 //      hints, undos      limits per level
-//      undo              true, false, or 'turn' (only until the turn passes)
+//      undo              true, false, or 'turn' (back to the roll, until the turn passes)
 //      names             ['White', 'Black'] for two people on one phone
 //      chip(side)        what a side's pieces look like, as html
 //      score(S)          [yours, theirs], if there is a score
 //      note(S)           words for the line over the board (or null for the usual)
 //      ending(S, foe)    { title, line, stamp, fewest, countName }
-//      options()         passed to newGame
+//      options(level)    passed to newGame
 //      slow              true if the animal needs a worker to think in
 //      pace              the least time a move takes the animal, in ms
 //      stats(S)          more [label, value] pairs for the top bar
@@ -51,7 +51,7 @@ export function versus(root, o) {
   const R = o.rules, L = R.LEVELS;
   const deal = (level) => {
     const seed = Math.floor(Math.random() * 2 ** 31);
-    return { level, seed, S: R.newGame(seed, level, o.options?.()), ply: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 };
+    return { level, seed, S: R.newGame(seed, level, o.options?.(level)), ply: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 };
   };
   let G = loadGame(o.id, (g) => g.S && L[g.level] && (!R.usable || R.usable(g.S)), deal);
   let timer = null, busy = false, turnOf = 0; // goes up whenever a think or a move in flight is out of date
@@ -117,7 +117,7 @@ export function versus(root, o) {
   function go(move) {
     const was = G.S, my = ++turnOf;
     G.S = R.play(was, move); G.ply++;
-    if (o.undo === 'turn' && G.S.turn !== was.turn) sh.forget();
+    if (o.undo === 'turn' && (G.S.turn !== was.turn || move.roll)) sh.forget();
     busy = true;
     const ms = o.show(G.S, move, was) || 0;
     sh.paint(); sh.save();
@@ -206,4 +206,10 @@ export function slide(el, from, { ms = 220, lift = 0, ease = 'cubic-bezier(.3,.7
   const an = el.animate(kf, { duration: ms, easing: ease, delay, fill: 'backwards' });
   an.onfinish = an.oncancel = () => { el.style.zIndex = ''; };
   return an;
+}
+
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+export function dieFace(n, cls = '', ink = '#fffaf0') {
+  const dots = (PIPS[n] || []).map(k => `<circle cx="${10 + (k % 3) * 10}" cy="${10 + Math.floor(k / 3) * 10}" r="3.2" fill="#1d1b2e"/>`).join('');
+  return `<span class="vs-die ${cls}" role="img" aria-label="${n}"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="34" height="34" rx="8" fill="#1d1b2e"/><rect x="2" y="2" width="34" height="34" rx="8" fill="${ink}" stroke="#1d1b2e" stroke-width="3"/><g transform="translate(-1 -1)">${dots}</g></svg></span>`;
 }

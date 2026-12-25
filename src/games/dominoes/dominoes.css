@@ -1,0 +1,35 @@
+/* Dominoes */
+.dm-board { display: flex; flex-direction: column; align-items: center; }
+.dm-theirs { --t: 17px; display: flex; align-items: center; gap: 3px; flex: 1; min-width: 0; }
+.dm-back { display: block; width: var(--t, 17px); height: calc(var(--t, 17px) * 2); box-sizing: border-box; background: var(--teal); border: 2px solid #1d1b2e; border-radius: 4px; }
+/* tiles are drawn lying down, then stood up */
+.dm-up { position: relative; display: block; width: var(--t); height: calc(var(--t) * 2); }
+.dm-up svg { position: absolute; left: 50%; top: 50%; width: calc(var(--t) * 2); height: var(--t); translate: -50% -50%; rotate: 90deg; }
+.dm-table { position: relative; width: 100%; box-sizing: border-box; background: var(--teal-deep); box-shadow: 4px 4px 0 var(--tomato); }
+.dm-down, .dm-end { position: absolute; display: block; }
+.dm-down { transition: left .25s, top .25s, width .25s, height .25s; }
+.dm-down svg { display: block; width: 100%; height: 100%; }
+.dm-down.is-last rect { fill: #ffe3a1; }
+.dm-end { box-sizing: border-box; border: 2.5px dashed var(--mustard); border-radius: 6px; background: color-mix(in srgb, var(--mustard) 35%, var(--teal-deep)); z-index: 3; }
+.dm-end::before { content: ''; position: absolute; inset: -9px; }
+.dm-end.is-hint { animation: ch-hint .4s 4 alternate; }
+.dm-strip { display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; }
+.dm-stock { font-size: 13px; white-space: nowrap; }
+.dm-strip .vs-go { min-width: 76px; padding: 6px 12px; }
+.dm-hand { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px; margin-top: 14px; }
+.dm-tile { width: var(--t); height: calc(var(--t) * 2); display: block; }
+.dm-tile.is-can { translate: 0 -3px; }
+.dm-tile.is-off { opacity: .5; }
+.dm-tile.is-picked rect { fill: var(--mustard); }
+.dm-tile.is-hint { animation: dm-hop .35s 4 alternate; }
+@keyframes dm-hop { to { translate: 0 -12px; } }
+.dm-hand.is-new .dm-tile { animation: dm-in .35s var(--ease-out) backwards; }
+@keyframes dm-in { from { translate: 0 60px; opacity: 0; } }
+.dm-count { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 6; width: min(86%, 270px); box-sizing: border-box; padding: 10px 12px; display: grid; gap: 4px; text-align: center; color: #1d1b2e; background: #fffaf0; border: 2.5px solid #1d1b2e; border-radius: 10px; box-shadow: 4px 4px 0 #1d1b2e; }
+.dm-count[hidden] { display: none; }
+.dm-count b { font: 800 20px/1.1 var(--font-display); }
+.dm-count span { font-size: 14px; line-height: 1.3; }
+.dm-mini > svg { width: 38px; height: 19px; }
+.dm-mini > svg:only-child { width: 58px; height: 29px; }
+.dm-mini { gap: 1px; }
+.dm-mini .dm-back { margin: 0 2px; }

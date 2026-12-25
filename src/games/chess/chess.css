@@ -1,0 +1,30 @@
+/* The chess board, shared by Chess and Chess Puzzles */
+.ch-frame { --s: 42px; }
+.ch-grid { display: grid; grid-template-columns: repeat(8, var(--s)); grid-auto-rows: var(--s); }
+.ch-sq { width: var(--s); height: var(--s); background: #e6d9bf; display: grid; place-items: center; }
+.ch-sq.is-dark { background: #6fa39a; }
+.ch-man { width: 94%; height: 94%; display: block; pointer-events: none; overflow: visible; stroke: #1d1b2e; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round; }
+.ch-man--w { fill: #fffaf0; }
+.ch-man--b { fill: #3a3557; }
+.ch-man .is-line { fill: none; stroke-width: 1.8; }
+.ch-man .is-dot { fill: #1d1b2e; stroke: none; }
+.ch-man--b .is-line { stroke: var(--mustard); }
+.ch-man--b .is-dot { fill: var(--mustard); }
+.ch-sq.is-last { background: color-mix(in srgb, var(--mustard) 45%, #e6d9bf); }
+.ch-sq.is-dark.is-last { background: color-mix(in srgb, var(--mustard) 45%, #6fa39a); }
+.ch-sq.is-picked, .ch-sq.is-dark.is-picked { background: var(--mustard); }
+.ch-sq.is-check, .ch-sq.is-dark.is-check { background: var(--tomato); }
+.ch-sq.is-to::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: #1d1b2e; opacity: .55; }
+.ch-sq.is-to.is-take::after { width: 92%; height: 92%; box-sizing: border-box; background: none; border: 3.5px solid var(--tomato); opacity: 1; }
+.ch-sq.is-can:not(.is-picked):hover .ch-man { translate: 0 -6%; }
+.ch-sq.is-picked .ch-man { translate: 0 -8%; }
+.ch-sq.is-hint { animation: ch-hint .4s 4 alternate; }
+@keyframes ch-hint { to { background: var(--tomato); } }
+.ch-promos { display: flex; justify-content: center; gap: 8px; }
+.ch-promo { width: 58px; height: 58px; padding: 4px; justify-content: center; background: #e6d9bf; }
+.ch-promo svg { width: 44px; height: 44px; }
+.ch-mini { display: grid; grid-template-columns: repeat(4, 18px); grid-auto-rows: 18px; border: 2px solid var(--ink); }
+.ch-mini i { background: #e6d9bf; display: grid; }
+.ch-mini i.is-dark { background: #6fa39a; }
+.ch-mini i.is-to { background: var(--mustard); }
+.ch-mini i.is-red { background: var(--tomato); }

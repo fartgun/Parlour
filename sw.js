@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v72';
+const VERSION = 'parlour-v73';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -60,6 +60,11 @@ const FILES = [
   'src/games/tictactoe/rules.js', 'src/games/tictactoe/tictactoe.css', 'src/games/tictactoe/tictactoe.js',
   'src/games/whales/rules.js', 'src/games/whales/whales.css', 'src/games/whales/whales.js',
   'src/style/versus.css',
+  'src/games/backgammon/backgammon.css', 'src/games/backgammon/backgammon.js', 'src/games/backgammon/rules.js',
+  'src/games/chess/board.js', 'src/games/chess/chess.css', 'src/games/chess/chess.js', 'src/games/chess/rules.js',
+  'src/games/chesspuzzles/chesspuzzles.css', 'src/games/chesspuzzles/chesspuzzles.js', 'src/games/chesspuzzles/puzzles.js', 'src/games/chesspuzzles/rules.js',
+  'src/games/dominoes/dominoes.css', 'src/games/dominoes/dominoes.js', 'src/games/dominoes/rules.js',
+  'src/games/ludo/ludo.css', 'src/games/ludo/ludo.js', 'src/games/ludo/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

@@ -41,6 +41,11 @@ export const GAME_META = {
   fourrow:     { name: 'Four in a Row', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   tictactoe:   { name: 'Tic Tac Toe', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   dots:        { name: 'Dots and Boxes', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  chess:       { name: 'Chess', fewest: 'moves', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  chesspuzzles: { name: 'Chess Puzzles', fewest: 'wrong tries', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  backgammon:  { name: 'Backgammon', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  ludo:        { name: 'Ludo', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  dominoes:    { name: 'Dominoes', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
