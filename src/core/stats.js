@@ -92,7 +92,12 @@ export function recordLoss(game, level, state) {
   put(game, level, rec);
 }
 
-export function clearRecords(game) { store.set('record.' + game, {}); listeners.forEach(fn => fn(game)); }
+// Wins that are cleared still count towards the forest (core/forest.js).
+export function clearRecords(game) {
+  const won = Object.values(allRecords(game)).reduce((n, r) => n + (r.won || 0), 0);
+  if (won) { const kept = store.get('forest.kept', {}); store.set('forest.kept', { ...kept, [game]: (kept[game] || 0) + won }); }
+  store.set('record.' + game, {}); listeners.forEach(fn => fn(game));
+}
 
 // Extra line for "throw this game away?" prompts.
 export function streakWarning(game, level) {
