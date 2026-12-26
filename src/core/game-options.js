@@ -196,6 +196,15 @@ export const GAME_OPTIONS = {
   dominoes: {
     rules: 'You each start with seven tiles from a double-six set. Add one to either end of the line so that the numbers touching match. If nothing fits, draw from the stock until something does; when the stock is gone, you miss your turn. Go out first and you score all the spots left in the other hand. If neither of you can go, whoever holds fewer spots scores the difference. The highest double starts, then whoever won the last round. The game is to 50 on Easy, 75 on Medium and 100 on Hard. You play Squirrel on Easy, Cat on Medium and Bear on Hard, who remembers what you had to draw for. There is no undo, as you’d see the next tile.',
   },
+  tens: {
+    rules: 'Strike out digits two at a time. A pair can be two of the same, or two that add up to ten: 1 and 9, 2 and 8, 3 and 7, 4 and 6. They have to be neighbours along a row, down a column or on a diagonal, but digits already struck out don’t count as being in the way. The end of a row also carries on into the start of the next. A row with nothing left disappears. If you run out of pairs, More writes everything that’s left out again at the end: you get 3 on Easy, 2 on Medium and 1 on Hard. Every board can be cleared without it.',
+  },
+  pileup: {
+    rules: 'Tap one of the five columns to drop the block there. You can see the one that comes after it. When a block lands touching others with the same number, below it or beside it, they join into one: two make double, three make four times as much. Whatever was on top falls, and may join again. Make the block for your level to win: 512 on Easy, 1024 on Medium, 2048 on Hard. If there’s no column with room for the next block, the pile is lost. A full column still takes a block that matches its top one. On a computer, 1 to 5 drop on a column.',
+  },
+  daisy: {
+    rules: 'Draw a chain through daisies that touch, up, down, sideways or diagonally. The first two have to match. After that each one must be the same number as the one before it, or double it. Lift your finger and the whole chain grows into one daisy, where it ended, worth the total rounded up to the next doubling: 2, 2 and 4 make 8, and so do three 2s. New daisies drop in from the top. Go back along the chain to undo a step. Grow the daisy for your level before your chains run out: 512 on Easy, 1024 on Medium, 2048 on Hard. You can also tap daisies one by one, then tap the last again.',
+  },
   snake: {
     rules: 'Swipe anywhere to turn the snake; you don’t have to lift your finger between turns. Every berry makes it one longer and a little faster. After every six berries an acorn turns up for a short while, worth three berries without making you longer. Eat enough berries to win. Easy is 20 berries, and the snake goes off one side and comes back on the other. Medium is 28 with a fence round the edge. Hard is 36, with logs lying about too.',
   },
