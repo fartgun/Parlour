@@ -1,11 +1,12 @@
-// Choosing a friend to play: the sheet behind a game's Friend button, the
+// Choosing a friend to play: the sheet behind a game's 2 players button, the
 // "Play together" buttons on the Friends screen, and the hub's "your go" slip.
 import { h, modal, toast } from './ui.js';
+import { store } from './store.js';
 import { sfx, haptic } from './audio.js';
 import { GAME_META } from './stats.js';
 import { syncState } from './sync.js';
 import { friendList } from './friends.js';
-import { VERSUS, CLOSED, matches, matchStatus, onMatches, onFriendMove, startMatch } from './match.js';
+import { VERSUS, DUO, CLOSED, matches, matchStatus, onMatches, onFriendMove, startMatch } from './match.js';
 
 export const shortName = (s) => s.split(' ')[0].slice(0, 10);
 const nameOf = (game) => GAME_META[game]?.name || game;
@@ -37,17 +38,19 @@ function button(uid, game, label, close) {
   return b;
 }
 
-// The sheet for one game. `onPhone` adds "On this phone", for a game that can
-// be passed back and forth.
+// The sheet for one game. "On this phone" comes first and needs no account:
+// `onPhone` picks a board's own two-player level, and DUO games have a screen.
 export function friendSheet(game, { owner, onPhone } = {}) {
   let close = () => {};
+  const going = DUO[game] && store.get('duo.' + game)?.moves?.length && !store.get('duo.' + game).done;
+  if (DUO[game]) onPhone = () => go('#/duo/' + game);
   const list = friendList(), signedIn = !!syncState().user, shut = matchStatus() === 'closed';
   const body = h('div', { class: 'vs-sheet' });
-  if (onPhone) body.append(h('button', { class: 'btn vs-pick', onclick: () => { sfx.tap(); close(); onPhone(); } }, h('strong', {}, 'On this phone'), h('span', { class: 'mono' }, 'Pass it round')));
-  const need = !signedIn ? 'Sign in and swap friend codes to play each other from your own phones.' : !list.length ? 'Add a friend first, then you can play each other from your own phones.' : shut ? CLOSED : '';
+  if (onPhone) body.append(h('button', { class: 'btn vs-pick', onclick: () => { sfx.tap(); close(); onPhone(); } }, h('strong', {}, 'On this phone'), h('span', { class: 'mono' }, going ? 'Carry on' : 'Share it')));
+  const need = !signedIn ? 'To play from two phones, sign in and swap friend codes.' : !list.length ? 'To play from two phones, add a friend first.' : shut ? CLOSED : '';
   if (need) body.append(h('p', {}, need));
   else body.append(...list.map(f => button(f.uid, game, f.name, () => close())), h('p', {}, 'Take your go whenever you like. The game waits for you both.'));
-  close = modal({ owner, title: 'Play a friend', body, buttons: [
+  close = modal({ owner, title: 'Two players', body, buttons: [
     need && !shut ? { label: signedIn ? 'Add a friend' : 'Sign in', kind: 'btn--teal', onClick: () => go('#/friends') } : null, { label: 'Close', dismiss: true }].filter(Boolean) });
 }
 

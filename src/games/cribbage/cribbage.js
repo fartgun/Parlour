@@ -12,6 +12,7 @@ import { noteFeat } from '../../core/achievements.js';
 import { say } from '../../core/a11y.js';
 import { cardHTML, placeCard, RANKS } from '../solitaire/cards.js';
 import { LEVELS, rank, suit, rng, newDeal, score, lay, play, canPlay, total, gain, showing, throws, chooseThrow, choosePlay } from './rules.js';
+import { TARGET, swap, mirror } from './versus.js';
 import { boardArt } from './board.js';
 
 const HINTS = { easy: null, medium: 8, hard: 4 };
@@ -41,14 +42,22 @@ function fresh(level) {
   return { level, seed, D: newDeal(seed, 0), scores: [0, 0], was: [0, 0], sel: [], over: false, best: 0, time: 0, state: 'ready', hintsUsed: 0 };
 }
 
-export function mount(root, { exit }) {
-  let G = loadGame('cribbage', usable, fresh);
-  let L = {}, art = null, timers = new Set(), busy = false, seen = [0, 0], lit = [];
-  const foe = () => LEVELS[G.level];
+// a game with a friend, from your chair. laid: what each has put away so far
+function against({ S, seat, over }) {
+  const turn = seat ? swap : (x) => x.slice(), scores = turn(S.scores);
+  return { level: 'medium', seed: S.seed, D: seat ? mirror(S.D) : structuredClone(S.D), laid: turn(S.laid), scores, was: scores.slice(), sel: [], over: !!S.over, best: 0, time: 0, state: over ? 'won' : 'playing', hintsUsed: 0 };
+}
+
+export function mount(root, { exit, vs }) {
+  let G = vs ? against(vs) : loadGame('cribbage', usable, fresh);
+  let L = {}, art = null, timers = new Set(), busy = false, seen = [0, 0], lit = [], due = false;
+  const foe = () => (vs ? { ...vs.foe, target: TARGET } : LEVELS[G.level]);
+  // with a friend, seat 0 lays away first, and both have to before the cut
+  const canLay = () => !vs || (!G.laid[0] && (!vs.seat || !!G.laid[1]));
   const cast = (k) => rng(G.seed + G.D.n * 1013 + G.D.goes * 13 + k);
   // everything waiting to happen, so a new game or leaving drops it all
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!sh.closed()) fn(); }, ms); timers.add(t); };
-  const drop = () => { timers.forEach(clearTimeout); timers.clear(); busy = false; };
+  const drop = () => { timers.forEach(clearTimeout); timers.clear(); busy = due = false; };
 
   const field = h('div', { class: 'sol-board cb-table' });
   const face = () => h('div', { class: 'cb-face' });
@@ -72,7 +81,7 @@ export function mount(root, { exit }) {
   });
 
   const sh = gameShell(root, {
-    id: 'cribbage', title: 'Cribbage', noun: 'game', levels: LEVELS, exit, field,
+    id: 'cribbage', title: 'Cribbage', noun: 'game', levels: LEVELS, exit, field, vs,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
     hints: HINTS, onHint: hint, intro: INTRO, busy: () => busy,
     extra: [{ id: 'scoring', icon: 'chart', label: 'Scoring', onClick: showScoring }],
@@ -112,7 +121,8 @@ export function mount(root, { exit }) {
       placeCard(el, x, y, z);
     };
     // yours, in order, so runs and pairs sit side by side
-    const mine = (laying ? D.hands[0] : D.left[0]).slice().sort(byRank), can = laying ? mine : canPlay(D, 0);
+    const gone = (laying && G.laid) || [null, null], keeps = (p) => gone[p] ? D.hands[p].filter(c => !gone[p].includes(c)) : D.hands[p];
+    const mine = (laying ? keeps(0) : D.left[0]).slice().sort(byRank), can = laying ? mine : canPlay(D, 0);
     const step = Math.min(w + 6, (R - 20 - w) / Math.max(1, mine.length - 1)), left = x0 + R / 2 - (step * (mine.length - 1) + w) / 2;
     mine.forEach((c, k) => {
       const up = G.sel.includes(c), held = laying && cards[c].classList.contains('up');
@@ -124,14 +134,14 @@ export function mount(root, { exit }) {
       if (g) gains.set(c, g);
     });
     // theirs: a fan of backs beside their face
-    const theirs = laying ? D.hands[1] : D.left[1], fs = Math.min(w * .42, 30, (R - 190 - w) / 5), fx = x0 + R - 10 - w - fs * (theirs.length - 1);
+    const theirs = laying ? keeps(1) : D.left[1], fs = Math.min(w * .42, 30, (R - 190 - w) / 5), fx = x0 + R - 10 - w - fs * (theirs.length - 1);
     theirs.forEach((c, k) => put(c, fx + k * fs, L.foeH - L.ch - 2, 5 + k, false, 'is-theirs'));
     // the row being added up, and the cards already played
     const row = D.row.length ? D.row : D.phase === 'play' || busy ? lit : [];
     const rs = Math.min(w * .62, (L.rowW - w) / Math.max(1, row.length - 1)), rx = x0 + R / 2 - (rs * (row.length - 1) + w) / 2;
     row.forEach((c, k) => { const t = D.table.find(t => t.c === c); put(c, rx + k * rs, L.midY + (t?.p ? -5 : 5), 20 + k, true); });
     D.table.forEach(({ c, p }) => { if (!row.includes(c)) put(c, L.W / 2 - w / 2, p ? -L.ch - 20 : L.H + 20, 1, true, 'is-gone'); });
-    D.crib.forEach((c, k) => put(c, L.crib[0] - k * 1.5, L.crib[1] - k * 1.5, 2 + k, false));
+    (laying ? gone.flat().filter(c => c != null) : D.crib).forEach((c, k) => put(c, L.crib[0] - k * 1.5, L.crib[1] - k * 1.5, 2 + k, false));
     put(D.start, L.deck[0], L.deck[1], 12, D.cut);
     cards.forEach((el, c) => { if (!used.has(c)) { el.classList.remove('up', 'is-gone', 'is-picked', 'is-off', 'is-lit'); placeCard(el, L.deck[0], L.deck[1] + (c % 3) * 1.5, c % 3); } });
     // a card that has left your hand takes its badge off
@@ -153,7 +163,7 @@ export function mount(root, { exit }) {
     them.querySelector('strong').textContent = T.foe;
     them.querySelector('.cb-tag span').textContent = seen[1]; you.querySelector('.cb-tag span').textContent = seen[0];
     const playing = D.phase === 'play' && live && !G.over;
-    them.classList.toggle('is-turn', playing && D.turn === 1); you.classList.toggle('is-turn', mine && (D.phase === 'lay' || (playing && D.turn === 0)));
+    them.classList.toggle('is-turn', (playing && D.turn === 1) || (live && !G.over && D.phase === 'lay' && !canLay())); you.classList.toggle('is-turn', mine && ((D.phase === 'lay' && canLay()) || (playing && D.turn === 0)));
     const showCount = D.phase === 'play' || (busy && lit.length > 0);
     count.hidden = !showCount;
     const t = D.row.length ? total(D) : lit.length && busy ? count.dataset.n : 0;
@@ -163,10 +173,11 @@ export function mount(root, { exit }) {
     layBtn.hidden = D.phase !== 'lay' || G.sel.length !== 2 || busy;
     let text = '';
     if (!live || G.over) text = '';
+    else if (D.phase === 'lay' && !canLay()) text = `Waiting for ${T.foe}`;
     else if (D.phase === 'lay') {
       if (G.sel.length === 2) text = G.level === 'easy' ? keeping() : '';
       else text = `Pick two cards for ${D.dealer ? T.foe + '’s' : 'your own'} crib`;
-    } else if (D.phase === 'play' && !busy) text = D.turn === 1 ? `${T.foe} is thinking` : D.row.length ? 'Your go: add a card' : 'Your go: start a new count';
+    } else if (D.phase === 'play' && !busy) text = D.turn === 1 ? (vs ? `Waiting for ${T.foe}` : `${T.foe} is thinking`) : D.row.length ? 'Your go: add a card' : 'Your go: start a new count';
     msg.textContent = text;
   }
   function keeping() {
@@ -227,11 +238,13 @@ export function mount(root, { exit }) {
     order.forEach((c, i) => { cards[c].style.transitionDelay = i * 45 + 'ms'; });
     sfx.shuffle(); render(); sh.save();
     setTimeout(() => order.forEach(c => { cards[c].style.transitionDelay = ''; }), 1000);
+    if (vs) later(friend, 1100);
   }
   function tap(c) {
     const D = G.D;
     if (!sh.live() || busy || G.over) return;
     if (D.phase === 'lay' && D.hands[0].includes(c)) {
+      if (!canLay() || G.laid?.[0]?.includes(c)) return;
       if (G.sel.includes(c)) { G.sel = G.sel.filter(x => x !== c); sfx.undo(); }
       else { G.sel = [...G.sel, c].slice(-2); sfx.pick(); }
       render(); sh.save(); return;
@@ -239,17 +252,39 @@ export function mount(root, { exit }) {
     if (D.phase !== 'play' || !D.left[0].includes(c)) return;
     if (D.turn !== 0) return;
     if (!canPlay(D, 0).includes(c)) { sfx.nope(); replay(cards[c], 'shake'); toast('That would go over 31'); return; }
+    vs?.send(['c', c]);
     putDown(c);
   }
   function putAway() {
-    if (!sh.live() || busy || G.D.phase !== 'lay' || G.sel.length !== 2) return;
+    if (!sh.live() || busy || G.D.phase !== 'lay' || G.sel.length !== 2 || !canLay()) return;
     sh.start();
-    const D = G.D, events = bank(lay(D, G.sel, chooseThrow(D, 1, G.level, cast(3))));
-    G.sel = []; sfx.place(); sh.save();
+    const away = G.sel; G.sel = []; sfx.place();
+    if (!vs) return cut(away, chooseThrow(G.D, 1, G.level, cast(3)));
+    vs.send(['l', ...away]); G.laid[0] = away;
+    if (G.laid[1]) cut(...G.laid); else { render(); friend(); }
+  }
+  // both have laid away
+  function cut(mine, theirs) {
+    const D = G.D, events = bank(lay(D, mine, theirs));
+    if (vs) G.laid = [null, null];
+    sh.save();
     // the crib first, then the cut
     D.cut = false; busy = true; render(); D.cut = true;
     later(() => { sfx.flip(); render(); tell(events, next); }, 620);
     sh.save();
+  }
+  // a friend's go: show it once it's here
+  function friend() {
+    const D = G.D, theirs = D.phase === 'lay' ? !canLay() && !G.laid[1] : D.phase === 'play' && D.turn === 1;
+    if (!theirs || busy || due || G.over || !sh.live() || !vs.waiting()) return;
+    due = true;
+    later(() => {
+      due = false;
+      const [kind, ...cs] = vs.next();
+      if (kind === 'c') return putDown(cs[0]);
+      G.laid[1] = cs; sfx.place(); bubble('Laid away');
+      if (G.laid[0]) cut(...G.laid); else render();
+    }, 700);
   }
   function putDown(c) {
     const D = G.D;
@@ -268,6 +303,7 @@ export function mount(root, { exit }) {
     render();
     if (G.over) return finish();
     if (D.phase === 'show') return showHand();
+    if (vs) return friend();
     if (D.phase !== 'play' || D.turn !== 1) return;
     later(() => putDown(choosePlay(D, G.level, cast(7)).c), 750);
   }
@@ -282,7 +318,7 @@ export function mount(root, { exit }) {
     if (first) {
       D.counted = D.step;
       [e] = bank([{ p: v.p, kind: 'show', cards: [], pts: v.pts }]);
-      if (v.p === 0) { G.best = Math.max(G.best || 0, v.pts); noteFeat('cribbage.hand', v.pts); }
+      if (v.p === 0 && !vs) { G.best = Math.max(G.best || 0, v.pts); noteFeat('cribbage.hand', v.pts); }
       sh.save();
     }
     const title = `${v.p ? T + '’s' : 'Your'} ${v.crib ? 'crib' : 'hand'}`;
@@ -321,7 +357,7 @@ export function mount(root, { exit }) {
       sfx.tap(); drop(); seen = G.scores.slice(); panel.hidden = true; peg(0, G.scores[0]); peg(1, G.scores[1]);
       if (G.over) { paintTable(); return finish(); }
       if (D.step < 2) { D.step++; sh.save(); return showHand(); }
-      G.D = newDeal(G.seed, D.n + 1); G.sel = []; lit = []; deal();
+      G.D = newDeal(G.seed, D.n + 1); if (vs) { if (vs.seat) G.D = mirror(G.D); G.laid = [null, null]; } G.sel = []; lit = []; deal();
     };
     paintTable();
     if (setting('cribbageQuick') || !first) end(); else later(tick, 650);
@@ -329,6 +365,7 @@ export function mount(root, { exit }) {
   function finish() {
     if (!sh.live()) return;
     const [a, b] = G.scores, T = foe(), line = `You ${a} · ${T.foe} ${b}`;
+    if (vs) { paintTable(); return sh.win({ title: `${Math.max(a, b)} to ${Math.min(a, b)}.` }); }
     if (a > b) {
       const mile = a - b > T.target / 4;
       if (mile && T.target > 100) noteFeat('cribbage.mile', 1, 'add');
@@ -363,9 +400,10 @@ export function mount(root, { exit }) {
   seen = G.scores.slice(); drawBoard();
   requestAnimationFrame(() => {
     if (sh.closed()) return;
-    if (G.state === 'ready' && !G.sel.length) return deal();
+    if ((G.state === 'ready' && !G.sel.length) || (vs && !vs.over && G.D.phase === 'lay' && !G.laid[0] && !G.laid[1])) return deal();
     still(() => { measure(); render(); });
     later(next, 500);
   });
+  if (vs) vs.wake = () => { if (!busy) friend(); };
   return () => { drop(); ro.disconnect(); sh.dispose(); };
 }

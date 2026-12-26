@@ -34,7 +34,7 @@ export function loadGame(id, usable, fresh) {
 //                         clock or saving here, and win/lose show that screen's card
 //      onPaint() }
 // A level marked `casual: true` (two people sharing a phone) is never counted
-// in the records. A game listed in core/match.js gets a Friend button beside
+// in the records. A game listed in core/match.js gets a 2 players button beside
 // its levels, which opens a sheet of friends; its casual level is in there too.
 export function gameShell(root, o) {
   const KEY = 'save.' + o.id, G = () => o.game(), vs = o.vs;
@@ -46,12 +46,13 @@ export function gameShell(root, o) {
   const casual = canVersus(o.id) && Object.keys(o.levels).find(k => o.levels[k].casual);
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).filter(([, v]) => !casual || !v.casual).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), v.sub ? h('small', { class: 'seg-sub' }, v.sub) : null)),
-    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root, onPhone: casual && (() => pickLevel(casual)) }); } }, h('span', {}, 'Friend'), h('small', { class: 'seg-sub' }, 'Online')) : null);
+    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root, onPhone: casual && (() => pickLevel(casual)) }); } }, h('span', {}, '2 players'), h('small', { class: 'seg-sub' }, 'Here or online')) : null);
   const play = playBar([
     ...(o.onHint && !vs ? [{ id: 'hint', icon: 'bulb', label: 'Hint', onClick: hint }] : []),
     ...(o.extra || []),
     ...(canUndo ? [{ id: 'undo', icon: 'undo', label: 'Undo', onClick: undo }, { id: 'redo', icon: 'redo', label: 'Redo', onClick: redo }] : []),
-    ...(vs ? [{ id: 'sticker', icon: 'sticker', label: 'Sticker', onClick: () => { sfx.tap(); vs.sticker(); } }, { id: 'quit', icon: 'flag', label: 'Give up', onClick: () => { sfx.tap(); vs.quit(); } }] : []),
+    ...(vs?.local ? [...(vs.both ? [{ id: 'undo', icon: 'undo', label: 'Undo', onClick: () => vs.undo() }] : []), { id: 'solo', icon: 'close', label: 'Leave', onClick: () => vs.solo() }, { id: 'quit', icon: 'redeal', label: 'New game', onClick: () => { sfx.tap(); vs.quit(); } }]
+      : vs ? [{ id: 'sticker', icon: 'sticker', label: 'Sticker', onClick: () => { sfx.tap(); vs.sticker(); } }, { id: 'quit', icon: 'flag', label: 'Give up', onClick: () => { sfx.tap(); vs.quit(); } }] : []),
   ]);
   const noun = o.noun || 'game';
   const { bar, stats } = topBar({ title: o.title, onBack: o.exit, game: o.id, actions: vs ? [] : [actionBtn('redeal', 'New ' + noun, () => (o.pick ? o.pick() : confirmNew()))] });
@@ -76,12 +77,12 @@ export function gameShell(root, o) {
     paintStats();
     [...levelSeg.querySelectorAll('[data-level]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === g.level)));
     const friend = levelSeg.querySelector('.seg-friend');
-    if (friend && casual) { friend.setAttribute('aria-pressed', String(g.level === casual)); friend.lastChild.textContent = g.level === casual ? o.levels[casual].sub : 'Online'; }
+    if (friend && casual) { friend.setAttribute('aria-pressed', String(g.level === casual)); friend.lastChild.textContent = g.level === casual ? o.levels[casual].sub : 'Here or online'; }
     if (play.btns.hint) {
       paintHint(play.btns.hint, hintsLeft(o.hints[g.level], g.hintsUsed));
       play.btns.hint.disabled = !live();
     }
-    if (vs) setPlayBtn(play.btns.quit, live() ? { icon: 'flag', label: 'Give up' } : { icon: 'redeal', label: 'Again' });
+    if (vs && !vs.local) setPlayBtn(play.btns.quit, live() ? { icon: 'flag', label: 'Give up' } : { icon: 'redeal', label: 'Again' });
     if (canUndo) {
       paintUndoRedo(play.btns, live() && history.length > 0, live() && future.length > 0);
       // the undo button carries its own count where take-backs are limited

@@ -28,7 +28,7 @@ const INTRO = [
   { art: `<div class="ww-minipod">${swimmer(5)}</div>`, text: 'See every part of an animal and it surfaces. Find them all first to win.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   // two seas: [mine, theirs]; you look at theirs
   const seas = [0, 1].map(k => {
     const grid = h('div', { class: 'ww-grid' }), pods = h('div', { class: 'ww-pods', 'aria-hidden': 'true' });
@@ -40,11 +40,12 @@ export function mount(root, { exit }) {
   const board = h('div', { class: 'ww-board' }, seas[1].el, seas[0].el, setup);
   let space = [300, 300], flash = null;
 
-  const T = versus(root, {
+  const them = () => 1 - T.me, hiding = () => T.S.phase === 'hide' && T.S.turn === T.me;
+  const T = versus(root, { vs, vsTitle: () => 'All found!', linger: (S) => S.phase === 'hide' ? 20 : 350,
     id: 'whales', title: 'Whale Watch', noun: 'game', exit, rules, board, intro: INTRO,
     undo: false, before: (m) => !m.ready, noHint: () => T.S.phase === 'hide', hints: { easy: null, medium: 5, hard: 3 }, pace: 750,
     score: (S) => [0, 1].map(k => `${found(S, k)}/${S.pods[1 - k].length}`),
-    note: (S) => S.phase === 'hide' ? 'Drag to move, tap to turn' : flash || (S.over ? null : S.turn === T.me ? (S.last?.who === T.me ? 'A tail! Look again' : 'Your look: tap a square') : `${T.nameOf(1)} is looking`),
+    note: (S) => S.phase === 'hide' ? (hiding() ? 'Drag to move, tap to turn' : `${T.nameOf(them())} is hiding theirs`) : flash || (S.over ? null : S.turn === T.me ? (S.last?.who === T.me ? 'A tail! Look again' : 'Your look: tap a square') : vs ? null : `${T.nameOf(1)} is looking`),
     fit(w, ht) { space = [w, ht]; size(); },
     draw(entrance) { flash = null; build(); paint(); if (entrance) replay(board, 'is-new'); },
     show(S, m, was) {
@@ -57,7 +58,7 @@ export function mount(root, { exit }) {
         if (T.shell.closed() || T.S !== S) return;
         paint(); cell.classList.add('is-in');
         if (!hit) sfx.splat();
-        else if (whole) { sfx.freed(found(S, who)); sfx.match(found(S, who) * 2); haptic(who === T.me ? 30 : 18); T.cheer(who, true); toast(who === T.me ? `You found a${/^[aeiou]/.test(NAMES[pod.len]) ? 'n' : ''} ${NAMES[pod.len]}!` : `${T.nameOf(1)} found your ${NAMES[pod.len]}`); }
+        else if (whole) { sfx.freed(found(S, who)); sfx.match(found(S, who) * 2); haptic(who === T.me ? 30 : 18); T.cheer(who, true); toast(who === T.me ? `You found a${/^[aeiou]/.test(NAMES[pod.len]) ? 'n' : ''} ${NAMES[pod.len]}!` : `${T.nameOf(them())} found your ${NAMES[pod.len]}`); }
         else { sfx.gulp(); if (who === T.me) haptic(18); }
       }, 170);
       flash = hit ? (whole ? 'Found one!' : 'A tail!') : 'Only waves';
@@ -83,7 +84,7 @@ export function mount(root, { exit }) {
   }
   // Tall phones show both seas; short ones show whichever is being looked at.
   function size() {
-    const [w, ht] = space, n = seas[0].n || 8, hide = T?.S.phase === 'hide', both = ht > w * 1.3;
+    const [w, ht] = space, n = seas[0].n || 8, hide = !!T && hiding(), both = ht > w * 1.3;
     board.classList.toggle('is-one', !both);
     const big = Math.floor(Math.min(w - 12, both ? (ht - 34) * .66 : ht - 16, 460) / n), small = Math.floor(Math.min(w - 12, (ht - 34) - big * n) / n);
     const lone = Math.floor(Math.min(w - 12, ht - 72, 460) / n);
@@ -91,9 +92,9 @@ export function mount(root, { exit }) {
     seas[0].el.style.setProperty('--s', (hide ? lone : both ? small : big) + 'px');
   }
   function paint() {
-    const S = T.S, hide = S.phase === 'hide', live = T.shell.live();
+    const S = T.S, hide = hiding(), live = T.shell.live();
     board.classList.toggle('is-hiding', hide);
-    board.classList.toggle('is-theirs', !hide && S.turn !== T.me && live && !S.over);
+    board.classList.toggle('is-theirs', S.phase !== 'hide' && S.turn !== T.me && live && !S.over);
     size();
     seas.forEach((sea, k) => {
       const looker = k ? T.me : 1 - T.me, seen = S.seen[looker], owned = S.pods[1 - looker];
@@ -125,9 +126,9 @@ export function mount(root, { exit }) {
     const el = e.target.closest('.ww-pod');
     if (!el || T.S.phase !== 'hide' || !T.mine()) return;
     e.preventDefault(); el.setPointerCapture(e.pointerId);
-    const i = +el.dataset.i, a = T.S.pods[0][i], { n } = T.S, s = seas[0].grid.getBoundingClientRect().width / n;
+    const i = +el.dataset.i, a = T.S.pods[T.me][i], { n } = T.S, s = seas[0].grid.getBoundingClientRect().width / n;
     let to = a, moved = false;
-    const place = (b) => { to = b; el.style.setProperty('--x', b.at % n); el.style.setProperty('--y', Math.floor(b.at / n)); el.classList.toggle('is-bad', !fits(n, T.S.pods[0], b, i)); };
+    const place = (b) => { to = b; el.style.setProperty('--x', b.at % n); el.style.setProperty('--y', Math.floor(b.at / n)); el.classList.toggle('is-bad', !fits(n, T.S.pods[T.me], b, i)); };
     const move = (m) => {
       const dx = Math.round((m.clientX - e.clientX) / s), dy = Math.round((m.clientY - e.clientY) / s);
       if (dx || dy) { if (!moved) { sfx.pick(); el.classList.add('is-held'); } moved = true; }
@@ -137,7 +138,7 @@ export function mount(root, { exit }) {
     const up = () => {
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       if (!moved) to = turned(a, i);
-      if (to && fits(n, T.S.pods[0], to, i) && T.mine()) { if (to !== a) { sfx.place(); T.act({ put: i, a: to }); } } else { sfx.nope(); toast(moved ? 'Someone is there already' : 'No room to turn there'); }
+      if (to && fits(n, T.S.pods[T.me], to, i) && T.mine()) { if (to !== a) { sfx.place(); T.act({ put: i, a: to }); } } else { sfx.nope(); toast(moved ? 'Someone is there already' : 'No room to turn there'); }
       paint();
     };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -146,7 +147,7 @@ export function mount(root, { exit }) {
   function turned(a, i) {
     const { n } = T.S, b = { ...a, down: !a.down };
     const tries = Array.from({ length: a.len }, (_, k) => a.at - k * (b.down ? n : 1));
-    const at = tries.find((t) => t >= 0 && (b.down || Math.floor(t / n) === Math.floor(a.at / n)) && fits(n, T.S.pods[0], { ...b, at: t }, i));
+    const at = tries.find((t) => t >= 0 && (b.down || Math.floor(t / n) === Math.floor(a.at / n)) && fits(n, T.S.pods[T.me], { ...b, at: t }, i));
     return at == null ? null : { ...b, at };
   }
   return () => T.dispose();

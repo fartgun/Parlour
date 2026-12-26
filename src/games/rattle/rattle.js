@@ -68,7 +68,7 @@ export function mount(root, { exit, vs }) {
   function draw() {
     const D = G.D, T = foe(), mine = myGo(), rolled = D.rolls > 0;
     if (them.dataset.art !== T.art) { them.dataset.art = T.art; them.firstChild.innerHTML = animalSVG(T.art); you.firstChild.innerHTML = critterAgainst(T.art); }
-    them.children[1].textContent = T.foe; you.children[1].textContent = 'You';
+    them.children[1].textContent = T.foe; you.children[1].textContent = vs?.you || 'You';
     const a = total(D.card[0]), b = total(D.card[1]);
     you.lastChild.textContent = a; them.lastChild.textContent = b;
     you.classList.toggle('is-turn', mine); them.classList.toggle('is-turn', sh.live() && !D.over && D.who === 1);
@@ -89,7 +89,7 @@ export function mount(root, { exit, vs }) {
       el.disabled = !mine || !rolled || rolling || D.rolls >= ROLLS;
       el.setAttribute('aria-label', `Die ${i + 1}: ${D.dice[i]}${D.keep[i] ? ', kept' : ''}`); el.setAttribute('aria-pressed', String(!!D.keep[i]));
     });
-    say.textContent = D.over || !sh.live() ? '' : D.who === 1 ? (vs && !rolling && !D.rolls && !vs.waiting() ? `Waiting for ${T.foe}` : `${T.foe} is rolling`) : !rolled ? 'Your go: roll the dice' : rolling ? '' : D.rolls < ROLLS ? 'Tap dice to keep, or pick a box' : 'Pick a box to write in';
+    say.textContent = D.over || !sh.live() ? '' : D.who === 1 ? (vs && !rolling && !D.rolls && !vs.waiting() ? `Waiting for ${T.foe}` : `${T.foe} is rolling`) : !rolled ? (vs?.you ? `${vs.you}: roll the dice` : 'Your go: roll the dice') : rolling ? '' : D.rolls < ROLLS ? 'Tap dice to keep, or pick a box' : 'Pick a box to write in';
     sh.paint();
   }
   function face(el, v) { if (el.dataset.v !== String(v)) { el.dataset.v = v; el.innerHTML = dieSVG(v); } }
@@ -109,7 +109,7 @@ export function mount(root, { exit, vs }) {
     timer = setTimeout(() => {
       clearInterval(spin); if (sh.closed() || mine !== G) return;
       rolling = false; sfx.clack(); draw();
-      if (points(11, D.dice)) { sfx.peak(); haptic([20, 40, 30]); toast('Five alike!'); if (D.who === 0) noteFeat('rattle.five', 1, 'add'); }
+      if (points(11, D.dice)) { sfx.peak(); haptic([20, 40, 30]); toast('Five alike!'); if (D.who === 0 && !vs?.local) noteFeat('rattle.five', 1, 'add'); }
       then?.();
     }, calm.matches ? 60 : TUMBLE);
   }
@@ -185,7 +185,7 @@ export function mount(root, { exit, vs }) {
   }
   function finish() {
     const [a, b] = G.D.card.map(total), T = foe().foe;
-    noteFeat('rattle.best', a);
+    if (!vs?.local) noteFeat('rattle.best', a);
     if (vs) { sh.win({ title: a === b ? 'A dead heat.' : `${Math.max(a, b)} to ${Math.min(a, b)}.`, line: a === b ? '' : a > b ? `You beat ${T} by ${a - b}.` : `${T} finished ${b - a} ahead.` }); return draw(); }
     if (a >= b) sh.win({ title: a === b ? 'A dead heat.' : `${a} to ${b}.`, stamp: a === b ? 'Yours on a tie' : 'Winner', line: a === b ? 'Ties go to you.' : `You beat ${T} by ${a - b}.` });
     else sh.lose({ title: `${b} to ${a}.`, body: `${T} finished ${b - a} ahead. Three of each number earns the bonus, which is often the difference.` });

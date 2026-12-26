@@ -47,9 +47,15 @@ export const VERSUS = {
   backgammon: board(() => import('../games/backgammon/rules.js')),
   ludo: board(() => import('../games/ludo/rules.js')),
   dominoes: board(() => import('../games/dominoes/rules.js'), null, 'medium'),
+  whales: board(() => import('../games/whales/rules.js'), () => ({ two: true }), 'medium'),
+  masquerade: () => import('../games/masquerade/versus.js'),
+  cribbage: () => import('../games/cribbage/versus.js'),
   peekaboo: board(() => import('../games/peekaboo/rules.js')),
   tictactoe: board(() => import('../games/tictactoe/rules.js'), () => ({ classic: !!setting('tictactoeClassic') })),
 };
+// Games two people can share one phone for through #/duo/<game>, and how
+// (src/duo-screen.js). Boards with a 'pair' level do it by themselves.
+export const DUO = { flipside: 'both', rattle: 'swap', rummy: 'pass', dominoes: 'pass', whales: 'pass', masquerade: 'pass', cribbage: 'pass' };
 export const canVersus = (game) => Object.hasOwn(VERSUS, game);
 export const engineFor = (game) => VERSUS[game]();
 

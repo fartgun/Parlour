@@ -16,9 +16,13 @@ const engine = (g) => import(`../src/games/${g}/versus.js`);
 const PICK = {
   flipside: (R, S) => { const can = R.moves(S.board, S.turn + 1); return can[(S.ply * 7) % can.length]; },
   rummy: (R, S) => { if (S.D.phase === 'draw') return [R.wantsPile(S.D, 'hard') ? 'p' : 's']; const m = R.chooseDiscard(S.D, 'hard'); return [m.down ? 'k' : 'd', m.c]; },
+  masquerade: (R, S) => { const m = R.think(S.B, S.turn, 'medium', R.rng(S.B.asked[S.turn].length + S.B.secret[0])); return 'name' in m ? ['n', m.name] : ['a', m.ask]; },
+  cribbage: (R, S) => S.D.phase === 'lay' ? ['l', ...R.chooseThrow(S.D, S.turn, 'medium')] : ['c', R.choosePlay(S.D, 'medium').c],
   rattle: (R, S) => { const c = S.D.card[S.D.who]; return S.D.rolls < 2 ? ['r', S.D.rolls ? 5 : 0] : ['w', R.bestBox(c, S.D.dice)]; },
 };
 const isMirror = {
+  masquerade: (E, S) => assert.deepEqual(E.mirror(E.mirror(S.B)), S.B),
+  cribbage: (E, S) => { assert.deepEqual(E.mirror(E.mirror(S.D)), S.D); assert.equal(S.turn, S.D.phase === 'lay' ? (S.laid[0] ? 1 : 0) : S.D.turn); },
   flipside: () => {},
   rummy: (E, S) => { const M = E.mirror(S.D); assert.deepEqual(M.hands[0], S.D.hands[1]); assert.deepEqual(E.mirror(M), S.D); },
   rattle: (E, S) => { const M = E.mirror(S.D); assert.deepEqual(M.card[0], S.D.card[1]); assert.equal(M.who, 1 - S.D.who); },
@@ -63,7 +67,7 @@ function makeCloud() {
   const cloud = { docs: {}, pages: [], shut: false };
   const tell = () => cloud.pages.forEach(p => p.evaluate(d => window.__tell?.(d), cloud.docs).catch(() => {}));
   cloud.join = async (uid, friend, friendName, extra = {}) => {
-    const d = await phone(browser, { saved: { 'sync.on': true, 'sync.who': { uid, name: uid, email: '' }, friends: [{ uid: friend, name: friendName }], 'seen.flipside': 1, 'seen.rummy': 1, 'seen.rattle': 1, ...extra } });
+    const d = await phone(browser, { saved: { 'sync.on': true, 'sync.who': { uid, name: uid, email: '' }, friends: [{ uid: friend, name: friendName }], 'seen.flipside': 1, 'seen.rummy': 1, 'seen.rattle': 1, 'seen.masquerade': 1, 'seen.cribbage': 1, ...extra } });
     d.uid = uid; cloud.pages.push(d.page);
     await d.ctx.exposeFunction('__get', () => cloud.docs);
     await d.ctx.exposeFunction('__isShut', () => cloud.shut);
@@ -111,9 +115,9 @@ async function readable(page, what) {
 }
 const playSquare = async (d) => { await d.page.waitForSelector('.fs-sq.is-open'); await d.page.locator('.fs-sq.is-open').first().click(); };
 const only = (cloud) => Object.values(cloud.docs)[0];
-const until = async (fn, what) => { for (let i = 0; i < 80; i++) { if (await fn()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail('waited for ' + what); };
+const until = async (fn, what, tries = 80) => { for (let i = 0; i < tries; i++) { if (await fn()) return; await new Promise(r => setTimeout(r, 100)); } assert.fail('waited for ' + what); };
 
-test('start from the Friend button, take turns, lose signal, close the app, give up, play again', async () => {
+test('start from the 2 players button, take turns, lose signal, close the app, give up, play again', async () => {
   const cloud = makeCloud();
   const a = await cloud.join('aaa', 'bbb', 'Rosie'), b = await cloud.join('bbb', 'aaa', 'Griffin');
   await open(b, '#/'); await b.page.waitForSelector('.hub');
@@ -163,7 +167,7 @@ test('the same player on a phone and a PC sees one game', async () => {
 });
 
 test('board games: both phones follow the same game', { concurrency: 3 }, async (t) => {
-  await Promise.all(['checkers', 'fourrow', 'mancala', 'dots', 'tictactoe', 'chess', 'backgammon', 'ludo', 'dominoes', 'peekaboo'].map(game => t.test(game, async () => {
+  await Promise.all(['checkers', 'fourrow', 'mancala', 'dots', 'tictactoe', 'chess', 'backgammon', 'ludo', 'dominoes', 'peekaboo', 'whales'].map(game => t.test(game, async () => {
     const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', 'Rosie', { ['seen.' + game]: 1 }), b = await cloud.join('bbb', 'aaa', LONG, { ['seen.' + game]: 1 });
     await open(a, `#/vs/${game}/bbb`); await a.page.locator('.btn', { hasText: 'Start one' }).click(); await board(a);
     await open(b, `#/vs/${game}/aaa`, [320, 568]); await board(b);
@@ -197,7 +201,70 @@ test('dominoes: whoever is second reads the count before the next round is dealt
   assert.deepEqual(b.errors, []); await b.ctx.close();
 });
 
-test('passing one phone round is on the Friend sheet', async () => {
+// one phone, two people: whoever holds it plays by tapping, and passes it on
+const TAP = {
+  flipside: '.fs-sq.is-open', dominoes: '.dm-tile.is-can, .dm-end, .vs-go:not([hidden])', whales: '.is-hiding .ww-setup .btn--teal, .ww-board:not(.is-hiding) .ww-sea--1 .ww-cell:not(.is-hit):not(.is-miss)',
+  masquerade: '.mq-chip:not(:disabled), .play-btn[data-id=ask]:not(:disabled)', rattle: '.rt-box.is-could, .play-btn[data-id=roll]:not(:disabled), .play-btn[data-id=write]:not(:disabled)',
+  rummy: '.rm-row.is-turn .rm-btn:not([hidden])', cribbage: '.cb-side--0.is-turn, .cb-row.is-turn .cb-btn:not([hidden]), .cb-go',
+};
+const HANDS = '.card, .dm-tile, .ww-pod, .mq-guest';
+test('one phone: every shared game is played, passed over and kept', { concurrency: 3 }, async (t) => {
+  await Promise.all(Object.keys(TAP).map(game => t.test(game, async () => {
+    const a = await phone(browser, { saved: { ['seen.' + game]: 1, 'cribbage.quick': true } }), p = a.page;
+    await open(a, '#/' + game, [320, 568]); await p.locator('.seg-friend').click(); await p.locator('.vs-pick', { hasText: 'On this phone' }).click();
+    await p.waitForFunction(() => location.hash.startsWith('#/duo/')); const hides = !['flipside', 'rattle'].includes(game);
+    const saved = () => p.evaluate(g => JSON.parse(localStorage.getItem('pp.duo.' + g)), game);
+    let covers = 0, seats = new Set();
+    await until(async () => {
+      const go = p.locator('.duo-cover .btn');
+      if (await go.count()) {
+        assert.equal(await p.locator(HANDS).count(), 0, 'nothing shows while it’s passed');
+        if (!covers || covers === 1) await readable(p, game + ' cover');
+        seats.add(await go.innerText()); covers++; await go.click();
+      }
+      await p.evaluate(([sel, game]) => {
+        const all = [...document.querySelectorAll(sel)], el = all[Math.floor(Math.random() * all.length)];
+        const down = (c) => c?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+        const next = [...document.querySelectorAll('.modal .btn')].find(b => /Next hand/.test(b.textContent)); if (next) return next.click();
+        if (game === 'rummy' || game === 'cribbage') { if (el?.matches('button')) return el.click(); const cs = [...document.querySelectorAll('.card.up:not(.is-gone):not(.is-off), .card.is-stock')]; return down(cs[Math.floor(Math.random() * cs.length)]); }
+        el?.click();
+      }, [TAP[game], game]);
+      await p.waitForTimeout(200);
+      return (await saved()).moves.length >= 7 && (!hides || (covers >= 3 && seats.size === 2));
+    }, 'both to have gone', 500);
+    await p.waitForTimeout(300); await readable(p, game);
+    const had = (await saved()).moves; await p.reload(); await p.waitForSelector(hides ? '.duo-cover .btn' : '.is-versus .play-bar');
+    assert.deepEqual((await saved()).moves.slice(0, had.length), had);
+    assert.equal(await p.evaluate(g => localStorage.getItem('pp.stats.' + g), game), null);
+    assert.deepEqual(a.errors, []); await a.ctx.close();
+  })));
+});
+
+test('masquerade and cribbage: moves arrive while both phones are open', { concurrency: 2 }, async (t) => {
+  await Promise.all(['masquerade', 'cribbage'].map(game => t.test(game, async () => {
+    const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', 'Rosie'), b = await cloud.join('bbb', 'aaa', 'Griffin');
+    const R = await rules(game), E = await engine(game);
+    await open(a, `#/vs/${game}/bbb`); await a.page.locator('.btn', { hasText: 'Start one' }).click(); await board(a);
+    await open(b, `#/vs/${game}/aaa`, [320, 568]); await board(b);
+    await until(async () => {
+      const m = only(cloud); if (m.state === 'over' || m.moves.length >= 9) return true;
+      let S = E.newGame(m.seed, m.opts); for (const x of m.moves) S = E.play(S, JSON.parse(x));
+      for (const d of [a, b]) await d.page.evaluate(() => document.querySelector('.cb-panel:not([hidden]) .cb-go')?.click());
+      const move = PICK[game](R, S), label = move[0] === 'a' && R.QUESTIONS.find(q => q.id === move[1]).text;
+      await (m.turn === 'aaa' ? a : b).page.evaluate(([game, move, label]) => {
+        const q = (s) => document.querySelector(s), down = (c) => q(`.card[data-id="${c}"]:not(.is-picked)`)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+        if (game === 'cribbage') { move.slice(1).forEach(down); if (move[0] === 'l') q('.cb-btn:not([hidden])')?.click(); return; }
+        const go = q(`.play-btn[data-id=${label ? 'ask' : 'name'}]:not(:disabled)`); if (!go) return; go.click();
+        if (label) [...document.querySelectorAll('.mq-chip')].find(x => x.getAttribute('aria-label') === label)?.click(); else document.querySelectorAll('.mq-guest')[move[1]].click();
+      }, [game, move, label]);
+      await a.page.waitForTimeout(150); return false;
+    }, 'nine moves', 300);
+    await a.page.waitForTimeout(500); await readable(b.page, game);
+    assert.deepEqual([...a.errors, ...b.errors], []); await a.ctx.close(); await b.ctx.close();
+  })));
+});
+
+test('passing one phone round is on the 2 players sheet', async () => {
   const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', 'Rosie', { 'seen.fourrow': 1 });
   await open(a, '#/fourrow', [320, 568]); await a.page.locator('.seg-friend').click(); await a.page.locator('.vs-pick', { hasText: 'On this phone' }).click();
   await a.page.waitForFunction(() => document.querySelector('.seg-friend[aria-pressed=true]') && /to play/.test(document.querySelector('.vs-note').textContent));
@@ -213,7 +280,7 @@ test('before the cloud allows it, everything says so and nothing breaks', async 
 });
 
 test('every word can be read, with a long name', { concurrency: 3 }, async (t) => {
-  await Promise.all(['flipside', 'rummy', 'rattle'].map(game => t.test(game, async () => {
+  await Promise.all(['flipside', 'rummy', 'rattle', 'masquerade', 'cribbage'].map(game => t.test(game, async () => {
     const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', LONG);
     await open(a, `#/vs/${game}/bbb`, [320, 568]); await a.page.locator('.btn', { hasText: 'Start one' }).click(); await board(a); await a.page.waitForTimeout(900);
     for (const size of [[320, 568], [360, 640], [411, 891]]) {

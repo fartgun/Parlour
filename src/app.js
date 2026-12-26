@@ -15,7 +15,7 @@ import { artChess, artChessPuzzles, artCheckers, artBackgammon, artLudo, artManc
 import { critter } from './core/critters.js';
 import { ambient, fairyLights } from './core/ambient.js';
 import { startFriends } from './core/friends.js';
-import { startMatches, canVersus, engineFor } from './core/match.js';
+import { startMatches, canVersus, engineFor, DUO } from './core/match.js';
 import { matchBanner, startMatchNews } from './core/match-sheet.js';
 import { startStickers } from './core/stickers.js';
 import { newcomers } from './core/forest.js';
@@ -122,6 +122,9 @@ function toggleFav(id) {
   store.set('favs', on ? [...f, id] : f.filter(x => x !== id));
   return on;
 }
+// two people can play it: on one phone, and most from two
+const SPORTS = ['pool', 'kickabout', 'pingpong', 'darts', 'archery'];
+const forTwo = (g) => canVersus(g.id) || SPORTS.includes(g.id);
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function matches(g, q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -156,14 +159,14 @@ function hub() {
     onclick: () => { sfx.tap(); filter = filter === id && id !== 'all' ? 'all' : id; paint(); },
     html: (html || '') + `<span>${label}</span>`,
   });
-  chips.append(chip('all', 'All'), chip('fav', 'Favourites', icon.star), ...kinds.map(k => chip(k, k)));
+  chips.append(chip('all', 'All'), chip('fav', 'Favourites', icon.star), chip('two', '2 players', icon.friends), ...kinds.map(k => chip(k, k)));
 
   const results = h('div', { class: 'hub-results' });
 
   function visible() {
     const f = favs();
     return GAMES.filter(g =>
-      (filter === 'all' || (filter === 'fav' ? f.includes(g.id) : g.kind === filter)) && matches(g, query));
+      (filter === 'all' || (filter === 'fav' ? f.includes(g.id) : filter === 'two' ? forTwo(g) : g.kind === filter)) && matches(g, query));
   }
 
   function tileFor(g, i) {
@@ -220,7 +223,7 @@ function hub() {
         h('strong', { class: 'ink-title' }, filter === 'fav' && !query ? 'No favourites yet' : 'Nothing here'),
         h('p', {}, filter === 'fav' && !query
           ? 'Tap the star on any game to pin it here and to the top of the hub.'
-          : `No game matches “${query.trim()}”${filter !== 'all' ? ' in ' + (filter === 'fav' ? 'favourites' : filter) : ''}.`),
+          : `No game matches “${query.trim()}”${filter !== 'all' ? ' in ' + (filter === 'fav' ? 'favourites' : filter === 'two' ? '2 players' : filter) : ''}.`),
         (query || filter !== 'all') ? h('button', { class: 'btn', onclick: () => { sfx.tap(); query = ''; input.value = ''; filter = 'all'; paint(); } }, 'Show all games') : null)];
     } else if (filter === 'all' && !query && f.length && f.length < list.length) {
       // favourites pinned above everything else
@@ -280,6 +283,7 @@ const SCREENS = {
   forest: { title: 'Forest', load: () => import('./forest-screen.js') },
   recap: { title: 'So far', load: () => import('./recap-screen.js') },
   vs: { title: 'Friends', load: () => import('./versus-screen.js') },
+  duo: { title: 'Two players', load: () => import('./duo-screen.js') },
   daily: { title: 'Daily', load: () => import('./daily.js') },
 };
 const exit = () => { location.hash = ''; };
@@ -297,6 +301,10 @@ async function prepare(id) {
   const screen = SCREENS[name], game = gameById(id);
   if (game) { const mod = await game.load(); return { title: game.name, draw: () => mountOn(mod) }; }
   if (!screen) return null;
+  if (name === 'duo') { // #/duo/<game>
+    const g = gameById(focus), [mod, engine, play] = await Promise.all([screen.load(), engineFor(focus), g.load()]);
+    return { title: g.name, draw: () => { const stage = h('div', { class: 'stage' }); root.replaceChildren(stage); return mod.mountDuo(stage, { mod: play, engine, game: focus, title: g.name, mode: DUO[focus], exit }); } };
+  }
   if (name === 'vs') { // #/vs/<game>/<friend's uid>
     const g = gameById(focus), uid = id.split('/')[2];
     const [mod, engine, play] = await Promise.all([screen.load(), engineFor(focus), g.load()]);
@@ -322,7 +330,7 @@ function arrived(id) {
   if (tile) tile.focus({ preventScroll: true }); else focusScreen(root);
 }
 
-const known = (id) => { const [name, focus, uid] = id.split('/'); return name === 'vs' ? !!uid && canVersus(focus) && !!gameById(focus) : !!SCREENS[name] || !!gameById(id); };
+const known = (id) => { const [name, focus, uid] = id.split('/'); return name === 'duo' ? Object.hasOwn(DUO, focus) && !!gameById(focus) : name === 'vs' ? !!uid && canVersus(focus) && !!gameById(focus) : !!SCREENS[name] || !!gameById(id); };
 let turn = 0; // goes up with every navigation, so a slow one can tell it's been overtaken
 async function route() {
   const mine = ++turn, id = location.hash.replace(/^#\/?/, '');

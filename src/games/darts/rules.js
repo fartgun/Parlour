@@ -11,7 +11,7 @@ export const LEVELS = {
   easy: { label: 'Easy', sub: '101', from: 101, sway: 2.4, miss: 9.5, double: false },
   medium: { label: 'Medium', sub: '201', from: 201, sway: 3.8, miss: 6, double: false },
   hard: { label: 'Hard', sub: '301', from: 301, sway: 4.6, miss: 3.4, double: true },
-  pair: { label: '2P', sub: 'One phone', casual: true, from: 201, sway: 3.2, double: false },
+  pair: { label: '2 players', sub: 'One phone', casual: true, from: 201, sway: 3.2, double: false },
 };
 export const FOES = { easy: ['redpanda', 'Panda'], medium: ['cat', 'Cat'], hard: ['dragon', 'Dragon'] };
 export const FLY = 26, REST = 130, PONDER = 95; // ticks

@@ -37,3 +37,12 @@
 .vs-sticker .stk-text { margin-top: -8px; position: relative; font-size: 18px; padding: 6px 11px; }
 @keyframes vs-slap { from { scale: 1.9; } }
 @media (max-width: 350px) { .game-foot .seg:has(.seg-friend) button { padding-left: 9px; padding-right: 9px; } }
+/* two people, one phone: what's up while it changes hands */
+.duo-cover { display: grid; place-content: center; min-height: 70vh; }
+.duo-cover .panel { display: grid; justify-items: center; gap: 12px; padding: 26px 22px 28px; text-align: center; width: min(82vw, 360px); box-sizing: border-box; }
+.duo-cover h2 { margin: 0; font-size: 30px; }
+.duo-cover p { margin: 0 0 6px; }
+.duo-pic { width: 120px; }
+.duo-pic svg { display: block; width: 100%; height: auto; }
+.is-duo .fs-side { gap: 5px; padding-left: 7px; padding-right: 7px; }
+.is-duo .fs-name { font-size: 13px; white-space: nowrap; }

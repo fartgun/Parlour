@@ -9,7 +9,7 @@ export const LEVELS = {
   easy: { label: 'Easy', sub: 'a breeze', sway: 3, wind: 2, swing: 0, miss: 13 },
   medium: { label: 'Medium', sub: 'gusty', sway: 4.2, wind: 4, swing: 0, miss: 8.5 },
   hard: { label: 'Hard', sub: 'swinging', sway: 5, wind: 5, swing: 9, miss: 5.4 },
-  pair: { label: '2P', sub: 'One phone', casual: true, sway: 3.6, wind: 4, swing: 0 },
+  pair: { label: '2 players', sub: 'One phone', casual: true, sway: 3.6, wind: 4, swing: 0 },
 };
 export const FOES = { easy: ['hedgehog', 'Hedgehog'], medium: ['squirrel', 'Squirrel'], hard: ['fox', 'Fox'] };
 export const FLY = 40, REST = 150, PONDER = 110; // ticks
