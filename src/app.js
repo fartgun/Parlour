@@ -30,6 +30,7 @@ const GAMES = [
   { id: 'pyramid', name: 'Pyramid', blurb: 'Pairs that make 13. Kings go alone.', kind: 'Cards', tags: 'pyramid patience solitaire card thirteen 13 pairs', ink: 'var(--lilac)', art: artPyramid, load: () => import('./games/pyramid/pyramid.js') },
   { id: 'freecell', name: 'FreeCell', blurb: 'Every card face up. Every deal winnable.', kind: 'Cards', tags: 'free cell patience solitaire card', ink: 'var(--tomato)', art: artFreecell, load: () => import('./games/freecell/freecell.js') },
   { id: 'hearts', name: 'Hearts', blurb: 'Dodge the hearts. Three animals want you to have them.', kind: 'Cards', tags: 'tricks trick taking card queen of spades opponents versus computer animals', ink: 'var(--lilac)', art: artHearts, load: () => import('./games/hearts/hearts.js') },
+  { id: 'spades', name: 'Spades', blurb: 'Bid your tricks with a bear. Then go and take them.', kind: 'Cards', tags: 'tricks trick taking card bid partner partnership trumps nil bags versus computer opponent animals bear fox owl whist', ink: 'var(--sky)', art: artSpades, load: () => import('./games/spades/spades.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
@@ -51,6 +52,7 @@ const GAMES = [
   { id: 'clutch', name: 'Clutch', blurb: 'Drop eggs. Match two. Hatch a dragon.', kind: 'Arcade', tags: 'drop merge eggs dragon physics fruit combine nest cute falling', ink: 'var(--teal-deep)', art: artClutch, load: () => import('./games/clutch/clutch.js') },
   { id: 'larder', name: 'Larder', blurb: 'Animals guard the acorns. Bugs want them.', kind: 'Arcade', tags: 'tower defence defense td strategy towers waves animals bugs forest upgrade squirrel bear dragon', ink: 'var(--moss)', art: artLarder, load: () => import('./games/larder/larder.js') },
   { id: 'rummy', name: 'Rummy', blurb: 'Sets and runs. Knock before the animal does.', kind: 'Cards', tags: 'gin rummy melds sets runs card knock versus computer opponent animals frog fox owl', ink: 'var(--moss)', art: artRummy, load: () => import('./games/rummy/rummy.js') },
+  { id: 'hue', name: 'Hue and Cry', blurb: 'Match the colour or the number. One card left? Shout.', kind: 'Cards', tags: 'colour cards color cards match number action skip reverse draw two wild eights shedding party versus computer opponent animals frog bunny fox cat owl raccoon', ink: 'var(--tomato)', art: artHue, load: () => import('./games/hue/hue.js') },
   { id: 'rattle', name: 'Rattle', blurb: 'Five dice, three rolls, thirteen boxes.', kind: 'Versus', tags: 'dice yacht roll score card luck full house straight versus computer opponent animals', ink: 'var(--tomato)', art: artRattle, load: () => import('./games/rattle/rattle.js') },
   { id: 'cribbage', name: 'Cribbage', blurb: 'Fifteens, pairs and runs. First round the board.', kind: 'Cards', tags: 'crib pegging board pegs fifteen two 15 31 card count scoring versus computer opponent animals hedgehog squirrel raccoon', ink: 'var(--teal)', art: artCribbage, load: () => import('./games/cribbage/cribbage.js') },
   { id: 'checkers', name: 'Checkers', blurb: 'Jump their pieces. Crown your own.', kind: 'Versus', tags: 'draughts board game jump king versus computer opponent animals two player', ink: 'var(--teal)', art: artCheckers, load: () => import('./games/checkers/checkers.js') },
@@ -325,7 +327,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], chess: ['chess.level', 'easy'], chesspuzzles: ['chesspuzzles.level', 'easy'], backgammon: ['backgammon.level', 'easy'], ludo: ['ludo.level', 'easy'], dominoes: ['dominoes.level', 'easy'], tens: ['tens.level', 'easy'], pileup: ['pileup.level', 'easy'], daisy: ['daisy.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], chess: ['chess.level', 'easy'], chesspuzzles: ['chesspuzzles.level', 'easy'], backgammon: ['backgammon.level', 'easy'], ludo: ['ludo.level', 'easy'], dominoes: ['dominoes.level', 'easy'], tens: ['tens.level', 'easy'], pileup: ['pileup.level', 'easy'], daisy: ['daisy.level', 'easy'], sudoku: ['sudoku.level', 'easy'], spades: ['spades.level', 'easy'], hue: ['hue.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -810,5 +812,25 @@ function artCrossword() {
   return `<svg viewBox="0 0 120 90">
     <g fill="var(--ink)"><rect x="10.5" y="38" width="105" height="21"/><rect x="52.5" y="17" width="21" height="63"/></g>
     ${sq(7.5, 34.5, 'O')}${sq(28.5, 34.5, 'T')}${sq(70.5, 34.5, 'E')}${sq(91.5, 34.5, 'R')}${sq(49.5, 13.5, 'F')}${sq(49.5, 34.5, '')}${sq(49.5, 34.5, 'T', true)}${sq(49.5, 55.5, 'X')}
+  </svg>`;
+}
+function artSpades() {
+  // the ace of trumps with a bear behind it, and the bid
+  const spade = 'M12 1.8S2.8 8.6 2.8 13.6c0 2.9 2.2 4.6 4.6 4.6 1.7 0 3-.8 3.8-1.9L10 22h4l-1.2-5.7c.8 1.1 2.1 1.9 3.8 1.9 2.4 0 4.6-1.7 4.6-4.6C21.2 8.6 12 1.8 12 1.8z';
+  return `<svg viewBox="0 0 120 90">
+    <svg x="8" y="6" width="50" height="50">${animalSVG('bear')}</svg>
+    <g transform="rotate(7 72 48)"><rect x="48" y="12" width="48" height="68" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+      <g transform="translate(53 27) scale(1.6)"><path d="${spade}" fill="var(--sky)" transform="translate(1.6 1.2)"/><path d="${spade}" fill="var(--ink)"/></g></g>
+    <circle cx="33" cy="67" r="14" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
+    <text x="33" y="74" font-family="Bricolage" font-weight="800" font-size="19" text-anchor="middle" fill="#1d1b2e">4</text>
+  </svg>`;
+}
+function artHue() {
+  // three cards of different inks fanned out, and somebody shouting
+  const card = (x, y, r, c, n) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-25" width="34" height="50" rx="6" fill="var(--${c})" stroke="var(--ink)" stroke-width="3"/><rect x="-10" y="-13" width="20" height="26" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text y="7.5" font-family="Bricolage" font-weight="800" font-size="20" text-anchor="middle" fill="var(--ink)">${n}</text></g>`;
+  return `<svg viewBox="0 0 120 90">
+    ${card(30, 56, -16, 'teal', 7)}${card(54, 51, -2, 'mustard', 7)}${card(78, 55, 13, 'tomato', 3)}
+    <svg x="72" y="2" width="42" height="42">${animalSVG('frog')}</svg>
+    <path d="M70 12l-9-4M68 21l-10 1M71 30l-7 4" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 }
