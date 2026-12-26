@@ -58,6 +58,9 @@ export const GAME_META = {
   caps:        { name: 'Caps', fewest: 'moves', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   wriggle:     { name: 'Wriggle', fewest: 'bumps', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   roly:        { name: 'Roly Poly', fewest: 'rolls', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  jumble:      { name: 'Jumble', fewest: 'moves', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  peekaboo:    { name: 'Peekaboo', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  chorus:      { name: 'Dawn Chorus', fewest: 'slips', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
