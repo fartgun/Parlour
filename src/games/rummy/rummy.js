@@ -223,7 +223,7 @@ export function mount(root, { exit, vs }) {
       D.counted = true;
       if (E.winner >= 0) G.scores[E.winner] += E.points;
       G.sheet.push(E.winner < 0 ? [0, 0] : E.winner ? [0, E.points] : [E.points, 0]);
-      if (E.kind === 'gin' && !E.winner) noteFeat('rummy.gin', 1, 'add');
+      if (E.kind === 'gin' && !E.winner && !vs?.local) noteFeat('rummy.gin', 1, 'add');
       if (E.kind === 'undercut' && !E.winner && !vs) noteFeat('rummy.undercut', 1, 'add');
       if (E.winner === 0) { sfx.score(6); haptic(24); }
     }

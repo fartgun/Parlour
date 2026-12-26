@@ -9,6 +9,7 @@ import { animalSVG } from '../../core/cardbacks.js';
 import { setting } from '../../core/settings.js';
 import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, QUESTIONS, rng, question, newBall, left, ask, ruleOut, name, useful, think, describe } from './rules.js';
+import { mirror } from './versus.js';
 import { guestSVG, backMask } from './guests.js';
 
 const HINTS = { easy: null, medium: 4, hard: 2 };
@@ -35,12 +36,15 @@ const INTRO = [
   { art: `<div class="intro-row mq-minirow">${guestSVG({ animal: 'cat', mask: 'none', hat: 'none', neck: 'bow' })}<span>${backMask}</span></div>`, text: 'Sure who it is? Tap them and name them. A wrong name costs your turn.' },
 ];
 
-export function mount(root, { exit }) {
-  let G = loadGame('masquerade', usable, fresh);
+// a ball with a friend, from your chair
+const against = ({ S, seat, over }) => ({ level: 'medium', B: seat ? mirror(S.B) : structuredClone(S.B), time: 0, state: over ? 'won' : 'playing', hintsUsed: 0 });
+
+export function mount(root, { exit, vs }) {
+  let G = vs ? against(vs) : loadGame('masquerade', usable, fresh);
   let timers = [], naming = false, tip = '', busy = false, closeAsk = null;
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const byHand = () => setting('masqueradeByHand');
-  const foe = () => LEVELS[G.level].foe;
+  const byHand = () => !vs && setting('masqueradeByHand');
+  const foe = () => (vs?.foe || LEVELS[G.level]).foe;
 
   const face = h('div', { class: 'mq-face' }), foeTag = h('span', { class: 'mq-tag' });
   const who = h('b', {}), line = h('span', {});
@@ -52,7 +56,7 @@ export function mount(root, { exit }) {
   let guests = [];
 
   const sh = gameShell(root, {
-    id: 'masquerade', title: 'Masquerade', noun: 'ball', levels: LEVELS, exit, field,
+    id: 'masquerade', title: 'Masquerade', noun: 'ball', levels: LEVELS, exit, field, vs,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
     hints: HINTS, onHint: hint, busy: () => busy, intro: INTRO,
     extra: [{ id: 'ask', icon: 'more', label: 'Ask', onClick: () => showQuestions() }, { id: 'name', icon: 'flag', label: 'Name', onClick: () => setNaming(!naming) }],
@@ -67,7 +71,7 @@ export function mount(root, { exit }) {
     guests = G.B.guests.map((g, i) => h('button', { class: 'mq-guest', onclick: () => tapGuest(i) },
       h('span', { class: 'mq-pic', html: guestSVG(g) }), h('span', { class: 'mq-over', html: backMask }), i === G.B.secret[0] ? h('span', { class: 'mq-yours' }, 'Yours') : null));
     grid.replaceChildren(...guests);
-    face.innerHTML = animalSVG(LEVELS[G.level].art);
+    face.innerHTML = animalSVG((vs?.foe || LEVELS[G.level]).art);
     mine.innerHTML = guestSVG(G.B.guests[G.B.secret[0]]);
     mine.append(h('span', { class: 'mq-tag' }, 'Yours'));
     mine.setAttribute('role', 'img'); mine.setAttribute('aria-label', 'You came with ' + describe(G.B.guests[G.B.secret[0]]));
@@ -138,7 +142,7 @@ export function mount(root, { exit }) {
   }
   function put(id) {
     if (!myTurn()) return;
-    tip = ''; sh.mark();
+    tip = ''; sh.mark(); vs?.send(['a', id]);
     const a = ask(G.B, id, 0);
     if (!byHand()) ruleOut(G.B, 0, a.gone);
     sfx.place(); haptic(a.yes ? [10, 30, 10] : 10);
@@ -160,11 +164,11 @@ export function mount(root, { exit }) {
   }
   function nameGuest(i) {
     if (!myTurn()) return;
-    naming = false; tip = ''; sh.mark();
+    naming = false; tip = ''; sh.mark(); vs?.send(['n', i]);
     if (name(G.B, i, 0)) {
       const n = G.B.asked[0].length;
       draw(); replay(guests[i], 'is-found'); sfx.peak(); haptic([20, 40, 30]);
-      if (n <= 4) noteFeat('masquerade.quick', 1, 'add');
+      if (n <= 4 && !vs) noteFeat('masquerade.quick', 1, 'add');
       sh.win({ title: 'Unmasked!', stamp: 'Found out', fewest: n, countName: n === 1 ? 'turn' : 'turns', line: `${foe()} came with ${describe(G.B.guests[i])}.`, delay: 1000 });
       return;
     }
@@ -178,10 +182,15 @@ export function mount(root, { exit }) {
     draw(); replay(bubble, 'is-new'); sh.paint(); sh.save();
     later(theirs, 1900);
   }
+  function friendTurn([kind, v]) {
+    if (kind === 'n') name(G.B, v, 1); else ruleOut(G.B, 1, ask(G.B, v, 1).gone);
+    return G.B.asked[1].at(-1);
+  }
   function theirs() {
     busy = false;
     if (sh.closed() || !sh.live() || G.B.turn !== 1) { draw(); return; }
-    const a = foeTurn(G);
+    if (vs && !vs.waiting(2200)) { draw(); return; }
+    const a = vs ? friendTurn(vs.next()) : foeTurn(G);
     draw(); replay(bubble, 'is-new'); replay(face, 'is-talking'); sfx.tap(); haptic(8);
     if (G.B.winner === 1) {
       sh.lose({ title: 'They found yours!', stamp: 'Unmasked', delay: 1000, body: `${foe()} named your guest. Theirs was ${describe(G.B.guests[G.B.secret[1]])}.` });
@@ -201,6 +210,7 @@ export function mount(root, { exit }) {
     draw(); replay(bubble, 'is-new');
   }
 
+  if (vs) vs.wake = () => { if (!busy) theirs(); };
   const ro = new ResizeObserver(fit);
   ro.observe(main);
   build(); draw(); sh.paint();

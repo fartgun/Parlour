@@ -41,6 +41,7 @@ export function mount(root, { exit, vs }) {
   let G = vs ? against(vs) : loadGame('flipside', usable, fresh);
   const rival = () => vs?.foe || LEVELS[G.level];
   let timer = null, busy = false;
+  const both = !!vs?.both, ours = () => both || G.turn === SUN; // both players may be at this one board
 
   const squares = Array.from({ length: 64 }, (_, i) => {
     const el = h('button', { class: 'fs-sq', 'data-i': i, 'aria-label': `Row ${(i >> 3) + 1}, column ${(i & 7) + 1}` });
@@ -58,7 +59,7 @@ export function mount(root, { exit, vs }) {
   const sh = gameShell(root, {
     id: 'flipside', title: 'Flipside', noun: 'board', levels: LEVELS, exit, field, vs,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
-    hints: HINTS, undos: UNDOS, busy: () => busy || G.turn !== SUN,
+    hints: HINTS, undos: UNDOS, busy: () => busy || !ours(),
     snap: () => ({ board: G.board, last: G.last, ply: G.ply }),
     restore: (s) => { clearTimeout(timer); Object.assign(G, s, { turn: SUN }); draw(); },
     stats: () => [['time', fmtTime(G.time)], ['left', count(G.board, EMPTY)]],
@@ -80,12 +81,12 @@ export function mount(root, { exit, vs }) {
     paint();
   }
   function paint() {
-    const mine = sh.live() && G.turn === SUN && !busy;
-    const can = mine ? moves(G.board, SUN) : [];
+    const mine = sh.live() && ours() && !busy;
+    const can = mine ? moves(G.board, G.turn) : [];
     squares.forEach((el, i) => { el.classList.toggle('is-open', can.includes(i)); el.classList.toggle('is-last', i === G.last); });
     const a = count(G.board, SUN), b = count(G.board, MOON), L = rival();
     you.querySelector('b').textContent = a; foe.querySelector('b').textContent = b;
-    you.querySelector('.fs-name').textContent = 'You'; foe.querySelector('.fs-name').textContent = L.foe;
+    you.querySelector('.fs-name').textContent = vs?.you || 'You'; foe.querySelector('.fs-name').textContent = L.foe;
     if (foe.dataset.art !== L.art) { foe.dataset.art = L.art; foe.querySelector('.fs-pic').innerHTML = animalSVG(L.art); you.querySelector('.fs-pic').innerHTML = critterAgainst(L.art); }
     you.classList.toggle('is-turn', sh.live() && G.turn === SUN); foe.classList.toggle('is-turn', sh.live() && G.turn === MOON);
     tide.firstChild.style.flexGrow = b; tide.lastChild.style.flexGrow = a;
@@ -98,7 +99,7 @@ export function mount(root, { exit, vs }) {
 
   // ring the discs a move would turn over (mouse, keyboard and hints)
   function trap(i) {
-    const f = i >= 0 && sh.live() && !busy && G.turn === SUN ? flips(G.board, i, SUN) : [];
+    const f = i >= 0 && sh.live() && !busy && ours() ? flips(G.board, i, G.turn) : [];
     squares.forEach((el, j) => el.classList.toggle('is-trap', f.includes(j)));
   }
   squares.forEach((el, i) => {
@@ -110,11 +111,11 @@ export function mount(root, { exit, vs }) {
 
   // ---------- moves ----------
   function tap(i) {
-    if (!sh.live() || busy || G.turn !== SUN) return;
-    if (!flips(G.board, i, SUN).length) { if (!G.board[i]) { sfx.nope(); replay(squares[i], 'is-no'); } return; }
+    if (!sh.live() || busy || !ours()) return;
+    if (!flips(G.board, i, G.turn).length) { if (!G.board[i]) { sfx.nope(); replay(squares[i], 'is-no'); } return; }
     sh.mark();
     vs?.send(i);
-    put(i, SUN);
+    put(i, G.turn);
   }
   function put(i, who) {
     trap(-1);
@@ -133,9 +134,9 @@ export function mount(root, { exit, vs }) {
       if (who === SUN) sfx.burst(k); else sfx.stamp(k);
     }, 90 + far(j) * FLIP));
     const corner = [0, 7, 56, 63].includes(i);
-    if (who === SUN && (f.length >= 5 || corner)) { haptic(corner ? 30 : 20); if (corner) toast('Corner! That one can’t be turned'); else toast(`${f.length} turned over`); }
+    if ((who === SUN || both) && (f.length >= 5 || corner)) { haptic(corner ? 30 : 20); if (corner) toast('Corner! That one can’t be turned'); else toast(`${f.length} turned over`); }
     if (f.length >= 5 || corner) replay(foe.querySelector('.fs-pic'), who === MOON ? 'is-glad' : 'is-cross');
-    if (who === MOON && corner) { sfx.park(); haptic(24); toast(`${rival().foe} takes a corner`); }
+    if (who === MOON && corner && !both) { sfx.park(); haptic(24); toast(`${rival().foe} takes a corner`); }
     G.over = !moves(G.board, SUN).length && !moves(G.board, MOON).length;
     paint(); sh.save();
     clearTimeout(timer);
@@ -147,11 +148,11 @@ export function mount(root, { exit, vs }) {
     if (!moves(G.board, SUN).length && !moves(G.board, MOON).length) return finish();
     const foeName = rival().foe;
     if (!moves(G.board, G.turn).length) {
-      toast(G.turn === SUN ? `You can’t go, so ${foeName} moves again` : `${foeName} can’t go, so it’s you again`);
+      toast(both ? `${G.turn === SUN ? vs.you : foeName} can’t go, so it’s ${G.turn === SUN ? foeName : vs.you} again` : G.turn === SUN ? `You can’t go, so ${foeName} moves again` : `${foeName} can’t go, so it’s you again`);
       G.turn = 3 - G.turn;
     }
     paint(); sh.save();
-    if (G.turn === MOON) {
+    if (G.turn === MOON && !both) {
       const mine = G;
       if (vs) { // wait for their move, then show it
         if (vs.waiting()) { clearTimeout(timer); timer = setTimeout(() => { const i = sh.closed() ? undefined : vs.next(); if (i !== undefined) put(i, MOON); }, 480); }

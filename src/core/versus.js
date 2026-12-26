@@ -146,7 +146,7 @@ export function versus(root, o) {
   }
   // a friend's move, if it's here yet
   function friend() {
-    if (!vs.waiting()) return;
+    if (!vs.waiting(o.linger?.(G.S))) return;
     const my = turnOf;
     clearTimeout(timer);
     timer = setTimeout(() => { const move = my === turnOf && !sh.closed() ? vs.next() : undefined; if (move !== undefined) go(move); }, o.linger?.(G.S) ?? 350);

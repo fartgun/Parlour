@@ -13,7 +13,7 @@
 const LOCAL_ONLY = new Set(['sound', 'volume', 'music', 'theme', 'themeSounds', 'nature', 'natureKind', 'vibration', 'friends.cache', 'vs.cache', 'vs.out']);
 export function isSynced(key) {
   if (LOCAL_ONLY.has(key)) return false;
-  if (key.startsWith('sync.') || key.startsWith('install.')) return false;
+  if (key.startsWith('duo.') || key.startsWith('sync.') || key.startsWith('install.')) return false;
   if (/\.(undo|redo)$/.test(key)) return false;
   return true;
 }

@@ -29,8 +29,9 @@ export function scatter(n, lens, S) {
 }
 // pods[who] are the animals `who` has hidden; seen[who] the squares `who` has
 // looked at in the other sea
-export function newGame(seed, level) {
-  const { n, pods } = LEVELS[level], S = { n, seed, phase: 'hide', turn: 0, seen: [[], []], over: null };
+// `two`: two people, so the second hides theirs as well, once the first is ready
+export function newGame(seed, level, { two = false } = {}) {
+  const { n, pods } = LEVELS[level], S = { n, seed, phase: 'hide', turn: 0, seen: [[], []], over: null, ...(two ? { two } : {}) };
   S.pods = [scatter(n, pods, S), scatter(n, pods, S)];
   return S;
 }
@@ -46,11 +47,11 @@ export function moves(S) {
 // {shuffle}, {put, a} (move your put-th animal) and {ready} while hiding, then
 // the number of a square to look at
 export function play(S, m) {
-  if (m.put != null ? S.phase !== 'hide' || S.pods[0][m.put]?.len !== m.a.len || !fits(S.n, S.pods[0], m.a, m.put) : !moves(S).some(x => JSON.stringify(x) === JSON.stringify(m))) throw new Error('Not a legal move');
-  const N = { ...S, last: null };
-  if (m.shuffle) { N.pods = [scatter(S.n, S.pods[0].map(a => a.len), N), S.pods[1]]; return N; }
-  if (m.put != null) { N.pods = [S.pods[0].map((a, i) => i === m.put ? m.a : a), S.pods[1]]; return N; }
-  if (m.ready) { N.phase = 'look'; return N; }
+  if (m.put != null ? S.phase !== 'hide' || S.pods[S.turn][m.put]?.len !== m.a.len || !fits(S.n, S.pods[S.turn], m.a, m.put) : !moves(S).some(x => JSON.stringify(x) === JSON.stringify(m))) throw new Error('Not a legal move');
+  const N = { ...S, last: null }, mine = (pods) => S.pods.map((p, k) => k === S.turn ? pods : p);
+  if (m.shuffle) { N.pods = mine(scatter(S.n, S.pods[S.turn].map(a => a.len), N)); return N; }
+  if (m.put != null) { N.pods = mine(S.pods[S.turn].map((a, i) => i === m.put ? m.a : a)); return N; }
+  if (m.ready) { if (S.two && !S.turn) N.turn = 1; else { N.phase = 'look'; N.turn = 0; } return N; }
   const who = S.turn, a = podAt(S, 1 - who, m);
   N.seen = S.seen.slice(); N.seen[who] = [...S.seen[who], m];
   N.last = { who, c: m };

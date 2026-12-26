@@ -11,7 +11,7 @@ export const LEVELS = {
   easy: { label: 'Easy', sub: 'the bunny', shake: .17, push: .25, wits: 14, top: 7 },
   medium: { label: 'Medium', sub: 'the bear', shake: .1, push: .16, wits: 36, top: 4 },
   hard: { label: 'Hard', sub: 'the raccoon', shake: .035, push: .07, wits: 90, top: 2 },
-  pair: { label: '2P', sub: 'One phone', casual: true },
+  pair: { label: '2 players', sub: 'One phone', casual: true },
 };
 export const FOES = { easy: ['bunny', 'Bunny'], medium: ['bear', 'Bear'], hard: ['raccoon', 'Raccoon'] };
 const POSTS = [W / 2 - GOAL, W / 2 + GOAL];

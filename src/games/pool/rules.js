@@ -13,7 +13,7 @@ export const LEVELS = {
   easy: { label: 'Easy', sub: 'the frog', aim: 20, shake: .042, push: .16, top: 5 },
   medium: { label: 'Medium', sub: 'the fox', aim: 11, shake: .023, push: .1, top: 2 },
   hard: { label: 'Hard', sub: 'the owl', aim: 5, shake: .009, push: .05, top: 1 },
-  pair: { label: '2P', sub: 'One phone', casual: true, aim: 11 },
+  pair: { label: '2 players', sub: 'One phone', casual: true, aim: 11 },
 };
 export const FOES = { easy: ['frog', 'Frog'], medium: ['fox', 'Fox'], hard: ['owl', 'Owl'] };
 const TABLE = {
