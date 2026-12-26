@@ -35,3 +35,12 @@
 /* a new board lands on the table */
 .vs-room .is-new { animation: vs-new .28s var(--ease-snap); }
 @keyframes vs-new { from { rotate: -2.5deg; scale: .95; } }
+/* dice, for the games that roll them (dieFace() in versus.js) */
+.vs-die { display: block; width: 36px; height: 36px; flex: none; }
+.vs-die svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.vs-die.is-rolling { animation: vs-roll .45s var(--ease-out); }
+.vs-die.is-rolling + .vs-die.is-rolling { animation-delay: .06s; }
+@keyframes vs-roll { from { translate: -70px 26px; rotate: -420deg; scale: .7; } 70% { translate: 4px 0; rotate: 14deg; } }
+.vs-die.is-used { opacity: .35; }
+.vs-go { min-width: 92px; padding: 8px 14px; justify-content: center; text-align: center; }
+.vs-go[hidden] { display: inline-flex; visibility: hidden; }

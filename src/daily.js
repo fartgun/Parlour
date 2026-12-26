@@ -33,7 +33,7 @@ const SPECIAL = {
   solitaire: { key: 'solitaire.mode', also: ['solitaire.draw'], rec: { easy: '1', medium: '3', hard: 'hard' } },
   minesweeper: { key: 'mines.level' },
 };
-const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell', 'crossword', 'littlecross']);
+const NUMBERED = new Set(['jars', 'inkgram', 'inkbelt', 'freecell', 'crossword', 'littlecross', 'chesspuzzles']);
 // The rotation grows in eras so adding games never changes a date that has
 // already been played: each era starts on a fresh day with its own list.
 // To add games, append an era starting a day or two after the change ships.
@@ -43,6 +43,7 @@ const ERAS = [
   { from: '2026-12-27', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket'] },
   { from: '2027-01-02', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle'] },
   { from: '2027-01-06', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle', 'larder', 'cribbage', 'crossword', 'littlecross'] },
+  { from: '2027-01-10', games: ['spider', 'solitaire', 'peaks', 'pyramid', 'freecell', 'mahjong', 'smash', 'inkbelt', 'blocks', 'jars', 'inkgram', 'pipes', 'words', 'sudoku', 'minesweeper', 'typetray', 'merge', 'kakuro', 'ember', 'hearts', 'flipside', 'dens', 'thicket', 'logjam', 'clutch', 'rummy', 'rattle', 'larder', 'cribbage', 'crossword', 'littlecross', 'chess', 'chesspuzzles', 'checkers', 'backgammon', 'ludo', 'mancala', 'dominoes', 'whales', 'fourrow', 'tictactoe', 'dots'] },
 ];
 // Dates that step out of the rotation every year. Christmas Day is always a
 // two-suit Spider (evergreen and berry), wrapped up until it's opened, played
