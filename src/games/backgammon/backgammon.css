@@ -1,0 +1,35 @@
+/* Backgammon */
+.bg-board { --p: 24px; --h: 100px; box-shadow: 5px 5px 0 var(--tomato); }
+.bg-row { display: flex; background: var(--ink); gap: 0; }
+.bg-half { display: flex; background: #e6d9bf; }
+.bg-pt { width: var(--p); height: var(--h); display: block; }
+.bg-spike { position: absolute; inset: 14% 2px 0; background: #6fa39a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.is-odd .bg-spike { background: #cf8f6a; }
+.is-top .bg-spike { inset: 0 2px 14%; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.bg-stack { position: absolute; inset: 0; pointer-events: none; }
+.bg-man { position: absolute; left: 0; bottom: var(--at, 0); width: var(--p); height: var(--p); box-sizing: border-box; border: 2px solid #1d1b2e; border-radius: 50%; }
+.is-top .bg-man { bottom: auto; top: var(--at, 0); }
+.bg-man::after { content: ''; position: absolute; inset: 20%; border: 1.5px solid #1d1b2e; border-radius: 50%; opacity: .5; }
+.bg-man--0 { background: var(--tomato); }
+.bg-man--1 { background: #fffaf0; }
+.bg-bar { width: calc(var(--p) + 4px); height: var(--h); background: var(--brown); display: block; }
+.bg-bar .bg-man { left: 2px; }
+.bg-bar--0 .bg-man { bottom: auto; top: var(--at, 0); }
+.bg-mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 50px; padding: 0 6px 0 8px; background: var(--teal-deep); }
+.bg-dice { display: flex; gap: 6px; min-width: 78px; }
+.bg-dice.is-four { gap: 3px; }
+.bg-dice.is-four .vs-die { width: 25px; height: 25px; }
+.bg-off { min-width: 62px; height: 36px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 7px; font: 800 13px/1 var(--font-display); color: #1d1b2e; background: #e6d9bf; border: 2px solid #1d1b2e; border-radius: 8px; }
+.bg-off b { font-size: 15px; font-weight: 500; }
+.bg-off.is-in { animation: mc-again .4s var(--ease-snap); }
+.bg-pt.is-can .bg-man:last-child { box-shadow: 0 0 0 2px var(--mustard); }
+.bg-pt.is-picked .bg-man:last-child, .bg-bar.is-picked .bg-man:last-child { background: var(--mustard); }
+.bg-pt.is-to { background: color-mix(in srgb, var(--mustard) 55%, #e6d9bf); }
+.bg-off.is-to { background: var(--mustard); }
+.bg-pt.is-hint, .bg-off.is-hint { animation: ch-hint .4s 4 alternate; }
+.vs-chip .bg-man { position: static; display: block; width: 100%; height: 100%; }
+.bg-mini { align-items: flex-end; gap: 5px; }
+.bg-minipt { display: grid; }
+.bg-minipt .bg-man { position: relative; width: 17px; height: 17px; margin-top: -2px; }
+.intro-row > .vs-die { width: 32px; height: 32px; }
+@media (max-height: 600px) { .bg-mid { height: 44px; } .vs-go { padding: 6px 12px; } }

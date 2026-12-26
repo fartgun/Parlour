@@ -178,6 +178,24 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Every row and column has a total. Cross out numbers until the ones left in each line add up to it. Tap a number once to cross it out, again to circle it as one you’re keeping, and once more to clear it; drag to mark several. Circles are only notes. A total turns green when its line fits, though the right sum can still be the wrong numbers. Every square can be worked out without guessing. Easy is 4 by 4, Medium 6 by 6 and Hard 8 by 8.',
   },
+  chess: {
+    toggles: [
+      { key: 'chessBlack', title: 'Play the dark side', note: 'You take the dark pieces, and the animal goes first. Starts with your next game.' },
+    ],
+    rules: 'Tap a piece to see where it can go, then tap a square to move it there. Pawns go forward one square, or two on their first move, and take corner to corner; they can also take a pawn that has just gone two squares past them. Knights jump in an L. Bishops go corner to corner, rooks in straight lines, the queen both, and the king one square any way. To castle, move the king two squares towards a rook if neither has moved and nothing is in the way. A pawn that reaches the far side becomes a piece of your choice. If your king turns red it’s in check, and you must get it out. A king in check with no way out is checkmate. No legal move without check, the same position three times, or fifty moves each with nothing taken and no pawn moved is a draw, which counts for nobody. The number by a name shows who is ahead on pieces. You play Bunny on Easy, Fox on Medium and Owl on Hard, who looks four moves ahead. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  chesspuzzles: {
+    rules: 'You’re always at the bottom of the board. Force checkmate in the number of moves it asks for: one on Easy, two on Medium and three on Hard. Whatever the other side does, there must be no way out. Only one first move works. A wrong move is shown and taken back, and the record keeps the fewest wrong tries. A hint shows which piece to move. The new puzzle button skips to the next one.',
+  },
+  backgammon: {
+    rules: 'You are red and move towards the bottom right, which is your home. Roll, then move one piece by each number on the dice, or one piece by both. Doubles are played four times. Tap a piece, then where it should go; tap it twice to play the bigger number. You can’t land on a point held by two or more of theirs. A piece on its own can be hit: it goes to the bar in the middle, and must come back in before anything else moves. If you can play both numbers you have to. Once all fifteen are home you can take them off with exact rolls, or from your furthest point with a bigger one. First to take off all fifteen wins, and it’s a gammon if the other side hasn’t taken off any. Undo works until you press Done, but never takes back a roll. There is no doubling cube. You play Frog on Easy, Red panda on Medium and Dragon on Hard. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  ludo: {
+    rules: 'Roll a six to bring a piece out onto your start square. Pieces go clockwise once round the board, then up their own colour to the middle, which needs the exact number. A six gives another roll, and so does sending a piece home, or getting one home, but three sixes in a row lose the turn. Land on one of theirs to send it back to its yard. Stars and start squares are safe, and any number of pieces can share a square. First to get all four home wins. You play Bunny on Easy, Penguin on Medium and Raccoon on Hard, who is always watching for a piece to catch. There is no undo, as you’d see the next roll. 2P is for two people passing one phone, and isn’t counted in your records.',
+  },
+  dominoes: {
+    rules: 'You each start with seven tiles from a double-six set. Add one to either end of the line so that the numbers touching match. If nothing fits, draw from the stock until something does; when the stock is gone, you miss your turn. Go out first and you score all the spots left in the other hand. If neither of you can go, whoever holds fewer spots scores the difference. The highest double starts, then whoever won the last round. The game is to 50 on Easy, 75 on Medium and 100 on Hard. You play Squirrel on Easy, Cat on Medium and Bear on Hard, who remembers what you had to draw for. There is no undo, as you’d see the next tile.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

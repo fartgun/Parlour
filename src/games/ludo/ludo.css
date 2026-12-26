@@ -1,0 +1,27 @@
+/* Ludo */
+.lu-board { --b: 340px; --c: calc(var(--b) / 15.2); position: relative; width: var(--b); height: var(--b); }
+.lu-wrap, .lu-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lu-man { position: absolute; left: calc((var(--x) + var(--dx, 0) + .1) * var(--c)); top: calc((var(--y) + var(--dy, 0) - .42) * var(--c)); width: var(--c); height: calc(var(--c) * 1.34); }
+/* a finger needs more room than a piece takes up */
+.lu-man::before { content: ''; position: absolute; inset: -5px; }
+.lu-pawn { width: 100%; height: 100%; display: block; overflow: visible; transform-origin: 50% 90%; }
+.lu-man .lu-pawn { scale: 1.16; }
+.lu-man.is-many .lu-pawn { scale: .92; }
+.lu-man.is-home .lu-pawn { scale: .72; }
+.lu-man.is-can .lu-pawn { animation: lu-bob .5s infinite alternate ease-in-out; }
+.lu-man.is-can .lu-pawn path:first-child, .lu-man.is-can .lu-pawn circle { stroke: var(--mustard); paint-order: stroke; }
+.lu-man.is-can::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -4%; height: 26%; border: 2.5px solid #1d1b2e; background: var(--mustard); border-radius: 50%; z-index: -1; }
+@keyframes lu-bob { to { translate: 0 -14%; } }
+.lu-man.is-hint .lu-pawn { animation: lu-hop .35s 4 alternate; }
+@keyframes lu-hop { to { translate: 0 -60%; } }
+.lu-corner { position: absolute; width: calc(var(--c) * 6); height: calc(var(--c) * 6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.lu-corner--0 { right: 0; bottom: 0; }
+.lu-corner--1 { left: 0; top: 0; }
+.lu-die { display: block; min-height: 40px; }
+.lu-die .vs-die { width: 46px; height: 46px; }
+.lu-corner .vs-go { min-width: 0; padding: 9px 18px; }
+.lu-one { width: 26px; height: 32px; }
+.lu-one.is-tipped { rotate: 70deg; }
+.lu-minihome { display: flex; }
+.lu-minihome i { width: 16px; height: 16px; background: var(--tomato); border: 1.5px solid #1d1b2e; }
+@media (max-height: 600px) { .lu-die { min-height: 0; } .lu-die .vs-die { width: 38px; height: 38px; } .lu-corner .vs-go { padding: 7px 14px; } }
