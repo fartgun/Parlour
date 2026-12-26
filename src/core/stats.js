@@ -76,6 +76,10 @@ export const GAME_META = {
   pingpong:    { name: 'Ping Pong', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   darts:       { name: 'Darts', fewest: 'darts', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   archery:     { name: 'Archery', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  proof:       { name: 'First Proof', fewest: 'tries', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  balloons:    { name: 'Balloons', fewest: 'pops', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  spiderette:  { name: 'Spiderette', fewest: 'moves', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  masquerade:  { name: 'Masquerade', fewest: 'turns', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };

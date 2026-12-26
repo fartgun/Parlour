@@ -48,7 +48,7 @@ const FILES = [
   'src/games/larder/art.js', 'src/games/larder/board.js', 'src/games/larder/larder.css', 'src/games/larder/larder.js', 'src/games/larder/maps.js', 'src/games/larder/rules.js',
   'src/games/rummy/rules.js', 'src/games/rummy/rummy.css', 'src/games/rummy/rummy.js',
   'src/games/rattle/rattle.css', 'src/games/rattle/rattle.js', 'src/games/rattle/rules.js',
-  'src/core/a11y.js', 'src/core/marks.js',
+  'src/core/a11y.js', 'src/core/marks.js', 'src/core/keys.js', 'src/style/keys.css',
   'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
   'src/core/match.js', 'src/core/match-sheet.js', 'src/versus-screen.js', 'src/style/match.css',
   'src/games/flipside/versus.js', 'src/games/rummy/versus.js', 'src/games/rattle/versus.js',
@@ -102,6 +102,10 @@ const FILES = [
   'src/games/treehouse/rules.js', 'src/games/treehouse/treehouse.js',
   'src/games/woodpile/rules.js', 'src/games/woodpile/woodpile.js',
   'src/style/arcade.css',
+  'src/games/proof/proof.css', 'src/games/proof/proof.js', 'src/games/proof/rules.js', 'src/games/proof/words.js',
+  'src/games/balloons/balloons.css', 'src/games/balloons/balloons.js', 'src/games/balloons/lists.js', 'src/games/balloons/rules.js',
+  'src/games/spiderette/deals.js', 'src/games/spiderette/rules.js', 'src/games/spiderette/spiderette.css', 'src/games/spiderette/spiderette.js',
+  'src/games/masquerade/guests.js', 'src/games/masquerade/masquerade.css', 'src/games/masquerade/masquerade.js', 'src/games/masquerade/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

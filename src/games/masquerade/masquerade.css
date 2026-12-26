@@ -1,0 +1,61 @@
+/* Masquerade: a ballroom floor of guests, and somebody across the table */
+.mq-field { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--paper-2); }
+.mq-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: var(--lilac); border-bottom: var(--line) solid var(--ink); }
+.mq-foe, .mq-mine { flex: none; display: grid; justify-items: center; gap: 2px; }
+.mq-face { width: 46px; height: 46px; padding: 3px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 50%; }
+.mq-face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mq-face.is-talking { animation: mq-talk .4s var(--ease-snap); }
+@keyframes mq-talk { 40% { translate: 0 -5px; rotate: -6deg; } }
+.mq-tag, .mq-yours { padding: 2px 6px 3px; font: 800 12px/1 var(--font-display); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 6px; white-space: nowrap; }
+.mq-mine svg.mq-svg { display: block; width: 40px; height: 52px; }
+.mq-mine .mq-tag { margin-top: -4px; position: relative; }
+.mq-bubble { position: relative; flex: 1; min-width: 0; min-height: 60px; padding: 6px 11px 8px; display: grid; align-content: center; gap: 3px; color: var(--ink); background: var(--paper); border: var(--line) solid var(--ink); border-radius: 13px; }
+.mq-bubble::before { content: ''; position: absolute; left: -8px; top: 24px; width: 12px; height: 12px; background: var(--paper); border: solid var(--ink); border-width: 0 0 var(--line) var(--line); rotate: 45deg; }
+.mq-bubble b { font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.mq-bubble span { font: 700 15px/1.2 var(--font-body); text-wrap: balance; }
+.mq-bubble.is-new { animation: mq-new .28s var(--ease-snap); }
+@keyframes mq-new { from { scale: .93; } }
+.mq-main { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; background-image: conic-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 25%, transparent 0 50%, color-mix(in srgb, var(--ink) 7%, transparent) 0 75%, transparent 0); background-size: 34px 34px; }
+.mq-grid { display: grid; gap: 6px; justify-content: center; }
+.mq-guest { appearance: none; position: relative; min-width: 0; min-height: 0; padding: 0; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 9px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; overflow: hidden; touch-action: manipulation; }
+/* a black top hat needs light paper behind it, so dark themes keep some */
+.mq-guest, .mq-big svg, .intro-art:has(.mq-svg) { background: var(--cb-light, var(--paper)); }
+.mq-pic, .mq-over { position: absolute; inset: 0; display: grid; place-items: end center; transition: transform .22s var(--ease-out), opacity .1s .1s; }
+.mq-pic svg.mq-svg { width: 100%; height: 100%; display: block; }
+.mq-over { place-items: center; background: var(--teal-deep); background-image: radial-gradient(rgba(243,235,221,.12) 26%, transparent 29%); background-size: 8px 8px; transform: scaleX(0); opacity: 0; }
+.mq-over svg { width: 46%; fill: rgba(243,235,221,.55); }
+.mq-guest.is-out { box-shadow: none; border-color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.mq-guest.is-out .mq-pic { transform: scaleX(0); opacity: 0; }
+.mq-guest.is-out .mq-over { transform: none; opacity: 1; }
+.mq-guest.is-own { background: color-mix(in srgb, var(--cb-light, var(--paper)) 80%, var(--cb-ink, var(--ink))); box-shadow: none; cursor: default; }
+.mq-guest.is-own .mq-pic { opacity: .5; }
+.mq-yours { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -8deg; }
+.mq-guest.is-them { background: var(--mustard); }
+.is-naming .mq-guest:not(.is-out, .is-own) { background: color-mix(in srgb, var(--mustard) 45%, var(--cb-light, var(--paper))); }
+.mq-guest:active:not(.is-out, .is-own) { translate: 2px 2px; box-shadow: none; }
+.mq-guest.is-in { animation: mq-in .3s var(--ease-snap) backwards; }
+@keyframes mq-in { from { scale: .4; opacity: 0; } }
+.mq-guest.is-hint { animation: mq-hint 1s; }
+@keyframes mq-hint { 20%, 60% { background: var(--mustard); scale: 1.05; } }
+.mq-guest.is-found { animation: mq-found .7s var(--ease-snap); z-index: 2; }
+@keyframes mq-found { 40% { scale: 1.18; rotate: -5deg; } }
+.play-btn.is-next[data-id="ask"] { background: var(--teal); color: var(--paper); }
+
+.mq-ask { display: grid; gap: 9px; text-align: left; }
+.mq-ask h3 { margin: 0 0 5px; font: 500 12px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.mq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mq-chip { appearance: none; min-height: 38px; padding: 5px 10px; font: 700 15px/1.1 var(--font-body); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 9px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+.mq-chip:active { translate: 2px 2px; box-shadow: none; }
+.mq-chip:disabled { color: var(--ink-soft); border-color: color-mix(in srgb, var(--ink) 35%, transparent); box-shadow: none; cursor: default; }
+.mq-chip.is-no { text-decoration: line-through 2px; }
+.mq-chip.is-yes { background: var(--teal); color: var(--paper); border-color: var(--ink); }
+.mq-big svg { width: 104px; height: 136px; display: block; margin: 0 auto 8px; border: 2px solid var(--ink); border-radius: 10px; }
+.mq-mini { width: 50px; height: 64px; }
+.mq-minichips { gap: 4px; flex-direction: column; } .mq-minichips b { padding: 4px 7px; font: 700 13px/1 var(--font-body); background: var(--paper); border: 2px solid var(--ink); border-radius: 7px; }
+.mq-minirow svg.mq-svg { width: 36px; height: 48px; } .mq-minirow > span { width: 32px; height: 44px; display: grid; place-items: center; background: var(--teal-deep); border: 2px solid var(--ink); border-radius: 6px; } .mq-minirow span svg { width: 22px; fill: rgba(243,235,221,.6); }
+@media (max-height: 800px) { .mq-live .game-foot > .seg, .mq-live .streak-strip:not(.daily-strip) { display: none; } }
+@media (max-height: 700px) {
+  .stage:has(.mq-field) .streak-strip:not(.daily-strip) { display: none; }
+  .mq-top { padding: 4px 8px; gap: 9px; } .mq-face { width: 38px; height: 38px; } .mq-bubble { min-height: 54px; padding: 4px 9px 5px; } .mq-bubble span { font-size: 14px; } .mq-mine svg.mq-svg { width: 34px; height: 44px; }
+  .mq-ask { gap: 6px; } .mq-chip { min-height: 33px; padding: 3px 8px; font-size: 14px; } .mq-chips { gap: 5px; }
+}

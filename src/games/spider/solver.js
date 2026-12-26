@@ -80,11 +80,12 @@ class Seen {
 // filled in later (see `open`), since most are thrown away unseen.
 function expand(s, seen, out) {
   const firstEmpty = s.empties ? s.cols.findIndex(c => !c.n) : -1; // empties are all alike
-  for (let f = 0; f < 10; f++) {
+  const wide = s.cols.length;
+  for (let f = 0; f < wide; f++) {
     const from = s.cols[f];
     for (let i = from.run; i < from.n; i++) {
       const card = from.cards[i], r = rank(card);
-      for (let t = 0; t < 10; t++) {
+      for (let t = 0; t < wide; t++) {
         const to = s.cols[t], end = to.end;
         if (end < 0) { if (t !== firstEmpty || i === 0) continue; }
         // splitting a run only helps if it goes onto its own suit
@@ -117,17 +118,19 @@ function top(list, n) {
   return list.sort(better).slice(0, n);
 }
 
-// A table is { cols: [{ cards: faces, down }], stock: faces, sets }.
+// A table is { cols: [{ cards: faces, down }], stock: faces, sets, goal }: ten
+// columns and a goal of 8 sets for Spider, fewer of both for Spiderette.
 // `strict`: no dealing while a column is empty. `depth`: moves looked at
 // before each deal. `stop()` can end the search early.
 // Returns { log, sets }: the moves of a win (in the replay log's form) or
 // null, and the most sets any line cleared.
-export function solve({ cols, stock, sets = 0 }, { width = 200, depth = 70, strict = false, stop = null } = {}) {
+export function solve({ cols, stock, sets = 0, goal = 8 }, { width = 200, depth = 70, strict = false, stop = null } = {}) {
   let beam = [node(cols.map(c => column(c.cards, c.down)), sets, null, null)], most = sets, last = -1e9;
+  const wide = cols.length;
   const finish = (s) => { const log = []; for (; s.prev; s = s.prev) log.push(s.act === 'd' ? 'd' : s.act.join()); return log.reverse(); };
-  if (sets === 8) return { log: [], sets };
+  if (sets === goal) return { log: [], sets };
   const seen = new Seen(width > 500 ? 21 : width > 100 ? 20 : 18);
-  for (let left = stock.length; ; left -= 10) {
+  for (let left = stock.length; ; left = Math.max(0, left - wide)) {
     const pool = left ? beam.slice() : null;
     seen.clear();
     for (const s of beam) seen.add(s.a, s.b);
@@ -135,7 +138,7 @@ export function solve({ cols, stock, sets = 0 }, { width = 200, depth = 70, stri
       if (stop?.()) return { log: null, sets: most };
       const next = [];
       for (const s of beam) expand(s, seen, next);
-      for (const s of next) { if (s.sets > most) most = s.sets; if (s.sets === 8) return { log: finish(s), sets: 8 }; }
+      for (const s of next) { if (s.sets > most) most = s.sets; if (s.sets === goal) return { log: finish(s), sets: goal }; }
       beam = top(next, width);
       if (!left && beam.length) last = Math.max(last, beam[0].value);
       beam.forEach(open);
@@ -144,13 +147,14 @@ export function solve({ cols, stock, sets = 0 }, { width = 200, depth = 70, stri
     }
     if (!left) return { log: null, sets: most, value: last };
     // deal onto the most promising tables and carry on from those
-    const dealt = stock.slice(left - 10, left).reverse();
+    const dealt = stock.slice(Math.max(0, left - wide), left).reverse();
     beam = pool.filter(s => !strict || !s.empties).sort(better).slice(0, width * 2).map(s => {
       let n = s.sets;
-      const cols = s.cols.map((c, i) => { const k = landing(c.cards.concat(dealt[i]), c.down); n += k.done; return k; });
+      const cols = s.cols.map((c, i) => { if (i >= dealt.length) return c; // a short last deal
+        const k = landing(c.cards.concat(dealt[i]), c.down); n += k.done; return k; });
       return node(cols, n, s, 'd');
     }).sort(better).slice(0, width);
-    for (const s of beam) { if (s.sets > most) most = s.sets; if (s.sets === 8) return { log: finish(s), sets: 8 }; }
+    for (const s of beam) { if (s.sets > most) most = s.sets; if (s.sets === goal) return { log: finish(s), sets: goal }; }
     if (!beam.length) return { log: null, sets: most };
   }
 }
