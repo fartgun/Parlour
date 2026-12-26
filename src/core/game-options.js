@@ -284,6 +284,21 @@ export const GAME_OPTIONS = {
   archery: {
     rules: 'Hold a finger down to draw the bow. The sight floats above it and settles after about a second, but hold for too long and your arm starts to shake. Let go to shoot. The flag and the number under it show the wind, which carries the arrow that way, so aim off to the other side. The rings are worth 1 at the edge to 10 in the middle. You each shoot three rounds of three arrows, and if it’s level after that, one arrow each decides it. On Hard the target swings while you draw. Hint rings the spot to aim at in this wind. 2P is for two people sharing the phone.',
   },
+  proof: {
+    rules: 'A word is hidden. Type any word of the same length and press the tick, and every letter comes back marked. Green is the right letter in the right place. Yellow with a ring is in the word, but somewhere else. A letter crossed out isn’t in it. If you use a letter twice and the word only has it once, only one of them is marked. The keyboard keeps track of what you’ve found. Easy gives you eight tries at a five-letter word, and a clue after the fifth. Medium gives you six tries. Hard is a six-letter word, and every guess has to use what the earlier ones found. A hint shows you one letter in its place.',
+  },
+  balloons: {
+    rules: 'A hedgehog is crossing a pond under a bunch of balloons. Guess the hidden words a letter at a time: a letter that’s there is filled in everywhere it appears, and one that isn’t pops a balloon. The line above the letters says what the words are about. A flight is three rounds, two words and then a saying, and each one you finish ties a few balloons back on. Get through all three before the balloons run out. Easy starts with nine, Medium with seven, and Hard with six and shorter, trickier words. A hint fills in a letter that’s there.',
+  },
+  spiderette: {
+    rules: 'Spider with one pack instead of two, so a game takes a few minutes. Build down on the columns in any suit, but only a run of one suit can be moved together. An empty column takes anything. A run from king down to ace in one suit goes home by itself, and four of them clear the table. When you run out of moves, tap the stock: it puts a new card on every column, empty ones too, and the last deal only has three. Easy is all spades, Medium has two suits and Hard has all four. Every deal has been checked and can be won.',
+  },
+  masquerade: {
+    toggles: [
+      { key: 'masqueradeByHand', title: 'Turn them over yourself', note: 'Tap guests to turn them over after each answer, instead of having it done for you.' },
+    ],
+    rules: 'Everybody at the ball came with a guest, and nobody will say which. You can see yours at the top right. On your turn, press Ask and choose a yes or no question about the guest your opponent came with. Everyone it can’t be is turned over. Then they ask about yours. When you think you know, tap a guest and name them: right and you win, wrong and you lose your turn. The first to name the other’s guest wins. Easy has 12 guests and Hedgehog, who asks whatever comes to mind. Medium has 16 and Squirrel, who thinks a bit. Hard has 20 and Raccoon, who picks every question carefully and goes first. They only know what you’ve answered, never who your guest is.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

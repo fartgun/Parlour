@@ -1,0 +1,29 @@
+/* The keyboard shared by the word games, and the room it needs */
+.kb { display: grid; gap: 6px; width: min(100%, 520px); touch-action: none; user-select: none; -webkit-user-select: none; }
+.kb-row { display: flex; justify-content: center; gap: 5px; }
+.kb-key { appearance: none; position: relative; flex: 0 1 9.1%; min-width: 0; height: 46px; padding: 0; display: grid; place-items: center; font: 800 20px/1 var(--font-display); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 7px; box-shadow: 1.5px 1.5px 0 var(--ink); cursor: pointer; }
+.kb-key--wide { flex-basis: 13.6%; background: var(--paper-3); }
+.kb-key--enter { background: var(--ink); color: var(--paper); }
+.kb-key svg { width: 22px; height: 22px; }
+.kb-key:active { translate: 1.5px 1.5px; box-shadow: none; }
+.kb-key.is-down { animation: kb-down .16s; }
+@keyframes kb-down { from { background: var(--mustard); color: #1d1b2e; } }
+.kb-key[data-mark="here"] { background: var(--teal); color: var(--paper); }
+.kb-key[data-mark="near"] { background: var(--mustard); color: #1d1b2e; }
+.kb-key[data-mark="none"] { background: none; color: var(--ink-soft); border-color: color-mix(in srgb, var(--ink) 40%, transparent); box-shadow: none; text-decoration: line-through 2px; }
+.stage:has(.kb) .game-foot { gap: 10px; padding-left: 8px; padding-right: 8px; }
+body:has(.kb) .toast { bottom: calc(188px + env(safe-area-inset-bottom)); }
+/* once you're playing, the game gets the room the switch and streaks took */
+@media (max-height: 800px) {
+  .kb-live .game-foot > .seg, .kb-live .streak-strip:not(.daily-strip) { display: none; }
+  .stage:has(.kb) .play-btn { min-height: 44px; padding: 4px 2px; gap: 1px; }
+  .stage:has(.kb) .play-btn svg { width: 21px; height: 21px; }
+  .stage:has(.kb) .game-foot { gap: 7px; padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .kb-key { height: 42px; }
+}
+@media (max-height: 700px) { .stage:has(.kb) .streak-strip:not(.daily-strip) { display: none; } }
+@media (max-height: 620px) {
+  .kb { gap: 5px; } .kb-row { gap: 4px; } .kb-key { height: 37px; font-size: 18px; }
+  .stage:has(.kb) .play-btn { min-height: 38px; } .stage:has(.kb) .play-label { font-size: 10px; }
+  .stage:has(.kb) .seg button { padding-top: 4px; padding-bottom: 4px; }
+}

@@ -32,6 +32,7 @@ const DEFAULTS = {
   spadesQuick: false, // Spades: the animals play their cards faster
   hueAuto: false, // Hue and Cry: cries out by itself
   hueQuick: false, // Hue and Cry: the animals play faster
+  masqueradeByHand: false, // Masquerade: you turn the guests over
   heartsQuick: false, // Hearts: the animals play their cards faster
   spiderWinnable: true, // Spider: only deal games a solver has won
   spiderStrictDeal: false, // Spider: the classic rule that every column must be filled before dealing

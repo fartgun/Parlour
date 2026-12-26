@@ -1,0 +1,56 @@
+/* Balloons: a hedgehog, a pond, and something to spell */
+.bl-field { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--paper-2); }
+.bl-scene { --air: color-mix(in srgb, var(--sky) 38%, var(--paper)); flex: 1; min-height: 0; position: relative; overflow: hidden; background: var(--air); background-image: radial-gradient(color-mix(in srgb, var(--ink) 11%, transparent) 26%, transparent 29%); background-size: 8px 8px; border-bottom: var(--line) solid var(--ink); }
+.bl-svg { overflow: visible; }
+.bl-scene > .bl-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bl-svg path, .bl-svg ellipse { stroke-linejoin: round; stroke-linecap: round; }
+.bl-cloud { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+.bl-water { fill: var(--teal); stroke: var(--ink); stroke-width: 1.8; }
+.bl-far { fill: color-mix(in srgb, var(--teal) 65%, var(--paper)); animation: bl-drift 7s linear infinite reverse; }
+.bl-near { animation: bl-drift 5s linear infinite; }
+@keyframes bl-drift { to { translate: 40px 0; } }
+.bl-frog ellipse { fill: var(--moss); stroke: var(--ink); stroke-width: 1.8; }
+.bl-string { fill: none; stroke: var(--ink); stroke-width: 1; }
+.bl-skin > path:first-child, .bl-skin ellipse { stroke: var(--ink); stroke-width: 1.8; }
+.bl-shine { fill: none; stroke: var(--paper); stroke-width: 1.8; }
+[data-tone="dark"] .bl-shine { stroke: #fff8ea; }
+.bl-burst { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; opacity: 0; }
+.bl-rig { transition: transform .7s var(--ease-snap); }
+.bl-sway { transform-origin: 100px 10px; animation: bl-sway 4.5s ease-in-out infinite alternate; }
+@keyframes bl-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+.is-jolt .bl-hog { animation: bl-jolt .4s var(--ease-snap); }
+@keyframes bl-jolt { 35% { translate: 0 5px; } }
+.is-low .bl-hog { animation: bl-kick .35s ease-in-out infinite alternate; }
+@keyframes bl-kick { from { translate: -1px 0; } to { translate: 1px -1px; } }
+.is-pop .bl-skin, .is-pop .bl-string { opacity: 0; }
+.is-pop .bl-burst { animation: bl-burst .3s var(--ease-out); }
+@keyframes bl-burst { from { opacity: 1; scale: .4; } 60% { opacity: 1; scale: 1.15; } to { opacity: 0; scale: 1.25; } }
+.is-tied .bl-skin { animation: bl-tied .35s var(--ease-snap); }
+@keyframes bl-tied { from { scale: 0; } }
+.is-wet .bl-rig { transition: transform .45s cubic-bezier(.5,0,.9,.6); }
+.is-wet .bl-sway { animation: none; }
+.bl-splash { opacity: 0; } .bl-splash path { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+.is-wet .bl-splash { animation: bl-splash .7s .36s var(--ease-out); transform-origin: 100px 116px; }
+@keyframes bl-splash { from { opacity: 1; scale: .3; } 70% { opacity: 1; scale: 1.1; } to { opacity: 0; } }
+
+.bl-about { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 12px 0; }
+.bl-about strong { font: 800 17px/1.15 var(--font-display); color: var(--ink); }
+.bl-legs { display: flex; gap: 5px; }
+.bl-legs i { width: 13px; height: 13px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.bl-legs i.is-on { background: var(--mustard); } .bl-legs i.is-done { background: var(--teal); }
+.bl-words { --s: 34px; flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--s) * .14) calc(var(--s) * .6); padding: 6px 10px 11px; }
+.bl-word { display: flex; }
+.bl-word b { width: var(--s); height: calc(var(--s) * 1.16); display: grid; place-items: center; position: relative; }
+.bl-word b::before { content: ''; position: absolute; left: 7%; right: 7%; bottom: 0; height: 3px; border-radius: 2px; background: var(--ink); }
+.bl-word i { font: 800 calc(var(--s) * .82)/1 var(--font-display); color: var(--ink); }
+.bl-word .is-missed i { color: var(--tomato); }
+.bl-word .is-new i { animation: bl-new .32s var(--ease-snap); }
+@keyframes bl-new { from { translate: 0 -40%; scale: 1.3; opacity: 0; } }
+.bl-words.is-cheer i { animation: bl-cheer .5s .15s var(--ease-snap); color: var(--teal); }
+@keyframes bl-cheer { 45% { translate: 0 -22%; } }
+.bl-words.is-in { animation: bl-in .3s var(--ease-snap); }
+@keyframes bl-in { from { translate: 30px 0; opacity: 0; } }
+@media (max-height: 620px) { .bl-about { padding-top: 5px; } .bl-about strong { font-size: 15px; } .bl-words { padding: 4px 10px 8px; } }
+
+.bl-mini { gap: 4px; } .bl-mini b { width: 19px; height: 27px; display: grid; place-items: center; font: 800 20px/1 var(--font-display); border-bottom: 3px solid var(--ink); }
+.bl-mini-hog { width: 52px; height: 62px; }
