@@ -239,6 +239,51 @@ export const GAME_OPTIONS = {
   chorus: {
     rules: 'Tap Listen and one bird sings. Tap the same bird to sing it back. Then the song starts again with one more note, and so on until you’ve sung all of it: 8 notes on Easy, 10 on Medium, 12 on Hard. The dots show how far you’ve got. A wrong note is a slip: you’ll hear the song again, but the third one ends it. A hint sings the song once more. Every bird also lights up and opens its beak, so you can play with the sound off. On a computer, keys 1 to 6 work too.',
   },
+  snake: {
+    rules: 'Swipe anywhere to turn the snake; you don’t have to lift your finger between turns. Every berry makes it one longer and a little faster. After every six berries an acorn turns up for a short while, worth three berries without making you longer. Eat enough berries to win. Easy is 20 berries, and the snake goes off one side and comes back on the other. Medium is 28 with a fence round the edge. Hard is 36, with logs lying about too.',
+  },
+  treehouse: {
+    rules: 'Rooms slide in from either side. Tap to drop one on the house. Whatever hangs over the edge falls off, so the next room is that much smaller, and missing the house altogether ends it. Land a room dead on and it keeps its size, and an animal moves in. From three dead on in a row, each one makes the house bigger again. Rooms speed up as you climb. Easy is 15 rooms, Medium 25 and Hard 40, and dead on has to be closer on harder levels.',
+  },
+  flutter: {
+    rules: 'Tap to flap; without a tap the robin drops. Fly through every hoop that comes along. Going through the middle of one is clean, and clean hoops add up until you brush a rim. Missing a hoop or hitting the ground costs a feather, and the flight is over when they run out. Easy is 15 hoops with three feathers, Medium 25 smaller ones with three, and Hard 35 smaller still, with two, and after the first few they sway.',
+  },
+  woodpile: {
+    rules: 'Bundles of logs drop into the shed one at a time. Drag sideways to move one, tap to turn it, pull down to hurry it and flick down to drop it. The outline shows where it will land. Fill a row from wall to wall and it’s carted off. Swap puts the bundle by for later, once for each bundle. The pile must not reach the roof. Bundles fall faster as you go. Easy is 15 rows, Medium 25 and Hard 40, and harder levels have odder bundles.',
+  },
+  sandfall: {
+    rules: 'Blocks of coloured sand drop into the box and crumble where they land, and the sand slides downhill. Drag sideways to move a block, tap to turn it and flick down to drop it. When one colour is joined up all the way from the left wall to the right, every grain of it washes away. Grains count as joined if they touch, even at a corner. Don’t let the sand block the top. Easy has three colours, Medium four and Hard five.',
+  },
+  hollow: {
+    rules: 'An acorn bounces down the middle of a hollow tree. Drag sideways to turn the shelves and bring a gap under it. Brambles cost a life. Fall past three shelves without a bounce and the acorn turns red: it smashes the next shelf, brambles and all. Reach the leaves at the bottom to win. Easy is 20 shelves with three lives, Medium 35 with three, and Hard 50 with two, where some shelves turn by themselves.',
+  },
+  rollaway: {
+    rules: 'The hedgehog rolls along by itself, faster and faster. Drag sideways to steer it. Falling through a gap or hitting a boulder costs a life, and it carries on from the next tile. A green row is a springboard that throws you over the missing stretch behind it, and you can still steer in the air. There’s always a way through. Reach the checkered line to win. Easy is 600 metres with three lives, Medium 1000 with three and Hard 1500 with two.',
+  },
+  totter: {
+    rules: 'Wooden animals arrive one at a time. Drag to choose the spot and let go to drop one, and wait for the pile to stand still. Turn stands the animal on another side before you drop it. The box in the corner shows who’s next. If anybody falls off the log, it’s over. Keep the weight over the middle, and flat sides on flat sides. Easy is 8 animals on a wide log, Medium 12 on a shorter one and Hard 16 on the shortest.',
+  },
+  tangle: {
+    rules: 'Hold a finger where you want to go and your snake follows. Every seed makes you longer. If your nose runs into another snake or the fence you burst into seeds, lose a life and come back shorter. If somebody runs into you, they burst, and the big seeds they leave are worth two. Hold Dash to go faster, which slowly uses up your tail. The map in the corner shows everyone. Reach the length for your level to win: 80 on Easy, 130 on Medium and 180 on Hard.',
+  },
+  fidget: {
+    rules: 'Something for your thumbs, with nothing to lose. The Toy button goes round three of them. Bubbles: pop every one, and slide a finger to pop a whole row. Switches: flick them all over. Sand: rake it until it’s all in lines, going round the stones. The level sets how much there is to do.',
+  },
+  pool: {
+    rules: 'Drag on the table to turn your aim, or tap where you want to point. Pull the strip at the side down for strength and let go to shoot; let go near the top to change your mind. Your first pot decides whether you’re suns or moons. Pot all four of yours and then the black. Pot one of your own and you go again. It’s a foul if the white goes down, hits nothing, or hits the wrong ball first, and then the other player may drag the white anywhere. Sinking the black too soon, or on a foul, loses the game, except on the first shot. The animals get better with each level, and your aiming line gets shorter. Hint turns the cue to the best shot and marks how hard to hit it. 2P is for two people sharing the phone.',
+  },
+  kickabout: {
+    rules: 'Pull one of your players back like a slingshot and let go to flick it. Knock the ball into the goal at the top. You take turns, one flick each, and whoever lets in a goal goes next. Own goals count. First to three wins. If nobody scores for thirty flicks, the ball goes back to the middle. The bunny on Easy kicks wildly, the bear on Medium is steadier and the raccoon on Hard rarely misses. Hint shows a good flick. 2P is for two people sharing the phone, one shooting up and one down.',
+  },
+  pingpong: {
+    rules: 'Slide a finger anywhere to move your bat, and it hits the ball when they meet. The side of the bat you meet it with sends the ball that way, the very middle hits fastest, and moving as you hit makes it curve. Every hit in a rally is a little quicker. Miss it and the other side gets the point. The serve changes every two points. Easy is first to 5, Medium first to 7 and Hard first to 9 with a smaller bat. In 2P each player keeps a finger on their own half.',
+  },
+  darts: {
+    rules: 'Hold a finger on the board and a sight floats above it, never quite still. Let go to throw. You get three darts a turn, and what they score comes off your number. The thin outer ring counts double, the inner ring treble, and the middle is worth 25 or 50. Get to exactly nothing to win. Go past it and the whole turn counts for nothing. Easy starts at 101, Medium at 201 and Hard at 301, where the last dart must be a double or the bull. Hint shows what to aim for. 2P is 201 for two people sharing the phone.',
+  },
+  archery: {
+    rules: 'Hold a finger down to draw the bow. The sight floats above it and settles after about a second, but hold for too long and your arm starts to shake. Let go to shoot. The flag and the number under it show the wind, which carries the arrow that way, so aim off to the other side. The rings are worth 1 at the edge to 10 in the middle. You each shoot three rounds of three arrows, and if it’s level after that, one arrow each decides it. On Hard the target swings while you draw. Hint rings the spot to aim at in this wind. 2P is for two people sharing the phone.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

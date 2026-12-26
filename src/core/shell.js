@@ -25,6 +25,7 @@ export function loadGame(id, usable, fresh) {
 //      pick()             what the new-game button does, for a game with a list to
 //                         choose from (otherwise it asks, then deals)
 //      intro              [{ art, text }, ...] the first-time picture guide
+//      free             nothing to lose: a new game never asks and isn't a loss
 //      paused()         true while the clock should stand still
 //      onPaint() }
 // A level marked `casual: true` (two people sharing a phone) is never counted
@@ -161,7 +162,7 @@ export function gameShell(root, o) {
 
   function newGame(level = G().level) {
     clearInterval(tick);
-    if (G().state === 'playing' && counts()) recordLoss(o.id, G().level, G());
+    if (G().state === 'playing' && !o.free && counts()) recordLoss(o.id, G().level, G());
     store.set(o.id + '.level', level);
     history = []; future = [];
     o.fresh(level);
@@ -170,14 +171,14 @@ export function gameShell(root, o) {
   // a game that has been won already (and played on) can't be lost
   const warning = () => G().rec || !counts() ? '' : streakWarning(o.id, G().level);
   function confirmNew() {
-    if (G().state !== 'playing') return newGame();
+    if (G().state !== 'playing' || o.free) return newGame();
     modal({ owner: root, title: `New ${noun}?`, body: `This ${noun} will be thrown away.` + warning(), buttons: [
       { label: 'New ' + noun, kind: 'btn--tomato', onClick: () => newGame() }, { label: 'Keep going', dismiss: true }] });
   }
   function pickLevel(k) {
     sfx.tap();
     if (k === G().level) return;
-    if (G().state !== 'playing') return newGame(k);
+    if (G().state !== 'playing' || o.free) return newGame(k);
     modal({ owner: root, title: `Switch to ${o.levels[k].label}?`, body: `This ${noun} will be thrown away.` + warning(), buttons: [
       { label: 'Switch', kind: 'btn--tomato', onClick: () => newGame(k) }, { label: 'Cancel', dismiss: true }] });
   }
