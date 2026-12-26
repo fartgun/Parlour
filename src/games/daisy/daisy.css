@@ -1,0 +1,23 @@
+/* Daisy Chain: a bed of numbered daisies */
+.dc-frame { --pz-shadow: var(--rose); overflow: hidden; background-color: color-mix(in srgb, var(--moss) 48%, var(--paper)); background-image: radial-gradient(rgba(29,27,46,.1) 26%, transparent 29%); background-size: 9px 9px; }
+.dc-daisy { position: relative; width: 94%; height: 94%; display: grid; place-items: center; }
+.dc-daisy svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.dc-daisy .p ellipse { fill: var(--f); stroke: var(--ink); stroke-width: 2; }
+.dc-daisy .m { fill: var(--m, var(--paper)); stroke: var(--ink); stroke-width: 2.2; }
+.dc-daisy b { position: relative; font: 800 calc(var(--fs, var(--s)) * .31)/1 var(--font-display); color: var(--t, var(--ink)); }
+.dc-daisy .dc-l3 { font-size: calc(var(--fs, var(--s)) * .25); } .dc-daisy .dc-l4 { font-size: calc(var(--fs, var(--s)) * .195); }
+.dc-e1 { --f: var(--paper); --m: var(--mustard); --t: #1d1b2e; } .dc-e2 { --f: color-mix(in srgb, var(--mustard) 85%, var(--paper)); } .dc-e3 { --f: color-mix(in srgb, var(--tomato) 45%, var(--paper)); }
+.dc-e4 { --f: color-mix(in srgb, var(--lilac) 80%, var(--paper)); } .dc-e5 { --f: var(--tomato); } .dc-e6 { --f: var(--teal); } .dc-e7 { --f: var(--sky); } .dc-e8 { --f: var(--rose); }
+.dc-e9 { --f: var(--brown); } .dc-e10, .dc-e11, .dc-e12, .dc-e13 { --f: var(--mustard); --m: color-mix(in srgb, var(--tomato) 45%, var(--paper)); }
+.dc-lines { position: absolute; inset: 0; pointer-events: none; }
+.dc-lines svg { width: 100%; height: 100%; display: block; }
+.dc-lines path { fill: none; stroke: var(--mustard); stroke-width: .2; stroke-linecap: round; stroke-linejoin: round; } .dc-lines path.o { stroke: var(--ink); stroke-width: .29; }
+.dc-cell.is-on .dc-daisy { transform: scale(1.06); } .dc-cell.is-on .m { fill: var(--mustard); } .dc-cell.is-on b { color: #1d1b2e; }
+.dc-cell.is-in .dc-daisy { animation: dc-in .34s var(--ease-snap) backwards; }
+@keyframes dc-in { from { transform: scale(0) rotate(-90deg); } }
+.dc-daisy.is-pop { animation: pz-pop .22s var(--ease-snap); }
+.dc-daisy.is-grown { animation: dc-grow .42s var(--ease-snap); }
+@keyframes dc-grow { 0% { transform: scale(.6); } 45% { transform: scale(1.28) rotate(18deg); } }
+.dc-cell.is-hint .dc-daisy { animation: dc-hint .5s ease-in-out var(--d, 0ms) infinite alternate; }
+@keyframes dc-hint { to { transform: scale(1.16); } }
+.dc-mini { --fs: 38px; display: flex; } .dc-mini .dc-daisy { width: 29px; height: 29px; } .dc-mini.is-big { --fs: 66px; } .dc-mini.is-big .dc-daisy { width: 58px; height: 58px; }

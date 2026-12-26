@@ -6,6 +6,9 @@ import * as trails from '../src/games/trails/rules.js';
 import { BOARDS } from '../src/games/trails/boards.js';
 import * as walk from '../src/games/longwalk/rules.js';
 import * as keepers from '../src/games/keepers/rules.js';
+import * as tens from '../src/games/tens/rules.js';
+import * as pileup from '../src/games/pileup/rules.js';
+import * as daisy from '../src/games/daisy/rules.js';
 import { sides } from '../src/core/squares.js';
 
 const LEVELS = ['easy', 'medium', 'hard'];
@@ -43,3 +46,39 @@ test('Keepers: every square works out line by line', () => each(10, (lv) => {
   assert.ok(got.done);
   assert.deepEqual(got.cells, g.ans);
 }));
+
+test('Strike Ten: every board clears without writing the rest out again', () => {
+  for (const lv of LEVELS) {
+    // playing well enough is only possible if there's a way, so look for one
+    let cells = tens.newBoard(lv), tries = 0;
+    const start = cells;
+    while (tens.left(cells) && tries < 40) {
+      const b = tens.bestPair(cells, Math.random, 6);
+      if (b) cells = tens.tidy(tens.strike(cells, b.a, b.b)); else { cells = start; tries++; }
+    }
+    assert.equal(tens.left(cells), 0, lv);
+  }
+});
+test('Strike Ten: what stands in the way', () => {
+  const row = (...v) => [...v, ...Array(18 - v.length).fill(-1)];
+  assert.ok(tens.canStrike(row(4, -2, 6), 0, 2), 'over a struck digit');
+  assert.ok(!tens.canStrike(row(4, 2, 6), 0, 2), 'not over a live one');
+  assert.ok(tens.canStrike([...Array(8).fill(-1), 3, 7, ...Array(8).fill(-1)], 8, 9), 'round the end of a row');
+  assert.ok(!tens.canStrike(row(4, 5), 0, 1), 'only a match or a ten');
+});
+test('Pileup: joins set off more joins, and settle', () => {
+  const b = (id, e) => ({ id, e }), S = [[b(1, 3)], [b(2, 2), b(3, 1)], [], [], []];
+  const { stacks, steps } = pileup.drop(S, 1, b(4, 1)); // 2 on 2 makes 4, on 4 makes 8, beside 8 makes 16
+  assert.deepEqual(stacks.map(s => s.map(x => x.e)), [[], [4], [], [], []]);
+  assert.equal(steps.length, 4);
+  assert.deepEqual(S.map(s => s.length), [1, 2, 0, 0, 0], 'the pile passed in is left alone');
+});
+test('Daisy Chain: a chain is worth its total, rounded up, and the bed stays full', () => {
+  const G = daisy.newBed('easy', 7);
+  G.cells = G.cells.map((_, i) => i < 3 ? 1 : 3 + i % 2);
+  assert.ok(!daisy.canAdd(G.cells, [3], 4), 'the first two must match');
+  const j = daisy.join(G, [0, 1, 2]);
+  assert.equal(j.e, 3); assert.equal(j.cells[j.at], 3);
+  assert.ok(j.cells.every(e => e > 0));
+  assert.deepEqual(daisy.join(G, [0, 1, 2]).cells, j.cells, 'the same every time');
+});

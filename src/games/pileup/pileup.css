@@ -1,0 +1,37 @@
+/* Pileup: numbered blocks in five columns */
+.pu-field { --b: 56px; }
+.pu-frame { --pz-shadow: var(--mustard); box-sizing: content-box; width: calc(var(--s) * 5); height: calc(var(--s) * 7); overflow: hidden; background: var(--teal-deep); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pu-cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.pu-col { all: unset; cursor: pointer; position: relative; box-shadow: inset 1.5px 0 0 rgba(243,235,221,.14); -webkit-tap-highlight-color: transparent; }
+.pu-col:disabled { cursor: default; }
+.pu-col.is-high { background: repeating-linear-gradient(-45deg, transparent 0 7px, color-mix(in srgb, var(--tomato) 40%, transparent) 7px 10px); }
+@media (hover: hover) { .pu-col:not(:disabled):hover { background-color: rgba(243,235,221,.12); } }
+.pu-col:active:not(:disabled) { background-color: rgba(243,235,221,.2); }
+.pu-col:focus-visible { outline: 3px solid var(--mustard); outline-offset: -4px; }
+.pu-col.is-shake { animation: pz-shake .26s; }
+.pu-col.is-hint { animation: pu-hint .55s ease-in-out infinite alternate; }
+@keyframes pu-hint { to { background-color: color-mix(in srgb, var(--mustard) 60%, transparent); } }
+.pu-pile { position: absolute; inset: 0; pointer-events: none; }
+.pu-at { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); transition: transform .12s ease-in; }
+.pu-at.is-gone { z-index: 0; opacity: .7; }
+.pu-block { box-sizing: border-box; width: calc(100% - 4px); height: calc(100% - 4px); margin: 2px; display: grid; place-items: center; background: var(--f); border: 2.5px solid var(--ink); border-radius: 8px; color: var(--t, var(--ink)); }
+.pu-block b { font: 800 calc(var(--fs, var(--s)) * .46)/1 var(--font-display); }
+.pu-block .pu-l3 { font-size: calc(var(--fs, var(--s)) * .4); } .pu-block .pu-l4 { font-size: calc(var(--fs, var(--s)) * .32); }
+.pu-block.is-land { animation: pu-land .16s var(--ease-out); }
+@keyframes pu-land { 40% { transform: scale(1.06, .86) translateY(8%); } }
+.pu-block.is-join { animation: pu-join .24s var(--ease-snap); }
+@keyframes pu-join { 40% { transform: scale(1.18); } }
+/* twelve steps, small numbers pale and big ones loud */
+.pu-e1 { --f: var(--paper); } .pu-e2 { --f: color-mix(in srgb, var(--mustard) 40%, var(--paper)); } .pu-e3 { --t: #1d1b2e; --f: color-mix(in srgb, var(--mustard) 85%, var(--paper)); }
+.pu-e4 { --f: color-mix(in srgb, var(--moss) 45%, var(--paper)); } .pu-e5 { --f: color-mix(in srgb, var(--teal) 48%, var(--paper)); } .pu-e6 { --f: color-mix(in srgb, var(--lilac) 45%, var(--paper)); }
+.pu-e7 { --t: #1d1b2e; --f: color-mix(in srgb, var(--lilac) 80%, var(--paper)); } .pu-e8 { --f: color-mix(in srgb, var(--tomato) 30%, var(--paper)); } .pu-e9 { --f: color-mix(in srgb, var(--tomato) 60%, var(--paper)); }
+.pu-e10 { --f: var(--tomato); --ink: #1d1b2e; } .pu-e11, .pu-e12, .pu-e13 { --f: var(--mustard); --ink: #1d1b2e; }
+.pu-next { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(100%, calc(var(--b) * 6.2)); color: var(--ink); }
+.pu-now { width: var(--b); height: var(--b); --fs: var(--b); }
+.pu-now .pu-block { box-shadow: 3px 3px 0 var(--ink); animation: pz-pop .22s var(--ease-snap); }
+.pu-then { display: flex; align-items: center; gap: 8px; --fs: calc(var(--b) * .72); font-size: 13px; }
+.pu-then .pu-block { width: calc(var(--b) * .72); height: calc(var(--b) * .72); margin: 0; }
+.pu-then small, .pu-goal { font-size: 13px; } .pu-goal { display: grid; justify-items: center; gap: 2px; } .pu-goal b { font: 800 20px/1 var(--font-display); }
+.pu-mini { --s: 27px; display: flex; align-items: flex-end; gap: 0; border: 2px solid var(--ink); border-top: 0; background: var(--teal-deep); padding: 0; }
+.pu-mini span { display: block; } .pu-mini .pu-block { width: 27px; height: 27px; margin: 0; border-width: 2px; border-radius: 5px; }
+.pu-mini.is-row { border: 0; background: none; align-items: center; --s: 23px; } .pu-mini.is-row .pu-block { width: 23px; height: 23px; } .pu-mini em { font: 700 11px/1 var(--font-mono); font-style: normal; }

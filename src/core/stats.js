@@ -50,6 +50,9 @@ export const GAME_META = {
   backgammon:  { name: 'Backgammon', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   ludo:        { name: 'Ludo', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   dominoes:    { name: 'Dominoes', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  tens:        { name: 'Strike Ten', fewest: 'extras', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  pileup:      { name: 'Pileup', fewest: 'drops', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  daisy:       { name: 'Daisy Chain', fewest: 'chains', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
