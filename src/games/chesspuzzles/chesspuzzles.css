@@ -1,0 +1,4 @@
+/* Chess Puzzles: the board itself is styled in chess.css */
+.cp-ask { margin: 0; font: 800 21px/1.15 var(--font-display); text-align: center; text-wrap: balance; }
+.ch-frame.is-wrong { animation: vs-cross .4s; }
+@media (max-height: 600px) { .cp-ask { font-size: 18px; } }
