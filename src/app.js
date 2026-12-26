@@ -25,6 +25,7 @@ import { focusScreen } from './core/a11y.js';
 // `tags` are extra words the hub search matches (other names for the game).
 const GAMES = [
   { id: 'spider', name: 'Spider', blurb: 'One to four suits, with replays.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
+  { id: 'spiderette', name: 'Spiderette', blurb: 'Spider in a smaller web. One deck, seven columns.', kind: 'Cards', tags: 'small spider mini one deck solitaire patience cards suits runs quick', ink: 'var(--teal)', art: artSpiderette, load: () => import('./games/spiderette/spiderette.js') },
   { id: 'solitaire', name: 'Solitaire', blurb: 'Klondike. Draw one, or three on harder deals.', kind: 'Cards', tags: 'klondike patience card', ink: 'var(--teal)', art: artSolitaire, load: () => import('./games/solitaire/solitaire.js') },
   { id: 'peaks', name: 'Peaks', blurb: 'Up or down one. Keep the run going.', kind: 'Cards', tags: 'tripeaks tri peaks golf patience solitaire card combo', ink: 'var(--mustard)', art: artPeaks, load: () => import('./games/peaks/peaks.js') },
   { id: 'pyramid', name: 'Pyramid', blurb: 'Pairs that make 13. Kings go alone.', kind: 'Cards', tags: 'pyramid patience solitaire card thirteen 13 pairs', ink: 'var(--lilac)', art: artPyramid, load: () => import('./games/pyramid/pyramid.js') },
@@ -41,6 +42,8 @@ const GAMES = [
   { id: 'words', name: 'Wordsearch', blurb: 'A theme, a grid, the words hidden in it.', kind: 'Words', tags: 'word search wordsearch find letters hidden themes', ink: 'var(--mustard)', art: artWords, load: () => import('./games/words/words.js') },
   { id: 'typetray', name: 'Type Tray', blurb: 'Spell words from a tray of letters.', kind: 'Words', tags: 'word anagram spell letters dictionary wheel connect scramble vocabulary', ink: 'var(--tomato)', art: artTypeTray, load: () => import('./games/typetray/typetray.js') },
   { id: 'crossword', name: 'Crossword', blurb: 'Quick clues. Small, medium and large grids.', kind: 'Words', tags: 'cross word clues puzzle quick crosswords letters grid across down vocabulary spelling', ink: 'var(--sky)', art: artCrossword, load: () => import('./games/crossword/crossword.js') },
+  { id: 'proof', name: 'First Proof', blurb: 'Find the hidden word. Every guess comes back marked.', kind: 'Words', tags: 'word guess guessing hidden secret five letter six letter letters daily word tries spelling vocabulary printer', ink: 'var(--mustard)', art: artProof, load: () => import('./games/proof/proof.js') },
+  { id: 'balloons', name: 'Balloons', blurb: 'Guess the letters before the hedgehog gets wet.', kind: 'Words', tags: 'hangman letters guess guessing word phrase saying spelling hedgehog balloon gentle cute', ink: 'var(--sky)', art: artBalloons, load: () => import('./games/balloons/balloons.js') },
   { id: 'littlecross', name: 'Little Crossword', blurb: 'Everyday words. Friendly clues.', kind: 'Words', tags: 'easy crossword simple gentle mini beginner cross word clues puzzle letters grid across down', ink: 'var(--lilac)', art: artLittleCross, load: () => import('./games/littlecross/littlecross.js') },
   { id: 'merge', name: 'Doubles', blurb: 'Slide the board. Equal numbers merge.', kind: 'Puzzles', tags: 'merge numbers 2048 slide swipe tiles double combine', ink: 'var(--mustard)', art: artMerge, load: () => import('./games/merge/merge.js') },
   { id: 'kakuro', name: 'Kakuro', blurb: 'Number runs that add up to their clues.', kind: 'Puzzles', tags: 'cross sums kakro numbers logic grid puzzle addition math', ink: 'var(--teal)', art: artKakuro, load: () => import('./games/kakuro/kakuro.js') },
@@ -327,7 +330,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], chess: ['chess.level', 'easy'], chesspuzzles: ['chesspuzzles.level', 'easy'], backgammon: ['backgammon.level', 'easy'], ludo: ['ludo.level', 'easy'], dominoes: ['dominoes.level', 'easy'], tens: ['tens.level', 'easy'], pileup: ['pileup.level', 'easy'], daisy: ['daisy.level', 'easy'], sudoku: ['sudoku.level', 'easy'], spades: ['spades.level', 'easy'], hue: ['hue.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], chess: ['chess.level', 'easy'], chesspuzzles: ['chesspuzzles.level', 'easy'], backgammon: ['backgammon.level', 'easy'], ludo: ['ludo.level', 'easy'], dominoes: ['dominoes.level', 'easy'], tens: ['tens.level', 'easy'], pileup: ['pileup.level', 'easy'], daisy: ['daisy.level', 'easy'], sudoku: ['sudoku.level', 'easy'], spades: ['spades.level', 'easy'], hue: ['hue.level', 'easy'], proof: ['proof.level', 'easy'], balloons: ['balloons.level', 'easy'], spiderette: ['spiderette.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -832,5 +835,33 @@ function artHue() {
     ${card(30, 56, -16, 'teal', 7)}${card(54, 51, -2, 'mustard', 7)}${card(78, 55, 13, 'tomato', 3)}
     <svg x="72" y="2" width="42" height="42">${animalSVG('frog')}</svg>
     <path d="M70 12l-9-4M68 21l-10 1M71 30l-7 4" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+function artProof() {
+  // three sorts of type, one of them ringed by the proofreader's pencil
+  const sort = (x, y, r, c, l, ink = 'var(--ink)') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-15" y="-17" width="30" height="34" rx="5" fill="var(--${c})" stroke="var(--ink)" stroke-width="3"/><text y="8" font-family="Bricolage" font-weight="800" font-size="23" text-anchor="middle" fill="${ink}">${l}</text></g>`;
+  return `<svg viewBox="0 0 120 90"><rect x="8" y="14" width="104" height="60" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" transform="rotate(-3 60 44)"/>
+    ${sort(28, 45, -5, 'teal', 'A', 'var(--paper)')}${sort(60, 44, -2, 'mustard', 'B', '#1d1b2e')}${sort(92, 42, 3, 'paper-3', 'C')}
+    <path d="M60 22c-17-2-23 9-22 22s9 24 24 23 21-12 20-24-9-21-26-20" fill="none" stroke="var(--tomato)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M80 56l25-28" stroke="var(--tomato)" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+function artBalloons() {
+  // a hedgehog under three balloons, over the water
+  const b = (x, y, c) => `<path d="M${x} ${y + 14}L60 56" stroke="var(--ink)" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="12" ry="14" fill="var(--${c})" stroke="var(--ink)" stroke-width="3"/><path d="M${x - 5} ${y - 4}q1-4 5-5" fill="none" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 120 90">
+    <path d="M4 80q8-7 16 0t16 0 16 0 16 0 16 0 16 0 16 0V90H4z" fill="var(--teal)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+    ${b(39, 23, 'tomato')}${b(81, 23, 'lilac')}${b(60, 17, 'mustard')}
+    <svg x="42" y="42" width="36" height="36">${animalSVG('hedgehog')}</svg>
+  </svg>`;
+}
+function artSpiderette() {
+  // a small spider on a thread, with a short run of cards
+  const card = (x, y, l) => `<rect x="${x}" y="${y}" width="32" height="44" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><text x="${x + 6}" y="${y + 14}" font-family="Bricolage" font-weight="800" font-size="13" fill="var(--ink)">${l}</text>`;
+  return `<svg viewBox="0 0 120 90">${card(60, 8, 'K')}${card(66, 24, 'Q')}${card(72, 40, 'J')}
+    <path d="M32 0v34" stroke="var(--ink)" stroke-width="2.5"/>
+    <path d="M20 42q-10-7-13 1M19 48q-12-2-13 7M20 54q-9 3-8 11M44 42q10-7 13 1M45 48q12-2 13 7M44 54q9 3 8 11" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="32" cy="48" r="14" fill="var(--tomato)" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="27" cy="46" r="3.6" fill="var(--paper)"/><circle cx="37" cy="46" r="3.6" fill="var(--paper)"/><circle cx="27.5" cy="46.5" r="1.7" fill="#1d1b2e"/><circle cx="36.5" cy="46.5" r="1.7" fill="#1d1b2e"/><path d="M28 54q4 3 8 0" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
   </svg>`;
 }

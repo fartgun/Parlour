@@ -218,6 +218,15 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Everyone starts with seven cards. In turn, put one on the pile that matches the top card’s colour or its number, or picture. If you can’t, draw one from the stock; if that fits you may play it or keep it. Zzz sends the next player to sleep for a turn, the two arrows turn play round the other way, and +2 gives the next player two cards and skips them. A card with all four colours goes on anything and lets you pick the colour; the ones marked +3 also hand over three cards. When you’re down to one card, press Cry before the bar runs out, or you take two more. The animals forget as well: if one is down to a single card and didn’t cry out, tap it or press Catch before its next turn. Whoever goes out scores what everyone else is holding: numbers count as they are, pictures 15 and four-colour cards 30. First to the target wins. You play Frog and Bunny on Easy, Fox and Cat on Medium, and Owl, Raccoon and Fox on Hard. Every colour has its own shape too.',
   },
+  proof: {
+    rules: 'A word is hidden. Type any word of the same length and press the tick, and every letter comes back marked. Green is the right letter in the right place. Yellow with a ring is in the word, but somewhere else. A letter crossed out isn’t in it. If you use a letter twice and the word only has it once, only one of them is marked. The keyboard keeps track of what you’ve found. Easy gives you eight tries at a five-letter word, and a clue after the fifth. Medium gives you six tries. Hard is a six-letter word, and every guess has to use what the earlier ones found. A hint shows you one letter in its place.',
+  },
+  balloons: {
+    rules: 'A hedgehog is crossing a pond under a bunch of balloons. Guess the hidden words a letter at a time: a letter that’s there is filled in everywhere it appears, and one that isn’t pops a balloon. The line above the letters says what the words are about. A flight is three rounds, two words and then a saying, and each one you finish ties a few balloons back on. Get through all three before the balloons run out. Easy starts with nine, Medium with seven, and Hard with six and shorter, trickier words. A hint fills in a letter that’s there.',
+  },
+  spiderette: {
+    rules: 'Spider with one pack instead of two, so a game takes a few minutes. Build down on the columns in any suit, but only a run of one suit can be moved together. An empty column takes anything. A run from king down to ace in one suit goes home by itself, and four of them clear the table. When you run out of moves, tap the stock: it puts a new card on every column, empty ones too, and the last deal only has three. Easy is all spades, Medium has two suits and Hard has all four. Every deal has been checked and can be won.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

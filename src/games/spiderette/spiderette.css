@@ -1,0 +1,3 @@
+/* Spiderette uses the card table as it is; this is only its picture guide */
+.se-mini { --cw: 40px; --ch: 57px; gap: 0; }
+.se-mini .card { position: relative; } .se-mini .card + .card { margin-left: -19px; }

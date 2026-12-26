@@ -65,12 +65,12 @@ function play(cols, a, i, b) {
 function movesFrom(cols) {
   const out = [];
   const empty = cols.findIndex(c => !c.d && !c.u.length); // all empties are the same
-  for (let a = 0; a < 10; a++) {
+  for (let a = 0; a < cols.length; a++) {
     const { d, u } = cols[a];
     if (!u.length || u[u.length - 1] === HIDDEN) continue;
     const start = runStart(u);
     for (let i = u.length - 1; i >= start; i--) {
-      for (let b = 0; b < 10; b++) {
+      for (let b = 0; b < cols.length; b++) {
         if (b === a) continue;
         const t = cols[b].u;
         if (!t.length) { if (b === empty && (i > 0 || d > 0)) out.push([a, i, b]); continue; }
@@ -121,7 +121,8 @@ function search(state, seen, width, maxDepth, any = false) {
   return out;
 }
 
-const columnsOf = ({ piles, up, faces }) => COLS.map(k => {
+// Spiderette has seven columns where Spider has ten
+const columnsOf = ({ piles, up, faces }) => COLS.filter(k => piles[k]).map(k => {
   const p = piles[k], d = p.filter(c => !up[c]).length;
   return column(d, p.slice(d).map(c => faces[c]));
 });
@@ -137,9 +138,9 @@ export function isDead(state, limit = 4000) {
   while (todo.length) {
     const cols = todo.pop();
     const empty = cols.findIndex(c => !c.d && !c.u.length);
-    for (let a = 0; a < 10; a++) {
+    for (let a = 0; a < cols.length; a++) {
       const { d, u } = cols[a];
-      for (let i = u.length - 1, start = runStart(u); i >= start && i >= 0; i--) for (let b = 0; b < 10; b++) {
+      for (let i = u.length - 1, start = runStart(u); i >= start && i >= 0; i--) for (let b = 0; b < cols.length; b++) {
         const t = cols[b].u;
         if (b === a || (t.length ? rankOf(t[t.length - 1]) !== rankOf(u[i]) + 1 : b !== empty || (i === 0 && !d))) continue;
         if (i === 0 && d) return false; // turns a card over

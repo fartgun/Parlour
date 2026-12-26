@@ -1,0 +1,38 @@
+/* First Proof: a sheet of type, marked up by hand */
+.pf-field { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--paper-2); background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 26%, transparent 29%); background-size: 8px 8px; }
+.pf-note { flex: none; margin: 0; min-height: 44px; padding: 5px 14px; display: grid; place-items: center; text-align: center; font: 700 16px/1.15 var(--font-body); text-wrap: balance; background: var(--mustard); color: #1d1b2e; border-bottom: var(--line) solid var(--ink); }
+.pf-note.is-new { animation: pf-note .25s var(--ease-snap); }
+@keyframes pf-note { from { scale: .94; } }
+.pf-main { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.pf-sheet { padding: 11px; background: var(--paper); border: var(--line) solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--lilac); }
+.pf-grid { --s: 40px; display: grid; gap: 5px; }
+.pf-row { display: grid; grid-template-columns: repeat(var(--n), var(--w, var(--s))); gap: 5px; }
+.pf-tile { position: relative; height: var(--s); display: grid; place-items: center; border: 2px solid color-mix(in srgb, var(--ink) 28%, transparent); border-radius: 6px; color: var(--ink); }
+.pf-tile i { font: 800 calc(var(--s) * .62)/1 var(--font-display); translate: 0 calc(var(--s) * .03); text-transform: uppercase; }
+.is-wide .pf-tile i { font-size: calc(var(--s) * .8); }
+.is-wide .pf-tile[data-mark="near"] i { font-size: calc(var(--s) * .62); }
+.pf-row.is-now .pf-tile { border-color: var(--ink); }
+.pf-tile.is-typed { box-shadow: 2px 2px 0 var(--ink); }
+.pf-tile.is-ghost i { color: var(--teal); opacity: .75; }
+.pf-tile.is-ghost { border-style: dashed; }
+.pf-tile[data-mark="here"], .pf-mini b[data-mark="here"] { background: var(--teal); border-color: var(--ink); color: var(--paper); }
+.pf-tile[data-mark="near"], .pf-mini b[data-mark="near"] { background: var(--mustard); border-color: var(--ink); color: #1d1b2e; }
+.pf-tile[data-mark="none"], .pf-mini b[data-mark="none"] { background: var(--paper-3); color: var(--ink-soft); }
+/* the reader's marks: a ring for "move this", a stroke for "take it out" */
+.pf-tile[data-mark="near"]::before, .pf-mini b[data-mark="near"]::before { content: ''; position: absolute; inset: 6%; border: 2px solid #1d1b2e; border-radius: 50% 46% 52% 48%; rotate: -8deg; }
+.pf-tile[data-mark="near"] i { font-size: calc(var(--s) * .5); }
+.pf-tile[data-mark="none"]::before, .pf-mini b[data-mark="none"]::before { content: ''; position: absolute; left: 14%; right: 14%; top: 50%; height: 2px; background: currentColor; rotate: -38deg; opacity: .7; }
+.pf-tile.is-in { animation: pf-in .14s var(--ease-snap); }
+@keyframes pf-in { from { scale: 1.16; } }
+.pf-tile.is-out { animation: pf-out .26s var(--ease-snap); }
+@keyframes pf-out { from { transform: scaleY(.1); } }
+.pf-tile.is-hint { animation: pf-hint .8s; }
+@keyframes pf-hint { 20%, 60% { background: var(--lilac); } }
+.pf-row.is-bad { animation: pf-bad .3s; }
+@keyframes pf-bad { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+.pf-row.is-won .pf-tile { animation: pf-won .5s var(--ease-snap) both; }
+.pf-row.is-won .pf-tile:nth-child(2) { animation-delay: .06s; } .pf-row.is-won .pf-tile:nth-child(3) { animation-delay: .12s; } .pf-row.is-won .pf-tile:nth-child(4) { animation-delay: .18s; } .pf-row.is-won .pf-tile:nth-child(5) { animation-delay: .24s; } .pf-row.is-won .pf-tile:nth-child(6) { animation-delay: .3s; }
+@keyframes pf-won { 45% { translate: 0 -28%; } }
+@media (max-height: 620px) { .pf-note { min-height: 38px; font-size: 15px; padding: 3px 12px; } .pf-sheet { padding: 7px; } }
+.pf-mini b { position: relative; width: 25px; height: 29px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 5px; margin-left: -2px; }
+.pf-mini { gap: 0; } .pf-mini i { font: 800 15px/1 var(--font-display); }

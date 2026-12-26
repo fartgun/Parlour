@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v76';
+const VERSION = 'parlour-v77';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -48,7 +48,7 @@ const FILES = [
   'src/games/larder/art.js', 'src/games/larder/board.js', 'src/games/larder/larder.css', 'src/games/larder/larder.js', 'src/games/larder/maps.js', 'src/games/larder/rules.js',
   'src/games/rummy/rules.js', 'src/games/rummy/rummy.css', 'src/games/rummy/rummy.js',
   'src/games/rattle/rattle.css', 'src/games/rattle/rattle.js', 'src/games/rattle/rules.js',
-  'src/core/a11y.js', 'src/core/marks.js',
+  'src/core/a11y.js', 'src/core/marks.js', 'src/core/keys.js', 'src/style/keys.css',
   'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
   'src/games/crossword/crossword.css', 'src/games/crossword/crossword.js', 'src/games/crossword/puzzles.js', 'src/games/crossword/rules.js',
   'src/games/littlecross/littlecross.js', 'src/games/littlecross/puzzles.js', 'src/games/littlecross/rules.js',
@@ -77,6 +77,9 @@ const FILES = [
   'src/games/daisy/daisy.css', 'src/games/daisy/daisy.js', 'src/games/daisy/rules.js',
   'src/games/spades/rules.js', 'src/games/spades/spades.css', 'src/games/spades/spades.js',
   'src/games/hue/hue.css', 'src/games/hue/hue.js', 'src/games/hue/rules.js',
+  'src/games/proof/proof.css', 'src/games/proof/proof.js', 'src/games/proof/rules.js', 'src/games/proof/words.js',
+  'src/games/balloons/balloons.css', 'src/games/balloons/balloons.js', 'src/games/balloons/lists.js', 'src/games/balloons/rules.js',
+  'src/games/spiderette/deals.js', 'src/games/spiderette/rules.js', 'src/games/spiderette/spiderette.css', 'src/games/spiderette/spiderette.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

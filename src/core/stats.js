@@ -55,6 +55,9 @@ export const GAME_META = {
   daisy:       { name: 'Daisy Chain', fewest: 'chains', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   spades:      { name: 'Spades', fewest: 'hands', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   hue:         { name: 'Hue and Cry', fewest: 'rounds', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  proof:       { name: 'First Proof', fewest: 'tries', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  balloons:    { name: 'Balloons', fewest: 'pops', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  spiderette:  { name: 'Spiderette', fewest: 'moves', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   sudoku:      { name: 'Sudoku',    fewest: 'mistakes', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['expert', 'Expert']] },
   minesweeper: { name: 'Mines',     fewest: null,       levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
 };
