@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v79';
+const VERSION = 'parlour-v80';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -83,6 +83,23 @@ const FILES = [
   'src/games/jumble/jumble.css', 'src/games/jumble/jumble.js', 'src/games/jumble/pictures.js', 'src/games/jumble/rules.js',
   'src/games/peekaboo/peekaboo.css', 'src/games/peekaboo/peekaboo.js', 'src/games/peekaboo/rules.js',
   'src/games/chorus/chorus.css', 'src/games/chorus/chorus.js', 'src/games/chorus/rules.js',
+  'src/core/arcade-tiles.js', 'src/core/arcade.js', 'src/core/chance.js', 'src/core/discs.js', 'src/core/dropper.js', 'src/core/inks.js', 'src/core/sight.js',
+  'src/games/archery/archery.js', 'src/games/archery/rules.js',
+  'src/games/darts/darts.js', 'src/games/darts/rules.js',
+  'src/games/fidget/fidget.js', 'src/games/fidget/rules.js',
+  'src/games/flutter/flutter.js', 'src/games/flutter/rules.js',
+  'src/games/hollow/hollow.js', 'src/games/hollow/rules.js',
+  'src/games/kickabout/kickabout.js', 'src/games/kickabout/rules.js',
+  'src/games/pingpong/pingpong.js', 'src/games/pingpong/rules.js',
+  'src/games/pool/pool.js', 'src/games/pool/rules.js',
+  'src/games/rollaway/rollaway.js', 'src/games/rollaway/rules.js',
+  'src/games/sandfall/rules.js', 'src/games/sandfall/sandfall.js',
+  'src/games/snake/rules.js', 'src/games/snake/snake.js',
+  'src/games/tangle/rules.js', 'src/games/tangle/tangle.js',
+  'src/games/totter/rules.js', 'src/games/totter/totter.js',
+  'src/games/treehouse/rules.js', 'src/games/treehouse/treehouse.js',
+  'src/games/woodpile/rules.js', 'src/games/woodpile/woodpile.js',
+  'src/style/arcade.css',
   'src/games/proof/proof.css', 'src/games/proof/proof.js', 'src/games/proof/rules.js', 'src/games/proof/words.js',
   'src/games/balloons/balloons.css', 'src/games/balloons/balloons.js', 'src/games/balloons/lists.js', 'src/games/balloons/rules.js',
   'src/games/spiderette/deals.js', 'src/games/spiderette/rules.js', 'src/games/spiderette/spiderette.css', 'src/games/spiderette/spiderette.js',
