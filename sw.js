@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v74';
+const VERSION = 'parlour-v75';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -67,6 +67,11 @@ const FILES = [
   'src/core/puzzle.js',
   'src/core/squares.js',
   'src/style/puzzle.css',
+  'src/games/backgammon/backgammon.css', 'src/games/backgammon/backgammon.js', 'src/games/backgammon/rules.js',
+  'src/games/chess/board.js', 'src/games/chess/chess.css', 'src/games/chess/chess.js', 'src/games/chess/rules.js',
+  'src/games/chesspuzzles/chesspuzzles.css', 'src/games/chesspuzzles/chesspuzzles.js', 'src/games/chesspuzzles/puzzles.js', 'src/games/chesspuzzles/rules.js',
+  'src/games/dominoes/dominoes.css', 'src/games/dominoes/dominoes.js', 'src/games/dominoes/rules.js',
+  'src/games/ludo/ludo.css', 'src/games/ludo/ludo.js', 'src/games/ludo/rules.js',
   'src/games/spades/rules.js', 'src/games/spades/spades.css', 'src/games/spades/spades.js',
   'src/games/hue/hue.css', 'src/games/hue/hue.js', 'src/games/hue/rules.js',
 ];

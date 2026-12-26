@@ -26,6 +26,7 @@ const DEFAULTS = {
   crosswordSkip: true, // both Crosswords: typing jumps over squares that are already filled
   tictactoeClassic: false, // Tic Tac Toe: no marks are rubbed out, on any level
   keepersCount: true, // Keepers: how much each line still has to lose, under its total
+  chessBlack: false, // Chess: you play the dark pieces
   larderAuto: false, // Larder: the next wave starts by itself
   spadesQuick: false, // Spades: the animals play their cards faster
   hueAuto: false, // Hue and Cry: cries out by itself
