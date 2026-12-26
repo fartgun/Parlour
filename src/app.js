@@ -32,6 +32,7 @@ const GAMES = [
   { id: 'pyramid', name: 'Pyramid', blurb: 'Pairs that make 13. Kings go alone.', kind: 'Cards', tags: 'pyramid patience solitaire card thirteen 13 pairs', ink: 'var(--lilac)', art: artPyramid, load: () => import('./games/pyramid/pyramid.js') },
   { id: 'freecell', name: 'FreeCell', blurb: 'Every card face up. Every deal winnable.', kind: 'Cards', tags: 'free cell patience solitaire card', ink: 'var(--tomato)', art: artFreecell, load: () => import('./games/freecell/freecell.js') },
   { id: 'hearts', name: 'Hearts', blurb: 'Dodge the hearts. Three animals want you to have them.', kind: 'Cards', tags: 'tricks trick taking card queen of spades opponents versus computer animals', ink: 'var(--lilac)', art: artHearts, load: () => import('./games/hearts/hearts.js') },
+  { id: 'spades', name: 'Spades', blurb: 'Bid your tricks with a bear. Then go and take them.', kind: 'Cards', tags: 'tricks trick taking card bid partner partnership trumps nil bags versus computer opponent animals bear fox owl whist', ink: 'var(--sky)', art: artSpades, load: () => import('./games/spades/spades.js') },
   { id: 'mahjong', name: 'Mahjong', blurb: 'Match free tiles.', kind: 'Tiles', tags: 'mahjongg solitaire pairs match tile', ink: 'var(--mustard)', art: artMahjong, load: () => import('./games/mahjong/mahjong.js') },
   { id: 'smash', name: 'Tile Smash', blurb: 'Tray tiles. Smash pairs.', kind: 'Tiles', tags: 'mahjong tray blast match combo tile', ink: 'var(--tomato)', art: artSmash, load: () => import('./games/smash/smash.js') },
   { id: 'inkbelt', name: 'Ink Belt', blurb: 'Send ink pots round. Stamp out the picture.', kind: 'Puzzles', tags: 'pixel colour color conveyor belt shooter sort pots picture', ink: 'var(--teal)', art: artInkBelt, load: () => import('./games/inkbelt/inkbelt.js') },
@@ -53,6 +54,7 @@ const GAMES = [
   { id: 'clutch', name: 'Clutch', blurb: 'Drop eggs. Match two. Hatch a dragon.', kind: 'Arcade', tags: 'drop merge eggs dragon physics fruit combine nest cute falling', ink: 'var(--teal-deep)', art: artClutch, load: () => import('./games/clutch/clutch.js') },
   { id: 'larder', name: 'Larder', blurb: 'Animals guard the acorns. Bugs want them.', kind: 'Arcade', tags: 'tower defence defense td strategy towers waves animals bugs forest upgrade squirrel bear dragon', ink: 'var(--moss)', art: artLarder, load: () => import('./games/larder/larder.js') },
   { id: 'rummy', name: 'Rummy', blurb: 'Sets and runs. Knock before the animal does.', kind: 'Cards', tags: 'gin rummy melds sets runs card knock versus computer opponent animals frog fox owl', ink: 'var(--moss)', art: artRummy, load: () => import('./games/rummy/rummy.js') },
+  { id: 'hue', name: 'Hue and Cry', blurb: 'Match the colour or the number. One card left? Shout.', kind: 'Cards', tags: 'colour cards color cards match number action skip reverse draw two wild eights shedding party versus computer opponent animals frog bunny fox cat owl raccoon', ink: 'var(--tomato)', art: artHue, load: () => import('./games/hue/hue.js') },
   { id: 'rattle', name: 'Rattle', blurb: 'Five dice, three rolls, thirteen boxes.', kind: 'Versus', tags: 'dice yacht roll score card luck full house straight versus computer opponent animals', ink: 'var(--tomato)', art: artRattle, load: () => import('./games/rattle/rattle.js') },
   { id: 'cribbage', name: 'Cribbage', blurb: 'Fifteens, pairs and runs. First round the board.', kind: 'Cards', tags: 'crib pegging board pegs fifteen two 15 31 card count scoring versus computer opponent animals hedgehog squirrel raccoon', ink: 'var(--teal)', art: artCribbage, load: () => import('./games/cribbage/cribbage.js') },
   { id: 'checkers', name: 'Checkers', blurb: 'Jump their pieces. Crown your own.', kind: 'Versus', tags: 'draughts board game jump king versus computer opponent animals two player', ink: 'var(--teal)', art: artCheckers, load: () => import('./games/checkers/checkers.js') },
@@ -70,6 +72,15 @@ const GAMES = [
   { id: 'backgammon', name: 'Backgammon', blurb: 'Race home round the board. Mind the blots.', kind: 'Versus', tags: 'board game dice race tables versus computer opponent animals two player', ink: 'var(--teal-deep)', art: artBackgammon, load: () => import('./games/backgammon/backgammon.js') },
   { id: 'ludo', name: 'Ludo', blurb: 'Roll a six, run a lap, get everyone home.', kind: 'Versus', tags: 'parcheesi pachisi board game dice race family versus computer opponent animals two player', ink: 'var(--lilac)', art: artLudo, load: () => import('./games/ludo/ludo.js') },
   { id: 'dominoes', name: 'Dominoes', blurb: 'Match the ends. Empty your hand first.', kind: 'Versus', tags: 'domino tiles bones draw double six versus computer opponent animals', ink: 'var(--mustard)', art: artDominoes, load: () => import('./games/dominoes/dominoes.js') },
+  { id: 'tens', name: 'Strike Ten', blurb: 'Pairs that match, or make ten. Strike them out.', kind: 'Puzzles', tags: 'matching numbers number match take ten pairs digits sum add numbers puzzle maths', ink: 'var(--sky)', art: artTens, load: () => import('./games/tens/tens.js') },
+  { id: 'pileup', name: 'Pileup', blurb: 'Drop blocks. Matching numbers join up.', kind: 'Puzzles', tags: 'number merge drop merge numbers 2048 blocks columns stack falling combine double chain', ink: 'var(--teal-deep)', art: artPileup, load: () => import('./games/pileup/pileup.js') },
+  { id: 'daisy', name: 'Daisy Chain', blurb: 'Chain matching numbers. Grow a giant.', kind: 'Puzzles', tags: 'number connect link numbers merge 2048 2248 chain join swipe flowers dots combine double', ink: 'var(--rose)', art: artDaisy, load: () => import('./games/daisy/daisy.js') },
+  { id: 'caps', name: 'Caps', blurb: 'Mushroom caps, all muddled. Sort them by colour.', kind: 'Puzzles', tags: 'nuts bolts sort colour color stack stacking sorting mushrooms toadstools screw', ink: 'var(--moss)', art: artCaps, load: () => import('./games/caps/caps.js') },
+  { id: 'wriggle', name: 'Wriggle', blurb: 'A lawn in a tangle. Let the worms out in order.', kind: 'Puzzles', tags: 'pointers arrows arrow escape clear tangle untangle worms snakes out order board', ink: 'var(--tomato)', art: artWriggle, load: () => import('./games/wriggle/wriggle.js') },
+  { id: 'roly', name: 'Roly Poly', blurb: 'Roll the hedgehog. Paint the whole maze.', kind: 'Puzzles', tags: 'maze paint painting roll ball roller splat hedgehog swipe slide labyrinth', ink: 'var(--mustard)', art: artRoly, load: () => import('./games/roly/roly.js') },
+  { id: 'jumble', name: 'Jumble', blurb: 'A picture in pieces. Slide it back together.', kind: 'Puzzles', tags: 'sliding puzzle slide fifteen 15 picture tiles pieces jigsaw gap', ink: 'var(--lilac)', art: artJumble, load: () => import('./games/jumble/jumble.js') },
+  { id: 'peekaboo', name: 'Peekaboo', blurb: 'Animals hide in pairs. Remember who is where.', kind: 'Versus', tags: 'memory pairs concentration matching cards snap remember animals two player 2p versus', ink: 'var(--moss)', art: artPeekaboo, load: () => import('./games/peekaboo/peekaboo.js') },
+  { id: 'chorus', name: 'Dawn Chorus', blurb: 'The birds sing. Sing it back.', kind: 'Puzzles', tags: 'sound memory simon repeat pattern music notes birds song listen sequence', ink: 'var(--sky)', art: artChorus, load: () => import('./games/chorus/chorus.js') },
   { id: 'sudoku', name: 'Sudoku', blurb: 'Easy to expert.', kind: 'Puzzles', tags: 'numbers logic grid puzzle', ink: 'var(--lilac)', art: artSudoku, load: () => import('./games/sudoku/sudoku.js') },
   { id: 'minesweeper', name: 'Mines', blurb: 'Dig carefully.', kind: 'Puzzles', tags: 'minesweeper bombs flags logic grid puzzle', ink: 'var(--tomato)', art: artMines, load: () => import('./games/minesweeper/minesweeper.js') },
 ];
@@ -332,7 +343,7 @@ function setAside(save) {
 }
 
 // level keys and where each game remembers the last one picked
-const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], chess: ['chess.level', 'easy'], chesspuzzles: ['chesspuzzles.level', 'easy'], backgammon: ['backgammon.level', 'easy'], ludo: ['ludo.level', 'easy'], dominoes: ['dominoes.level', 'easy'], sudoku: ['sudoku.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
+const LAST_LEVEL = { spider: ['spider.suits', 1], solitaire: ['solitaire.mode', null], mahjong: ['mahjong.level', 'easy'], smash: ['smash.level', 'easy'], peaks: ['peaks.level', 'easy'], pyramid: ['pyramid.level', 'easy'], inkbelt: ['inkbelt.level', 'easy'], blocks: ['blocks.level', 'easy'], jars: ['jars.level', 'easy'], freecell: ['freecell.level', 'easy'], inkgram: ['inkgram.level', 'easy'], pipes: ['pipes.level', 'easy'], words: ['words.level', 'easy'], typetray: ['typetray.level', 'easy'], merge: ['merge.level', 'easy'], kakuro: ['kakuro.level', 'easy'], ember: ['ember.level', 'easy'], hearts: ['hearts.level', 'easy'], flipside: ['flipside.level', 'easy'], dens: ['dens.level', 'easy'], thicket: ['thicket.level', 'easy'], logjam: ['logjam.level', 'easy'], clutch: ['clutch.level', 'easy'], larder: ['larder.level', 'easy'], rummy: ['rummy.level', 'easy'], rattle: ['rattle.level', 'easy'], cribbage: ['cribbage.level', 'easy'], crossword: ['crossword.level', 'easy'], littlecross: ['littlecross.level', 'easy'], checkers: ['checkers.level', 'easy'], mancala: ['mancala.level', 'easy'], whales: ['whales.level', 'easy'], fourrow: ['fourrow.level', 'easy'], tictactoe: ['tictactoe.level', 'easy'], dots: ['dots.level', 'easy'], plots: ['plots.level', 'easy'], trails: ['trails.level', 'easy'], longwalk: ['longwalk.level', 'easy'], keepers: ['keepers.level', 'easy'], chess: ['chess.level', 'easy'], chesspuzzles: ['chesspuzzles.level', 'easy'], backgammon: ['backgammon.level', 'easy'], ludo: ['ludo.level', 'easy'], dominoes: ['dominoes.level', 'easy'], tens: ['tens.level', 'easy'], pileup: ['pileup.level', 'easy'], daisy: ['daisy.level', 'easy'], caps: ['caps.level', 'easy'], wriggle: ['wriggle.level', 'easy'], roly: ['roly.level', 'easy'], jumble: ['jumble.level', 'easy'], peekaboo: ['peekaboo.level', 'easy'], chorus: ['chorus.level', 'easy'], sudoku: ['sudoku.level', 'easy'], spades: ['spades.level', 'easy'], hue: ['hue.level', 'easy'], minesweeper: ['mines.level', 'easy'] };
 function hubStreak(id) {
   const [key, def] = LAST_LEVEL[id] || [];
   if (id === 'solitaire') {
@@ -672,6 +683,49 @@ function artKeepers() {
     <path d="M51 37l18 17M69 37L51 54M75 61l18 17M93 61L75 78" stroke="var(--tomato)" stroke-width="3.5" stroke-linecap="round"/>
     <g fill="none" stroke="var(--teal)" stroke-width="3"><circle cx="84" cy="45" r="10"/><circle cx="60" cy="69" r="10"/></g></svg>`;
 }
+function artTens() {
+  const n = (x, y, t, c, o = 1) => `<rect x="${x}" y="${y}" width="22" height="22" fill="var(--${c})" stroke="var(--ink)" stroke-width="2"/><text x="${x + 11}" y="${y + 17}" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="16" fill="${c === 'mustard' ? '#1d1b2e' : 'var(--ink)'}" opacity="${o}">${t}</text>`;
+  return `<svg viewBox="0 0 120 90"><rect x="16" y="12" width="88" height="66" fill="var(--paper)"/>
+    ${n(16, 12, 7, 'mustard')}${n(38, 12, 1, 'paper')}${n(60, 12, 8, 'paper')}${n(82, 12, 5, 'paper')}${n(16, 34, 4, 'paper')}${n(38, 34, 3, 'mustard')}${n(60, 34, 6, 'paper-2', .35)}${n(82, 34, 9, 'paper')}${n(16, 56, 2, 'paper')}${n(38, 56, 9, 'paper-2', .35)}${n(60, 56, 6, 'mustard')}${n(82, 56, 6, 'mustard')}
+    <path d="M20 16l37 37M64 67h36" stroke="var(--tomato)" stroke-width="4.5" stroke-linecap="round"/><rect x="16" y="12" width="88" height="66" rx="3" fill="none" stroke="var(--ink)" stroke-width="3.5"/></svg>`;
+}
+function artPileup() {
+  const b = (x, y, t, c) => `<rect x="${x}" y="${y}" width="22" height="22" rx="4" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.5"/><text x="${x + 11}" y="${y + 16}" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="${String(t).length > 1 ? 12 : 15}" fill="#1d1b2e">${t}</text>`;
+  return `<svg viewBox="0 0 120 90"><path d="M22 14v68h76V14" fill="none" stroke="var(--paper)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${b(25, 58, 64, 'tomato')}${b(49, 58, 16, 'lilac')}${b(73, 58, 32, 'mustard')}${b(25, 34, 8, 'mustard')}${b(49, 10, 8, 'mustard')}
+    <path d="M60 37v12M55 45l5 5 5-5" fill="none" stroke="var(--paper)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function artDaisy() {
+  const d = (x, y, t, c, r = 1) => `<g transform="translate(${x} ${y}) scale(${r})">${Array.from({ length: 9 }, (_, k) => `<ellipse cx="0" cy="-12" rx="4.6" ry="6.5" transform="rotate(${k * 40})" fill="var(--${c})" stroke="var(--ink)" stroke-width="1.8"/>`).join('')}<circle r="10" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text y="5" text-anchor="middle" font-family="var(--font-display)" font-weight="800" font-size="14" fill="var(--ink)">${t}</text></g>`;
+  return `<svg viewBox="0 0 120 90"><path d="M24 66L46 32 78 56" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 66L46 32 78 56" fill="none" stroke="var(--moss)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${d(24, 66, 2, 'mustard')}${d(46, 30, 2, 'mustard')}${d(84, 52, 4, 'tomato', 1.5)}</svg>`;
+}
+function artCaps() {
+  const st = (x, caps) => `<rect x="${x + 9}" y="22" width="10" height="58" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>${caps.map((c, k) => `<path transform="translate(${x} ${62 - k * 13})" d="M0 13Q0 0 14 0T28 13q0 3-3 3H3q-3 0-3-3z" fill="var(--${c})" stroke="var(--ink)" stroke-width="2.5"/>`).join('')}`;
+  return `<svg viewBox="0 0 120 90"><path d="M6 81h108" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>${st(11, ['tomato', 'tomato', 'tomato'])}${st(46, ['mustard', 'lilac', 'mustard'])}${st(81, ['lilac', 'lilac'])}<g transform="translate(81 12) rotate(-10 14 8)"><path d="M0 13Q0 0 14 0T28 13q0 3-3 3H3q-3 0-3-3z" fill="var(--lilac)" stroke="var(--ink)" stroke-width="2.5"/></g></svg>`;
+}
+function artWriggle() {
+  const w = (d, c, x, y, r) => `<path d="${d}" stroke="var(--ink)" stroke-width="15"/><path d="${d}" stroke="var(--${c})" stroke-width="10"/><g transform="translate(${x} ${y}) rotate(${r})" fill="#1d1b2e" stroke="none"><circle cx="-2.6" cy="-1" r="1.8"/><circle cx="2.6" cy="-1" r="1.8"/></g>`;
+  return `<svg viewBox="0 0 120 90"><rect x="8" y="6" width="104" height="78" rx="5" fill="var(--moss)" stroke="var(--ink)" stroke-width="3.5"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${w('M24 68V46H44V24H64', 'mustard', 64, 24, 90)}${w('M46 68H70V46H94', 'lilac', 94, 46, 90)}${w('M94 68V68.1', 'rose', 94, 68, 0)}</g></svg>`;
+}
+function artRoly() {
+  const rows = ['#######', '#xxxxo#', '#x##.##', '#x##..#', '#xxx#.#'], s = 15;
+  return `<svg viewBox="0 0 120 90"><g transform="translate(7.5 7.5)">${rows.map((r, y) => [...r].map((c, x) => c === '#' ? '' : `<rect x="${x * s}" y="${y * s}" width="${s}" height="${s}" fill="var(--${c === '.' ? 'paper' : 'tomato'})" stroke="var(--ink)" stroke-width="1.6"/>`).join('')).join('')}<path transform="translate(82.5 22.5)" d="M${Array.from({ length: 28 }, (_, k) => `${((k % 2 ? 9 : 13) * Math.cos(k * Math.PI / 14)).toFixed(1)} ${((k % 2 ? 9 : 13) * Math.sin(k * Math.PI / 14)).toFixed(1)}`).join('L')}z" fill="var(--brown)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
+}
+function artJumble() {
+  const sq = [[0, 0, 0, 0], [1, 0, 1, 0], [2, 0, 2, 0], [0, 1, 0, 1], [1, 1, 1, 1], [2, 1, 2, 1], [0, 2, 0, 2], [1, 2, 2, 2]];
+  return `<svg viewBox="0 0 120 90"><rect x="22" y="7" width="76" height="76" rx="5" fill="#1d1b2e" stroke="var(--ink)" stroke-width="3"/>${sq.map(([px, py, x, y]) => `<svg x="${25 + x * 24}" y="${10 + y * 24}" width="22" height="22" viewBox="${px * 24} ${py * 24} 24 24"><path d="M0 0h72v72H0z" fill="var(--sky)"/><path d="M0 50Q30 40 72 48V72H0z" fill="var(--moss)"/><circle cx="58" cy="13" r="7" fill="var(--mustard)"/><path d="M14 18l13 9h12l13-9-2 20Q48 54 33 62 18 54 16 38z" fill="var(--tomato)" stroke="#1d1b2e" stroke-width="3" stroke-linejoin="round"/><circle cx="27" cy="38" r="2.6" fill="#1d1b2e"/><circle cx="39" cy="38" r="2.6" fill="#1d1b2e"/><path d="M29 50h8l-4 5z" fill="#1d1b2e"/></svg>`).join('')}</svg>`;
+}
+function artPeekaboo() {
+  const b = (x, y) => `<g transform="translate(${x} ${y})"><rect width="30" height="32" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.8"/><path d="M5 26Q1 21 6 17 6 10 12 11 15 5 19 11 25 10 24 17 29 21 25 26z" fill="var(--teal)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><g fill="#1d1b2e"><circle cx="12" cy="20" r="1.8"/><circle cx="18" cy="20" r="1.8"/></g></g>`;
+  const f = (x, y) => `<g transform="translate(${x} ${y})"><rect width="30" height="32" rx="5" fill="var(--mustard)" stroke="var(--ink)" stroke-width="2.8"/><path d="M5 6l7 5h6l7-5-1 11Q23 24 15 28 7 24 6 17z" fill="var(--tomato)" stroke="#1d1b2e" stroke-width="2.2" stroke-linejoin="round"/><g fill="#1d1b2e"><circle cx="11.500" cy="17" r="1.700"/><circle cx="18.500" cy="17" r="1.700"/><path d="M13 23h4l-2 2.500z"/></g></g>`.replace(/\.(\d)00/g, '.$1');
+  return `<svg viewBox="0 0 120 90">${b(9, 9)}${f(45, 9)}${b(81, 9)}${b(9, 49)}${b(45, 49)}${f(81, 49)}</svg>`;
+}
+function artChorus() {
+  const b = (x, y, c, open) => `<g transform="translate(${x} ${y})" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 30v8M20 30v8" fill="none"/><path d="M4 22L-6 16-4 26z" fill="var(--${c})"/><path d="M2 22Q3 14 9 11 11 2 20 3 29 5 28 14 30 31 15 32 1 32 2 22z" fill="var(--${c})"/>${open ? '<path d="M27 8l9-5-5 8zM27 14l8 3-4-6z" fill="var(--mustard)"/>' : '<path d="M28 9l8 3-8 3z" fill="var(--mustard)"/>'}<circle cx="22" cy="10" r="1.6" fill="#1d1b2e" stroke="none"/></g>`;
+  const n = (x, y) => `<g transform="translate(${x} ${y})"><path d="M4 12V1l9-2v11" fill="none" stroke="var(--ink)" stroke-width="2.4"/><ellipse cx="2" cy="12" rx="3.2" ry="2.600" fill="var(--ink)"/><ellipse cx="11" cy="10" rx="3.2" ry="2.600" fill="var(--ink)"/></g>`.replace(/\.600/g, '.6');
+  return `<svg viewBox="0 0 120 90"><path d="M6 78H114" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M8 78H112" stroke="var(--brown)" stroke-width="2.5" stroke-linecap="round"/>${b(16, 38, 'tomato', true)}${b(62, 38, 'lilac', false)}${n(56, 17)}${n(80, 10)}</svg>`;
+}
 function artSudoku() {
   return `<svg viewBox="0 0 120 90"><rect x="30" y="10" width="66" height="66" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
     <path d="M52 10v66M74 10v66M30 32h66M30 54h66" stroke="var(--ink)" stroke-width="2"/>
@@ -802,5 +856,25 @@ function artCrossword() {
   return `<svg viewBox="0 0 120 90">
     <g fill="var(--ink)"><rect x="10.5" y="38" width="105" height="21"/><rect x="52.5" y="17" width="21" height="63"/></g>
     ${sq(7.5, 34.5, 'O')}${sq(28.5, 34.5, 'T')}${sq(70.5, 34.5, 'E')}${sq(91.5, 34.5, 'R')}${sq(49.5, 13.5, 'F')}${sq(49.5, 34.5, '')}${sq(49.5, 34.5, 'T', true)}${sq(49.5, 55.5, 'X')}
+  </svg>`;
+}
+function artSpades() {
+  // the ace of trumps with a bear behind it, and the bid
+  const spade = 'M12 1.8S2.8 8.6 2.8 13.6c0 2.9 2.2 4.6 4.6 4.6 1.7 0 3-.8 3.8-1.9L10 22h4l-1.2-5.7c.8 1.1 2.1 1.9 3.8 1.9 2.4 0 4.6-1.7 4.6-4.6C21.2 8.6 12 1.8 12 1.8z';
+  return `<svg viewBox="0 0 120 90">
+    <svg x="8" y="6" width="50" height="50">${animalSVG('bear')}</svg>
+    <g transform="rotate(7 72 48)"><rect x="48" y="12" width="48" height="68" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+      <g transform="translate(53 27) scale(1.6)"><path d="${spade}" fill="var(--sky)" transform="translate(1.6 1.2)"/><path d="${spade}" fill="var(--ink)"/></g></g>
+    <circle cx="33" cy="67" r="14" fill="var(--mustard)" stroke="var(--ink)" stroke-width="3"/>
+    <text x="33" y="74" font-family="Bricolage" font-weight="800" font-size="19" text-anchor="middle" fill="#1d1b2e">4</text>
+  </svg>`;
+}
+function artHue() {
+  // three cards of different inks fanned out, and somebody shouting
+  const card = (x, y, r, c, n) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-17" y="-25" width="34" height="50" rx="6" fill="var(--${c})" stroke="var(--ink)" stroke-width="3"/><rect x="-10" y="-13" width="20" height="26" rx="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text y="7.5" font-family="Bricolage" font-weight="800" font-size="20" text-anchor="middle" fill="var(--ink)">${n}</text></g>`;
+  return `<svg viewBox="0 0 120 90">
+    ${card(30, 56, -16, 'teal', 7)}${card(54, 51, -2, 'mustard', 7)}${card(78, 55, 13, 'tomato', 3)}
+    <svg x="72" y="2" width="42" height="42">${animalSVG('frog')}</svg>
+    <path d="M70 12l-9-4M68 21l-10 1M71 30l-7 4" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
   </svg>`;
 }

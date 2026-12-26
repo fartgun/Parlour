@@ -1,0 +1,32 @@
+/* Caps: mushroom caps threaded on stalks */
+.cp-field { gap: 8px; }
+.cp-bed { --w: 60px; --ch: calc(var(--w) * .4); display: grid; grid-template-columns: repeat(var(--cols), var(--w)); gap: 10px 8px; justify-content: center; align-items: end; user-select: none; -webkit-user-select: none; }
+.cp-stalk { width: var(--w); height: calc(var(--ch) * var(--high) + var(--w) * .72); touch-action: manipulation; place-items: initial; }
+/* a cap in flight belongs to its new stalk, so it mustn't catch taps meant for others */
+.cp-stalk > * { pointer-events: none; }
+/* the stalk itself, standing in a tuft of grass */
+.cp-stalk > u { position: absolute; left: 36%; width: 28%; bottom: 0; height: calc(var(--ch) * var(--room) + var(--w) * .34); box-sizing: border-box; background: color-mix(in srgb, var(--mustard) 22%, var(--paper)); border: 2.5px solid var(--ink); border-radius: calc(var(--w) * .16) calc(var(--w) * .16) 5px 5px; }
+.cp-stalk::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 0; height: calc(var(--w) * .13); background: var(--moss); border: 2.5px solid var(--ink); border-radius: 99px; box-sizing: border-box; z-index: 1; }
+.cp-stalk:focus-visible { outline-offset: 2px; border-radius: 10px; }
+.cp-slot { position: absolute; left: 0; width: 100%; bottom: calc(var(--w) * .12 + var(--ch) * var(--k)); z-index: calc(var(--k) + 2); transition: bottom .16s var(--ease-snap); }
+.cp-slot.is-up { bottom: calc(var(--w) * .3 + var(--ch) * var(--k)); }
+.cp-cap { position: relative; width: 100%; aspect-ratio: 100 / 56; }
+.cp-cap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cp-cap .c { fill: var(--c); stroke: var(--ink); stroke-width: 5; }
+.cp-cap .s { fill: #f3ebdd; opacity: .85; } .cp-cap .r { fill: none; stroke: #1d1b2e; stroke-width: 3.5; opacity: .3; }
+.cp-cap b { position: absolute; inset: 0; display: grid; place-items: center; font: 800 calc(var(--w) * .28)/1 var(--font-display); color: var(--ink); }
+.cp-cap.is-hid .c { fill: var(--paper-3); } .cp-cap.is-hid .s { display: none; }
+.cp-cap i { display: none; }
+.has-marks .cp-cap .s { display: none; }
+.has-marks .cp-cap i { display: block; position: absolute; left: 39%; top: 22%; width: 22%; aspect-ratio: 1; background: #1d1b2e; }
+.cp-slot.is-found .cp-cap { animation: cp-found .3s var(--ease-snap); }
+@keyframes cp-found { from { transform: scaleX(.1); } }
+.cp-face { position: absolute; left: 30%; width: 40%; z-index: 20; bottom: calc(var(--w) * .17); fill: #1d1b2e; }
+.cp-face path { fill: none; stroke: #1d1b2e; stroke-width: 2.6; stroke-linecap: round; }
+.cp-stalk.is-shake { animation: pz-shake .26s; }
+.cp-stalk.is-hop { animation: cp-hop .42s var(--ease-snap); }
+@keyframes cp-hop { 35% { transform: translateY(-9%) scale(1.04, 1.05); } 70% { transform: scale(1.05, .95); } }
+.cp-stalk.is-hint { animation: cp-hint .5s ease-in-out 4 alternate; }
+@keyframes cp-hint { to { transform: translateY(-7px); } }
+.cp-mini { --w: 32px; --ch: 13px; --high: 3; position: relative; width: 32px; height: 58px; }
+.cp-mini > u { position: absolute; left: 36%; width: 28%; bottom: 0; height: 54px; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 5px 5px 2px 2px; }

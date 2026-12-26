@@ -1,0 +1,27 @@
+/* Roly Poly: a maze to paint, and a hedgehog in a ball */
+.rp-field { touch-action: none; user-select: none; -webkit-user-select: none; }
+.rp-frame { --pz-shadow: var(--mustard); overflow: hidden; background-color: var(--teal-deep); background-image: radial-gradient(rgba(243,235,221,.1) 26%, transparent 29%); background-size: 8px 8px; outline: none; }
+.rp-floor { display: grid; grid-template-columns: repeat(var(--n), var(--s)); grid-auto-rows: var(--s); }
+.rp-sq { background: var(--paper); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 40%, transparent), 0 0 0 1.5px var(--ink); transition: background-color .05s linear; }
+.rp-sq.is-on { background: color-mix(in srgb, var(--c) 78%, var(--paper)); }
+.rp-sq.is-in { animation: pz-pop .28s var(--ease-snap) backwards; }
+.rp-sq.is-wave { animation: rp-wave .36s var(--ease-snap) var(--d, 0ms); }
+@keyframes rp-wave { 50% { transform: scale(.78); } }
+.rp-ball { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); transition: transform 0ms linear; pointer-events: none; z-index: 2; }
+.rp-roll, .rp-hog { position: absolute; inset: -4%; } .rp-ball svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rp-roll { display: none; }
+.rp-ball.is-rolling .rp-roll { display: block; animation: rp-spin .28s linear infinite; } .rp-ball.is-rolling .rp-hog { display: none; }
+.rp-ball.is-rolling[data-dir="left"] .rp-roll, .rp-ball.is-rolling[data-dir="up"] .rp-roll { animation-direction: reverse; }
+@keyframes rp-spin { to { transform: rotate(360deg); } }
+.rp-ball .q, .rp-mini .q { fill: var(--brown); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .rp-ball .t, .rp-mini .t { fill: none; stroke: #1d1b2e; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+.rp-ball.is-stop .rp-hog { animation: pz-pop .24s var(--ease-snap); }
+.rp-ball.is-left .rp-hog { animation: rp-l .2s; } .rp-ball.is-right .rp-hog { animation: rp-r .2s; } .rp-ball.is-up .rp-hog { animation: rp-u .2s; } .rp-ball.is-down .rp-hog { animation: rp-d .2s; }
+@keyframes rp-l { 50% { transform: translateX(-12%); } } @keyframes rp-r { 50% { transform: translateX(12%); } } @keyframes rp-u { 50% { transform: translateY(-12%); } } @keyframes rp-d { 50% { transform: translateY(12%); } }
+.rp-arrow { position: absolute; width: var(--s); height: var(--s); z-index: 3; pointer-events: none; }
+.rp-arrow[hidden] { display: none; }
+.rp-arrow svg { width: 100%; height: 100%; display: block; fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; animation: rp-nudge .5s ease-in-out infinite alternate; }
+.rp-arrow[data-dir="down"] { rotate: 90deg; } .rp-arrow[data-dir="left"] { rotate: 180deg; } .rp-arrow[data-dir="up"] { rotate: 270deg; }
+@keyframes rp-nudge { to { transform: translateX(18%); } }
+.rp-mini { display: grid; grid-template-columns: repeat(5, 15px); border: 2px solid var(--ink); }
+.rp-mini i { width: 15px; height: 15px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--ink); } .rp-mini i.w { background: var(--teal-deep); } .rp-mini i.p { background: var(--tomato); }
+.rp-mini svg { display: block; width: 100%; height: 100%; }

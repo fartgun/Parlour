@@ -23,9 +23,16 @@ export function fitBoard(field, frame, size, { w = 30, ht = 30, max = 74, after 
 // One finger on a grid. `down(i)` when it lands on a square (return false to
 // ignore it), `over(i)` for each new square it's dragged onto, `up(moved, i)`
 // when it lifts, or `cancel()`. A fast drag reports the squares it skipped.
-export function strokes(grid, { down, over, up, cancel }) {
+// With `round` a drag has to come near the middle of a square to count, so it
+// can pass between two on the diagonal.
+export function strokes(grid, { down, over, up, cancel, round = false }) {
   let s = null;
-  const at = (x, y) => { const el = document.elementFromPoint(x, y)?.closest?.('.pz-cell'); return el && grid.contains(el) ? +el.dataset.i : -1; };
+  const at = (x, y, near = false) => {
+    const el = document.elementFromPoint(x, y)?.closest?.('.pz-cell');
+    if (!el || !grid.contains(el)) return -1;
+    if (near) { const r = el.getBoundingClientRect(); if (Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) > r.width * .42) return -1; }
+    return +el.dataset.i;
+  };
   grid.addEventListener('pointerdown', (e) => {
     if (s || e.button > 0) return;
     const i = at(e.clientX, e.clientY);
@@ -39,7 +46,7 @@ export function strokes(grid, { down, over, up, cancel }) {
     if (!s || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
     for (let k = 1; k <= n && s; k++) {
-      const i = at(s.x + dx * k / n, s.y + dy * k / n);
+      const i = at(s.x + dx * k / n, s.y + dy * k / n, round);
       if (i >= 0 && i !== s.i) { s.i = i; s.moved = true; over?.(i, e); }
     }
     if (s) { s.x = e.clientX; s.y = e.clientY; }

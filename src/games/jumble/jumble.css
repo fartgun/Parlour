@@ -1,0 +1,18 @@
+/* Jumble: a picture in sliding squares */
+.jb-frame { --pz-shadow: var(--lilac); box-sizing: content-box; width: calc(var(--s) * var(--n)); height: calc(var(--s) * var(--n)); overflow: hidden; background: #1d1b2e; }
+.jb-board { position: absolute; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.jb-tile { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); padding: 1.5px; box-sizing: border-box; transform: translate(calc(var(--s) * var(--x)), calc(var(--s) * var(--y))); transition: transform .13s var(--ease-snap); }
+.jb-cut { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 5px; pointer-events: none; }
+.jb-cut > span, .jb-mini i > span { position: absolute; width: 100%; height: 100%; }
+.jb-cut svg { position: absolute; left: 0; top: 0; width: calc(100% * var(--n)); height: calc(100% * var(--n)); display: block; }
+.jb-tile b { display: none; position: absolute; left: 4px; top: 4px; min-width: 17px; padding: 1px 3px; box-sizing: border-box; font: 700 12px/15px var(--font-mono); text-align: center; color: #1d1b2e; background: #f3ebdd; border-radius: 4px; pointer-events: none; }
+.has-nums .jb-tile b { display: block; } .has-nums .jb-tile.is-home b { background: var(--mustard); }
+.jb-last { opacity: 0; pointer-events: none; }
+.jb-tile.is-shake .jb-cut { animation: pz-shake .22s; }
+/* whole again: the lines close up and the last square fades in */
+.is-whole .jb-tile { padding: 0; transition: padding .3s; } .is-whole .jb-cut { border-radius: 0; } .is-whole .jb-tile b { display: none; } .is-whole .jb-last { opacity: 1; transition: opacity .5s; }
+.jb-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.jb-top .pz-note { align-content: center; }
+.jb-small { width: 76px; height: 76px; flex: none; border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; } .jb-small svg { width: 100%; height: 100%; display: block; }
+@media (max-height: 600px) { .jb-small { width: 56px; height: 56px; } }
+.jb-mini { display: grid; grid-template-columns: repeat(3, 22px); gap: 1px; background: #1d1b2e; border: 2px solid var(--ink); } .jb-mini i { position: relative; overflow: hidden; width: 22px; height: 22px; } .jb-mini svg { width: 300%; height: 300%; display: block; }

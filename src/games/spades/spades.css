@@ -1,0 +1,18 @@
+/* Spades: the Hearts table (hearts.css) with a bid in the middle */
+.sp-board .ht-seat.is-ours .ht-tag { background: var(--teal); color: var(--paper); }
+.sp-bid { position: absolute; left: 50%; transform: translate(-50%, -50%); z-index: 50; display: grid; justify-items: center; gap: 8px; width: 186px; padding: 12px 10px 14px; text-align: center; color: var(--ink); background: var(--paper); }
+.sp-bid[hidden] { display: none; }
+.sp-bid.is-nudged { animation: sp-nudge .3s; }
+@keyframes sp-nudge { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+.sp-bid strong { font: 800 16px/1.1 var(--font-display); }
+.sp-steps { display: flex; align-items: center; gap: 8px; }
+.sp-step { width: 42px; height: 42px; padding: 0; font: 800 24px/1 var(--font-display); }
+.sp-amount { width: 62px; font: 800 36px/1 var(--font-display); }
+.sp-bidnote { margin: 0; min-height: 2.5em; font-size: 13px; line-height: 1.25; font-weight: 600; }
+.sp-bid .btn--mustard { min-height: 40px; padding: 6px 26px; }
+@media (max-height: 640px) {
+  .sp-bid { gap: 3px; padding: 7px 8px 9px; width: 168px; } .sp-bid strong { display: none; } .sp-step { width: 38px; height: 32px; } .sp-amount { font-size: 28px; }
+  .sp-bidnote { font-size: 12px; line-height: 1.15; min-height: 2.3em; } .sp-bid .btn--mustard { min-height: 32px; padding: 3px 24px; }
+}
+.sp-mini { display: grid; place-items: center; width: 32px; height: 32px; font: 800 19px/1 var(--font-display); background: var(--mustard); color: #1d1b2e; border: 2px solid var(--ink); border-radius: 50%; }
+.sp-mini--bag { width: 44px; background: var(--tomato); color: var(--paper); }
