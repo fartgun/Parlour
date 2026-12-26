@@ -86,6 +86,7 @@ const FILES = [
   'src/games/proof/proof.css', 'src/games/proof/proof.js', 'src/games/proof/rules.js', 'src/games/proof/words.js',
   'src/games/balloons/balloons.css', 'src/games/balloons/balloons.js', 'src/games/balloons/lists.js', 'src/games/balloons/rules.js',
   'src/games/spiderette/deals.js', 'src/games/spiderette/rules.js', 'src/games/spiderette/spiderette.css', 'src/games/spiderette/spiderette.js',
+  'src/games/masquerade/guests.js', 'src/games/masquerade/masquerade.css', 'src/games/masquerade/masquerade.js', 'src/games/masquerade/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

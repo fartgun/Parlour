@@ -71,6 +71,7 @@ const GAME_NAMES = {
   proof:       ['Off the press', 'Proof reader', 'First Proof regular'],
   balloons:    ['Up and away', 'High flyer', 'Balloons regular'],
   spiderette:  ['Small web', 'Fine thread', 'Spiderette regular'],
+  masquerade:  ['Unmasked', 'Belle of the ball', 'Masquerade regular'],
   sudoku:      ['First grid', 'Expert grid', 'Sudoku regular'],
   minesweeper: ['Still standing', 'Minefield', 'Mines regular'],
 };
@@ -201,6 +202,7 @@ const SPECIALS = [
   { group: 'proof', id: 'proof-clean', mark: 'OK', name: 'Passed for print', desc: 'Win First Proof on Hard with no hints', goal: 1, value: s => s.feats['proof.clean'] || 0 },
   { group: 'balloons', id: 'balloons-none', mark: '0', name: 'Not one pop', desc: 'Finish a flight in Balloons without popping any', goal: 1, value: s => s.feats['balloons.none'] || 0 },
   { group: 'balloons', id: 'balloons-last', mark: '1', name: 'By a string', desc: 'Finish a flight in Balloons with one balloon left', goal: 1, value: s => s.feats['balloons.last'] || 0 },
+  { group: 'masquerade', id: 'masquerade-quick', mark: '4', name: 'Sharp questions', desc: 'Find their guest in 4 turns or fewer, 3 times in Masquerade', goal: 3, value: s => s.feats['masquerade.quick'] || 0 },
   { group: 'words', id: 'words-quick', mark: '<3m', name: 'Sharp eyes', desc: 'Clear a Hard Wordsearch in under three minutes', test: () => bestTime('words', 'hard') < 180 },
   { group: 'pipes', id: 'pipes-quick', mark: '<2m', name: 'Plumber', desc: 'Connect a Hard Ink Pipes board in under two minutes', test: () => bestTime('pipes', 'hard') < 120 },
   { group: 'pyramid', id: 'pyramid-quick', mark: '<2m', name: 'Steep climb', desc: 'Clear a Pyramid in under two minutes', test: () => ['easy', 'medium', 'hard'].some(l => bestTime('pyramid', l) < 120) },

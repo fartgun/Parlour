@@ -57,7 +57,7 @@ function holdTab(e, wrap) {
 
 // ---- Boards --------------------------------------------------------------
 const STOCK = '.sol-slot--stock, .pk-stock-slot';
-const PIECES = '.mj-board .mj-tile:not(.gone), .ms-cell, .pp-cell, .kk-cell, .sd-cell, .jr-jar, .ib-pot.front, .cw-cell, .vs-sq, .pz-cell, .card.is-stock';
+const PIECES = '.mj-board .mj-tile:not(.gone), .ms-cell, .pp-cell, .kk-cell, .sd-cell, .jr-jar, .ib-pot.front, .cw-cell, .vs-sq, .pz-cell, .mq-guest, .card.is-stock';
 const RANKS = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' };
 
 // Where a piece can be seen and pressed: the first of a few spots on it that

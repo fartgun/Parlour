@@ -248,6 +248,12 @@ export const GAME_OPTIONS = {
   spiderette: {
     rules: 'Spider with one pack instead of two, so a game takes a few minutes. Build down on the columns in any suit, but only a run of one suit can be moved together. An empty column takes anything. A run from king down to ace in one suit goes home by itself, and four of them clear the table. When you run out of moves, tap the stock: it puts a new card on every column, empty ones too, and the last deal only has three. Easy is all spades, Medium has two suits and Hard has all four. Every deal has been checked and can be won.',
   },
+  masquerade: {
+    toggles: [
+      { key: 'masqueradeByHand', title: 'Turn them over yourself', note: 'Tap guests to turn them over after each answer, instead of having it done for you.' },
+    ],
+    rules: 'Everybody at the ball came with a guest, and nobody will say which. You can see yours at the top right. On your turn, press Ask and choose a yes or no question about the guest your opponent came with. Everyone it can’t be is turned over. Then they ask about yours. When you think you know, tap a guest and name them: right and you win, wrong and you lose your turn. The first to name the other’s guest wins. Easy has 12 guests and Hedgehog, who asks whatever comes to mind. Medium has 16 and Squirrel, who thinks a bit. Hard has 20 and Raccoon, who picks every question carefully and goes first. They only know what you’ve answered, never who your guest is.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
