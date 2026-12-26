@@ -31,7 +31,7 @@ export function mount(root, { exit }) {
     hints: { easy: null, medium: 6, hard: 4, pair: null },
     onHint() { const S = A.S; if (!mine(S)) { sfx.nope(); return false; } const [n, t] = best(S.left[S.turn], LEVELS[S.level].double); mark = { n, t, x: bed(n, t) }; A.fx.say(CX, TALL - 27, nameOf({ n, times: t, score: n * t }), 'mustard', 8); sfx.hint(); },
     stats: (S, G) => [['from', LEVELS[G.level].from], ['darts', S.thrown[0]], ...(LEVELS[G.level].double ? [['finish', 'double']] : [])],
-    onPaint(S, G) { const got = S.start - S.left[S.turn], sub = (i) => S.turn === i && !S.over ? (S.bust ? 'bust' : S.darts.length ? 'this turn ' + got : i && !LEVELS[G.level].casual ? 'aiming' : '3 darts') : ''; head.paint(G.level, S.left, S.over ? null : S.turn, [sub(0), sub(1)]); },
+    onPaint(S, G) { const got = S.start - S.left[S.turn], sub = (i) => S.turn === i && !S.over ? (S.bust ? 'bust' : S.darts.length ? 'scored ' + got : i && !LEVELS[G.level].casual ? 'aiming' : '3 darts') : ''; head.paint(G.level, S.left, S.over ? null : S.turn, [sub(0), sub(1)]); },
     onNew() { grip = mark = keys = null; },
     step(S) {
       if (grip) { grip.t += 1 / 120; if (keys) { grip.x = clamp(grip.x + keys.x * .32, 4, WIDE - 4); grip.y = clamp(grip.y + keys.y * .32, 4, TALL - 24); } }

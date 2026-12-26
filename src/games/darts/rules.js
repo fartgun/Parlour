@@ -13,7 +13,7 @@ export const LEVELS = {
   hard: { label: 'Hard', sub: '301', from: 301, sway: 4.6, miss: 3.4, double: true },
   pair: { label: '2P', sub: 'One phone', casual: true, from: 201, sway: 3.2, double: false },
 };
-export const FOES = { easy: ['redpanda', 'Red panda'], medium: ['cat', 'Cat'], hard: ['dragon', 'Dragon'] };
+export const FOES = { easy: ['redpanda', 'Panda'], medium: ['cat', 'Cat'], hard: ['dragon', 'Dragon'] };
 export const FLY = 26, REST = 130, PONDER = 95; // ticks
 
 export function newGame(level, seed) {
