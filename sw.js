@@ -75,6 +75,9 @@ const FILES = [
   'src/games/tens/rules.js', 'src/games/tens/tens.css', 'src/games/tens/tens.js',
   'src/games/pileup/pileup.css', 'src/games/pileup/pileup.js', 'src/games/pileup/rules.js',
   'src/games/daisy/daisy.css', 'src/games/daisy/daisy.js', 'src/games/daisy/rules.js',
+  'src/games/caps/caps.css', 'src/games/caps/caps.js', 'src/games/caps/rules.js',
+  'src/games/wriggle/rules.js', 'src/games/wriggle/wriggle.css', 'src/games/wriggle/wriggle.js',
+  'src/games/roly/roly.css', 'src/games/roly/roly.js', 'src/games/roly/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

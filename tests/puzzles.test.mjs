@@ -9,6 +9,9 @@ import * as keepers from '../src/games/keepers/rules.js';
 import * as tens from '../src/games/tens/rules.js';
 import * as pileup from '../src/games/pileup/rules.js';
 import * as daisy from '../src/games/daisy/rules.js';
+import * as caps from '../src/games/caps/rules.js';
+import * as wriggle from '../src/games/wriggle/rules.js';
+import * as roly from '../src/games/roly/rules.js';
 import { sides } from '../src/core/squares.js';
 
 const LEVELS = ['easy', 'medium', 'hard'];
@@ -82,3 +85,29 @@ test('Daisy Chain: a chain is worth its total, rounded up, and the bed stays ful
   assert.ok(j.cells.every(e => e > 0));
   assert.deepEqual(daisy.join(G, [0, 1, 2]).cells, j.cells, 'the same every time');
 });
+test('Caps: every patch can be sorted, and following the hints does it', () => each(8, (lv) => {
+  let g = caps.newPatch(lv), plan = null;
+  for (let k = 0; k < 200 && !caps.solved(g); k++) {
+    plan = caps.advice(g, plan);
+    assert.ok(plan);
+    const [a, b] = plan.way[0], { stalks, hid, n } = caps.move(g, a, b);
+    assert.ok(n);
+    g = { ...g, stalks, hid }; plan = caps.followed(plan, a, b, n, g);
+  }
+  assert.ok(caps.solved(g));
+}));
+test('Wriggle: any worm that can go is safe to send, and the lawn always clears', () => each(15, (lv) => {
+  const g = wriggle.newLawn(lv), all = g.worms.flatMap(w => w.at);
+  assert.equal(new Set(all).size, all.length);
+  while (g.gone.some(x => !x)) { const f = wriggle.free(g); assert.ok(f.length); g.gone[f[Math.floor(Math.random() * f.length)]] = 1; }
+}));
+test('Roly Poly: from anywhere you roll to, the rest can still be painted', () => each(6, (lv) => {
+  const m = roly.newMaze(lv), done = m.open.map((_, i) => i === m.start ? 1 : 0);
+  let at = m.start;
+  const roll = (d) => { const way = roly.rollOut(m, at, d); way.forEach(i => { done[i] = 1; }); at = way.at(-1) ?? at; };
+  for (let k = 0; k < 12; k++) roll(Object.keys(roly.DIRS)[Math.floor(Math.random() * 4)]);
+  const way = roly.plan(m, at, done);
+  assert.ok(way);
+  way.forEach(roll);
+  assert.ok(m.open.every((o, i) => !o || done[i]));
+}));
