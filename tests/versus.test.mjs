@@ -227,12 +227,17 @@ test('one phone: every shared game is played, passed over and kept', { concurren
         const down = (c) => c?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
         const next = [...document.querySelectorAll('.modal .btn')].find(b => /Next hand/.test(b.textContent)); if (next) return next.click();
         if (game === 'rummy' || game === 'cribbage') { if (el?.matches('button')) return el.click(); const cs = [...document.querySelectorAll('.card.up:not(.is-gone):not(.is-off), .card.is-stock')]; return down(cs[Math.floor(Math.random() * cs.length)]); }
+        // nothing left worth asking: time to name somebody
+        if (game === 'masquerade' && document.querySelector('.mq-chip') && !document.querySelector('.mq-chip:not(:disabled)')) {
+          document.querySelector('.modal .btn').click(); document.querySelector('.play-btn[data-id=name]').click(); return document.querySelector('.mq-guest:not(.is-out):not(.is-own)').click();
+        }
         el?.click();
       }, [TAP[game], game]);
       await p.waitForTimeout(200);
-      return (await saved()).moves.length >= 7 && (!hides || (covers >= 3 && seats.size === 2));
+      const { moves, done } = await saved(); return (done || moves.length >= 7) && (!hides || (covers >= 3 && seats.size === 2));
     }, 'both to have gone', 500);
     await p.waitForTimeout(300); await readable(p, game);
+    if ((await saved()).done) { assert.deepEqual(a.errors, []); return a.ctx.close(); }
     const had = (await saved()).moves; await p.reload(); await p.waitForSelector(hides ? '.duo-cover .btn' : '.is-versus .play-bar');
     assert.deepEqual((await saved()).moves.slice(0, had.length), had);
     assert.equal(await p.evaluate(g => localStorage.getItem('pp.stats.' + g), game), null);

@@ -34,8 +34,8 @@ export function mount(root, { exit, vs }) {
     const grid = h('div', { class: 'ww-grid' }), pods = h('div', { class: 'ww-pods', 'aria-hidden': 'true' });
     return { el: h('div', { class: `ww-sea ww-sea--${k}` }, h('div', { class: 'ww-water' }, pods, grid)), grid, pods, cells: [], n: 0 };
   });
-  const ready = h('button', { class: 'btn btn--teal', onclick: () => { if (T.act({ ready: 1 })) sfx.tap(); } }, 'All hidden');
-  const mix = h('button', { class: 'btn', onclick: () => { if (T.act({ shuffle: 1 })) sfx.shuffle(); } }, 'Shuffle');
+  const ready = h('button', { class: 'btn btn--teal', onclick: () => { if (hiding() && T.act({ ready: 1 })) sfx.tap(); } }, 'All hidden');
+  const mix = h('button', { class: 'btn', onclick: () => { if (hiding() && T.act({ shuffle: 1 })) sfx.shuffle(); } }, 'Shuffle');
   const setup = h('div', { class: 'ww-setup' }, mix, ready);
   const board = h('div', { class: 'ww-board' }, seas[1].el, seas[0].el, setup);
   let space = [300, 300], flash = null;
