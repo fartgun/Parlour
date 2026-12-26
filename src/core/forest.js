@@ -15,7 +15,7 @@ export const PLANTS = [
   { id: 'mushroom', kinds: ['Tiles'], one: 'mushroom', many: 'mushrooms', from: 'Tile games', plots: 16 },
   { id: 'fern', kinds: ['Words'], one: 'fern', many: 'ferns', from: 'Word games', plots: 14 },
   { id: 'bush', kinds: ['Arcade'], one: 'berry bush', many: 'berry bushes', from: 'Arcade games', plots: 12 },
-  { id: 'reed', kinds: ['Versus'], one: 'clump of reeds', many: 'clumps of reeds', from: 'Versus games', plots: 9 },
+  { id: 'reed', kinds: ['Versus', 'Sports'], one: 'clump of reeds', many: 'clumps of reeds', from: 'Versus games', plots: 9 },
   { id: 'bee', kinds: [], one: 'bee', many: 'bees', from: 'Dailies', plots: 30 },
 ];
 const plantFor = (kind) => (PLANTS.find(p => p.kinds.includes(kind)) || PLANTS[1]).id;

@@ -1,0 +1,24 @@
+/* The arcade and sports games (core/arcade.js): a printed board on the table,
+   a score line over it, and a card that waits for a tap */
+.ar-field { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px 6px 10px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background-color: var(--teal-deep); background-image: radial-gradient(rgba(243,235,221,.07) 26%, transparent 29%); background-size: 9px 9px; }
+.ar-board { position: relative; flex: none; border-radius: 10px; box-shadow: 0 0 0 2.5px var(--cb-ink, var(--ink)), 5px 5px 0 2px rgba(0,0,0,.3); background: var(--paper); }
+.ar-canvas { position: absolute; left: 0; top: 0; display: block; outline: none; border-radius: 10px; }
+.ar-canvas:focus-visible { box-shadow: 0 0 0 3px var(--mustard); }
+.ar-note { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); width: max-content; max-width: 92%; padding: 10px 16px 11px; display: grid; gap: 3px; text-align: center; pointer-events: none; background: var(--paper); color: var(--ink); animation: ar-in .25s var(--ease-snap); }
+.ar-note[hidden], .ar-note span[hidden] { display: none; }
+.ar-note strong { font: 800 20px/1.1 var(--font-display); }
+.ar-note span { font-size: 14px; line-height: 1.25; color: var(--ink-soft); text-wrap: balance; }
+@keyframes ar-in { from { transform: translate(-50%, -50%) scale(.6); } }
+
+.ar-head { flex: none; display: flex; gap: 8px; max-width: 100%; }
+.ar-side { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; height: 42px; padding: 2px 9px 2px 4px; background: var(--paper-2); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px; }
+.ar-side.is-foe { flex-direction: row-reverse; padding: 2px 4px 2px 9px; }
+.ar-side.is-turn { background: var(--mustard); color: #1d1b2e; }
+.ar-face { flex: none; width: 32px; height: 32px; } .ar-face svg { width: 100%; height: 100%; display: block; }
+.ar-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+.is-foe .ar-who { text-align: right; }
+.ar-who b { font-size: 14px; } .ar-who small { font-size: 11px; }
+.ar-score { font-size: 21px; font-weight: 700; line-height: 1; }
+@media (max-height: 640px) { .ar-field { gap: 5px; padding: 5px 5px 8px; } .ar-side { height: 34px; } .ar-face { width: 26px; height: 26px; } .ar-score { font-size: 18px; } .ar-who small { font-size: 10px; } .ar-note strong { font-size: 17px; } .ar-note span { font-size: 13px; } .ar-note { padding: 7px 12px 8px; } }
+@media (max-width: 380px) { .ar-side { gap: 5px; } .ar-who b { font-size: 12.5px; } .ar-score { font-size: 17px; } }
