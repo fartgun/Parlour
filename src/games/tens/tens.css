@@ -1,0 +1,24 @@
+/* Strike Ten: a sheet of digits, nine to a row */
+.tn-field { justify-content: safe center; }
+.tn-sheet { --s: 38px; position: relative; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; border: 4px solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--sky); background: var(--paper); scrollbar-width: none; margin-bottom: 5px; }
+.tn-sheet::-webkit-scrollbar { display: none; }
+.tn-grid { position: relative; display: grid; grid-template-columns: repeat(9, var(--s)); grid-auto-rows: var(--s); min-height: var(--s); min-width: calc(var(--s) * 9); user-select: none; -webkit-user-select: none; }
+.tn-cell { font: 700 calc(var(--s) * .58)/1 var(--font-display); color: var(--ink); touch-action: pan-y; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 32%, transparent); }
+.tn-cell.is-out { color: color-mix(in srgb, var(--ink) 26%, var(--paper)); cursor: default; background: var(--paper-2); }
+.tn-cell.is-on { background: var(--mustard); color: #1d1b2e; box-shadow: inset 0 0 0 2.5px var(--ink); }
+.tn-cell.is-in { animation: pz-pop .28s var(--ease-snap) backwards; }
+.tn-cell.is-hit { animation: tn-hit .34s var(--ease-out); }
+@keyframes tn-hit { 0% { background: var(--tomato); color: var(--paper); transform: scale(1.2); } 60% { background: var(--mustard); } }
+.tn-cell.is-gone { animation: tn-gone .24s ease-in var(--d, 0ms) forwards; }
+@keyframes tn-gone { 30% { transform: scale(1.12); background: var(--moss); } to { transform: scale(0); } }
+.tn-cell.is-shake { animation: pz-shake .26s; }
+.tn-cell.is-hint { animation: tn-hint 1.6s; }
+@keyframes tn-hint { 15%, 45%, 75% { background: var(--lilac); color: #1d1b2e; } 30%, 60% { background: var(--paper); } }
+.tn-slash { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.tn-slash svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.tn-slash path { fill: none; stroke: var(--tomato); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; animation: tn-slash .4s ease-out forwards; }
+@keyframes tn-slash { from { stroke-dashoffset: 1; } 45% { stroke-dashoffset: 0; opacity: 1; } to { opacity: 0; } }
+.tn-mini { display: grid; grid-template-columns: repeat(3, 20px); border: 2px solid var(--ink); }
+.tn-mini i { width: 20px; height: 20px; display: grid; place-items: center; font: 700 12px/1 var(--font-display); background: var(--paper); box-shadow: inset 0 0 0 .5px var(--ink); }
+.tn-mini i.on { background: var(--mustard); color: #1d1b2e; } .tn-mini i.out { opacity: .4; }
+.tn-plus { width: 44px; height: 44px; display: grid; place-items: center; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: var(--shadow-sm); font: 800 26px/1 var(--font-display); }
