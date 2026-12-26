@@ -205,6 +205,28 @@ export const GAME_OPTIONS = {
   daisy: {
     rules: 'Draw a chain through daisies that touch, up, down, sideways or diagonally. The first two have to match. After that each one must be the same number as the one before it, or double it. Lift your finger and the whole chain grows into one daisy, where it ended, worth the total rounded up to the next doubling: 2, 2 and 4 make 8, and so do three 2s. New daisies drop in from the top. Go back along the chain to undo a step. Grow the daisy for your level before your chains run out: 512 on Easy, 1024 on Medium, 2048 on Hard. You can also tap daisies one by one, then tap the last again.',
   },
+  spades: {
+    toggles: [
+      { key: 'spadesQuick', title: 'Quicker animals', note: 'They bid, play their cards and sweep up tricks in half the time.' },
+    ],
+    rules: 'You and Bear play against Fox and Owl. Everyone looks at their thirteen cards and bids how many tricks they’ll win; yours and Bear’s are added together. Then play one card each in turn, following the suit that was led if you can. The highest card of that suit wins the trick, unless somebody who couldn’t follow plays a spade: spades beat everything. Spades can’t lead until one has been played. Make your bid and you score 10 for each trick you bid; miss it and you lose as much. Every trick over the bid is a bag, worth 1 point, but every fifth bag costs 50. A bid of nil says you’ll take nothing: 50 points if you do it, 50 off if you don’t, on top of what your partner makes. The first pair to the target wins, and sinking as far below zero loses. Under each name is tricks won and tricks bid. They only know what they’ve seen, like you.',
+  },
+  hue: {
+    toggles: [
+      { key: 'hueAuto', title: 'Cry for me', note: 'Shouts by itself when you’re down to one card, so you can’t be caught.' },
+      { key: 'hueQuick', title: 'Quicker animals', note: 'They take their turns in about half the time.' },
+    ],
+    rules: 'Everyone starts with seven cards. In turn, put one on the pile that matches the top card’s colour or its number, or picture. If you can’t, draw one from the stock; if that fits you may play it or keep it. Zzz sends the next player to sleep for a turn, the two arrows turn play round the other way, and +2 gives the next player two cards and skips them. A card with all four colours goes on anything and lets you pick the colour; the ones marked +3 also hand over three cards. When you’re down to one card, press Cry before the bar runs out, or you take two more. The animals forget as well: if one is down to a single card and didn’t cry out, tap it or press Catch before its next turn. Whoever goes out scores what everyone else is holding: numbers count as they are, pictures 15 and four-colour cards 30. First to the target wins. You play Frog and Bunny on Easy, Fox and Cat on Medium, and Owl, Raccoon and Fox on Hard. Every colour has its own shape too.',
+  },
+  caps: {
+    rules: 'Tap a stalk to lift its top cap, then tap another stalk to thread it on. A cap can go on an empty stalk, or on top of a cap of the same colour. Caps of one colour sitting together move together, as many as will fit. Some caps are hidden on Medium and Hard: you see their colour once they reach the top. Fill each stalk with a single colour to finish the patch. One of the spare stalks is a short one on Medium and Hard. Undo is always there if you get stuck.',
+  },
+  wriggle: {
+    rules: 'Tap a worm and it crawls off the lawn, head first and in a straight line, with the rest of it following. If another worm is in the way it bumps its nose and stays where it is. Send every worm off to clear the lawn. Three bumps and the lawn is lost. There is always an order that works, and a worm that can leave can always leave safely.',
+  },
+  roly: {
+    rules: 'Swipe and the hedgehog rolls that way until it hits a wall, painting every square it passes. Paint the whole maze to finish. There are no dead ends, so you can always get back to a square you missed. Best, at the top, is the shortest way I know: matching it is the real puzzle. You can keep your finger down and turn corners, tap a square in line with the ball, or use the arrow keys.',
+  },
   snake: {
     rules: 'Swipe anywhere to turn the snake; you don’t have to lift your finger between turns. Every berry makes it one longer and a little faster. After every six berries an acorn turns up for a short while, worth three berries without making you longer. Eat enough berries to win. Easy is 20 berries, and the snake goes off one side and comes back on the other. Medium is 28 with a fence round the edge. Hard is 36, with logs lying about too.',
   },
