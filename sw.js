@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v77';
+const VERSION = 'parlour-v78';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -80,6 +80,9 @@ const FILES = [
   'src/games/caps/caps.css', 'src/games/caps/caps.js', 'src/games/caps/rules.js',
   'src/games/wriggle/rules.js', 'src/games/wriggle/wriggle.css', 'src/games/wriggle/wriggle.js',
   'src/games/roly/roly.css', 'src/games/roly/roly.js', 'src/games/roly/rules.js',
+  'src/games/jumble/jumble.css', 'src/games/jumble/jumble.js', 'src/games/jumble/pictures.js', 'src/games/jumble/rules.js',
+  'src/games/peekaboo/peekaboo.css', 'src/games/peekaboo/peekaboo.js', 'src/games/peekaboo/rules.js',
+  'src/games/chorus/chorus.css', 'src/games/chorus/chorus.js', 'src/games/chorus/rules.js',
 ];
 // Firebase, for players who sign in. Its address holds its version, so a saved
 // copy never goes out of date and stays when Parlour itself is updated.

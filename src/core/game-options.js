@@ -227,6 +227,18 @@ export const GAME_OPTIONS = {
   roly: {
     rules: 'Swipe and the hedgehog rolls that way until it hits a wall, painting every square it passes. Paint the whole maze to finish. There are no dead ends, so you can always get back to a square you missed. Best, at the top, is the shortest way I know: matching it is the real puzzle. You can keep your finger down and turn corners, tap a square in line with the ball, or use the arrow keys.',
   },
+  jumble: {
+    toggles: [
+      { key: 'jumbleNumbers', title: 'Numbers', note: 'Every piece has a small number. It turns yellow when the piece is home.' },
+    ],
+    rules: 'The picture has been cut into squares, with one missing. Tap a square next to the gap to slide it in, or one further along the same line to push them all. The finished picture is shown above the board, with the gap at the bottom right. A good way to start is the top row, then the left side, and work in from there. A hint slides the next piece or two into place for you. Every picture can be finished. The arrow keys move around the board and Enter slides.',
+  },
+  peekaboo: {
+    rules: 'There are two of every animal, each hiding behind a bush. On your turn look behind two. If they match you keep the pair and go again. If not, they’re covered up and it’s the other player’s turn. Whoever has the most pairs at the end wins. The animals you play only know what has been turned over, and they forget things too: Frog a lot, Cat a bit, Owl hardly at all. A hint points at a bush using everything both of you have seen. On 2P, two people share one phone.',
+  },
+  chorus: {
+    rules: 'Tap Listen and one bird sings. Tap the same bird to sing it back. Then the song starts again with one more note, and so on until you’ve sung all of it: 8 notes on Easy, 10 on Medium, 12 on Hard. The dots show how far you’ve got. A wrong note is a slip: you’ll hear the song again, but the third one ends it. A hint sings the song once more. Every bird also lights up and opens its beak, so you can play with the sound off. On a computer, keys 1 to 6 work too.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },

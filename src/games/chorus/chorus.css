@@ -1,0 +1,29 @@
+/* Dawn Chorus: birds on their perches */
+.ch-field { background-color: color-mix(in srgb, var(--mustard) 12%, var(--paper-2)); container-type: size; }
+.ch-top { display: flex; align-items: center; justify-content: center; gap: 12px; } .ch-top .pz-note { background: none; align-content: center; max-width: 230px; }
+.ch-lives { display: flex; gap: 3px; flex: none; }
+.ch-lives span { width: 18px; height: 18px; opacity: .25; } .ch-lives span.is-on { opacity: 1; }
+.ch-lives svg { display: block; width: 100%; height: 100%; fill: var(--tomato); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; overflow: visible; }
+/* the song so far: a dot for every note there will be */
+.ch-bar { display: flex; gap: 5px; } .ch-bar i { width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ink); opacity: .3; } .ch-bar .is-in { opacity: 1; } .ch-bar .is-on { background: var(--mustard); }
+.ch-tree { --b: min(41cqw, 25cqh, 168px); display: grid; grid-template-columns: repeat(2, var(--b)); gap: 12px; justify-content: center; }
+.ch-tree[data-n="4"] { --b: min(43cqw, 34cqh, 180px); }
+.ch-tree[data-n="5"] .ch-bird:last-child { grid-column: 1 / 3; justify-self: center; }
+.ch-bird { width: var(--b); height: calc(var(--b) * .8); background: color-mix(in srgb, var(--c) 22%, var(--paper)); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 3px 4px 0 var(--ink); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.ch-bird svg { pointer-events: none; }
+.ch-bird > svg { height: 78%; display: block; overflow: visible; }
+.ch-bird u { position: absolute; right: 9%; top: 8%; width: 22%; opacity: 0; text-decoration: none; } .ch-bird u svg { display: block; width: 100%; fill: var(--ink); stroke: var(--ink); stroke-width: 2.4; } .ch-bird u path { fill: none; }
+.ch-open { display: none; } .is-singing .ch-open { display: inline; } .is-singing .ch-shut { display: none; }
+.ch-bird.is-singing { background: var(--c); transform: translate(3px, 4px); box-shadow: none; }
+/* a cream edge, so a bird still shows on its own colour */
+.ch-bird.is-singing > svg { filter: drop-shadow(2px 0 0 #f3ebdd) drop-shadow(-2px 0 0 #f3ebdd) drop-shadow(0 2px 0 #f3ebdd) drop-shadow(0 -2px 0 #f3ebdd); animation: ch-sing .22s var(--ease-snap); } .ch-bird.is-singing u { opacity: 1; animation: ch-note .4s ease-out; }
+.ch-bird.is-singing u svg { fill: #1d1b2e; stroke: #1d1b2e; }
+@keyframes ch-sing { 40% { transform: scale(1.1, .92); } } @keyframes ch-note { from { transform: translate(-60%, 70%) scale(.5); } }
+.ch-bird.is-shake { animation: pz-shake .22s 2; }
+.ch-bird.is-off > svg { transform: translate(60%, -160%) rotate(-16deg); opacity: 0; transition: transform .5s ease-in, opacity .5s; }
+.ch-foot { height: 48px; display: grid; place-items: center; }
+.ch-listen { display: inline-flex; align-items: center; gap: 8px; } .ch-listen[hidden] { display: none; } .ch-listen svg { width: 18px; height: 18px; display: block; } .ch-listen.is-nudge { animation: pz-shake .22s 2; }
+.ch-mini { display: flex; align-items: center; gap: 5px; } .ch-mini i { width: 36px; height: 34px; display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--paper)) 30%, var(--paper)); border: 2px solid var(--ink); border-radius: 7px; } .ch-mini i.is-singing { background: var(--c); } .ch-mini svg { width: 30px; } .ch-mini .n { width: 20px; height: 24px; font: 800 14px/1 var(--font-display); background: var(--mustard); color: #1d1b2e; } .ch-mini b { font-size: 11px; }
+@media (max-height: 600px) { .ch-tree { gap: 8px; } .ch-foot { height: 40px; } }
+/* a short field has more room across than down */
+@container (min-aspect-ratio: 4/5) { .ch-tree[data-n="5"], .ch-tree[data-n="6"] { --b: min(29cqw, 40cqh, 150px); grid-template-columns: repeat(3, var(--b)); } .ch-tree[data-n="5"] .ch-bird:last-child { grid-column: auto; } }
