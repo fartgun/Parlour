@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v77';
+const VERSION = 'parlour-v79';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -77,6 +77,12 @@ const FILES = [
   'src/games/daisy/daisy.css', 'src/games/daisy/daisy.js', 'src/games/daisy/rules.js',
   'src/games/spades/rules.js', 'src/games/spades/spades.css', 'src/games/spades/spades.js',
   'src/games/hue/hue.css', 'src/games/hue/hue.js', 'src/games/hue/rules.js',
+  'src/games/caps/caps.css', 'src/games/caps/caps.js', 'src/games/caps/rules.js',
+  'src/games/wriggle/rules.js', 'src/games/wriggle/wriggle.css', 'src/games/wriggle/wriggle.js',
+  'src/games/roly/roly.css', 'src/games/roly/roly.js', 'src/games/roly/rules.js',
+  'src/games/jumble/jumble.css', 'src/games/jumble/jumble.js', 'src/games/jumble/pictures.js', 'src/games/jumble/rules.js',
+  'src/games/peekaboo/peekaboo.css', 'src/games/peekaboo/peekaboo.js', 'src/games/peekaboo/rules.js',
+  'src/games/chorus/chorus.css', 'src/games/chorus/chorus.js', 'src/games/chorus/rules.js',
   'src/games/proof/proof.css', 'src/games/proof/proof.js', 'src/games/proof/rules.js', 'src/games/proof/words.js',
   'src/games/balloons/balloons.css', 'src/games/balloons/balloons.js', 'src/games/balloons/lists.js', 'src/games/balloons/rules.js',
   'src/games/spiderette/deals.js', 'src/games/spiderette/rules.js', 'src/games/spiderette/spiderette.css', 'src/games/spiderette/spiderette.js',

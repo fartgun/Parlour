@@ -218,6 +218,27 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Everyone starts with seven cards. In turn, put one on the pile that matches the top card’s colour or its number, or picture. If you can’t, draw one from the stock; if that fits you may play it or keep it. Zzz sends the next player to sleep for a turn, the two arrows turn play round the other way, and +2 gives the next player two cards and skips them. A card with all four colours goes on anything and lets you pick the colour; the ones marked +3 also hand over three cards. When you’re down to one card, press Cry before the bar runs out, or you take two more. The animals forget as well: if one is down to a single card and didn’t cry out, tap it or press Catch before its next turn. Whoever goes out scores what everyone else is holding: numbers count as they are, pictures 15 and four-colour cards 30. First to the target wins. You play Frog and Bunny on Easy, Fox and Cat on Medium, and Owl, Raccoon and Fox on Hard. Every colour has its own shape too.',
   },
+  caps: {
+    rules: 'Tap a stalk to lift its top cap, then tap another stalk to thread it on. A cap can go on an empty stalk, or on top of a cap of the same colour. Caps of one colour sitting together move together, as many as will fit. Some caps are hidden on Medium and Hard: you see their colour once they reach the top. Fill each stalk with a single colour to finish the patch. One of the spare stalks is a short one on Medium and Hard. Undo is always there if you get stuck.',
+  },
+  wriggle: {
+    rules: 'Tap a worm and it crawls off the lawn, head first and in a straight line, with the rest of it following. If another worm is in the way it bumps its nose and stays where it is. Send every worm off to clear the lawn. Three bumps and the lawn is lost. There is always an order that works, and a worm that can leave can always leave safely.',
+  },
+  roly: {
+    rules: 'Swipe and the hedgehog rolls that way until it hits a wall, painting every square it passes. Paint the whole maze to finish. There are no dead ends, so you can always get back to a square you missed. Best, at the top, is the shortest way I know: matching it is the real puzzle. You can keep your finger down and turn corners, tap a square in line with the ball, or use the arrow keys.',
+  },
+  jumble: {
+    toggles: [
+      { key: 'jumbleNumbers', title: 'Numbers', note: 'Every piece has a small number. It turns yellow when the piece is home.' },
+    ],
+    rules: 'The picture has been cut into squares, with one missing. Tap a square next to the gap to slide it in, or one further along the same line to push them all. The finished picture is shown above the board, with the gap at the bottom right. A good way to start is the top row, then the left side, and work in from there. A hint slides the next piece or two into place for you. Every picture can be finished. The arrow keys move around the board and Enter slides.',
+  },
+  peekaboo: {
+    rules: 'There are two of every animal, each hiding behind a bush. On your turn look behind two. If they match you keep the pair and go again. If not, they’re covered up and it’s the other player’s turn. Whoever has the most pairs at the end wins. The animals you play only know what has been turned over, and they forget things too: Frog a lot, Cat a bit, Owl hardly at all. A hint points at a bush using everything both of you have seen. On 2P, two people share one phone.',
+  },
+  chorus: {
+    rules: 'Tap Listen and one bird sings. Tap the same bird to sing it back. Then the song starts again with one more note, and so on until you’ve sung all of it: 8 notes on Easy, 10 on Medium, 12 on Hard. The dots show how far you’ve got. A wrong note is a slip: you’ll hear the song again, but the third one ends it. A hint sings the song once more. Every bird also lights up and opens its beak, so you can play with the sound off. On a computer, keys 1 to 6 work too.',
+  },
   proof: {
     rules: 'A word is hidden. Type any word of the same length and press the tick, and every letter comes back marked. Green is the right letter in the right place. Yellow with a ring is in the word, but somewhere else. A letter crossed out isn’t in it. If you use a letter twice and the word only has it once, only one of them is marked. The keyboard keeps track of what you’ve found. Easy gives you eight tries at a five-letter word, and a clue after the fifth. Medium gives you six tries. Hard is a six-letter word, and every guess has to use what the earlier ones found. A hint shows you one letter in its place.',
   },

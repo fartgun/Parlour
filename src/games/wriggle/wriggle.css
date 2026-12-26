@@ -1,0 +1,19 @@
+/* Wriggle: worms on a lawn */
+.wg-frame { --pz-shadow: var(--tomato); box-sizing: content-box; width: calc(var(--s) * var(--cols)); height: calc(var(--s) * var(--rows)); overflow: hidden; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  background-color: color-mix(in srgb, var(--moss) 46%, var(--paper)); background-image: radial-gradient(color-mix(in srgb, var(--ink) 30%, transparent) 0 1.6px, transparent 2.1px); background-size: var(--s) var(--s); }
+.wg-lawn, .wg-heads { position: absolute; inset: 0; }
+.wg-heads { pointer-events: none; }
+.wg-lawn svg { display: block; width: 100%; height: 100%; }
+.wg-worm path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len) var(--gap); }
+.wg-worm .o { stroke: var(--ink); stroke-width: .74; } .wg-worm .b { stroke: var(--c); stroke-width: .56; }
+.wg-head { position: absolute; width: var(--s); height: var(--s); }
+.wg-head svg { width: 78%; height: 78%; display: block; overflow: visible; fill: #1d1b2e; } .wg-head .w { fill: #f7f1e6; stroke: #1d1b2e; stroke-width: 1.6; }
+.wg-worm.is-bumped { animation: wg-bumped .4s; }
+@keyframes wg-bumped { 20%, 60% { opacity: .35; } 40% { opacity: 1; } }
+.wg-worm.is-hint .o { animation: wg-hint .45s ease-in-out 6 alternate; }
+@keyframes wg-hint { to { stroke: var(--sky); stroke-width: 1; } }
+.wg-top { display: flex; align-items: end; justify-content: center; gap: 12px; }
+.wg-lives { display: flex; gap: 3px; padding-bottom: 1px; }
+.wg-lives span { width: 18px; height: 18px; opacity: .25; } .wg-lives span.is-on { opacity: 1; }
+.wg-lives svg { display: block; width: 100%; height: 100%; fill: var(--tomato); stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; overflow: visible; }
+.wg-mini { width: 84px; height: 60px; } .wg-mini path { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; } .wg-mini .o { stroke: var(--ink); stroke-width: 14; } .wg-mini circle { fill: #1d1b2e; }

@@ -1,0 +1,19 @@
+/* Peekaboo: animals behind bushes */
+.pk-board { --s: 70px; display: grid; grid-template-columns: repeat(var(--cols), var(--s)); grid-auto-rows: var(--s); gap: 7px; }
+.pk-cell { width: var(--s); height: var(--s); }
+.pk-front, .pk-back { display: grid; place-items: center; width: 100%; height: 100%; box-sizing: border-box; border: 3px solid var(--ink); border-radius: calc(var(--s, 60px) * .16); }
+.pk-back { background: color-mix(in srgb, var(--moss) 34%, var(--paper)); box-shadow: 2px 3px 0 var(--ink); }
+.pk-front { background: color-mix(in srgb, var(--f) 42%, var(--paper)); }
+.pk-front svg { width: 80%; height: 80%; display: block; } .pk-back svg { width: 82%; height: 82%; display: block; }
+.pk-back .b { fill: var(--moss); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .pk-back .l { fill: none; stroke: #1d1b2e; stroke-width: 2.4; stroke-linecap: round; opacity: .5; }
+.pk-back .h { fill: #1d1b2e; } .pk-back .r { fill: var(--tomato); stroke: #1d1b2e; stroke-width: 1.8; }
+.pk-back .e { fill: #f7f1e6; stroke: #1d1b2e; stroke-width: 1.6; } .pk-back .p { fill: #1d1b2e; }
+/* a found pair wears the colour of whoever found it */
+.pk-cell.is-mine .pk-front, .pk-cell.is-theirs .pk-front { border-width: 4px; }
+.pk-cell.is-mine .pk-front { border-color: var(--tomato); } .pk-cell.is-theirs .pk-front { border-color: var(--sky); border-style: dashed; }
+.pk-dot { display: block; border-radius: 50%; box-sizing: border-box; border: 2.5px solid var(--ink); } .pk-dot--0 { background: var(--tomato); } .pk-dot--1 { background: var(--sky); }
+.pk-cell.is-pair { animation: pk-pair .5s var(--ease-snap); }
+@keyframes pk-pair { 30% { transform: translateY(-10%) rotate(-5deg) scale(1.08); } 60% { transform: translateY(0) rotate(4deg); } }
+.pk-cell.is-hint { animation: pk-hint .45s ease-in-out 4 alternate; }
+@keyframes pk-hint { to { transform: translateY(-9%); } }
+.pk-mini { --s: 26px; display: grid; grid-template-columns: repeat(3, 26px); gap: 4px; } .pk-mini i { width: 26px; height: 26px; } .pk-mini .pk-front, .pk-mini .pk-back { border-width: 1.5px; box-shadow: none; }

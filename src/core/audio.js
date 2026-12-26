@@ -236,6 +236,13 @@ const kit = {
   undo()  { burst({ freq: 1800, q: 1, dur: 0.1, peak: 0.25, sweepTo: 700 }); },
   // the undo swish played forwards: a sweep up instead of down
   redo()  { burst({ freq: 800, q: 1, dur: 0.1, peak: 0.25, sweepTo: 1900 }); },
+  // one of the birds in Dawn Chorus: each has its own pitch and its own turn of phrase
+  chirp(k = 0, ms = 300) {
+    const f = note(PENTA[k], 784), d = Math.max(0.12, Math.min(ms / 1000, 0.42));
+    tone({ freq: f, type: 'triangle', dur: d, peak: 0.26, slideTo: f * [1, 1.06, 1, 0.94, 1, 1.03][k % 6] });
+    tone({ freq: f * 2, dur: d * 0.7, peak: 0.09 });
+    [[], [0.5], [0.33, 0.66], [0.6], [0.25, 0.5, 0.75], [0.4]][k % 6].forEach((t) => tone({ t: t * d, freq: f * 1.5, dur: 0.06, peak: 0.1, slideTo: f * 2 }));
+  },
   // a hint: two soft rising pings, like a nudge
   hint()  { tone({ freq: note(PENTA[4]), type: 'sine', dur: 0.12, peak: 0.12 }); tone({ t: 0.07, freq: note(PENTA[7]), type: 'sine', dur: 0.16, peak: 0.1 }); },
   // ui
