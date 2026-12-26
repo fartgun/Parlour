@@ -34,5 +34,5 @@
 .pf-row.is-won .pf-tile:nth-child(2) { animation-delay: .06s; } .pf-row.is-won .pf-tile:nth-child(3) { animation-delay: .12s; } .pf-row.is-won .pf-tile:nth-child(4) { animation-delay: .18s; } .pf-row.is-won .pf-tile:nth-child(5) { animation-delay: .24s; } .pf-row.is-won .pf-tile:nth-child(6) { animation-delay: .3s; }
 @keyframes pf-won { 45% { translate: 0 -28%; } }
 @media (max-height: 620px) { .pf-note { min-height: 38px; font-size: 15px; padding: 3px 12px; } .pf-sheet { padding: 7px; } }
-.pf-mini b { position: relative; width: 25px; height: 29px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 5px; margin-left: -2px; }
+.pf-mini b { position: relative; width: 22px; height: 28px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 5px; margin-left: -2px; }
 .pf-mini { gap: 0; } .pf-mini i { font: 800 15px/1 var(--font-display); }

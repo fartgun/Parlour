@@ -14,11 +14,12 @@ const CLUE_AFTER = 5; // on Easy the clue is given once this many tries are gone
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const TITLES = ['Straight off the press!', 'Straight off the press!', 'Sharp eyes!', 'Clean proof!', 'Clean proof!', 'Passed for print!'];
 
+// three letters are as many as the guide's little pictures hold
 const mini = (w, m) => `<div class="intro-row pf-mini">${[...w].map((l, i) => `<b data-mark="${NAME[m[i]]}"><i>${l}</i></b>`).join('')}</div>`;
 const INTRO = [
-  { art: mini('PLANT', [2, 0, 0, 0, 0]), text: 'Type any word. A green letter is in the right place.' },
-  { art: mini('SHAPE', [0, 0, 0, 1, 0]), text: 'A ringed yellow letter is in the word, but somewhere else.' },
-  { art: mini('MOUTH', [0, 0, 0, 0, 0]), text: 'A crossed-out letter isn’t in the word at all.' },
+  { art: mini('PIN', [2, 0, 0]), text: 'Type any word. A green letter is in the right place.' },
+  { art: mini('OAK', [0, 1, 0]), text: 'A ringed yellow letter is in the word, but somewhere else.' },
+  { art: mini('MUD', [0, 0, 0]), text: 'A crossed-out letter isn’t in the word at all.' },
 ];
 
 const usable = (g) => Array.isArray(g.guesses) && Array.isArray(g.given) && LEVELS[g.level] && g.n < COUNT[LEVELS[g.level].size];
