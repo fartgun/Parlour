@@ -27,6 +27,7 @@ const DEFAULTS = {
   tictactoeClassic: false, // Tic Tac Toe: no marks are rubbed out, on any level
   keepersCount: true, // Keepers: how much each line still has to lose, under its total
   chessBlack: false, // Chess: you play the dark pieces
+  jumbleNumbers: true, // Jumble: a small number on every piece
   larderAuto: false, // Larder: the next wave starts by itself
   spadesQuick: false, // Spades: the animals play their cards faster
   hueAuto: false, // Hue and Cry: cries out by itself

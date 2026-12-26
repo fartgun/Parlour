@@ -12,6 +12,8 @@ import * as daisy from '../src/games/daisy/rules.js';
 import * as caps from '../src/games/caps/rules.js';
 import * as wriggle from '../src/games/wriggle/rules.js';
 import * as roly from '../src/games/roly/rules.js';
+import * as jumble from '../src/games/jumble/rules.js';
+import * as chorus from '../src/games/chorus/rules.js';
 import { sides } from '../src/core/squares.js';
 
 const LEVELS = ['easy', 'medium', 'hard'];
@@ -110,4 +112,18 @@ test('Roly Poly: from anywhere you roll to, the rest can still be painted', () =
   assert.ok(way);
   way.forEach(roll);
   assert.ok(m.open.every((o, i) => !o || done[i]));
+}));
+test('Jumble: every picture can be finished, and hints finish it', () => each(5, (lv) => {
+  let { n, at } = jumble.newPicture(lv);
+  assert.ok(jumble.solvable(at, n) && !jumble.solved(at));
+  for (let k = 0; k < 60 && !jumble.solved(at); k++) for (const p of jumble.advice(at, n)) { assert.equal(jumble.push(at, p, n).length, 1); at = jumble.slide(at, p, n); }
+  assert.ok(jumble.solved(at));
+}));
+test('Dawn Chorus: the song grows a note at a time, and three slips end it', () => each(3, (lv) => {
+  const G = { level: lv, ...chorus.newSong(lv) }, said = [];
+  assert.equal(chorus.sing(G, (G.song[0] + 1) % 4), 'slip');
+  while (said.at(-1) !== 'song') said.push(chorus.sing(G, G.song[G.at]));
+  assert.equal(said.filter(x => x === 'verse').length, G.song.length - 1);
+  const L = { level: lv, ...chorus.newSong(lv) }, wrong = (L.song[0] + 1) % 4;
+  assert.deepEqual([1, 2, 3].map(() => chorus.sing(L, wrong)), ['slip', 'slip', 'lost']);
 }));
