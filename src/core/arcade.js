@@ -15,6 +15,7 @@
 //                      can be paused; other games only run while `busy(S)`
 //   start, startSub    what the waiting card says
 //   free: true         nothing can be lost
+//   many: true         several fingers at once; `cancel(e)` then says which went
 //   head               an element above the board (see scoreboard())
 import { h } from './ui.js';
 import { sfx, haptic } from './audio.js';
@@ -64,7 +65,7 @@ export function arcade(root, o) {
   function setPaused(on) {
     if (paused === on || G.state !== 'playing') return;
     paused = on; if (!on) grace = RESUME;
-    if (on) { pointer = null; o.cancel?.(); sh.save(); }
+    if (on) { pointer = null; fingers.clear(); o.cancel?.(); sh.save(); }
     paintNote(); wake();
   }
   function begin() { sh.start(); paintNote(); sh.paint(); wake(); }
@@ -201,21 +202,22 @@ export function arcade(root, o) {
   }
 
   // ---------- hands ----------
+  const fingers = new Set();
   const spot = (e) => { const r = over.getBoundingClientRect(); return [(e.clientX - r.left) / u, (e.clientY - r.top) / u]; };
   field.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button') || pointer != null || !sh.live() || (e.pointerType === 'mouse' && e.button)) return;
+    if (e.target.closest('button') || (pointer != null && !o.many) || !sh.live() || (e.pointerType === 'mouse' && e.button)) return;
     e.preventDefault(); over.focus({ preventScroll: true });
     if (paused) { setPaused(false); return; }
-    pointer = e.pointerId;
+    pointer = e.pointerId; fingers.add(e.pointerId);
     try { field.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     if (o.live && G.state === 'ready') { begin(); if (o.startOnly) { pointer = null; return; } }
     o.down?.(...spot(e), e); wake();
   });
   field.addEventListener('pointermove', (e) => {
-    if (e.pointerId === pointer) { o.move?.(...spot(e), e); wake(); }
+    if (o.many ? fingers.has(e.pointerId) : e.pointerId === pointer) { o.move?.(...spot(e), e); wake(); }
     else if (pointer == null && e.pointerType === 'mouse' && o.hover && sh.live() && !paused) { o.hover(...spot(e)); wake(); }
   });
-  const lift = (e, gone) => { if (e.pointerId !== pointer) return; pointer = null; if (gone) o.cancel?.(); else o.up?.(...spot(e), e); wake(); };
+  const lift = (e, gone) => { if (!fingers.delete(e.pointerId) || (!o.many && e.pointerId !== pointer)) return; if (!fingers.size || !o.many) pointer = null; if (gone) o.cancel?.(e); else o.up?.(...spot(e), e); wake(); };
   field.addEventListener('pointerup', (e) => lift(e, false));
   field.addEventListener('pointercancel', (e) => lift(e, true));
   const held = new Set();
@@ -248,6 +250,11 @@ export function arcade(root, o) {
     stats: () => sh.paintStats(), save: () => sh.save(), paint: () => sh.paint(),
     win(x) { if (!sh.live()) return; coast = x.coast || 0; sh.win(x); wake(); },
     lose(x) { if (!sh.live()) return; coast = x.coast || 0; sh.lose(x); wake(); },
+    // the end of a game between two sides: `who` won, 0 being you
+    end(who, x) {
+      if (o.levels[G.level].casual) { if (sh.live()) { sh.over({ title: `Player ${who + 1} wins.`, stamp: 'Winner', body: 'Swap seats and play again?', delay: x.delay, cheer: true }); coast = x.coast || 0; wake(); } }
+      else if (who) A.lose(x.lose); else A.win(x.win);
+    },
     // called by the game once everything is in place
     ready() { ro.observe(field); fit(); sh.paint(); paintNote(); wake(); },
     dispose() {
@@ -260,18 +267,22 @@ export function arcade(root, o) {
 }
 
 // Who's playing and the score, for games against an animal. `foes` gives the
-// animal for each level: { easy: ['frog', 'Frog'], ... }.
+// animal for each level: { easy: ['frog', 'Frog'], ... }. PAIR is the extra
+// level for two people on one phone.
 export function scoreboard(foes) {
   const side = (cls) => { const face = h('span', { class: 'ar-face', 'aria-hidden': 'true' }), name = h('b', {}), sub = h('small', {}), n = h('span', { class: 'ar-score mono' }); return { el: h('div', { class: 'ar-side ' + cls }, face, h('span', { class: 'ar-who' }, name, sub), n), face, name, sub, n }; };
-  const me = side('is-me'), foe = side('is-foe');
-  const el = h('div', { class: 'ar-head' }, me.el, foe.el);
+  const sides = [side('is-me'), side('is-foe')], el = h('div', { class: 'ar-head' }, sides[0].el, sides[1].el);
   let drawn = null;
   return {
     el,
     // turn: 0 you, 1 the animal, null nobody. `subs` are the small lines.
     paint(level, scores, turn = null, subs = ['', '']) {
-      if (drawn !== level) { drawn = level; const [id, name] = foes[level]; me.face.innerHTML = critterAgainst(id); foe.face.innerHTML = animalSVG(id); me.name.textContent = 'You'; foe.name.textContent = name; }
-      [me, foe].forEach((s, i) => { s.n.textContent = scores[i]; s.sub.textContent = subs[i] || ''; s.sub.hidden = !subs[i]; s.el.classList.toggle('is-turn', turn === i); });
+      if (drawn !== level) {
+        const [id, name] = foes[level] || ['robin', 'Player 2']; drawn = level;
+        sides[0].face.innerHTML = critterAgainst(id); sides[1].face.innerHTML = animalSVG(id);
+        sides[0].name.textContent = foes[level] ? 'You' : 'Player 1'; sides[1].name.textContent = name;
+      }
+      sides.forEach((s, i) => { s.n.textContent = scores[i]; s.sub.textContent = subs[i] || ''; s.sub.hidden = !subs[i]; s.el.classList.toggle('is-turn', turn === i); });
     },
   };
 }

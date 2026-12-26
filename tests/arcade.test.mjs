@@ -16,6 +16,11 @@ const PLAY = {
   hollow: (m, S, n) => { for (let i = 0; i < n; i++) { S.turn += .01; m.step(S, 1 / 120); } },
   rollaway: (m, S, n) => { for (let i = 0; i < n; i++) { S.to = Math.sin(i / 200) * 3; m.step(S, 1 / 120); } },
   tangle: (m, S, n) => { for (let i = 0; i < n; i++) { S.me.to = i / 90; m.step(S, 1 / 60); } },
+  pingpong: (m, S, n) => { for (let i = 0; i < n; i++) { if (S.b) S.bats[0].to = S.b.x1 + 3; m.step(S, 1 / 120); } },
+  darts: (m, S, n) => { for (let i = 0; i < n; i++) { if (S.phase === 'aim') m.toss(S, 50 + i % 7, 30); m.step(S); } },
+  archery: (m, S, n) => { for (let i = 0; i < n; i++) { if (S.phase === 'aim') m.loose(S, i % 5, 2); m.step(S); } },
+  pool: (m, S, n) => { for (let i = 0; i < n; i++) { if (S.phase === 'aim') m.shoot(S, S.aim + .02, .9); m.step(S); } },
+  kickabout: (m, S, n) => { for (let i = 0; i < n; i++) { if (S.phase === 'aim') m.flick(S, 4, -Math.PI / 2, .7); m.step(S); } },
 };
 for (const [id, play] of Object.entries(PLAY)) test(`${id}: the same seed plays out the same, saved or not`, async () => {
   const m = await rules(id);
@@ -40,6 +45,27 @@ test('Totter: a straight pile stands still, a block off the end falls', async ()
   for (let i = 0; i < 4; i++) { S.held.k = 'bear'; S.held.x = 50; m.drop(S); assert.equal(settle(), 'settled'); }
   assert.ok(S.done.every(b => Math.abs(b.x - 50) < 1 && Math.abs(b.a) < .02), JSON.stringify(S.done));
   S.held.x = 50 + m.LEVELS.easy.log + 6; m.drop(S); assert.equal(settle(), 'lost');
+});
+test('Darts: what a dart scores, and going past nothing', async () => {
+  const m = await rules('darts'), at = (n, t) => m.value(...m.bed(n, t)).score;
+  assert.deepEqual([at(20, 3), at(6, 2), at(11, 1), m.value(m.CX, m.CY).score, m.value(1, 1).score], [60, 12, 11, 50, 0]);
+  for (const level of ['easy', 'hard']) for (let n = level === 'hard' ? 2 : 1; n <= 170; n++) { const [b, t] = m.best(n, level === 'hard'), left = n - (b === 25 ? 25 * t : b * t); assert.ok(left === 0 ? level === 'easy' || t === 2 : left >= (level === 'hard' ? 2 : 1), `${level} ${n}: ${b} x${t}`); }
+  const S = m.newGame('pair', 1); S.left[0] = S.start = 10; m.toss(S, ...m.bed(20, 1)); let o; while (!(o = m.step(S)));
+  assert.equal(o.e, 'bust'); assert.equal(S.left[0], 10);
+});
+test('Pool: the animal finishes games, and every one ends on the black', async () => {
+  const m = await rules('pool');
+  for (let seed = 1; seed < 5; seed++) {
+    const S = m.newGame('hard', seed); let t = 0;
+    while (!S.over && t++ < 300000) { if (S.phase === 'aim') { const o = m.advise(S, 0); m.shoot(S, o.a, o.p); } m.step(S); }
+    assert.ok(S.over); assert.ok(S.balls.find(b => b.k === 'black').out);
+  }
+});
+test('Kickabout: a ball over the line is a goal for the right side', async () => {
+  const m = await rules('kickabout'), S = m.newGame('pair', 1), b = m.ball(S);
+  S.discs = [b, { ...S.discs[1], x: m.W / 2, y: 20 }]; b.y = 10; m.flick(S, 1, -Math.PI / 2, 1);
+  let o; do o = m.step(S); while (o.e === 'roll');
+  assert.equal(o.e, 'goal'); assert.deepEqual(S.score, [1, 0]);
 });
 
 let site, browser;

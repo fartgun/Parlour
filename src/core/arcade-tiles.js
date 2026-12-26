@@ -43,3 +43,23 @@ export const artTangle = () => {
   return art(`${worm('M112 76Q86 84 80 62T54 40 20 58', 'moss')}${worm('M8 20Q34 2 52 18T88 26', 'tomato')}${beast('frog', 4, 48, 28, -14)}${beast('cat', 80, 12, 30, 8)}<g fill="var(--mustard)" ${S} style="stroke-width:2.2"><circle cx="50" cy="66" r="4"/><circle cx="38" cy="80" r="4"/><circle cx="62" cy="80" r="4"/><circle cx="106" cy="54" r="4"/></g>`);
 };
 export const artFidget = () => art([0, 1, 2].map(j => [0, 1, 2, 3].map(i => { const x = 21 + i * 24 + (j % 2 ? 6 : 0), y = 18 + j * 27, on = (i + j * 2) % 5 !== 2; return `<circle cx="${x}" cy="${y}" r="10.5" fill="var(--${on ? 'rose' : 'ink-soft'})" ${S}/>` + (on ? `<path d="M${x - 5.5} ${y - 1}q1-5 6-5.5" fill="none" stroke="${P}" stroke-width="3" stroke-linecap="round"/>` : `<path d="M${x - 5} ${y + 2}q5 5 10 0" fill="none" stroke="${P}" stroke-width="2.4" stroke-linecap="round"/>`); }).join('')).join(''));
+export const artPool = () => {
+  const b = (x, y, f, dot = '') => `<circle cx="${x}" cy="${y}" r="10" fill="${f}" ${S}/>${dot}`;
+  return art(`<path d="M4 88 56 50" ${S} style="stroke-width:9"/><path d="M4 88 56 50" stroke="var(--brown)" stroke-width="4" stroke-linecap="round"/><circle cx="108" cy="8" r="17" fill="${I}"/>
+    ${b(68, 42, P)}${b(90, 28, 'var(--mustard)', `<circle cx="90" cy="28" r="3.4" fill="${P}"/>`)}${b(98, 58, P, `<path d="M89 53.500h18v9h-18z" fill="var(--lilac)" stroke="${I}" stroke-width="2"/>`)}${b(34, 24, I, `<circle cx="31" cy="21" r="2.6" fill="${P}"/>`)}`);
+};
+export const artKickabout = () => {
+  const man = (x, y, c, a) => `<circle cx="${x}" cy="${y}" r="16" fill="var(--${c})" ${S}/>${beast(a, x - 12, y - 12, 24)}`;
+  return art(`<path d="M34 0h52v16H34z" fill="${P}" ${S}/><path d="M42 0v16M51 0v16M60 0v16M69 0v16M78 0v16M34 8h52" stroke="${I}" stroke-width="1.6"/>${man(28, 62, 'mustard', 'cat')}${man(94, 46, 'lilac', 'bear')}
+    <circle cx="58" cy="42" r="9" fill="${P}" ${S}/><path d="M58 38l4 3-1.5 4.600h-5L54 41z" fill="${I}"/><path d="M63 28l5-7" fill="none" ${S}/>`);
+};
+export const artPingpong = () => art(`<path d="M10 40h100v12H10z" fill="${P}" ${S}/><path d="M22 40v12M34 40v12M46 40v12M58 40v12M70 40v12M82 40v12M94 40v12" stroke="${I}" stroke-width="1.6"/>
+    <g transform="rotate(-28 40 62)"><path d="M36 74h9v14h-9z" fill="var(--brown)" ${S}/><circle cx="40.5" cy="60" r="17" fill="var(--tomato)" ${S}/></g><g transform="rotate(150 84 24)"><path d="M80 34h8v12h-8z" fill="var(--brown)" ${S}/><circle cx="84" cy="22" r="14" fill="var(--lilac)" ${S}/></g><circle cx="62" cy="26" r="6" fill="${P}" ${S}/>`);
+export const artDarts = () => {
+  let w = ''; const C = [58, 44];
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - .31, b = a + Math.PI / 5, p = (t, r) => `${(C[0] + Math.sin(t) * r).toFixed(1)} ${(C[1] - Math.cos(t) * r).toFixed(1)}`; w += `<path d="M${p(a, 0)}L${p(a, 32)}A32 32 0 0 1 ${p(b, 32)}z" fill="${i % 2 ? P : 'var(--mustard)'}" stroke="${I}" stroke-width="2"/>`; }
+  return art(`<circle cx="58" cy="44" r="39" fill="${I}"/>${w}<circle cx="58" cy="44" r="19" fill="none" stroke="var(--tomato)" stroke-width="4"/><circle cx="58" cy="44" r="6" fill="var(--tomato)" ${S}/>
+    <path d="M59 45 84 66" ${S} style="stroke-width:6"/><path d="M82 60l16 2 8 10-10 1 0 10-11-7z" fill="var(--lilac)" ${S}/>`);
+};
+export const artArchery = () => art(`<path d="M44 56 32 92M74 56l12 36" ${S} style="stroke-width:7"/><circle cx="59" cy="40" r="33" fill="${P}" ${S}/><circle cx="59" cy="40" r="25" fill="var(--teal)" ${S}/><circle cx="59" cy="40" r="17" fill="var(--tomato)" ${S}/><circle cx="59" cy="40" r="8" fill="var(--mustard)" ${S}/>
+    <path d="M60 41 96 66" ${S} style="stroke-width:5"/><path d="M92 60l14 2 7 9-10 1-1 9-9-8z" fill="${P}" ${S}/>`);

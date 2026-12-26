@@ -226,6 +226,21 @@ export const GAME_OPTIONS = {
   fidget: {
     rules: 'Something for your thumbs, with nothing to lose. The Toy button goes round three of them. Bubbles: pop every one, and slide a finger to pop a whole row. Switches: flick them all over. Sand: rake it until it’s all in lines, going round the stones. The level sets how much there is to do.',
   },
+  pool: {
+    rules: 'Drag on the table to turn your aim, or tap where you want to point. Pull the strip at the side down for strength and let go to shoot; let go near the top to change your mind. Your first pot decides whether you’re suns or moons. Pot all four of yours and then the black. Pot one of your own and you go again. It’s a foul if the white goes down, hits nothing, or hits the wrong ball first, and then the other player may drag the white anywhere. Sinking the black too soon, or on a foul, loses the game, except on the first shot. The animals get better with each level, and your aiming line gets shorter. Hint turns the cue to the best shot and marks how hard to hit it. 2P is for two people sharing the phone.',
+  },
+  kickabout: {
+    rules: 'Pull one of your players back like a slingshot and let go to flick it. Knock the ball into the goal at the top. You take turns, one flick each, and whoever lets in a goal goes next. Own goals count. First to three wins. If nobody scores for thirty flicks, the ball goes back to the middle. The bunny on Easy kicks wildly, the bear on Medium is steadier and the raccoon on Hard rarely misses. Hint shows a good flick. 2P is for two people sharing the phone, one shooting up and one down.',
+  },
+  pingpong: {
+    rules: 'Slide a finger anywhere to move your bat, and it hits the ball when they meet. The side of the bat you meet it with sends the ball that way, the very middle hits fastest, and moving as you hit makes it curve. Every hit in a rally is a little quicker. Miss it and the other side gets the point. The serve changes every two points. Easy is first to 5, Medium first to 7 and Hard first to 9 with a smaller bat. In 2P each player keeps a finger on their own half.',
+  },
+  darts: {
+    rules: 'Hold a finger on the board and a sight floats above it, never quite still. Let go to throw. You get three darts a turn, and what they score comes off your number. The thin outer ring counts double, the inner ring treble, and the middle is worth 25 or 50. Get to exactly nothing to win. Go past it and the whole turn counts for nothing. Easy starts at 101, Medium at 201 and Hard at 301, where the last dart must be a double or the bull. Hint shows what to aim for. 2P is 201 for two people sharing the phone.',
+  },
+  archery: {
+    rules: 'Hold a finger down to draw the bow. The sight floats above it and settles after about a second, but hold for too long and your arm starts to shake. Let go to shoot. The flag and the number under it show the wind, which carries the arrow that way, so aim off to the other side. The rings are worth 1 at the edge to 10 in the middle. You each shoot three rounds of three arrows, and if it’s level after that, one arrow each decides it. On Hard the target swings while you draw. Hint rings the spot to aim at in this wind. 2P is for two people sharing the phone.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
