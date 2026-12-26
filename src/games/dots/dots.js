@@ -18,12 +18,12 @@ const INTRO = [
   { art: mini('M15 5h40M15 5v40h40'), text: 'So never plant the third side, if you can help it. Most boxes wins.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const yard = h('div', { class: 'db-yard' }), board = h('div', { class: 'db-board' }, yard);
   let edges = [], boxes = [], built = 0, s = 50, space = [300, 300], streak = 0;
   const where = (e) => { const { n } = T.S, { across } = shape(n); return e < across ? { x: e % n, y: Math.floor(e / n) } : { down: true, x: (e - across) % (n + 1), y: Math.floor((e - across) / (n + 1)) }; };
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'dots', title: 'Dots and Boxes', noun: 'yard', exit, rules, board, intro: INTRO,
     names: ['Red', 'Blue'], undo: true,
     hints: { easy: null, medium: 5, hard: 3 }, undos: { easy: null, medium: 5, hard: 2 },
@@ -71,9 +71,9 @@ export function mount(root, { exit }) {
   }
   function size() { s = Math.floor(Math.min((space[0] - 34) / (built || 5), (space[1] - 34) / (built || 5), 96)); yard.style.setProperty('--s', s + 'px'); }
   function own(b, v, fresh) {
-    const foeArt = T.pair() ? 'robin' : rules.LEVELS[T.level].art;
+    const foeArt = T.foeArt;
     boxes[b].className = 'db-box' + (v ? ` is-own by-${v}` + (fresh ? ' is-in' : '') : '');
-    boxes[b].innerHTML = v ? (v === 1 ? critterAgainst(foeArt) : animalSVG(foeArt)) : '';
+    boxes[b].innerHTML = v ? (v - 1 === T.me ? critterAgainst(foeArt) : animalSVG(foeArt)) : '';
   }
   // lines are thin, so a tap anywhere plants the gap nearest to it
   yard.addEventListener('click', (e) => {

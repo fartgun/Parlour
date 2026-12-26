@@ -26,6 +26,8 @@ import { rng } from './dice.js';
 export const PAIR = { label: '2P', sub: 'One phone', casual: true };
 
 // o: { id, title, noun, exit, rules, intro
+//      vs                a friend in place of the animal (see versus-screen.js):
+//                        just hand over the `vs` that mount() was given
 //      board             the element the game draws in
 //      fit(w, h)         the space there is for it has changed
 //      draw(entrance)    draw the position from scratch
@@ -38,6 +40,8 @@ export const PAIR = { label: '2P', sub: 'One phone', casual: true };
 //      chip(side)        what a side's pieces look like, as html
 //      score(S)          [yours, theirs], if there is a score
 //      note(S)           words for the line over the board (or null for the usual)
+//      vsTitle(S)        how a game with a friend ended, if the score doesn't say it
+//      linger(S)         how long to leave this position up before a friend's next move
 //      ending(S, foe)    { title, line, stamp, fewest, countName }
 //      options(level)    passed to newGame
 //      slow              true if the animal needs a worker to think in
@@ -53,13 +57,15 @@ export function versus(root, o) {
     const seed = Math.floor(Math.random() * 2 ** 31);
     return { level, seed, S: R.newGame(seed, level, o.options?.(level)), ply: 0, time: 0, state: 'ready', hintsUsed: 0, undosUsed: 0 };
   };
-  let G = loadGame(o.id, (g) => g.S && L[g.level] && (!R.usable || R.usable(g.S)), deal);
+  const vs = o.vs;
+  let G = vs ? { level: 'pair', S: vs.S, ply: 0, time: 0, state: vs.over ? 'won' : 'playing', hintsUsed: 0, undosUsed: 0 } : loadGame(o.id, (g) => g.S && L[g.level] && (!R.usable || R.usable(g.S)), deal);
   let timer = null, busy = false, turnOf = 0; // goes up whenever a think or a move in flight is out of date
 
-  const me = o.me ?? 0, them = 1 - me; // the side whoever is holding the phone plays
-  const pair = () => !!L[G.level].casual;
+  const me = vs ? vs.seat : o.me ?? 0, them = 1 - me; // the side whoever is holding the phone plays
+  const pair = () => !vs && !!L[G.level].casual;
+  const rival = () => vs?.foe || (pair() ? { art: 'robin' } : L[G.level]);
   const mine = () => sh.live() && !busy && !G.S.over && (pair() || G.S.turn === me);
-  const nameOf = (s) => pair() ? o.names[s] : s === me ? 'You' : L[G.level].foe;
+  const nameOf = (s) => pair() ? o.names[s] : s === me ? 'You' : rival().foe;
 
   const side = (s) => h('div', { class: `vs-side vs-side--${s}` },
     h('span', { class: 'vs-pic', 'aria-hidden': 'true' }), h('span', { class: 'vs-name' }), h('span', { class: 'vs-chip', 'aria-hidden': 'true' }), h('b', { class: 'mono' }));
@@ -68,7 +74,7 @@ export function versus(root, o) {
   const field = h('div', { class: 'vs-field vs-' + o.id }, h('div', { class: 'vs-top' }, foe, you), note, room);
 
   const sh = gameShell(root, {
-    id: o.id, title: o.title, noun: o.noun, levels: L, exit: o.exit, field, intro: o.intro, extra: o.extra,
+    id: o.id, title: o.title, noun: o.noun, levels: L, exit: o.exit, field, vs, intro: o.intro, extra: o.extra,
     game: () => G, fresh: (lv) => { G = deal(lv); },
     hints: { pair: null, ...o.hints }, undos: { pair: null, ...o.undos },
     busy: () => busy || (!pair() && G.S.turn !== me),
@@ -80,7 +86,7 @@ export function versus(root, o) {
   });
 
   function paint() {
-    const foeArt = pair() ? 'robin' : L[G.level].art, score = o.score?.(G.S), live = sh ? sh.live() : false;
+    const foeArt = rival().art, score = o.score?.(G.S), live = sh ? sh.live() : false;
     if (foe.dataset.art !== foeArt) {
       foe.dataset.art = foeArt;
       foe.querySelector('.vs-pic').innerHTML = animalSVG(foeArt); you.querySelector('.vs-pic').innerHTML = critterAgainst(foeArt);
@@ -100,7 +106,7 @@ export function versus(root, o) {
   function say() {
     const S = G.S, words = o.note?.(S);
     note.textContent = words ?? (S.over ? (S.over.win < 0 ? 'A draw' : S.over.win === me && !pair() ? 'You win' : `${nameOf(S.over.win)} wins`)
-      : pair() ? `${nameOf(S.turn)} to play` : S.turn === them ? `${nameOf(them)} is thinking` : 'Your turn');
+      : pair() ? `${nameOf(S.turn)} to play` : S.turn === them ? (vs ? `Waiting for ${nameOf(them)}` : `${nameOf(them)} is thinking`) : 'Your turn');
   }
   const cheer = (s, glad) => replay((s === them ? foe : you).querySelector('.vs-pic'), glad ? 'is-glad' : 'is-cross');
 
@@ -116,6 +122,7 @@ export function versus(root, o) {
   }
   function go(move) {
     const was = G.S, my = ++turnOf;
+    if (vs && was.turn === me) vs.send(move);
     G.S = R.play(was, move); G.ply++;
     if (o.undo === 'turn' && (G.S.turn !== was.turn || move.roll)) sh.forget();
     busy = true;
@@ -127,16 +134,24 @@ export function versus(root, o) {
   function settle() {
     if (!sh.live()) { sh.paint(); return o.ready?.(); }
     if (G.S.over) return finish();
-    const can = R.moves(G.S), stuck = can.length === 1 && can[0].pass;
+    const can = R.moves(G.S), stuck = can.length === 1 && (can[0].pass || (vs && can[0].end)); // no undo with a friend, so no Done to press
     if (stuck && (pair() || G.S.turn === me)) {
       busy = true; sh.paint(); o.ready?.();
       const my = turnOf;
-      timer = setTimeout(() => { if (my === turnOf && !sh.closed()) { sh.start(); go(can[0]); } }, 1100);
+      timer = setTimeout(() => { if (my === turnOf && !sh.closed()) { sh.start(); go(can[0]); } }, can[0].pass ? 1100 : 350);
       return;
     }
     sh.paint(); o.ready?.();
-    if (!pair() && G.S.turn === them) animal();
+    if (!pair() && G.S.turn === them) { if (vs) friend(); else animal(); }
   }
+  // a friend's move, if it's here yet
+  function friend() {
+    if (!vs.waiting()) return;
+    const my = turnOf;
+    clearTimeout(timer);
+    timer = setTimeout(() => { const move = my === turnOf && !sh.closed() ? vs.next() : undefined; if (move !== undefined) go(move); }, o.linger?.(G.S) ?? 350);
+  }
+  if (vs) vs.wake = () => { if (!busy) settle(); };
   async function animal() {
     const my = turnOf, from = Date.now();
     const move = await think(G.S, G.level, G.seed + G.ply);
@@ -173,6 +188,12 @@ export function versus(root, o) {
   }
 
   function finish() {
+    if (vs) {
+      const score = o.score?.(G.S), { win } = G.S.over;
+      if (win >= 0) cheer(them, win === them);
+      sh.win({ title: win < 0 ? 'A draw.' : o.vsTitle ? o.vsTitle(G.S) : score ? `${Math.max(...score)} to ${Math.min(...score)}.` : win === me ? 'You win.' : `${nameOf(them)} wins.` });
+      return o.ready?.();
+    }
     const { win } = G.S.over, E = o.ending?.(G.S, nameOf(them)) || {};
     o.onEnd?.(G.S, pair());
     const delay = E.delay ?? 700;
@@ -190,7 +211,7 @@ export function versus(root, o) {
   queueMicrotask(() => { if (sh.closed()) return; o.fit(room.clientWidth, room.clientHeight); o.draw(G.state === 'ready'); settle(); });
 
   return {
-    me, names: o.names || [], act, go, mine, pair, cheer, nameOf, note: (t) => { note.textContent = t; }, shell: sh,
+    me, names: o.names || [], get foeArt() { return rival().art; }, act, go, mine, pair, cheer, nameOf, note: (t) => { note.textContent = t; }, shell: sh,
     refresh() { o.ready?.(); say(); },
     get S() { return G.S; }, get level() { return G.level; }, get busy() { return busy; },
     dispose() { stop(); ro.disconnect(); if (worker) worker.terminate(); sh.dispose(); },

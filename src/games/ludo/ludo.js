@@ -12,8 +12,8 @@ const { HOME, SAFE } = rules;
 const run = (n, f) => Array.from({ length: n }, (_, k) => f(k));
 const LAP = [...run(5, k => [6, 13 - k]), ...run(6, k => [5 - k, 8]), [0, 7], ...run(6, k => [k, 6]), ...run(6, k => [6, 5 - k]), [7, 0], ...run(6, k => [8, k]), ...run(6, k => [9 + k, 6]), [14, 7], ...run(6, k => [14 - k, 8]), ...run(6, k => [8, 9 + k]), [7, 14], [6, 14]];
 const YARD = [[1.4, 10.4], [3.6, 10.4], [1.4, 12.6], [3.6, 12.6]];
-// the centre of the square a piece stands on
-function place(who, at, k) {
+// where a piece stands, for the player sitting at the bottom left (0) or top right (1)
+function spotFor(who, at, k) {
   if (at < 0) { const [x, y] = YARD[k]; return who ? [14 - x, 14 - y] : [x, y]; }
   if (at > 50) { const [x, y] = at === HOME ? [6.45 + (k % 2) * 1.1, 8.1 + (k > 1 ? .55 : 0)] : [7, 13 - (at - 51)]; return who ? [14 - x, 14 - y] : [x, y]; }
   return LAP[rules.spot(who, at)];
@@ -21,12 +21,12 @@ function place(who, at, k) {
 const INKS = ['var(--tomato)', 'var(--teal)'];
 const pawn = (s) => `<svg class="lu-pawn" viewBox="0 0 40 46" aria-hidden="true"><path d="M7 42q0-6 5-9 3-3 3-9h10q0 6 3 9 5 3 5 9z" fill="${INKS[s]}" stroke="#1d1b2e" stroke-width="3.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="10.5" fill="${INKS[s]}" stroke="#1d1b2e" stroke-width="3.5"/><path d="M14 13q1-4 5-5" fill="none" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/></svg>`;
 const STAR = 'M.5 .14l.11.24.26.03-.19.18.05.26-.23-.13-.23.13.05-.26-.19-.18.26-.03z';
-function boardSVG() {
+function boardSVG(INKS) {
   const sq = ([x, y], fill) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`;
   let out = '';
   LAP.forEach((p, i) => { out += sq(p, i === 0 ? INKS[0] : i === 26 ? INKS[1] : '#fffaf0'); if (SAFE.has(i) && i % 26) out += `<path transform="translate(${p[0]} ${p[1]})" d="${STAR}" fill="var(--mustard)" stroke-width=".05"/>`; });
   for (let k = 0; k < 5; k++) out += sq([7, 13 - k], INKS[0]) + sq([7, 1 + k], INKS[1]) + sq([1 + k, 7], '#dccdb2') + sq([13 - k, 7], '#dccdb2');
-  const yard = (x, y, s) => `<rect x="${x + .12}" y="${y + .12}" width="5.76" height="5.76" rx=".7" fill="${INKS[s]}" stroke-width=".12"/><rect x="${x + .8}" y="${y + .8}" width="4.4" height="4.4" rx=".6" fill="#fffaf0"/>` + YARD.map((_, k) => { const [a, b] = place(s, -1, k); return `<circle cx="${a + .5}" cy="${b + .5}" r=".72" fill="#dccdb2"/>`; }).join('');
+  const yard = (x, y, s) => `<rect x="${x + .12}" y="${y + .12}" width="5.76" height="5.76" rx=".7" fill="${INKS[s]}" stroke-width=".12"/><rect x="${x + .8}" y="${y + .8}" width="4.4" height="4.4" rx=".6" fill="#fffaf0"/>` + YARD.map((_, k) => { const [a, b] = spotFor(s, -1, k); return `<circle cx="${a + .5}" cy="${b + .5}" r=".72" fill="#dccdb2"/>`; }).join('');
   return `<svg class="lu-map" viewBox="-.1 -.1 15.2 15.2" aria-hidden="true"><g stroke="#1d1b2e" stroke-width=".07" stroke-linejoin="round">${out}
     <path d="M6 6h3L7.5 7.5z" fill="${INKS[1]}"/><path d="M6 9h3L7.5 7.5z" fill="${INKS[0]}"/><path d="M6 6v3l1.5-1.5z" fill="#dccdb2"/><path d="M9 6v3L7.5 7.5z" fill="#dccdb2"/>${yard(0, 9, 0)}${yard(9, 0, 1)}</g></svg>`;
 }
@@ -36,13 +36,14 @@ const INTRO = [
   { art: `<div class="lu-minihome">${'<i></i>'.repeat(4)}</div>`, text: 'Go once round, then up your own colour. Get all four home first to win.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
+  const far = vs?.seat === 1, place = (who, at, k) => spotFor(far ? 1 - who : who, at, k); // your yard is always the bottom left
   const men = [0, 1].map(s => [0, 1, 2, 3].map(k => h('button', { class: `vs-sq lu-man lu-man--${s}`, 'data-from': s ? 'x' + k : k, html: pawn(s), onclick: () => tap(s, k) })));
   const go = h('button', { class: 'btn btn--tomato vs-go', onclick: () => { if (T.mine() && T.S.phase === 'roll') T.act({ roll: 1 }); } }, 'Roll');
   const dice = [0, 1].map(() => h('span', { class: 'lu-die' })), corner = [h('div', { class: 'lu-corner lu-corner--0' }, dice[0], go), h('div', { class: 'lu-corner lu-corner--1' }, dice[1])];
-  const board = h('div', { class: 'lu-board' }, h('div', { class: 'lu-wrap', html: boardSVG() }), corner, men[1], men[0]);
+  const board = h('div', { class: 'lu-board' }, h('div', { class: 'lu-wrap', html: boardSVG(far ? [INKS[1], INKS[0]] : INKS) }), corner, men[1], men[0]);
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'ludo', title: 'Ludo', noun: 'game', exit, rules, board, intro: INTRO,
     names: ['Red', 'Green'], undo: false, pace: 600,
     hints: { easy: null, medium: 5, hard: 3 }, noHint: () => T.S.phase !== 'move' || !!rules.moves(T.S)[0]?.pass,

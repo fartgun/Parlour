@@ -19,7 +19,7 @@ const INTRO = [
   { art: mini([0, 0, 0, 0, 1, 1, 1, 1]), text: 'Four of yours in a line wins: across, up or corner to corner.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const cells = Array.from({ length: COLS * ROWS }, () => h('span', { class: 'ff-cell' }));
   const cols = Array.from({ length: COLS }, (_, c) => h('button', { class: 'vs-sq ff-col', 'data-c': c, onclick: () => drop(c) },
     h('span', { class: 'ff-lip', 'aria-hidden': 'true' }), ...Array.from({ length: ROWS }, (_, r) => cells[r * COLS + c])));
@@ -27,7 +27,7 @@ export function mount(root, { exit }) {
   const board = h('div', { class: 'ff-board' }, tray);
   const fall = (i) => 130 + Math.floor(i / COLS) * 45;
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'fourrow', title: 'Four in a Row', noun: 'game', exit, rules, board, intro: INTRO,
     names: ['Acorn', 'Leaf'], undo: true, slow: true,
     hints: { easy: null, medium: 5, hard: 3 }, undos: { easy: null, medium: 5, hard: 2 },

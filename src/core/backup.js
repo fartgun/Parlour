@@ -10,7 +10,7 @@
 // that follows a restore, `parlour:restored` fires on window so anything that
 // mirrors progress elsewhere can pick up the new data.
 const NS = 'pp.';
-const KEEP = /^(install|sync)\./;          // install card and sync bookkeeping belong to this device
+const KEEP = /^(install|sync|vs)\./;       // install card, sync bookkeeping and games with friends (kept in the cloud) stay out
 const UNDO_KEY = 'parlour.before-restore';  // outside pp., so backups never include it
 const JUST = 'parlour.restored';            // sessionStorage: say "restored" after the reload
 const CODE = 'PARLOUR1.', CODE_PLAIN = 'PARLOUR0.';

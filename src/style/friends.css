@@ -34,7 +34,7 @@
 }
 .fr-row.is-none .fr-rank { background: none; color: var(--ink-soft); }
 .fr-name { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.fr-name strong { font: 800 19px/1.1 var(--font-display); letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.fr-name strong { font: 800 19px/1.1 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; max-width: 100%; }
 .fr-you { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); font-weight: 700; }
 .fr-score { display: grid; justify-items: end; gap: 2px; }
 .fr-score strong { font-size: 20px; font-weight: 700; }

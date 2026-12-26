@@ -21,13 +21,13 @@ const INTRO = [
   { art: mini([-1, 1, -1, 1, -1, -1]), text: 'Find a pair to keep it and go again. Most pairs wins, so watch what the other animal turns over.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const board = h('div', { class: 'pk-board' });
   let cells = [], wait = [], row = 0, cols = 1;
   const later = (fn, ms) => wait.push(setTimeout(fn, ms));
   const quiet = () => { wait.forEach(clearTimeout); wait = []; };
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'peekaboo', title: 'Peekaboo', noun: 'wood', exit, rules, board, intro: INTRO,
     names: ['Red', 'Blue'], hints: { easy: null, medium: 4, hard: 3 }, pace: 750,
     chip: (k) => `<i class="pk-dot pk-dot--${k}"></i>`, score: (S) => S.pairs,
@@ -55,7 +55,7 @@ export function mount(root, { exit }) {
       const { at, hit, by } = S.done;
       if (hit) {
         row++;
-        if (by === T.me && !T.pair()) noteFeat('peekaboo.row', row);
+        if (by === T.me && !T.pair() && !vs) noteFeat('peekaboo.row', row);
         later(() => { at.forEach(j => { own(j); replay(cells[j], 'is-pair'); }); sfx.match(row * 2); if (by === T.me || T.pair()) haptic(20); T.cheer(by, true); }, 300);
         return 850;
       }

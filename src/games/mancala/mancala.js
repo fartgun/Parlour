@@ -30,7 +30,7 @@ function spot(i, k) {
   return spotCache[key];
 }
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const pits = Array.from({ length: 14 }, (_, i) => {
     const store = i % 7 === 6, own = i < 7 ? 0 : 1;
     return h(store ? 'div' : 'button', { class: `mc-pit ${store ? 'mc-store' : 'vs-sq'} mc-of-${own}`, 'data-i': i, ...(store ? {} : { onclick: () => tap(i) }) },
@@ -41,7 +41,7 @@ export function mount(root, { exit }) {
   const board = h('div', { class: 'mc-board' }, pits);
   let shown = [], timers = [], run = 0;
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'mancala', title: 'Mancala', noun: 'game', exit, rules, board, intro: INTRO,
     names: ['Left', 'Right'], undo: true, slow: true, pace: 700,
     hints: { easy: null, medium: 5, hard: 3 }, undos: { easy: null, medium: 5, hard: 2 },

@@ -8,6 +8,7 @@ import { animalSVG } from '../../core/cardbacks.js';
 import { critterAgainst } from '../../core/critters.js';
 import { noteFeat } from '../../core/achievements.js';
 import { cardHTML, placeCard } from '../solitaire/cards.js';
+import { TARGET, mirror, mirrorScores } from './versus.js';
 import { LEVELS, KNOCK, GIN, UNDERCUT, suit, rank, rng, newDeal, best, leftOver, after, draw, discard, wantsPile, chooseDiscard } from './rules.js';
 
 const HINTS = { easy: null, medium: 8, hard: 4 };
@@ -31,10 +32,13 @@ function fresh(level) {
   return { level, seed, D: newDeal(seed, 0), scores: [0, 0], sheet: [], sel: null, time: 0, state: 'ready', hintsUsed: 0 };
 }
 
-export function mount(root, { exit }) {
-  let G = loadGame('rummy', usable, fresh);
+// a game with a friend, seen from your chair
+const against = ({ S, seat, over }) => ({ level: 'easy', seed: S.seed, D: seat ? mirror(S.D) : structuredClone(S.D), ...(seat ? mirrorScores(S) : { scores: S.scores.slice(), sheet: S.sheet.slice() }), sel: null, time: 0, state: over ? 'won' : 'playing', hintsUsed: 0 });
+
+export function mount(root, { exit, vs }) {
+  let G = vs ? against(vs) : loadGame('rummy', usable, fresh);
   let timer = null, L = {}, justGot = null, sheet = null, melded = '';
-  const foe = () => LEVELS[G.level];
+  const foe = () => (vs ? { ...vs.foe, target: TARGET } : LEVELS[G.level]);
   const cast = () => rng(G.seed + G.D.n * 1013 + G.D.goes * 13 + (G.D.phase === 'draw' ? 0 : 7));
 
   const board = h('div', { class: 'sol-board rm-board' });
@@ -54,7 +58,7 @@ export function mount(root, { exit }) {
   });
 
   const sh = gameShell(root, {
-    id: 'rummy', title: 'Rummy', noun: 'game', levels: LEVELS, exit, field: board,
+    id: 'rummy', title: 'Rummy', noun: 'game', levels: LEVELS, exit, field: board, vs,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
     hints: HINTS, onHint: hint, intro: INTRO,
     extra: [{ id: 'scores', icon: 'chart', label: 'Scores', onClick: () => showScores() }],
@@ -135,7 +139,7 @@ export function mount(root, { exit }) {
     throwBtn.hidden = !picking || G.sel == null;
     knockBtn.hidden = left > KNOCK; knockBtn.textContent = left ? `Knock, ${left} left` : 'Gin!';
     say.hidden = !throwBtn.hidden;
-    say.textContent = D.phase === 'done' ? '' : !mine ? `${T.foe} is thinking` : D.phase === 'draw' ? 'Your go: take a card' : lowest() <= KNOCK ? 'Throw one. You can knock!' : 'Now throw one away';
+    say.textContent = D.phase === 'done' ? '' : !mine ? (vs ? `Waiting for ${T.foe}` : `${T.foe} is thinking`) : D.phase === 'draw' ? 'Your go: take a card' : lowest() <= KNOCK ? 'Throw one. You can knock!' : 'Now throw one away';
   }
   function render() { layout(); paintTable(); sh.paint(); }
 
@@ -155,19 +159,20 @@ export function mount(root, { exit }) {
   function step(wait = 650) {
     clearTimeout(timer);
     const D = G.D, mine = G;
-    if (!sh.live() || D.phase === 'done' || D.turn !== 1) return;
+    if (!sh.live() || D.phase === 'done' || D.turn !== 1 || (vs && !vs.waiting())) return;
     timer = setTimeout(() => {
       if (mine !== G || sh.closed()) return;
+      const theirs = vs?.next();
       if (D.phase === 'draw') {
-        const take = wantsPile(D, G.level, cast()); sh.start(); draw(D, take);
+        const take = vs ? theirs[0] === 'p' : wantsPile(D, G.level, cast()); sh.start(); draw(D, take);
         if (take) { sfx.flip(); toast(`${foe().foe} took the ${name(D.took)}`); } else sfx.deal();
         render(); sh.save(); step(take ? 1000 : 700);
       } else {
-        const m = chooseDiscard(D, G.level, cast()); discard(D, m.c, m.down);
+        const m = vs ? { c: theirs[1], down: theirs[0] === 'k' } : chooseDiscard(D, G.level, cast()); discard(D, m.c, m.down);
         sfx.place(); if (D.phase === 'done') knocked();
         render(); sh.save();
         cards[m.c].classList.add('pop');
-        if (D.phase === 'done') ending();
+        if (D.phase === 'done') ending(); else if (vs) step();
       }
     }, wait);
   }
@@ -188,7 +193,7 @@ export function mount(root, { exit }) {
     G.sel = c; sfx.pick(); render(); sh.save();
   }
   function take(fromPile) {
-    sh.start();
+    sh.start(); vs?.send([fromPile ? 'p' : 's']);
     justGot = draw(G.D, fromPile); G.sel = null;
     sfx.flip(); render(); sh.save();
   }
@@ -196,7 +201,7 @@ export function mount(root, { exit }) {
     const D = G.D, c = G.sel;
     if (!sh.live() || D.turn !== 0 || D.phase !== 'discard' || c == null || c === D.took) return;
     if (down && after(D.hands[0], c) > KNOCK) return;
-    G.sel = null; justGot = null;
+    G.sel = null; justGot = null; vs?.send([down ? 'k' : 'd', c]);
     discard(D, c, down);
     sfx.place(); if (down) knocked();
     render(); sh.save(); cards[c].classList.add('pop');
@@ -219,7 +224,7 @@ export function mount(root, { exit }) {
       if (E.winner >= 0) G.scores[E.winner] += E.points;
       G.sheet.push(E.winner < 0 ? [0, 0] : E.winner ? [0, E.points] : [E.points, 0]);
       if (E.kind === 'gin' && !E.winner) noteFeat('rummy.gin', 1, 'add');
-      if (E.kind === 'undercut' && !E.winner) noteFeat('rummy.undercut', 1, 'add');
+      if (E.kind === 'undercut' && !E.winner && !vs) noteFeat('rummy.undercut', 1, 'add');
       if (E.winner === 0) { sfx.score(6); haptic(24); }
     }
     paintTable(); sh.save();
@@ -244,12 +249,13 @@ export function mount(root, { exit }) {
   }
   function nextHand() {
     if (!sh.live()) return;
-    G.D = newDeal(G.seed, G.D.n + 1); G.sel = null; justGot = null; deal();
+    G.D = newDeal(G.seed, G.D.n + 1); if (vs?.seat) G.D = mirror(G.D); G.sel = null; justGot = null; deal();
   }
   function finish() {
     if (!sh.live()) return;
     const [a, b] = G.scores, line = `You ${a} · ${foe().foe} ${b}`;
-    if (a > b) sh.win({ title: 'Your game.', stamp: b === 0 ? 'Shut out' : 'Winner', fewest: G.sheet.length, countName: G.sheet.length === 1 ? 'hand' : 'hands', line, delay: 200 });
+    if (vs) sh.win({ line, delay: 200 });
+    else if (a > b) sh.win({ title: 'Your game.', stamp: b === 0 ? 'Shut out' : 'Winner', fewest: G.sheet.length, countName: G.sheet.length === 1 ? 'hand' : 'hands', line, delay: 200 });
     else sh.lose({ title: `${foe().foe} wins.`, body: h('div', {}, h('p', {}, line), h('p', {}, 'Knocking early with a few points left often beats waiting for a perfect hand.')), delay: 200 });
     paintTable();
   }
@@ -269,13 +275,14 @@ export function mount(root, { exit }) {
     if (m.down) toast(after(D.hands[0], m.c) ? 'Throw this and knock' : 'Throw this for gin');
   }
 
+  if (vs) vs.wake = () => { if (G.D.phase !== 'done') step(500); };
   const ro = new ResizeObserver(() => { if (!L.W || (L.W === board.clientWidth && L.H === board.clientHeight)) return; board.classList.add('no-anim'); measure(); render(); requestAnimationFrame(() => board.classList.remove('no-anim')); });
   ro.observe(board);
   requestAnimationFrame(() => {
     if (sh.closed()) return;
-    if (G.state === 'ready' && !G.D.goes) return deal();
+    if ((G.state === 'ready' || vs) && !G.D.goes && G.D.phase === 'draw' && G.D.stock.length === 31) return deal();
     board.classList.add('no-anim'); measure(); melded = JSON.stringify(arrange(G.D.hands[0]).melds); render(); requestAnimationFrame(() => board.classList.remove('no-anim'));
-    if (G.D.phase === 'done') { if (G.D.counted) showHand(); else ending(); } else step();
+    if (vs?.over) return; if (G.D.phase === 'done') { if (G.D.counted) showHand(); else ending(); } else step();
   });
   return () => { clearTimeout(timer); ro.disconnect(); sh.dispose(); };
 }

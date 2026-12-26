@@ -17,7 +17,7 @@ const INTRO = [
   { art: mini([11, 0, 2, 0, 1, 2, 1, 0, 0]), text: 'On Medium and Hard you only get three marks. The faint one goes when you play your next.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const cells = Array.from({ length: 9 }, (_, i) => h('button', { class: 'vs-sq tt-cell', 'data-i': i, onclick: () => tap(i) }));
   const strike = h('div', { class: 'tt-strike', hidden: true });
   const grid = h('div', { class: 'tt-grid' }, cells, strike);
@@ -25,7 +25,7 @@ export function mount(root, { exit }) {
   const board = h('div', { class: 'tt-board' }, grid, pips);
   let s = 90, showing = null; // the finished round, while it's still on the board
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'tictactoe', title: 'Tic Tac Toe', noun: 'match', exit, rules, board, intro: INTRO,
     names: ['Cross', 'Nought'], undo: true, options: () => ({ classic: setting('tictactoeClassic') }),
     hints: { easy: null, medium: 5, hard: 3 }, undos: { easy: null, medium: 5, hard: 2 },

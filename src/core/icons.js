@@ -53,6 +53,8 @@ export const icon = {
   // a lifebuoy: Spider's rescue
   buoy: s('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.8 5.8l3.6 3.6M14.6 14.6l3.6 3.6M18.2 5.8l-3.6 3.6M9.4 14.6l-3.6 3.6"/>'),
   // replay controls: play, pause, step back/forward, speed
+  // a sticker with its corner peeling: send one to a friend
+  sticker: s('<path d="M20 13V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h6z"/><path d="M13 20v-4a3 3 0 0 1 3-3h4"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3.2"/>'),
   play: s('<path d="M8 5v14l11-7z" fill="currentColor"/>'),
   pause: s('<path d="M8 5v14M16 5v14"/>'),
   stepBack: s('<path d="M6 5v14"/><path d="M18 5v14l-9-7z" fill="currentColor"/>'),

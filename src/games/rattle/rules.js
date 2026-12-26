@@ -15,9 +15,11 @@ export function rng(seed) {
 export const newGame = () => ({ round: 0, who: 0, rolls: 0, dice: [1, 2, 3, 4, 5], keep: [false, false, false, false, false], card: [Array(13).fill(null), Array(13).fill(null)], over: false });
 
 // Each die of each roll comes from the seed alone, whatever was kept, so a
-// daily gives everybody the same luck.
+// daily gives everybody the same luck. `D.first` is 1 when the other player
+// opens each round, which only happens against a friend.
 export function roll(D, seed) {
-  const r = rng(seed + D.round * 100003 + D.who * 7001 + D.rolls * 401); r();
+  const seat = D.first ? 1 - D.who : D.who;
+  const r = rng(seed + D.round * 100003 + seat * 7001 + D.rolls * 401); r();
   D.dice = D.dice.map((d, i) => { const v = 1 + Math.floor(r() * 6); return D.rolls && D.keep[i] ? d : v; });
   D.rolls++;
 }
@@ -42,7 +44,7 @@ export const total = (card) => card.reduce((a, v) => a + (v || 0), 0) + (upper(c
 export function write(D, box) {
   D.card[D.who][box] = points(box, D.dice);
   D.rolls = 0; D.keep = [false, false, false, false, false];
-  if (D.who === 1 && ++D.round === ROUNDS) D.over = true;
+  if (D.who !== (D.first || 0) && ++D.round === ROUNDS) D.over = true;
   D.who = 1 - D.who;
 }
 

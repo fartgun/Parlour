@@ -16,13 +16,13 @@ const INTRO = [
   { art: mini([0, 2, 0, 0, 0, 0, 0, 0]), text: 'Reach the far side for a crown. Kings go backwards too.' },
 ];
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const squares = Array.from({ length: 64 }, (_, i) => ((i >> 3) + i) % 2
     ? h('button', { class: 'vs-sq ck-sq is-dark', 'data-i': i, onclick: () => tap(i) }) : h('span', { class: 'ck-sq' }));
   const board = h('div', { class: 'vs-frame ck-frame' }, h('div', { class: 'ck-grid' }, squares));
   let picked = -1, chain = 0;
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'checkers', title: 'Checkers', noun: 'game', exit, rules, board, intro: INTRO,
     names: ['Red', 'Cream'], undo: true, slow: true,
     hints: { easy: null, medium: 5, hard: 3 }, undos: { easy: null, medium: 5, hard: 2 },

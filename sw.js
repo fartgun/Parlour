@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v80';
+const VERSION = 'parlour-v81';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -50,6 +50,8 @@ const FILES = [
   'src/games/rattle/rattle.css', 'src/games/rattle/rattle.js', 'src/games/rattle/rules.js',
   'src/core/a11y.js', 'src/core/marks.js', 'src/core/keys.js', 'src/style/keys.css',
   'src/games/cribbage/board.js', 'src/games/cribbage/cribbage.css', 'src/games/cribbage/cribbage.js', 'src/games/cribbage/rules.js',
+  'src/core/match.js', 'src/core/match-sheet.js', 'src/versus-screen.js', 'src/style/match.css',
+  'src/games/flipside/versus.js', 'src/games/rummy/versus.js', 'src/games/rattle/versus.js',
   'src/games/crossword/crossword.css', 'src/games/crossword/crossword.js', 'src/games/crossword/puzzles.js', 'src/games/crossword/rules.js',
   'src/games/littlecross/littlecross.js', 'src/games/littlecross/puzzles.js', 'src/games/littlecross/rules.js',
   'src/core/board-art.js', 'src/core/dice.js', 'src/core/versus-worker.js', 'src/core/versus.js',

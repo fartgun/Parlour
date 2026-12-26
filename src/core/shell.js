@@ -3,9 +3,11 @@
 // its whole state in one plain object with these fields, and the shell looks
 // after them: level, state ('ready' | 'playing' | 'won' | 'lost'), time,
 // hintsUsed, undosUsed.
-import { h, topBar, actionBtn, modal, confetti, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo, toast } from './ui.js';
+import { h, topBar, actionBtn, modal, confetti, playBar, hintsLeft, paintHint, noHintsLeft, paintUndoRedo, setPlayBtn, toast } from './ui.js';
 import { sfx, haptic } from './audio.js';
-import { store, fmtTime, everySecond } from './store.js';
+import { canVersus } from './match.js';
+import { friendSheet } from './match-sheet.js';
+import { isScoped, store, fmtTime, everySecond } from './store.js';
 import { introFor } from './intro.js';
 import { recordWin, recordLoss, streakStrip, streakWarning, streakLine } from './stats.js';
 
@@ -27,48 +29,59 @@ export function loadGame(id, usable, fresh) {
 //      intro              [{ art, text }, ...] the first-time picture guide
 //      free             nothing to lose: a new game never asks and isn't a loss
 //      paused()         true while the clock should stand still
+//      vs               set when a friend is playing instead of an animal (see
+//                         versus-screen.js): no levels, records, hints, undo,
+//                         clock or saving here, and win/lose show that screen's card
 //      onPaint() }
 // A level marked `casual: true` (two people sharing a phone) is never counted
-// in the records.
+// in the records. A game listed in core/match.js gets a Friend button beside
+// its levels, which opens a sheet of friends; its casual level is in there too.
 export function gameShell(root, o) {
-  const KEY = 'save.' + o.id, G = () => o.game();
-  const canUndo = !!o.snap;
-  let history = (store.get(KEY) && store.get(KEY + '.undo')) || [];
-  let future = (store.get(KEY) && store.get(KEY + '.redo')) || [];
+  const KEY = 'save.' + o.id, G = () => o.game(), vs = o.vs;
+  const canUndo = !!o.snap && !vs;
+  let history = (canUndo && store.get(KEY) && store.get(KEY + '.undo')) || [];
+  let future = (canUndo && store.get(KEY) && store.get(KEY + '.redo')) || [];
   let tick = null, closed = false;
 
-  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).map(([k, v]) =>
-    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), v.sub ? h('small', { class: 'seg-sub' }, v.sub) : null)));
+  const casual = canVersus(o.id) && Object.keys(o.levels).find(k => o.levels[k].casual);
+  const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).filter(([, v]) => !casual || !v.casual).map(([k, v]) =>
+    h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), v.sub ? h('small', { class: 'seg-sub' }, v.sub) : null)),
+    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root, onPhone: casual && (() => pickLevel(casual)) }); } }, h('span', {}, 'Friend'), h('small', { class: 'seg-sub' }, 'Online')) : null);
   const play = playBar([
-    ...(o.onHint ? [{ id: 'hint', icon: 'bulb', label: 'Hint', onClick: hint }] : []),
+    ...(o.onHint && !vs ? [{ id: 'hint', icon: 'bulb', label: 'Hint', onClick: hint }] : []),
     ...(o.extra || []),
     ...(canUndo ? [{ id: 'undo', icon: 'undo', label: 'Undo', onClick: undo }, { id: 'redo', icon: 'redo', label: 'Redo', onClick: redo }] : []),
+    ...(vs ? [{ id: 'sticker', icon: 'sticker', label: 'Sticker', onClick: () => { sfx.tap(); vs.sticker(); } }, { id: 'quit', icon: 'flag', label: 'Give up', onClick: () => { sfx.tap(); vs.quit(); } }] : []),
   ]);
   const noun = o.noun || 'game';
-  const { bar, stats } = topBar({ title: o.title, onBack: o.exit, game: o.id, actions: [actionBtn('redeal', 'New ' + noun, () => (o.pick ? o.pick() : confirmNew()))] });
-  const strip = streakStrip(o.id);
+  const { bar, stats } = topBar({ title: o.title, onBack: o.exit, game: o.id, actions: vs ? [] : [actionBtn('redeal', 'New ' + noun, () => (o.pick ? o.pick() : confirmNew()))] });
+  const strip = vs ? { el: vs.strip, paint() {}, dispose() {} } : streakStrip(o.id);
   bar.append(strip.el);
-  root.append(bar, o.field, h('div', { class: 'sol-foot game-foot' }, levelSeg, play.el));
+  root.append(bar, o.field, h('div', { class: 'sol-foot game-foot' }, vs ? null : levelSeg, play.el));
 
   const counts = () => !o.levels[G().level].casual;
   const live = () => G().state === 'ready' || G().state === 'playing';
   function save() {
+    if (vs) return; // the match itself is the save
     store.set(KEY, live() ? G() : null);
     if (!canUndo) return;
     store.set(KEY + '.undo', live() ? history.slice(-100) : null);
     store.set(KEY + '.redo', live() ? future.slice(-100) : null);
   }
   function paintStats() {
-    stats.innerHTML = o.stats().map(([k, v]) => `<span><b>${k}</b>${v}</span>`).join('');
+    stats.innerHTML = o.stats().filter(([k]) => !vs || k !== 'time').map(([k, v]) => `<span><b>${k}</b>${v}</span>`).join('');
   }
   function paint() {
     const g = G();
     paintStats();
-    [...levelSeg.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === g.level)));
+    [...levelSeg.querySelectorAll('[data-level]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === g.level)));
+    const friend = levelSeg.querySelector('.seg-friend');
+    if (friend && casual) { friend.setAttribute('aria-pressed', String(g.level === casual)); friend.lastChild.textContent = g.level === casual ? o.levels[casual].sub : 'Online'; }
     if (play.btns.hint) {
       paintHint(play.btns.hint, hintsLeft(o.hints[g.level], g.hintsUsed));
       play.btns.hint.disabled = !live();
     }
+    if (vs) setPlayBtn(play.btns.quit, live() ? { icon: 'flag', label: 'Give up' } : { icon: 'redeal', label: 'Again' });
     if (canUndo) {
       paintUndoRedo(play.btns, live() && history.length > 0, live() && future.length > 0);
       // the undo button carries its own count where take-backs are limited
@@ -88,6 +101,7 @@ export function gameShell(root, o) {
   }
   function run() {
     clearInterval(tick);
+    if (vs) return;
     tick = everySecond(() => { if (o.paused?.()) return; G().time++; paintStats(); if (G().time % 5 === 0) save(); });
   }
 
@@ -128,6 +142,7 @@ export function gameShell(root, o) {
   function win({ fewest = null, countName = '', title, stamp = 'Cleared', delay = 700, line = '', more = [] }) {
     const g = G();
     clearInterval(tick); g.state = 'won';
+    if (vs) { paint(); return vs.finish({ title, line, delay: delay + 300 }); }
     const { rec, isBestTime, isFewest } = recordWin(o.id, g.level, g, { time: g.time, fewest });
     save(); paint(); strip.paint(g.level);
     const count = (n) => fewest == null ? '' : ` · ${n} ${countName}`;
@@ -149,9 +164,10 @@ export function gameShell(root, o) {
       buttons: [{ label: 'Next ' + noun, kind: 'btn--teal', deal: true, onClick: () => newGame() }, { label: 'Look', dismiss: true }, { label: 'Menu', onClick: o.exit }],
     }), delay + 400);
   }
-  function lose({ title, body, stamp = 'Lost', delay = 700 }) {
+  function lose({ title, body, line = '', stamp = 'Lost', delay = 700 }) {
     const g = G();
     clearInterval(tick); g.state = 'lost';
+    if (vs) { paint(); return vs.finish({ title, line, delay: delay + 300 }); }
     recordLoss(o.id, g.level, g);
     save(); paint(); strip.paint(g.level);
     setTimeout(() => { if (closed) return; sfx.nope(); haptic(60); }, delay * .4);

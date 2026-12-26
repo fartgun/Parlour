@@ -16,29 +16,30 @@ const INTRO = [
   { art: `<div class="intro-row bg-mini">${pt(3, 0)}${pt(2, 0)}${pt(3, 0)}</div>`, text: 'Your home is the bottom right. Get everyone there, then take them off to win.' },
 ];
 
-export function mount(root, { exit }) {
-  const point = (i) => h('button', { class: `vs-sq bg-pt ${i > 11 ? 'is-top' : ''} ${i % 2 ? 'is-odd' : ''}`, 'data-from': i, 'data-to': i, onclick: () => tap(i) }, h('span', { class: 'bg-spike' }), h('span', { class: 'bg-stack' }));
+export function mount(root, { exit, vs }) {
+  const far = vs?.seat === 1; // your home is always the bottom right, so the board turns over for the second player
+  const point = (i) => h('button', { class: `vs-sq bg-pt ${(i > 11) !== far ? 'is-top' : ''} ${i % 2 ? 'is-odd' : ''}`, 'data-from': i, 'data-to': i, onclick: () => tap(i) }, h('span', { class: 'bg-spike' }), h('span', { class: 'bg-stack' }));
   const pts = Array.from({ length: 24 }, (_, i) => point(i));
-  const bars = [0, 1].map(s => h('button', { class: `vs-sq bg-bar bg-bar--${s}`, 'data-from': s ? 'x' : BAR, onclick: () => tap(BAR) }, h('span', { class: 'bg-stack' })));
+  const bars = [0, 1].map(s => h('button', { class: `vs-sq bg-bar ${s === (far ? 1 : 0) ? 'is-low' : ''}`, 'data-from': s ? 'x' : BAR, onclick: () => tap(BAR) }, h('span', { class: 'bg-stack' })));
   const half = (list) => h('div', { class: 'bg-half' }, list.map(i => pts[i]));
   const dice = h('div', { class: 'bg-dice' }), go = h('button', { class: 'btn btn--tomato vs-go', onclick: press }, 'Roll');
   const off = h('button', { class: 'vs-sq bg-off', 'data-to': OFF, onclick: () => tap(OFF) }, h('span', {}, 'Off'), h('b', { class: 'mono' }));
-  const board = h('div', { class: 'vs-frame bg-board' },
-    h('div', { class: 'bg-row' }, half([12, 13, 14, 15, 16, 17]), bars[1], half([18, 19, 20, 21, 22, 23])),
-    h('div', { class: 'bg-mid' }, dice, go, off),
-    h('div', { class: 'bg-row' }, half([11, 10, 9, 8, 7, 6]), bars[0], half([5, 4, 3, 2, 1, 0])));
+  const rows = [h('div', { class: 'bg-row' }, half([12, 13, 14, 15, 16, 17]), bars[1], half([18, 19, 20, 21, 22, 23])),
+    h('div', { class: 'bg-row' }, half([11, 10, 9, 8, 7, 6]), bars[0], half([5, 4, 3, 2, 1, 0]))];
+  if (far) rows.reverse();
+  const board = h('div', { class: 'vs-frame bg-board' }, rows[0], h('div', { class: 'bg-mid' }, dice, go, off), rows[1]);
   let picked = null, size = 24, tall = 100;
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'backgammon', title: 'Backgammon', noun: 'game', exit, rules, board, intro: INTRO,
     names: ['Red', 'Cream'], undo: 'turn', slow: true, pace: 700,
     hints: { easy: null, medium: 5, hard: 3 }, undos: {}, noHint: () => T.S.phase !== 'move',
-    chip: man, stats: (S) => [['to go', pips(S, 0)], ['theirs', pips(S, 1)]],
+    chip: man, stats: (S) => [['to go', pips(S, vs ? vs.seat : 0)], ['theirs', pips(S, vs ? 1 - vs.seat : 1)]],
     score: (S) => S.off,
     note: (S) => {
-      if (S.over || !T.mine()) return !S.over && S.phase === 'move' && rules.moves(S)[0].pass ? `${T.pair() || S.turn ? T.nameOf(S.turn) + ' has' : 'You have'} nowhere to go` : null;
+      if (S.over || !T.mine()) return !S.over && S.phase === 'move' && rules.moves(S)[0].pass ? `${T.pair() || S.turn !== T.me ? T.nameOf(S.turn) + ' has' : 'You have'} nowhere to go` : null;
       const who = T.pair() ? T.nameOf(S.turn) + ': ' : '';
-      return S.phase === 'roll' ? (T.pair() ? `${T.nameOf(S.turn)} to roll` : 'Your turn to roll') : S.phase === 'done' ? `${who}Undo, or press Done` : S.bar[S.turn] ? `${who}Bring your piece back in first` : null;
+      return S.phase === 'roll' ? (T.pair() ? `${T.nameOf(S.turn)} to roll` : 'Your turn to roll') : S.phase === 'done' ? (vs ? null : `${who}Undo, or press Done`) : S.bar[S.turn] ? `${who}Bring your piece back in first` : null;
     },
     fit(w, ht) {
       const W = Math.min(w - 8, 540); size = Math.floor((W - 10 - 8) / 13); tall = Math.floor(Math.min(size * 6.4, (ht - 74) / 2));
@@ -70,7 +71,7 @@ export function mount(root, { exit }) {
       });
       bars.forEach((el, s) => { el.classList.toggle('is-picked', picked === BAR && who === s); el.dataset.from = who === s ? BAR : 'x'; el.setAttribute('aria-label', `Bar, ${S.bar[s]} ${T.names[s]}`); });
       off.classList.toggle('is-to', to.has(OFF)); off.lastChild.textContent = S.off[T.pair() ? who : T.me]; off.setAttribute('aria-label', `Off the board: ${S.off[T.pair() ? who : T.me]}`);
-      go.hidden = !(mine && S.phase !== 'move');
+      go.hidden = !(mine && S.phase !== 'move') || (!!vs && S.phase === 'done');
       go.textContent = S.phase === 'done' ? 'Done' : 'Roll';
       faces(false);
     },

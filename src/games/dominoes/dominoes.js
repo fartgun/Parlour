@@ -44,7 +44,7 @@ function lay(line, mid, wide) {
 }
 const box = (list) => { const e = (p) => p.turn % 180 ? [.5, 1] : [1, .5]; return [Math.min(...list.map(p => p.x - e(p)[0])), Math.min(...list.map(p => p.y - e(p)[1])), Math.max(...list.map(p => p.x + e(p)[0])), Math.max(...list.map(p => p.y + e(p)[1]))]; };
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   const theirs = h('div', { class: 'dm-theirs' }), stock = h('span', { class: 'dm-stock mono' });
   const table = h('div', { class: 'dm-table vs-frame' }), hand = h('div', { class: 'dm-hand' }), count = h('div', { class: 'dm-count', hidden: true, 'aria-live': 'polite' });
   const go = h('button', { class: 'btn btn--tomato vs-go', onclick: press }, 'Draw');
@@ -52,15 +52,16 @@ export function mount(root, { exit }) {
   const down = new Map(); // tiles on the table, by number
   let picked = null, W = 300, H = 400;
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'dominoes', title: 'Dominoes', noun: 'game', exit, rules, board, intro: INTRO, undo: false, pace: 750,
     hints: { easy: null, medium: 5, hard: 3 }, noHint: () => T.S.phase !== 'play' || !rules.moves(T.S)[0].side,
     score: (S) => S.score, stats: (S) => [['round', S.round], ['play to', S.goal]],
     note(S) {
-      if (S.over || !T.mine()) return S.over ? null : S.last?.drew ? `${T.nameOf(S.turn)} drew a tile` : S.last?.passed && S.turn !== S.last.who ? `${T.nameOf(S.last.who)} can’t go` : null;
+      if (S.over || !T.mine()) return S.over ? null : S.phase === 'count' ? 'End of the round' : S.last?.drew ? `${T.nameOf(S.turn)} drew a tile` : S.last?.passed && S.turn !== S.last.who ? `${T.nameOf(S.last.who)} can’t go` : null;
       const m = rules.moves(S)[0];
       return S.phase === 'count' ? 'End of the round' : m.draw ? 'Nothing fits, so draw a tile' : m.pass ? 'Nothing fits, and the stock is gone' : picked != null ? 'Which end?' : S.line.length ? 'Your turn' : 'You start: play any tile';
     },
+    linger: (S) => S.phase === 'count' ? 3200 : 350, // time to read the count before their next deal
     fit(w, ht) { W = Math.min(w - 4, 560); H = ht; board.style.width = W + 'px'; if (board.isConnected) render(); },
     draw(entrance) { picked = null; down.clear(); table.replaceChildren(count); render(); if (entrance) replay(hand, 'is-new'); },
     show(S, m, was) {
@@ -76,7 +77,7 @@ export function mount(root, { exit }) {
       const from = (who === T.me ? hand.querySelector(`[data-from="${m.tile}"]`) : theirs.lastElementChild || theirs).getBoundingClientRect();
       render(); slide(down.get(m.tile), from, { ms: 260, lift: 12 });
       setTimeout(() => { if (T.shell.closed()) return; sfx.clack(); if (who === T.me) haptic(9); }, 230);
-      if (S.phase === 'count') { setTimeout(() => { if (!T.shell.closed()) { sfx.score(Math.min(8, S.result.got / 4)); if (S.result.win >= 0) T.cheer(1, S.result.win === 1); } }, 480); return 900; }
+      if (S.phase === 'count') { setTimeout(() => { if (!T.shell.closed()) { sfx.score(Math.min(8, S.result.got / 4)); if (S.result.win >= 0) T.cheer(them(), S.result.win === them()); } }, 480); return 900; }
       return 300;
     },
     ready() { render(); },
@@ -91,21 +92,22 @@ export function mount(root, { exit }) {
     if (can.length > 1 && S.ends[0] === S.ends[1]) return [S.mid < S.line.length - 1 - S.mid ? 'L' : 'R'];
     return can;
   }
+  const them = () => 1 - T.me;
   function render() {
-    const S = T.S, live = T.mine() && S.phase === 'play', can = live ? new Set(rules.moves(S).filter(m => m.side).map(m => m.tile)) : new Set();
+    const S = T.S, my = S.hands[T.me], their = S.hands[them()], live = T.mine() && S.phase === 'play', can = live ? new Set(rules.moves(S).filter(m => m.side).map(m => m.tile)) : new Set();
     const open = S.phase === 'count';
     // their hand: backs, then faces once the round is over
-    const n1 = S.hands[1].length, tw = Math.min(17, Math.floor((W - 178) / Math.max(1, n1)) - 3);
+    const n1 = their.length, tw = Math.min(17, Math.floor((W - 178) / Math.max(1, n1)) - 3);
     theirs.style.setProperty('--t', tw + 'px');
-    theirs.innerHTML = S.hands[1].map(t => open ? upright(...TILES[t]) : '<i class="dm-back"></i>').join('');
-    theirs.setAttribute('role', 'img'); theirs.setAttribute('aria-label', open ? `Left in their hand: ${S.hands[1].map(t => TILES[t].join(' and ')).join(', ') || 'nothing'}` : `They hold ${n1}`);
+    theirs.innerHTML = their.map(t => open ? upright(...TILES[t]) : '<i class="dm-back"></i>').join('');
+    theirs.setAttribute('role', 'img'); theirs.setAttribute('aria-label', open ? `Left in their hand: ${their.map(t => TILES[t].join(' and ')).join(', ') || 'nothing'}` : `They hold ${n1}`);
     stock.textContent = `Stock ${S.stock.length}`;
     // yours, in as many rows as it takes
-    const n = S.hands[0].length, rows = n > 16 ? 3 : n > 8 ? 2 : 1, per = Math.max(7, Math.ceil(n / rows));
+    const n = my.length, rows = n > 16 ? 3 : n > 8 ? 2 : 1, per = Math.max(7, Math.ceil(n / rows));
     const size = Math.min(rows > 1 ? 34 : 42, Math.floor((W - 4) / per) - 5, Math.floor(H * .34 / rows / 2) - 3), high = rows * (size * 2 + 5);
     hand.style.cssText = `--t:${size}px;height:${high}px;max-width:${per * (size + 5) + 2}px`;
     const old = new Map([...hand.children].map(el => [+el.dataset.from, el]));
-    hand.replaceChildren(...S.hands[0].map(t => {
+    hand.replaceChildren(...my.map(t => {
       const el = old.get(t) || h('button', { class: 'vs-sq dm-tile', 'data-from': t, html: upright(...TILES[t]), onclick: () => tap(t) });
       el.classList.toggle('is-can', can.has(t)); el.classList.toggle('is-off', live && !can.has(t)); el.classList.toggle('is-picked', picked === t);
       el.setAttribute('aria-label', `${TILES[t].join(' and ')}${can.has(t) ? ', fits' : ''}`);
@@ -144,9 +146,9 @@ export function mount(root, { exit }) {
   function tally() {
     const S = T.S, r = S.result; count.hidden = !(S.phase === 'count' && r && !S.over && !T.busy);
     if (count.hidden) return;
-    const foe = T.nameOf(1), [mine, their] = S.hands.map(spots);
-    count.replaceChildren(h('b', {}, r.win < 0 ? 'A tie' : r.win ? `${foe} scores ${r.got}` : `You score ${r.got}`),
-      h('span', {}, r.how === 'out' ? (r.win ? `${foe} went out. You held ${mine}.` : `You went out. ${foe} held ${their}.`) : `Nobody could go. You held ${mine} and ${foe} held ${their}.`));
+    const foe = T.nameOf(them()), mine = spots(S.hands[T.me]), their = spots(S.hands[them()]), lost = r.win === them();
+    count.replaceChildren(h('b', {}, r.win < 0 ? 'A tie' : lost ? `${foe} scores ${r.got}` : `You score ${r.got}`),
+      h('span', {}, r.how === 'out' ? (lost ? `${foe} went out. You held ${mine}.` : `You went out. ${foe} held ${their}.`) : `Nobody could go. You held ${mine} and ${foe} held ${their}.`));
   }
   function press() { const m = T.mine() && rules.moves(T.S)[0]; if (m && (m.draw || m.next)) T.act(m); }
   function tap(t) {
