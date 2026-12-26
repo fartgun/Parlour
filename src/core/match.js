@@ -19,8 +19,9 @@
 // list it in VERSUS, and have the game take `vs` in mount() (see
 // src/versus-screen.js for what's in it). Nothing in the module may use
 // Math.random, the clock or settings, or the two phones would disagree.
-// Seat 0 goes first. The seed is in the document, so hidden cards are only
-// hidden by the screen.
+// Seat 0 is `first` in the document and usually starts, but it's S.turn that
+// says so (in Dominoes the highest double does). The seed is in the document,
+// so hidden cards are only hidden by the screen.
 //
 // On this device: `vs.cache` is the last copy seen, so games open at once and
 // offline. `vs.out` holds moves that haven't gone up yet. `vs.seen` is the
@@ -32,8 +33,8 @@ import { cloud, syncState, onSyncState } from './sync.js';
 import { friendList } from './friends.js';
 
 // The board games' rules.js already has this shape (see core/versus.js), and
-// their 'pair' level is the one made for two people.
-const board = (load, options) => async () => { const R = await load(); return { newGame: (seed, opts) => R.newGame(seed, 'pair', opts), play: R.play, options }; };
+// their 'pair' level is the one made for two people. Without one, name another.
+const board = (load, options, level = 'pair') => async () => { const R = await load(); return { newGame: (seed, opts) => R.newGame(seed, level, opts), play: R.play, options }; };
 export const VERSUS = {
   flipside: () => import('../games/flipside/versus.js'),
   rummy: () => import('../games/rummy/versus.js'),
@@ -42,6 +43,11 @@ export const VERSUS = {
   fourrow: board(() => import('../games/fourrow/rules.js')),
   mancala: board(() => import('../games/mancala/rules.js')),
   dots: board(() => import('../games/dots/rules.js')),
+  chess: board(() => import('../games/chess/rules.js')),
+  backgammon: board(() => import('../games/backgammon/rules.js')),
+  ludo: board(() => import('../games/ludo/rules.js')),
+  dominoes: board(() => import('../games/dominoes/rules.js'), null, 'medium'),
+  peekaboo: board(() => import('../games/peekaboo/rules.js')),
   tictactoe: board(() => import('../games/tictactoe/rules.js'), () => ({ classic: !!setting('tictactoeClassic') })),
 };
 export const canVersus = (game) => Object.hasOwn(VERSUS, game);
@@ -169,10 +175,11 @@ export async function startMatch(uid, game) {
   try {
     const doc = await c.backend.transactDoc(pathOf(id), (d) => {
       if (d?.state === 'play') return null; // they started one first: join it
-      const players = [my, uid].sort();
+      const players = [my, uid].sort(), first = d ? players.find(p => p !== d.first) : my;
+      const opts = engine.options?.() || {}, seed = crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
       return {
-        v: 1, players, game, opts: engine.options?.() || {}, round: (d?.round || 0) + 1, seed: crypto.getRandomValues(new Uint32Array(1))[0] >>> 1,
-        first: d ? players.find(p => p !== d.first) : my, turn: d ? players.find(p => p !== d.first) : my, moves: [], state: 'play', winner: '', how: '',
+        v: 1, players, game, opts, round: (d?.round || 0) + 1, seed,
+        first, turn: seatUid({ players, first }, engine.newGame(seed, opts).turn), moves: [], state: 'play', winner: '', how: '',
         wins: d?.wins || {}, ties: d?.ties || 0, by: my,
       };
     });

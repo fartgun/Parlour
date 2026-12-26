@@ -17,20 +17,20 @@ const INTRO = [
 ];
 const DRAWN = { stalemate: 'No legal move, but no check either: that’s stalemate.', fifty: 'Fifty moves each without a pawn moving or anything taken.', few: 'There aren’t enough pieces left to checkmate anyone.', repeat: 'The same position came up three times.' };
 
-export function mount(root, { exit }) {
+export function mount(root, { exit, vs }) {
   let picked = -1;
   const board = chessBoard(tap);
   const mover = (S) => S.turn === S.white ? 1 : -1;
   const kingAt = (S) => S.b.indexOf(mover(S) > 0 ? 'K' : 'k');
 
-  const T = versus(root, {
+  const T = versus(root, { vs,
     id: 'chess', title: 'Chess', noun: 'game', exit, rules, board: board.el, intro: INTRO,
     names: ['White', 'Black'], undo: true, slow: true, pace: 650, options: (level) => ({ black: setting('chessBlack') && level !== 'pair' }),
     hints: { easy: null, medium: 5, hard: 3 }, undos: { easy: null, medium: 5, hard: 2 },
     chip: (s) => pieceSVG((T?.S.white ?? 0) === s ? 'P' : 'p'),
     score: (S) => { const n = rules.lead(S); return [n > 0 ? '+' + n : '', n < 0 ? '+' + -n : '']; },
-    note: (S) => S.over ? null : S.check ? (T.mine() && !T.pair() ? 'Check! Save your king' : `Check! ${T.pair() ? T.nameOf(S.turn) + ' to play' : T.nameOf(1) + ' is thinking'}`) : null,
-    fit: board.fit,
+    note: (S) => S.over ? null : S.check ? (T.mine() && !T.pair() ? 'Check! Save your king' : `Check! ${T.pair() ? T.nameOf(S.turn) + ' to play' : vs ? 'Waiting for ' + T.nameOf(1 - T.me) : T.nameOf(1) + ' is thinking'}`) : null,
+    fit: board.fit, vsTitle: () => 'Checkmate.',
     draw(entrance) { picked = -1; board.draw(T.S.b, !T.pair() && T.S.white !== T.me, entrance); },
     show(S, m, was) {
       picked = -1;

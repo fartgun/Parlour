@@ -40,6 +40,8 @@ export const PAIR = { label: '2P', sub: 'One phone', casual: true };
 //      chip(side)        what a side's pieces look like, as html
 //      score(S)          [yours, theirs], if there is a score
 //      note(S)           words for the line over the board (or null for the usual)
+//      vsTitle(S)        how a game with a friend ended, if the score doesn't say it
+//      linger(S)         how long to leave this position up before a friend's next move
 //      ending(S, foe)    { title, line, stamp, fewest, countName }
 //      options(level)    passed to newGame
 //      slow              true if the animal needs a worker to think in
@@ -132,11 +134,11 @@ export function versus(root, o) {
   function settle() {
     if (!sh.live()) { sh.paint(); return o.ready?.(); }
     if (G.S.over) return finish();
-    const can = R.moves(G.S), stuck = can.length === 1 && can[0].pass;
+    const can = R.moves(G.S), stuck = can.length === 1 && (can[0].pass || (vs && can[0].end)); // no undo with a friend, so no Done to press
     if (stuck && (pair() || G.S.turn === me)) {
       busy = true; sh.paint(); o.ready?.();
       const my = turnOf;
-      timer = setTimeout(() => { if (my === turnOf && !sh.closed()) { sh.start(); go(can[0]); } }, 1100);
+      timer = setTimeout(() => { if (my === turnOf && !sh.closed()) { sh.start(); go(can[0]); } }, can[0].pass ? 1100 : 350);
       return;
     }
     sh.paint(); o.ready?.();
@@ -147,7 +149,7 @@ export function versus(root, o) {
     if (!vs.waiting()) return;
     const my = turnOf;
     clearTimeout(timer);
-    timer = setTimeout(() => { const move = my === turnOf && !sh.closed() ? vs.next() : undefined; if (move !== undefined) go(move); }, 350);
+    timer = setTimeout(() => { const move = my === turnOf && !sh.closed() ? vs.next() : undefined; if (move !== undefined) go(move); }, o.linger?.(G.S) ?? 350);
   }
   if (vs) vs.wake = () => { if (!busy) settle(); };
   async function animal() {
@@ -189,7 +191,7 @@ export function versus(root, o) {
     if (vs) {
       const score = o.score?.(G.S), { win } = G.S.over;
       if (win >= 0) cheer(them, win === them);
-      sh.win({ title: win < 0 ? 'A draw.' : score ? `${Math.max(...score)} to ${Math.min(...score)}.` : win === me ? 'You win.' : `${nameOf(them)} wins.` });
+      sh.win({ title: win < 0 ? 'A draw.' : o.vsTitle ? o.vsTitle(G.S) : score ? `${Math.max(...score)} to ${Math.min(...score)}.` : win === me ? 'You win.' : `${nameOf(them)} wins.` });
       return o.ready?.();
     }
     const { win } = G.S.over, E = o.ending?.(G.S, nameOf(them)) || {};

@@ -163,7 +163,7 @@ test('the same player on a phone and a PC sees one game', async () => {
 });
 
 test('board games: both phones follow the same game', { concurrency: 3 }, async (t) => {
-  await Promise.all(['checkers', 'fourrow', 'mancala', 'dots', 'tictactoe'].map(game => t.test(game, async () => {
+  await Promise.all(['checkers', 'fourrow', 'mancala', 'dots', 'tictactoe', 'chess', 'backgammon', 'ludo', 'dominoes', 'peekaboo'].map(game => t.test(game, async () => {
     const cloud = makeCloud(), a = await cloud.join('aaa', 'bbb', 'Rosie', { ['seen.' + game]: 1 }), b = await cloud.join('bbb', 'aaa', LONG, { ['seen.' + game]: 1 });
     await open(a, `#/vs/${game}/bbb`); await a.page.locator('.btn', { hasText: 'Start one' }).click(); await board(a);
     await open(b, `#/vs/${game}/aaa`, [320, 568]); await board(b);
@@ -178,6 +178,23 @@ test('board games: both phones follow the same game', { concurrency: 3 }, async 
     await readable(b.page, game);
     assert.deepEqual([...a.errors, ...b.errors], []); await a.ctx.close(); await b.ctx.close();
   })));
+});
+
+test('dominoes: whoever is second reads the count before the next round is dealt', async () => {
+  const R = await rules('dominoes'); let S = R.newGame(3, 'medium'); const moves = [];
+  while (S.phase !== 'count') { const m = R.moves(S)[0]; moves.push(JSON.stringify(m)); S = R.play(S, m); }
+  const last = moves.pop(), cloud = makeCloud(), b = await cloud.join('bbb', 'aaa', 'Griffin', { 'seen.dominoes': 1 });
+  let P = R.newGame(3, 'medium'); for (const m of moves) P = R.play(P, JSON.parse(m));
+  const uid = (s) => (s ? 'bbb' : 'aaa');
+  cloud.docs['matches/aaa_bbb_dominoes'] = { v: 1, players: ['aaa', 'bbb'], game: 'dominoes', opts: {}, round: 1, seed: 3, first: 'aaa', turn: uid(P.turn), moves, state: 'play', winner: '', how: '', wins: {}, ties: 0, by: 'aaa', at: 1 };
+  await open(b, '#/vs/dominoes/aaa', [320, 568]); await board(b); await b.page.waitForTimeout(600);
+  cloud.docs['matches/aaa_bbb_dominoes'] = { ...cloud.docs['matches/aaa_bbb_dominoes'], turn: 'aaa', moves: [...moves, last, '{"next":1}'], by: 'aaa' };
+  await b.page.evaluate(d => window.__tell(d), cloud.docs);
+  await b.page.waitForSelector('.dm-count:not([hidden])', { timeout: 8000 }); await readable(b.page, 'the count');
+  const { win, got } = S.result, text = await b.page.locator('.dm-count b').innerText();
+  assert.equal(text, win < 0 ? 'A tie' : win === 1 ? `You score ${got}` : `Griffin scores ${got}`);
+  await b.page.waitForFunction(() => document.querySelector('.dm-count').hidden);
+  assert.deepEqual(b.errors, []); await b.ctx.close();
 });
 
 test('passing one phone round is on the Friend sheet', async () => {

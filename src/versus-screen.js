@@ -3,7 +3,7 @@
 // `vs`, which a game uses in place of its animal:
 //   vs.S         the position to open with, from the game's versus.js
 //   vs.over      the game had finished before it was opened: only for looking at
-//   vs.seat      which side you are in it: 0 goes first
+//   vs.seat      which side you are in it, 0 or 1. S.turn says who starts
 //   vs.opts      the starter's choices
 //   vs.foe       { foe: their name, art: an animal for them }, like a LEVELS entry
 //   vs.send(m)   you made move m (already drawn)

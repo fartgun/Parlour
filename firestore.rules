@@ -63,7 +63,7 @@ service cloud.firestore {
           && d.by == request.auth.uid && d.first in d.players && (d.turn == '' || d.turn in d.players) && (d.winner == '' || d.winner in d.players)
           && d.seed is int && d.round is int && d.ties is int && d.how is string && d.how.size() <= 10
           && d.opts is map && d.opts.size() <= 10 && d.wins is map && d.wins.keys().hasOnly(d.players)
-          && d.moves is list && d.moves.size() <= 1000 && d.state in ['play', 'over'];
+          && d.moves is list && d.moves.size() <= 2000 && d.state in ['play', 'over'];
       }
       function opening() { return request.resource.data.state == 'play' && request.resource.data.moves.size() == 0; }
       function sameGame() {
