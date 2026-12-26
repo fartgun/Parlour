@@ -218,6 +218,15 @@ export const GAME_OPTIONS = {
     ],
     rules: 'Everyone starts with seven cards. In turn, put one on the pile that matches the top card’s colour or its number, or picture. If you can’t, draw one from the stock; if that fits you may play it or keep it. Zzz sends the next player to sleep for a turn, the two arrows turn play round the other way, and +2 gives the next player two cards and skips them. A card with all four colours goes on anything and lets you pick the colour; the ones marked +3 also hand over three cards. When you’re down to one card, press Cry before the bar runs out, or you take two more. The animals forget as well: if one is down to a single card and didn’t cry out, tap it or press Catch before its next turn. Whoever goes out scores what everyone else is holding: numbers count as they are, pictures 15 and four-colour cards 30. First to the target wins. You play Frog and Bunny on Easy, Fox and Cat on Medium, and Owl, Raccoon and Fox on Hard. Every colour has its own shape too.',
   },
+  caps: {
+    rules: 'Tap a stalk to lift its top cap, then tap another stalk to thread it on. A cap can go on an empty stalk, or on top of a cap of the same colour. Caps of one colour sitting together move together, as many as will fit. Some caps are hidden on Medium and Hard: you see their colour once they reach the top. Fill each stalk with a single colour to finish the patch. One of the spare stalks is a short one on Medium and Hard. Undo is always there if you get stuck.',
+  },
+  wriggle: {
+    rules: 'Tap a worm and it crawls off the lawn, head first and in a straight line, with the rest of it following. If another worm is in the way it bumps its nose and stays where it is. Send every worm off to clear the lawn. Three bumps and the lawn is lost. There is always an order that works, and a worm that can leave can always leave safely.',
+  },
+  roly: {
+    rules: 'Swipe and the hedgehog rolls that way until it hits a wall, painting every square it passes. Paint the whole maze to finish. There are no dead ends, so you can always get back to a square you missed. Best, at the top, is the shortest way I know: matching it is the real puzzle. You can keep your finger down and turn corners, tap a square in line with the ball, or use the arrow keys.',
+  },
   sudoku: {
     rules: 'Fill every row, column and 3×3 box with the numbers 1 to 9. Notes let you pencil in candidates. Number first lets you pick a number, then tap the squares it goes in.',
   },
