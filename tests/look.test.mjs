@@ -74,8 +74,8 @@ test('games', { concurrency: 4 }, async (t) => {
 });
 
 test('screens', async () => {
-  const { ctx, page } = await phone(browser);
-  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'daily']) {
+  const { ctx, page } = await phone(browser, { saved: { favs: ['spider', 'littlecross', 'dots', 'backgammon'], recent: { masquerade: 3, chesspuzzles: 2, spiderette: 1 }, 'save.masquerade': null } });
+  for (const id of ['', 'shelf/cards', 'shelf/board', 'shelf/words', 'shelf/all', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'daily']) {
     for (const size of [[320, 568], [411, 891]]) {
       await resize(page, size);
       await page.goto(site.url + '#/' + id); await page.waitForTimeout(500);

@@ -14,19 +14,19 @@ const focused = (page) => page.evaluate(() => document.activeElement.getAttribut
 async function open(id, saves = {}) {
   const t = await phone(browser, { saved: saves });
   await t.page.goto(site.url + '#/' + id);
-  await t.page.waitForSelector(id ? '.stage h1' : '.tile-wrap');
+  await t.page.waitForSelector(id ? 'h1' : '.shelf-door');
   return t;
 }
 
 test('no screen has a control without a name or a wrong role', { timeout: 240000 }, async () => {
   const { ctx, page } = await open('');
   await page.close();
-  const ids = ['', 'settings', 'stats', 'achievements', 'friends', 'daily', 'forest', 'recap', ...gameIds()], bad = [];
+  const ids = ['', 'shelf/cards', 'shelf/all', 'settings', 'stats', 'achievements', 'friends', 'daily', 'forest', 'recap', ...gameIds()], bad = [];
   await Promise.all([0, 1, 2].map(async (k) => {
     for (const id of ids.filter((_, i) => i % 3 === k)) {
       const p = await ctx.newPage();
       await p.goto(site.url + '#/' + id);
-      await p.waitForSelector(id ? '.stage h1' : '.tile-wrap');
+      await p.waitForSelector(id ? 'h1' : '.shelf-door');
       await p.waitForTimeout(500);
       await p.evaluate(axe);
       const found = await p.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations
@@ -55,8 +55,11 @@ test('the options sheet holds the focus and gives it back', async () => {
   await ctx.close();
 });
 
-test('leaving a game lands back on its tile, where the hub was scrolled to', async () => {
+test('leaving a game lands back on its tile, where the shelf was scrolled to', async () => {
   const { ctx, page } = await open('');
+  await page.click('[data-shelf="match"]');
+  await page.waitForSelector('.tile-wrap');
+  assert.equal(await page.evaluate(() => scrollY), 0);
   await page.locator('[data-id="jars"] .tile').scrollIntoViewIfNeeded();
   const y = await page.evaluate(() => scrollY);
   await page.click('[data-id="jars"] .tile');
@@ -66,6 +69,9 @@ test('leaving a game lands back on its tile, where the hub was scrolled to', asy
   await page.waitForSelector('.tile-wrap');
   assert.equal(await page.evaluate(() => document.activeElement.closest('[data-id]')?.dataset.id), 'jars');
   assert.ok(Math.abs(await page.evaluate(() => scrollY) - y) < 3);
+  await page.click('[aria-label="Back to games"]');
+  await page.waitForSelector('.shelf-door');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.shelf), 'match');
   await ctx.close();
 });
 
