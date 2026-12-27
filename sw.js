@@ -3,7 +3,7 @@
 // it's the only thing that brings new files to a device (tests/ checks it).
 // Installing a new version asks the server about every file, so it never
 // stores an old one under the new name, but only downloads what changed.
-const VERSION = 'parlour-v84';
+const VERSION = 'parlour-v85';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'assets/apple-touch-icon.png',
@@ -40,6 +40,7 @@ const FILES = [
   'src/core/fireworks.js',
   'src/recap-screen.js',
   'src/core/forest.js', 'src/core/forest-art.js', 'src/forest-screen.js', 'src/style/forest.css',
+  'src/core/quest-rules.js', 'src/core/quests.js', 'src/core/season-art.js', 'src/quests-screen.js', 'src/style/quests.css',
   'src/style/recap.css',
   'src/games/logjam/logjam.css', 'src/games/logjam/logjam.js', 'src/games/logjam/rivers.js', 'src/games/logjam/rules.js',
   'src/games/clutch/clutch.css', 'src/games/clutch/clutch.js', 'src/games/clutch/rules.js',

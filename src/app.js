@@ -19,6 +19,8 @@ import { startMatches, canVersus, engineFor, DUO } from './core/match.js';
 import { matchBanner, startMatchNews } from './core/match-sheet.js';
 import { startStickers } from './core/stickers.js';
 import { newcomers } from './core/forest.js';
+import { startQuests, newcomers as questNewcomers } from './core/quests.js';
+import { questBanner } from './quests-screen.js';
 import { artSnake, artTreehouse, artFlutter, artWoodpile, artSandfall, artHollow, artRollaway, artTotter, artTangle, artFidget, artPool, artKickabout, artPingpong, artDarts, artArchery } from './core/arcade-tiles.js';
 import { focusScreen } from './core/a11y.js';
 import { SHELVES, shelfAt, notePlayed, lately } from './core/shelves.js';
@@ -107,6 +109,7 @@ const GAMES = [
 ];
 
 setGameInks(Object.fromEntries(GAMES.map(g => [g.id, g.ink])));
+startQuests(GAMES);
 
 const root = $('#app');
 let unmount = null;
@@ -197,7 +200,7 @@ function hub() {
 
   // What's under the search box: today's news, your games and the shelves, or
   // whatever the search found.
-  const news = h('div', { class: 'hub-news' }, matchBanner(), dailyBanner(GAMES), recapBanner(), installCard());
+  const news = h('div', { class: 'hub-news' }, matchBanner(), dailyBanner(GAMES), questBanner(GAMES), recapBanner(), installCard());
   const pinned = favs().map(gameById).filter(Boolean), others = lately(GAMES).filter(g => !pinned.includes(g)).slice(0, 6);
   const home = h('div', { class: 'hub-home' }, news,
     pinned.length ? section('Favourites', smallGrid(pinned)) : null,
@@ -223,7 +226,7 @@ function hub() {
       h('div', { class: 'hub-btns' },
         h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
         h('button', { class: 'btn btn--icon hub-gear hub-forest', 'aria-label': 'Forest', title: 'Forest', onclick: () => { sfx.tap(); location.hash = '#/forest'; }, html: icon.tree },
-          newcomers() ? h('span', { class: 'hub-dot', role: 'img', 'aria-label': 'Someone new' }) : null),
+          newcomers() || questNewcomers().length ? h('span', { class: 'hub-dot', role: 'img', 'aria-label': 'Someone new' }) : null),
         h('button', { class: 'btn btn--icon hub-gear hub-friends', 'aria-label': 'Friends', title: 'Friends', onclick: () => { sfx.tap(); location.hash = '#/friends'; }, html: icon.friends }),
         h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
           Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
@@ -265,6 +268,7 @@ const SCREENS = {
   friends: { title: 'Friends', load: () => import('./friends-screen.js') },
   stats: { title: 'Stats', load: () => import('./stats-screen.js') },
   forest: { title: 'Forest', load: () => import('./forest-screen.js') },
+  quests: { title: 'Quests', load: () => import('./quests-screen.js') },
   recap: { title: 'So far', load: () => import('./recap-screen.js') },
   vs: { title: 'Friends', load: () => import('./versus-screen.js') },
   duo: { title: 'Two players', load: () => import('./duo-screen.js') },
@@ -421,7 +425,7 @@ window.addEventListener('parlour:synced', (e) => {
   const id = location.hash.replace(/^#\/?/, '');
   const save = openSave(id);
   if (save && e.detail.keys.includes(save) && sinceMove() > 15000) return reopen(save);
-  if (isHub(id) || ['stats', 'achievements', 'daily', 'forest'].includes(id) || /^(stats|achievements)\//.test(id)) {
+  if (isHub(id) || ['stats', 'achievements', 'daily', 'forest', 'quests'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }

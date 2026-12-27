@@ -138,6 +138,8 @@ function dragon(stage) {
     <ellipse cx="-13" cy="1" rx="9" ry="5" ${fill('var(--teal)')}/><ellipse cx="13" cy="1" rx="9" ry="5" ${fill('var(--teal)')}/>
     <g transform="translate(-30 -92)">${head('dragon')}</g>`;
 }
+// The same pens, for the season animals (season-art.js).
+export const pens = { I, P, LINE, fill, flat, line, body, head, dragon, trees };
 const DRAGON_SIZE = [0, .85, 1, 1, 1.45];
 
 // `label` is what a screen reader hears; the screen handles the tap.
@@ -158,7 +160,7 @@ export function portrait(a) {
 }
 
 // ---- the scene -----------------------------------------------------------------
-const mix = (c, n) => `color-mix(in srgb, ${c} ${n}%, var(--paper))`;
+export const mix = (c, n) => `color-mix(in srgb, ${c} ${n}%, var(--paper))`;
 function land() {
   const r = rng(4);
   let tufts = '';

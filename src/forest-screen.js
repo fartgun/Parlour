@@ -6,6 +6,8 @@ import { h, topBar } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import { setting } from './core/settings.js';
 import { PLANTS, ANIMALS, growth, planted, arrived, nextArrival, seen, markSeen } from './core/forest.js';
+import { seasonFrame } from './quests-screen.js';
+import { markSeen as markPrints } from './core/quests.js';
 import { scene, portrait, plantIcon, homeX, newestPlantX } from './core/forest-art.js';
 
 const count = (n, one, many) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
@@ -68,7 +70,7 @@ export function mount(root, { exit, games }) {
   // now and then somebody hops
   const idle = still ? null : setInterval(() => {
     if (document.hidden) return;
-    const all = view.querySelectorAll('.fst-animal');
+    const all = main.querySelectorAll('.fst-animal');
     if (all.length) hop(all[Math.floor(Math.random() * all.length)]);
   }, 4200);
 
@@ -97,7 +99,11 @@ export function mount(root, { exit, games }) {
         h('strong', {}, in_ ? a.name : '?'), h('span', { class: 'mono' }, `${a.at} wins`));
     })));
 
-  main.append(h('section', { class: 'fst-frame panel' }, view, says), nextCard, plants, folk,
+  // ---- the four clearings, and whoever the weekly quests have brought
+  const glade = seasonFrame({ still });
+  markPrints();
+
+  main.append(h('section', { class: 'fst-frame panel' }, view, says), nextCard, glade, plants, folk,
     h('p', { class: 'st-foot mono' }, 'Grown from your stats. Losses and days away never take anything back.'));
 
   // open on whatever is new, otherwise on the middle
