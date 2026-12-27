@@ -35,7 +35,7 @@ export function mount(root, { exit }) {
         if (what === 'won') A.win({ title: 'Safe landing!', stamp: 'Home', coast: 0 });
         return;
       }
-      A.fx.spray(BIRD, S.y, 16, ['tomato', 'cb-light', 'ink-soft'], { force: 1.3 }); A.fx.shake(); sfx.splat(); haptic(45);
+      A.fx.spray(BIRD, S.y, 16, ['tomato', 'cb-light', 'spines'], { force: 1.3 }); A.fx.shake(); sfx.splat(); haptic(45);
       if (what === 'lost') A.lose({ coast: 1200, title: 'Grounded.', body: `${S.through} ${S.through === 1 ? 'hoop' : 'hoops'} flown, ${left} to go.` });
       else A.fx.say(BIRD + 10, S.y - 10, what === 'floor' ? 'Bump' : 'Missed', 'tomato');
     },
@@ -64,7 +64,7 @@ export function mount(root, { exit }) {
       if (!(S.safe && !S.over && Math.floor(S.safe * 9) % 2)) p.at(BIRD, S.y, Math.max(-.5, Math.min(.7, S.vy / 130)), () => {
         p.animal('robin', 0, 0, 14.5);
         const up = wing > 0 ? -1 + wing * 1.9 : -.25;
-        c.beginPath(); c.moveTo(-1.5, 1); c.quadraticCurveTo(-9, -1 + up * 8, -12, 2 + up * 6.5); c.quadraticCurveTo(-7, 5, -1.5, 4.5); c.closePath(); p.fill('ink-soft', 2.2);
+        c.beginPath(); c.moveTo(-1.5, 1); c.quadraticCurveTo(-9, -1 + up * 8, -12, 2 + up * 6.5); c.quadraticCurveTo(-7, 5, -1.5, 4.5); c.closePath(); p.fill('spines', 2.2);
       });
       for (const h of S.hoops) if (h.x < WIDE + 12) half(h, true);
     },

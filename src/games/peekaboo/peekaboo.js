@@ -22,7 +22,7 @@ const INTRO = [
 ];
 
 export function mount(root, { exit, vs }) {
-  const board = h('div', { class: 'pk-board' });
+  const board = h('div', { class: 'pk-bushes' });
   let cells = [], wait = [], row = 0, cols = 1;
   const later = (fn, ms) => wait.push(setTimeout(fn, ms));
   const quiet = () => { wait.forEach(clearTimeout); wait = []; };

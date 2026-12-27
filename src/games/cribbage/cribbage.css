@@ -100,3 +100,5 @@
   .cb-scoring .cb-minis { --cw: 26px; --ch: 36px; }
   .cb-scoring > div { font-size: 13px; }
 }
+
+@media (max-height: 600px) { .stage:has(.cb-table) .streak-strip:not(.daily-strip) { display: none; } }

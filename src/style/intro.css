@@ -5,4 +5,7 @@
 .intro-art > * { flex: none; }
 .intro-row { display: flex; align-items: center; justify-content: center; gap: 3px; }
 .intro-row > svg { width: 24px; height: 24px; display: block; overflow: visible; }
-@media (max-width: 340px) { .intro { gap: 7px; } .intro li { font-size: 14px; gap: 10px; grid-template-columns: 78px 1fr; } .intro-art { height: 62px; } .intro-art > * { zoom: .84; } }
+/* arcade drawings have dark lines in every theme, so they need pale paper */
+.intro-art:has(.intro-lit) { background: var(--cb-light, var(--paper-2)); color: var(--cb-ink, var(--ink)); }
+.intro-lit { display: grid; place-items: center; }
+@media (max-width: 340px) { .intro { gap: 7px; } .intro li { font-size: 14px; gap: 10px; grid-template-columns: 78px 1fr; } .intro-art { height: 62px; } .intro-art > * { zoom: .84; } .intro-art > .intro-row:has(.card) { zoom: .74; } }

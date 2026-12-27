@@ -4,7 +4,8 @@
   background-color: var(--teal-deep); background-image: radial-gradient(rgba(243,235,221,.07) 26%, transparent 29%); background-size: 9px 9px; }
 .ar-board { position: relative; flex: none; border-radius: 10px; box-shadow: 0 0 0 2.5px var(--cb-ink, var(--ink)), 5px 5px 0 2px rgba(0,0,0,.3); background: var(--paper); }
 .ar-canvas { position: absolute; left: 0; top: 0; display: block; outline: none; border-radius: 10px; }
-.ar-canvas:focus-visible { box-shadow: 0 0 0 3px var(--mustard); }
+/* the ring is for the keyboard, not for a finger */
+.ar-board:not(.by-hand) > .ar-canvas:focus-visible { box-shadow: 0 0 0 3px var(--mustard); }
 .ar-note { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); width: max-content; max-width: 92%; padding: 10px 16px 11px; display: grid; gap: 3px; text-align: center; pointer-events: none; background: var(--paper); color: var(--ink); animation: ar-in .25s var(--ease-snap); }
 .ar-note[hidden], .ar-note span[hidden] { display: none; }
 .ar-note strong { font: 800 20px/1.1 var(--font-display); }

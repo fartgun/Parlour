@@ -85,6 +85,27 @@ test('screens', async () => {
   await ctx.close();
 });
 
+test('Dominoes: a hand full of drawn tiles leaves the stock readable', async () => {
+  const { newGame } = await import('../src/games/dominoes/rules.js');
+  const { ctx, page } = await phone(browser, { saved: { 'seen.dominoes': 1 } });
+  await resize(page, [320, 568]);
+  const S = newGame(5, 'easy'); S.hands[1].push(...S.stock.splice(-12));
+  await page.goto(site.url);
+  await page.evaluate((S) => { localStorage.setItem('pp.save.dominoes', JSON.stringify({ level: 'easy', seed: 5, S, ply: 4, time: 9, state: 'playing', hintsUsed: 0, undosUsed: 0 })); location.hash = '#/dominoes'; }, S);
+  await page.waitForSelector('.dm-back'); await page.waitForTimeout(300);
+  assert.ok(await page.locator('.dm-back').count() > 15);
+  assert.deepEqual(await unreadable(page), []);
+  await ctx.close();
+});
+
+test('arcade guides draw their dark lines on pale paper in a dark theme', async () => {
+  const { ctx, page } = await phone(browser, { saved: { theme: 'night' } });
+  await page.goto(site.url + '#/darts'); await page.waitForSelector('.intro-art');
+  const { paper, line } = await page.evaluate(() => { const el = document.querySelector('.intro-art'), sum = (c) => c.match(/[\d.]+/g).slice(0, 3).reduce((n, v) => n + +v, 0); return { paper: sum(getComputedStyle(el).backgroundColor), line: sum(getComputedStyle(el).color) }; });
+  assert.ok(paper - line > 350, `${paper} against ${line}`);
+  await ctx.close();
+});
+
 test('Larder: every animal and every step up fits its panel', { concurrency: 4 }, async (t) => {
   const { ANIMALS, newGame, place } = await import('../src/games/larder/rules.js');
   const { COLS, ROWS } = await import('../src/games/larder/maps.js');

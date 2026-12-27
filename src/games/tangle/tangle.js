@@ -14,7 +14,8 @@ const INTRO = [
   { art: mini(worm('M10 14h60', 'teal') + worm('M40 54v-16', 'tomato') + head('cat', 28, 16, 24)), text: 'Don’t run into another snake or the fence. If they run into you, they burst into seeds.' },
   { art: mini(worm('M8 34Q26 20 48 32', 'mustard') + head('cat', 42, 18, 26) + `<path d="M10 14h16M4 24h12" ${S3}/>`), text: 'Hold Dash to go faster. It uses up a little of your tail.' },
 ];
-const INKS = ['moss', 'tomato', 'lilac', 'ink-soft', 'mustard', 'sky', 'rose', 'teal', 'brown', 'mustard'];
+// never tomato: that's you
+const INKS = ['moss', 'teal', 'lilac', 'ink-soft', 'mustard', 'sky', 'rose', 'brown', 'lilac', 'mustard'];
 
 export function mount(root, { exit }) {
   let finger = null, dash = false, keys = new Set(), cx = 0, cy = 0, best = 0;

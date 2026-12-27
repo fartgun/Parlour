@@ -97,8 +97,8 @@ export function mount(root, { exit, vs }) {
     const S = T.S, my = S.hands[T.me], their = S.hands[them()], live = T.mine() && S.phase === 'play', can = live ? new Set(rules.moves(S).filter(m => m.side).map(m => m.tile)) : new Set();
     const open = S.phase === 'count';
     // their hand: backs, then faces once the round is over
-    const n1 = their.length, tw = Math.min(17, Math.floor((W - 178) / Math.max(1, n1)) - 3);
-    theirs.style.setProperty('--t', tw + 'px');
+    const n1 = their.length, room = (W - 178) / Math.max(1, n1), gap = room < 9 ? 1 : 3, tw = Math.max(4, Math.min(17, Math.floor(room) - gap));
+    theirs.style.setProperty('--t', tw + 'px'); theirs.style.gap = gap + 'px';
     theirs.innerHTML = their.map(t => open ? upright(...TILES[t]) : '<i class="dm-back"></i>').join('');
     theirs.setAttribute('role', 'img'); theirs.setAttribute('aria-label', open ? `Left in their hand: ${their.map(t => TILES[t].join(' and ')).join(', ') || 'nothing'}` : `They hold ${n1}`);
     stock.textContent = `Stock ${S.stock.length}`;

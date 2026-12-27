@@ -22,7 +22,7 @@ export function mount(root, { exit, vs }) {
   const strike = h('div', { class: 'tt-strike', hidden: true });
   const grid = h('div', { class: 'tt-grid' }, cells, strike);
   const pips = h('div', { class: 'tt-pips' });
-  const board = h('div', { class: 'tt-board' }, grid, pips);
+  const board = h('div', { class: 'tt-table' }, grid, pips);
   let s = 90, showing = null; // the finished round, while it's still on the board
 
   const T = versus(root, { vs,

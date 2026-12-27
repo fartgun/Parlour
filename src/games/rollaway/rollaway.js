@@ -34,7 +34,7 @@ export function mount(root, { exit }) {
       if (what === 'berry') { sfx.score(S.berries % 8); sfx.gulp(); haptic(8); A.fx.spray(x, y - 4, 7, 'tomato'); A.stats(); noteFeat('rollaway.berries', S.berries); }
       if (what === 'spring') { sfx.lob(); sfx.freed(); haptic(18); }
       if (what === 'land') { land = 1; sfx.place(); haptic(10); A.fx.spray(x, y + 6, 8, 'cb-light'); }
-      if (what === 'fell' || what === 'bumped' || what === 'lost') { sfx.splat(); haptic(50); A.fx.shake(); A.fx.spray(x, y, 16, ['ink-soft', 'mustard'], { force: 1.4 }); A.stats(); }
+      if (what === 'fell' || what === 'bumped' || what === 'lost') { sfx.splat(); haptic(50); A.fx.shake(); A.fx.spray(x, y, 16, ['spines', 'mustard'], { force: 1.4 }); A.stats(); }
       if (what === 'fell') A.fx.say(x, y - 12, 'Whoops', 'tomato'); if (what === 'bumped') A.fx.say(x, y - 12, 'Bonk', 'tomato');
       if (what === 'lost') A.lose({ coast: 700, title: 'Off the edge.', body: `${Math.floor(S.z)} metres, with ${Math.ceil(LEVELS[S.level].goal - S.z)} to go.` });
       if (what === 'won') { sfx.peak(); A.fx.spray(x, y - 5, 30, ['mustard', 'tomato', 'teal'], { force: 1.8 }); A.win({ coast: 1200, title: 'Home in one roll!', stamp: 'Made it' }); }
@@ -61,7 +61,7 @@ export function mount(root, { exit }) {
         const flat = 1 - land * .16;
         p.at(x, y + r * (1 - flat), clamp((S.to - S.x) * .12, -.3, .3), () => {
           const n = 16, pts = []; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * p.TAU + (S.x * .4), q = i % 2 ? r * .86 : r * 1.12; pts.push([Math.cos(a) * q, Math.sin(a) * q]); }
-          p.shape(pts, 'ink-soft', 2.5);
+          p.shape(pts, 'spines', 2.5);
           // rows of spines run down its back as it turns
           for (let i = 0; i < 5; i++) { const t = ((i / 5 + spin * .22) % 1 + 1) % 1, a = (t - .5) * Math.PI, yy = Math.sin(a) * r * .82, half = Math.cos(a) * r * .74; for (let k = -2; k <= 2; k++) { const xx = k / 2.6 * half; p.path([[xx, yy - r * .1 * Math.cos(a)], [xx, yy + r * .1 * Math.cos(a)]], 2.6, 'mustard'); } }
         }, 1 / flat, flat);

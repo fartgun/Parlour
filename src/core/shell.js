@@ -36,6 +36,7 @@ export function loadGame(id, usable, fresh) {
 // A level marked `casual: true` (two people sharing a phone) is never counted
 // in the records. A game listed in core/match.js gets a 2 players button beside
 // its levels, which opens a sheet of friends; its casual level is in there too.
+const hereOrOnline = () => [h('span', { class: 'is-long' }, 'Here or online'), h('span', { class: 'is-short' }, 'Together')];
 export function gameShell(root, o) {
   const KEY = 'save.' + o.id, G = () => o.game(), vs = o.vs;
   const canUndo = !!o.snap && !vs;
@@ -46,7 +47,7 @@ export function gameShell(root, o) {
   const casual = canVersus(o.id) && Object.keys(o.levels).find(k => o.levels[k].casual);
   const levelSeg = h('div', { class: 'seg' }, ...Object.entries(o.levels).filter(([, v]) => !casual || !v.casual).map(([k, v]) =>
     h('button', { 'data-level': k, onclick: () => pickLevel(k) }, h('span', {}, v.label), v.sub ? h('small', { class: 'seg-sub' }, v.sub) : null)),
-    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root, onPhone: casual && (() => pickLevel(casual)) }); } }, h('span', {}, '2 players'), h('small', { class: 'seg-sub' }, 'Here or online')) : null);
+    canVersus(o.id) && !vs && !isScoped() ? h('button', { class: 'seg-friend', 'aria-haspopup': 'dialog', onclick: () => { sfx.tap(); friendSheet(o.id, { owner: root, onPhone: casual && (() => pickLevel(casual)) }); } }, h('span', {}, '2 players'), h('small', { class: 'seg-sub' }, ...hereOrOnline())) : null);
   const play = playBar([
     ...(o.onHint && !vs ? [{ id: 'hint', icon: 'bulb', label: 'Hint', onClick: hint }] : []),
     ...(o.extra || []),
@@ -77,7 +78,7 @@ export function gameShell(root, o) {
     paintStats();
     [...levelSeg.querySelectorAll('[data-level]')].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === g.level)));
     const friend = levelSeg.querySelector('.seg-friend');
-    if (friend && casual) { friend.setAttribute('aria-pressed', String(g.level === casual)); friend.lastChild.textContent = g.level === casual ? o.levels[casual].sub : 'Here or online'; }
+    if (friend && casual) { friend.setAttribute('aria-pressed', String(g.level === casual)); friend.lastChild.replaceChildren(...(g.level === casual ? [o.levels[casual].sub] : hereOrOnline())); }
     if (play.btns.hint) {
       paintHint(play.btns.hint, hintsLeft(o.hints[g.level], g.hintsUsed));
       play.btns.hint.disabled = !live();

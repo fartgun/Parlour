@@ -1,5 +1,6 @@
 // Looks at a screen the way a player does and lists words that can't be read:
 //   cut      a box with hidden overflow, or the edge of the screen, slices them
+//            (or slices a whole card or switch)
 //   spills   they run out of the button, card or label they're printed on
 //   covered  something solid is on top of them
 //   overlaps they're printed across other words
@@ -16,6 +17,12 @@ export function look() {
   const solid = (cs) => { const m = cs.backgroundColor.match(/^rgba?\(([^)]+)\)$/), a = m && m[1].split(',')[3]; return !clear(cs.backgroundColor) && (a == null || +a > .5); };
   const boxed = (cs) => solid(cs) || (parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor) && parseFloat(cs.borderLeftWidth) > 0);
   const add = (kind, el, text, more = '') => { const key = `${kind}: "${text.slice(0, 40)}" in ${name(el)}${more}`; found.set(key, (found.get(key) || 0) + 1); };
+
+  // cards, panels and the switches at the foot have to fit between the sides
+  for (const el of root.querySelectorAll('.modal, .seg, .play-bar')) {
+    const r = el.getBoundingClientRect();
+    if (r.width && !el.closest('.modal-wrap.out') && (r.left < -EDGE || r.right > wide + EDGE)) add('cut', el, '', ' by the side of the screen');
+  }
 
   // every run of words on screen, with the box each line of it fills
   const words = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

@@ -93,6 +93,7 @@ html { touch-action: manipulation; }
 .modal-wrap.out { animation: fade .18s reverse both; }
 .modal { width: min(360px, 100%); padding: 22px; text-align: center; animation: slap .35s var(--ease-snap) both; }
 .modal h2 { font-size: 40px; margin: 12px 0 10px; }
+@media (max-width: 340px) { .modal h2 { font-size: 35px; } }
 .modal-body { color: var(--ink-soft); margin-bottom: 18px; }
 .modal-body .mono { color: var(--ink); }
 .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }

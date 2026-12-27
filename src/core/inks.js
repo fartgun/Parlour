@@ -12,6 +12,8 @@ export function readInks() {
   inks.trail2 = dark ? mix(inks.brown, pale, .56) : mix(inks.brown, pale, .38);
   inks.pond = mix(inks.sky, pale, dark ? .72 : .55);
   inks.stone = mix(inks['ink-soft'], pale, dark ? .6 : .35);
+  // quills, wings and the like: dark in every theme (ink-soft turns pale at night)
+  inks.spines = dark ? mix(line, pale, .74) : inks['ink-soft'];
   return inks;
 }
 const rgb = (c) => { const m = /^#(..)(..)(..)/.exec(c.length === 4 ? '#' + [...c.slice(1)].map(x => x + x).join('') : c); return m ? m.slice(1).map(x => parseInt(x, 16)) : [128, 128, 128]; };

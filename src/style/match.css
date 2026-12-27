@@ -36,7 +36,10 @@
 .vs-sticker .stk-cut { width: 150px; height: 146px; rotate: -5deg; }
 .vs-sticker .stk-text { margin-top: -8px; position: relative; font-size: 18px; padding: 6px 11px; }
 @keyframes vs-slap { from { scale: 1.9; } }
-@media (max-width: 350px) { .game-foot .seg:has(.seg-friend) button { padding-left: 9px; padding-right: 9px; } }
+.seg-friend > span { white-space: nowrap; }
+.seg-friend .is-short { display: none; }
+@media (max-width: 385px) { .seg-friend .is-long { display: none; } .seg-friend .is-short { display: inline; } }
+@media (max-width: 350px) { .game-foot .seg:has(.seg-friend) button { padding-left: 7px; padding-right: 7px; } }
 /* two people, one phone: what's up while it changes hands */
 .duo-cover { display: grid; place-content: center; min-height: 70vh; }
 .duo-cover .panel { display: grid; justify-items: center; gap: 12px; padding: 26px 22px 28px; text-align: center; width: min(82vw, 360px); box-sizing: border-box; }

@@ -1,5 +1,5 @@
 /* Tic Tac Toe: brush marks on a paper grid */
-.tt-board { --s: 90px; display: grid; justify-items: center; gap: 14px; }
+.tt-table { --s: 90px; display: grid; justify-items: center; gap: 14px; }
 .tt-grid { position: relative; display: grid; grid-template-columns: repeat(3, var(--s)); grid-auto-rows: var(--s); background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--teal); }
 .tt-cell { width: var(--s); height: var(--s); display: grid; place-items: center; }
 .tt-cell:not(:nth-child(3n)) { border-right: 3px solid var(--ink); }

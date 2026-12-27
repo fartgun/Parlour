@@ -8,9 +8,9 @@ export const W = 60, H = 96, OUT = 5; // OUT: how far behind the table a bat pla
 // takes to cross, and least: the quickest it gets. run: how fast the animal
 // moves, off: how badly it judges the ball, sly: how much it plays away from you
 export const LEVELS = {
-  easy: { label: 'Easy', sub: 'first to 5', to: 5, bat: 8, foe: 6.5, leg: 1.15, least: .72, run: 42, off: 3.9, sly: .15 },
-  medium: { label: 'Medium', sub: 'first to 7', to: 7, bat: 7, foe: 6.5, leg: 1, least: .58, run: 58, off: 3.3, sly: .45 },
-  hard: { label: 'Hard', sub: 'first to 9', to: 9, bat: 6, foe: 6.5, leg: .9, least: .51, run: 69, off: 3, sly: .7 },
+  easy: { label: 'Easy', sub: 'to 5', to: 5, bat: 8, foe: 6.5, leg: 1.15, least: .72, run: 42, off: 3.9, sly: .15 },
+  medium: { label: 'Medium', sub: 'to 7', to: 7, bat: 7, foe: 6.5, leg: 1, least: .58, run: 58, off: 3.3, sly: .45 },
+  hard: { label: 'Hard', sub: 'to 9', to: 9, bat: 6, foe: 6.5, leg: .9, least: .51, run: 69, off: 3, sly: .7 },
   pair: { label: '2 players', sub: 'One phone', casual: true, to: 7, bat: 7.5, foe: 7.5, leg: 1.1, least: .6 },
 };
 export const FOES = { easy: ['frog', 'Frog'], medium: ['raccoon', 'Raccoon'], hard: ['cat', 'Cat'] };
