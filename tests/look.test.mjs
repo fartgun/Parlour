@@ -75,7 +75,7 @@ test('games', { concurrency: 4 }, async (t) => {
 
 test('screens', async () => {
   const { ctx, page } = await phone(browser);
-  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'daily']) {
+  for (const id of ['', 'stats', 'achievements', 'friends', 'settings', 'recap', 'forest', 'quests', 'daily']) {
     for (const size of [[320, 568], [411, 891]]) {
       await resize(page, size);
       await page.goto(site.url + '#/' + id); await page.waitForTimeout(500);
@@ -153,4 +153,21 @@ test('Cribbage: only cards in your hand say what they would score', async () => 
   }
   assert.ok(seen, 'saw a badge');
   await ctx.close();
+});
+
+test('Quests: every kind of week and every season fits', async () => {
+  const { SEASONS } = await import('../src/core/quest-rules.js');
+  for (const [i, day] of [[0, 28], [1, 35], [2, 42], [3, 49], [1, 100], [2, 200], [3, 290], [0, 370]]) {
+    // a third of the year has some prints, a third is full and a third is empty
+    const done = {};
+    for (let w = 0; w < 52; w++) if ((w + i) % 3) for (let q = 0; q < 3; q++) done[new Date(Date.UTC(2027, 11, 6 + w * 7)).toISOString().slice(0, 10) + '/' + q] = 'x';
+    const { ctx, page } = await phone(browser, { saved: { 'quest.done': i === 3 ? {} : done, 'quest.seen': Object.fromEntries(SEASONS.map(s => [s.id, 99])), ach: { 'quests-first': 'x', 'quests-25': 'x', 'quests-dragon': 'x' } } });
+    await page.clock.setFixedTime(new Date(2026, 11, day, 12));
+    for (const size of [[320, 568], [411, 891]]) for (const id of ['', 'quests', 'forest']) {
+      await resize(page, size);
+      await page.goto(site.url + '#/' + id); await page.reload(); await page.waitForTimeout(500);
+      assert.deepEqual(await unreadable(page), [], `#/${id}, day ${day}, ${size.join('x')}`);
+    }
+    await ctx.close();
+  }
 });

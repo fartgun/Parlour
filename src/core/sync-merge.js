@@ -137,8 +137,10 @@ export function mergeKey(key, baseJson, mineJson, theirsJson, mineT, theirsT) {
   let v;
   if (m === undefined || t === undefined) return newest(); // one side deleted it
   if (/(^|\.)record\./.test(key) && isObj(m) && isObj(t)) v = mergeRecords(isObj(b) ? b : {}, m, t, mineNewer);
-  else if (key === 'ach' && isObj(m) && isObj(t)) v = mergeBadges(m, t);
-  else if ((key === 'ach.feats' || key === 'forest.seen' || key === 'forest.kept' || key === 'vs.seen' || key === 'larder.held') && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
+  else if ((key === 'ach' || key === 'quest.done') && isObj(m) && isObj(t)) v = mergeBadges(m, t);
+  else if ((key === 'ach.feats' || key === 'forest.seen' || key === 'forest.kept' || key === 'quest.seen' || key === 'vs.seen' || key === 'larder.held') && isObj(m) && isObj(t)) v = Object.fromEntries([...new Set([...Object.keys(m), ...Object.keys(t)])].map(k => [k, Math.max(+m[k] || 0, +t[k] || 0)]));
+  // a week's wins { time: 'game level' }: every one from both
+  else if (key.startsWith('quest.wins.') && isObj(m) && isObj(t)) v = { ...t, ...m };
   else if ((key === 'ach.days' || key === 'favs') && Array.isArray(m) && Array.isArray(t)) v = mergeList(Array.isArray(b) ? b : [], m, t);
   else if (key === 'friends' && Array.isArray(m) && Array.isArray(t)) v = mergeFriends(Array.isArray(b) ? b : [], m, t);
   else if (key === 'h2h' && isObj(m) && isObj(t)) v = mergeTallies(m, t, mineNewer);

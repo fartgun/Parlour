@@ -150,9 +150,7 @@ export function noteFeat(key, value, how = 'max') {
   if (next === old) return;
   f[key] = next;
   store.set('ach.feats', f);
-  const fresh = evaluate();
-  fresh.forEach(a => queue.push(a));
-  if (fresh.length && !showing) setTimeout(showNext, 500);
+  line(evaluate(), 500);
 }
 // best time on one level of a game, from its records (Infinity if none)
 const bestTime = (game, level) => getRecord(game, level).bestTime ?? Infinity;
@@ -255,6 +253,9 @@ export function definitions() {
   add({ id: 'early-bird', mark: '6am', name: 'Early bird', desc: 'Win a game between 5 and 7 AM', test: (s, ev) => ev && ev.at.getHours() >= 5 && ev.at.getHours() < 7 });
   add({ id: 'days-7', mark: '7d', name: 'Regular visitor', desc: 'Win on seven different days', goal: 7, value: s => s.days });
   add({ id: 'days-30', mark: '30d', name: 'Part of the furniture', desc: 'Win on thirty different days', goal: 30, value: s => s.days });
+  add({ id: 'quests-first', mark: '1', name: 'On the trail', desc: 'Finish a weekly quest', goal: 1, value: s => s.feats['quests.done'] || 0 });
+  add({ id: 'quests-25', mark: '25', name: 'Well-worn path', desc: 'Finish 25 weekly quests', goal: 25, value: s => s.feats['quests.done'] || 0 });
+  add({ id: 'quests-dragon', mark: '4', name: 'A dragon for all seasons', desc: 'Bring home all four season dragons', goal: 4, value: s => s.feats['quests.dragons'] || 0 });
   add({ id: 'christmas-day', mark: '25', name: 'Christmas cracker', desc: 'Finish the Christmas Day daily on the day', test: s => !!s.feats.christmas });
   add({ id: 'new-years-eve', mark: '31', name: 'Seen it out', desc: 'Finish the New Year’s Eve daily on the day', test: s => !!s.feats.newyearseve });
   add({ id: 'new-years-day', mark: '01', name: 'First footer', desc: 'Finish the New Year’s Day daily on the day', test: s => !!s.feats.newyearsday });
@@ -309,8 +310,7 @@ onWin(({ game, level, time }) => {
   const days = store.get('ach.days', []);
   if (!days.includes(dayKey(at))) store.set('ach.days', [...days, dayKey(at)]);
   const fresh = evaluate({ game, level, time, at });
-  fresh.forEach(a => queue.push(a));
-  if (fresh.length && !showing) setTimeout(showNext, 700);
+  line(fresh, 700);
 });
 
 // ---- The rosette badge ------------------------------------------------------
@@ -340,17 +340,25 @@ export function seal(a, ink, locked = false) {
 // ---- Unlock slip: slaps down from the top, one badge at a time -------------
 const queue = [];
 let showing = false;
+function line(slips, wait) {
+  queue.push(...slips);
+  if (!queue.length || showing) return;
+  showing = true;
+  setTimeout(showNext, wait);
+}
+// Something other than a badge on the same slip, waiting its turn behind any
+// that are showing: { html, label, name, desc }.
+export const announce = (slip) => line([slip], 700);
 function showNext() {
   const a = queue.shift();
   if (!a) { showing = false; return; }
-  showing = true;
   const slip = h('div', { class: 'ach-slip panel', role: 'status' },
-    h('span', { class: 'ach-slip-seal', html: seal(a, inkFor(a, gameInk(a))) }),
+    h('span', { class: 'ach-slip-seal', html: a.html || seal(a, inkFor(a, gameInk(a))) }),
     h('span', { class: 'ach-slip-text' },
-      h('b', { class: 'mono' }, 'Achievement'),
+      h('b', { class: 'mono' }, a.label || 'Achievement'),
       h('strong', {}, a.name),
       h('span', {}, a.desc),
-      giftLine(a.id) ? h('em', { class: 'ach-slip-gift mono' }, giftLine(a.id).replace('Unlocks', 'Unlocked')) : null));
+      a.id && giftLine(a.id) ? h('em', { class: 'ach-slip-gift mono' }, giftLine(a.id).replace('Unlocks', 'Unlocked')) : null));
   document.body.append(slip);
   sfx.score(4); setTimeout(() => sfx.score(8), 110);
   haptic(18);
