@@ -11,9 +11,9 @@ import { store } from './store.js';
 
 // --cb-ink / --cb-light stay dark-on-light in every theme (see solitaire.css)
 const I = 'var(--cb-ink, var(--ink))', P = 'var(--cb-light, var(--paper))';
-const eye = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${I}"/><circle cx="${x + r * .35}" cy="${y - r * .35}" r="${r * .32}" style="fill:${P}"/>`;
-const cheeks = (y, dx = 11, ink = 'var(--tomato)') => `<circle cx="${30 - dx}" cy="${y}" r="3.2" style="fill:${ink};opacity:.75"/><circle cx="${30 + dx}" cy="${y}" r="3.2" style="fill:${ink};opacity:.75"/>`;
-const smile = (y, w = 3) => `<path d="M${30 - w} ${y}q${w / 2} ${w * .8} ${w} 0q${w / 2} ${w * .8} ${w} 0" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/>`;
+export const eye = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${I}"/><circle cx="${x + r * .35}" cy="${y - r * .35}" r="${r * .32}" style="fill:${P}"/>`;
+export const cheeks = (y, dx = 11, ink = 'var(--tomato)') => `<circle cx="${30 - dx}" cy="${y}" r="3.2" style="fill:${ink};opacity:.75"/><circle cx="${30 + dx}" cy="${y}" r="3.2" style="fill:${ink};opacity:.75"/>`;
+export const smile = (y, w = 3) => `<path d="M${30 - w} ${y}q${w / 2} ${w * .8} ${w} 0q${w / 2} ${w * .8} ${w} 0" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/>`;
 
 // sil: the silhouette (printed in `body` ink, outlined, and again as the ghost)
 // art: the details on top. Everything sits in a 60x60 box.
