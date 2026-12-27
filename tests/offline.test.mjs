@@ -14,7 +14,7 @@ test('after one visit, everything opens with no connection', async () => {
   const { ctx, page, errors } = await phone(browser, { sw: true });
   await page.goto(site.url); await installed(page);
   await ctx.setOffline(true);
-  await page.goto(site.url + '?from=home'); await page.waitForSelector('.tile-wrap');
+  await page.goto(site.url + '?from=home'); await page.waitForSelector('.shelf-door');
   for (const id of gameIds()) await open(page, id);
   for (const id of ['stats', 'settings', 'achievements', 'friends', 'daily', 'recap', 'forest', 'quests']) { await page.goto(site.url + '#/' + id); await page.waitForSelector('.bar-title'); }
   assert.deepEqual(errors, []);
@@ -25,7 +25,7 @@ test('a second visit downloads nothing but the update check', async () => {
   const { ctx, page } = await phone(browser, { sw: true });
   await page.goto(site.url); await installed(page); await page.waitForTimeout(500);
   site.hits.length = 0;
-  await page.reload(); await page.waitForSelector('.tile-wrap'); await page.waitForTimeout(1500);
+  await page.reload(); await page.waitForSelector('.shelf-door'); await page.waitForTimeout(1500);
   assert.deepEqual(site.hits.filter(f => f !== 'sw.js'), []);
   await ctx.close();
 });
@@ -90,7 +90,7 @@ test('opening and closing games does not pile up memory or run down the battery'
     const AC = window.AudioContext;
     window.AudioContext = class extends AC { constructor(...a) { super(...a); window.__contexts.push(this); } };
   });
-  await page.goto(site.url); await page.waitForSelector('.tile-wrap');
+  await page.goto(site.url); await page.waitForSelector('.shelf-door');
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable');
   const nodes = async () => {

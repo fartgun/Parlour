@@ -1,4 +1,4 @@
-import { h, $, toast } from './core/ui.js';
+import { h, $, toast, topBar } from './core/ui.js';
 import { sfx, haptic } from './core/audio.js';
 import './core/settings.js';
 import { store, putRaw, setStoreScope } from './core/store.js';
@@ -23,10 +23,11 @@ import { startQuests, newcomers as questNewcomers } from './core/quests.js';
 import { questBanner } from './quests-screen.js';
 import { artSnake, artTreehouse, artFlutter, artWoodpile, artSandfall, artHollow, artRollaway, artTotter, artTangle, artFidget, artPool, artKickabout, artPingpong, artDarts, artArchery } from './core/arcade-tiles.js';
 import { focusScreen } from './core/a11y.js';
+import { SHELVES, shelfAt, notePlayed, lately } from './core/shelves.js';
 
 // ---- Game registry -------------------------------------------------------
 // To add a game: create src/games/<id>/<id>.js exporting mount(root, ctx)
-// and add an entry here. `kind` becomes a filter chip on the hub, and
+// and add an entry here. `kind` puts it on a shelf (core/shelves.js), and
 // `tags` are extra words the hub search matches (other names for the game).
 const GAMES = [
   { id: 'spider', name: 'Spider', blurb: 'One to four suits, with replays.', kind: 'Cards', tags: 'patience solitaire card', ink: 'var(--ink-soft)', art: artSpider, load: () => import('./games/spider/spider.js') },
@@ -114,10 +115,8 @@ const root = $('#app');
 let unmount = null;
 let newVersion = false; // a newer Parlour is installed and waits for the next screen
 
-// Hub state that lives for the session, so coming back from a game keeps
-// whatever the player had searched or filtered.
+// Lives for the session, so coming back from a game keeps the search.
 let query = '';
-let filter = 'all';
 const favs = () => store.get('favs', []);
 function toggleFav(id) {
   const f = favs();
@@ -125,9 +124,6 @@ function toggleFav(id) {
   store.set('favs', on ? [...f, id] : f.filter(x => x !== id));
   return on;
 }
-// two people can play it: on one phone, and most from two
-const SPORTS = ['pool', 'kickabout', 'pingpong', 'darts', 'archery'];
-const forTwo = (g) => canVersus(g.id) || SPORTS.includes(g.id);
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function matches(g, q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -136,139 +132,126 @@ function matches(g, q) {
   return words.every(w => hay.includes(w));
 }
 
-function hub() {
-  let first = true;
-  const kinds = [...new Set(GAMES.map(g => g.kind).filter(Boolean))];
+function open(g) {
+  if (g.soon) { sfx.nope(); return; }
+  sfx.tap(); location.hash = '#/' + g.id;
+}
+const inkOf = (g, i) => `--tile-ink:${g.ink}; animation-delay:${Math.min(i, 12) * 40}ms`;
 
-  // search
+// A game's big tile, with what it is and a star to pin it to the hub.
+function bigTile(g, i) {
+  const saved = !g.soon && store.get('save.' + g.id);
+  // current streak on the level last played, if there is one going
+  const streak = hubStreak(g.id);
+  const star = h('button', { class: 'tile-fav', onclick: () => {
+    const on = toggleFav(g.id);
+    if (on) { sfx.score(4); haptic(12); } else sfx.undo();
+    toast(on ? `${g.name} pinned to the home screen` : `${g.name} unpinned`);
+    paintStar(); star.classList.add('pop');
+  } });
+  function paintStar() {
+    const fav = favs().includes(g.id);
+    star.className = 'tile-fav' + (fav ? ' is-on' : '');
+    star.innerHTML = fav ? icon.starFull : icon.star;
+    star.setAttribute('aria-pressed', String(fav));
+    star.setAttribute('aria-label', (fav ? 'Remove ' : 'Add ') + g.name + (fav ? ' from favourites' : ' to favourites'));
+  }
+  paintStar();
+  return h('div', { class: 'tile-wrap', style: inkOf(g, i), 'data-id': g.id },
+    h('button', { class: 'tile' + (g.soon ? ' tile--soon' : ''), onclick: () => open(g) },
+      h('div', { class: 'tile-art', 'aria-hidden': 'true', html: g.art() }),
+      h('div', { class: 'tile-text' },
+        h('strong', { class: 'tile-name' }, g.name),
+        h('span', { class: 'tile-blurb' }, g.blurb),
+        streak > 1 ? h('span', { class: 'tile-streak mono' }, `streak ${streak}`) : null),
+      g.soon ? h('span', { class: 'stamp tile-stamp' }, 'Soon') : null,
+      saved ? h('span', { class: 'stamp tile-stamp tile-stamp--go' }, 'Resume') : null),
+    star);
+}
+// Picture and name only, three across on a phone: for games you know.
+function smallTile(g, i) {
+  return h('div', { class: 'tile-wrap', style: inkOf(g, i), 'data-id': g.id },
+    h('button', { class: 'tile tile--small', onclick: () => open(g) },
+      h('div', { class: 'tile-art', 'aria-hidden': 'true', html: g.art() }),
+      h('strong', { class: 'tile-name' }, g.name),
+      store.get('save.' + g.id) ? h('span', { class: 'stamp tile-stamp tile-stamp--go' }, 'Resume') : null));
+}
+const section = (title, ...body) => h('section', { class: 'hub-part' }, h('h2', { class: 'hub-section mono' }, title), ...body);
+const smallGrid = (list, cls = '') => h('div', { class: 'hub-grid hub-grid--small ' + cls }, ...list.map(smallTile));
+
+function hub() {
   const input = h('input', {
     class: 'hub-search-input', type: 'search', placeholder: `Search ${GAMES.length} games`,
     'aria-label': 'Search games', autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go',
   });
   input.value = query;
+  const look = (q) => { query = input.value = q; paint(); };
   const clear = h('button', { class: 'hub-search-clear', 'aria-label': 'Clear search', html: icon.close,
-    onclick: () => { sfx.tap(); input.value = ''; query = ''; paint(); input.focus(); } });
+    onclick: () => { sfx.tap(); look(''); input.focus(); } });
+  // a game with that name comes before ones that are only like it
+  const named = (g) => norm(g.name).includes(norm(query.trim()));
+  const found = () => GAMES.filter(g => matches(g, query)).sort((a, b) => named(b) - named(a));
   input.addEventListener('input', () => { query = input.value; paint(); });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { const only = visible(); if (only.length === 1) { input.blur(); open(only[0]); } else input.blur(); }
-    if (e.key === 'Escape') { input.value = ''; query = ''; paint(); input.blur(); }
+    if (e.key === 'Enter') { const only = found(); input.blur(); if (only.length === 1) open(only[0]); }
+    if (e.key === 'Escape') { look(''); input.blur(); }
   });
   const search = h('label', { class: 'hub-search' }, h('span', { class: 'hub-search-icon', html: icon.search }), input, clear);
 
-  // filter chips: all, favourites, then one per kind of game
-  const chips = h('div', { class: 'hub-chips', role: 'toolbar', 'aria-label': 'Filter games' });
-  const chip = (id, label, html) => h('button', {
-    class: 'chip', 'data-f': id, 'aria-pressed': String(filter === id),
-    onclick: () => { sfx.tap(); filter = filter === id && id !== 'all' ? 'all' : id; paint(); },
-    html: (html || '') + `<span>${label}</span>`,
-  });
-  chips.append(chip('all', 'All'), chip('fav', 'Favourites', icon.star), chip('two', '2 players', icon.friends), ...kinds.map(k => chip(k, k)));
-
+  // What's under the search box: today's news, your games and the shelves, or
+  // whatever the search found.
+  const news = h('div', { class: 'hub-news' }, matchBanner(), dailyBanner(GAMES), questBanner(GAMES), recapBanner(), installCard());
+  const pinned = favs().map(gameById).filter(Boolean), others = lately(GAMES).filter(g => !pinned.includes(g)).slice(0, 6);
+  const home = h('div', { class: 'hub-home' }, news,
+    pinned.length ? section('Favourites', smallGrid(pinned)) : null,
+    others.length ? section('Played lately', smallGrid(others, 'is-one-row')) : null,
+    section('Every game', h('div', { class: 'hub-shelves' }, ...SHELVES.map(door)),
+      pinned.length ? null : h('p', { class: 'hub-tip' }, 'Tap the star on a game to keep it at the top of this screen.')));
   const results = h('div', { class: 'hub-results' });
 
-  function visible() {
-    const f = favs();
-    return GAMES.filter(g =>
-      (filter === 'all' || (filter === 'fav' ? f.includes(g.id) : filter === 'two' ? forTwo(g) : g.kind === filter)) && matches(g, query));
-  }
-
-  function tileFor(g, i) {
-    const saved = !g.soon && store.get('save.' + g.id);
-    const fav = favs().includes(g.id);
-    const tile = h('button', {
-      class: 'tile' + (g.soon ? ' tile--soon' : ''),
-      onclick: () => open(g),
-    },
-      h('div', { class: 'tile-art', html: g.art() }),
-      h('div', { class: 'tile-text' },
-        h('strong', { class: 'tile-name' }, g.name),
-        h('span', { class: 'tile-blurb' }, g.blurb)),
-      g.soon ? h('span', { class: 'stamp tile-stamp' }, 'Soon') : null,
-      saved ? h('span', { class: 'stamp tile-stamp tile-stamp--go' }, 'Resume') : null,
-    );
-    // current streak on the level last played, if there is one going
-    const streak = hubStreak(g.id);
-    if (streak > 1) tile.querySelector('.tile-text').append(h('span', { class: 'tile-streak mono' }, `streak ${streak}`));
-    const star = h('button', {
-      class: 'tile-fav' + (fav ? ' is-on' : ''), 'aria-pressed': String(fav),
-      'aria-label': (fav ? 'Remove ' : 'Add ') + g.name + (fav ? ' from favourites' : ' to favourites'),
-      html: fav ? icon.starFull : icon.star,
-      onclick: () => {
-        const on = toggleFav(g.id);
-        if (on) { sfx.score(4); haptic(12); } else sfx.undo();
-        toast(on ? `${g.name} pinned to favourites` : `${g.name} unpinned`);
-        paint(g.id);
-      },
-    });
-    return h('div', {
-      class: 'tile-wrap',
-      style: `--tile-ink:${g.ink}; --tilt:${[-1.2, 0.8, -0.6, 1.1, -0.9][i % 5]}deg; animation-delay:${i * 60}ms`,
-      'data-id': g.id,
-    }, tile, star);
-  }
-
-  function section(title, list, offset = 0) {
-    return [
-      title ? h('h2', { class: 'hub-section mono' }, title) : null,
-      h('div', { class: 'hub-grid' }, list.map((g, i) => tileFor(g, i + offset))),
-    ];
-  }
-
-  function paint(popId) {
-    const list = visible();
-    const f = favs();
+  function paint() {
+    const looking = !!query.trim(), list = looking ? found() : [];
     search.classList.toggle('has-text', !!query);
-    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.f === filter)));
-    chips.querySelector('[data-f="fav"] span').textContent = f.length ? `Favourites ${f.length}` : 'Favourites';
-    let body;
-    if (!list.length) {
-      body = [h('div', { class: 'hub-empty panel' },
-        h('strong', { class: 'ink-title' }, filter === 'fav' && !query ? 'No favourites yet' : 'Nothing here'),
-        h('p', {}, filter === 'fav' && !query
-          ? 'Tap the star on any game to pin it here and to the top of the hub.'
-          : `No game matches “${query.trim()}”${filter !== 'all' ? ' in ' + (filter === 'fav' ? 'favourites' : filter === 'two' ? '2 players' : filter) : ''}.`),
-        (query || filter !== 'all') ? h('button', { class: 'btn', onclick: () => { sfx.tap(); query = ''; input.value = ''; filter = 'all'; paint(); } }, 'Show all games') : null)];
-    } else if (filter === 'all' && !query && f.length && f.length < list.length) {
-      // favourites pinned above everything else
-      const pinned = list.filter(g => f.includes(g.id)), rest = list.filter(g => !f.includes(g.id));
-      body = [...section('Favourites', pinned), ...section('All games', rest, pinned.length)];
-    } else {
-      body = section(null, list);
-    }
-    results.replaceChildren(...body.filter(Boolean));
-    results.classList.toggle('no-anim', !first);
-    first = false;
-    if (popId) results.querySelector(`[data-id="${popId}"] .tile-fav`)?.classList.add('pop');
-  }
-
-  function open(g) {
-    if (g.soon) { sfx.nope(); return; }
-    sfx.tap(); location.hash = '#/' + g.id;
+    home.hidden = looking; results.hidden = !looking;
+    results.replaceChildren(...(!looking ? [] : list.length ? [h('div', { class: 'hub-grid no-anim' }, ...list.map(bigTile))]
+      : [h('div', { class: 'hub-empty panel' },
+        h('strong', { class: 'ink-title' }, 'Nothing here'),
+        h('p', {}, `No game matches “${query.trim()}”.`),
+        h('button', { class: 'btn', onclick: () => { sfx.tap(); look(''); } }, 'Clear search'))]));
   }
 
   root.replaceChildren(ambient(), h('main', { class: 'hub' },
     h('header', { class: 'hub-head' },
       h('h1', { class: 'ink-title hub-title' }, 'Parlour', h('span', { class: 'hub-critter', html: critter() })),
-      h('div', { class: 'hub-row' },
-        h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
-        h('div', { class: 'hub-btns' },
-          h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
-          h('button', { class: 'btn btn--icon hub-gear hub-forest', 'aria-label': 'Forest', title: 'Forest', onclick: () => { sfx.tap(); location.hash = '#/forest'; }, html: icon.tree },
-            newcomers() || questNewcomers().length ? h('span', { class: 'hub-dot', role: 'img', 'aria-label': 'Someone new' }) : null),
-          h('button', { class: 'btn btn--icon hub-gear hub-friends', 'aria-label': 'Friends', title: 'Friends', onclick: () => { sfx.tap(); location.hash = '#/friends'; }, html: icon.friends }),
-          h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
-            Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
-          h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear })))),
-    matchBanner(),
-    dailyBanner(GAMES),
-    questBanner(GAMES),
-    recapBanner(),
-    installCard(),
-    h('div', { class: 'hub-tools' }, search, chips),
-    results,
+      h('div', { class: 'hub-btns' },
+        h('button', { class: 'btn hub-stats', onclick: () => { sfx.tap(); location.hash = '#/stats'; }, html: icon.chart + '<span>Stats</span>' }),
+        h('button', { class: 'btn btn--icon hub-gear hub-forest', 'aria-label': 'Forest', title: 'Forest', onclick: () => { sfx.tap(); location.hash = '#/forest'; }, html: icon.tree },
+          newcomers() || questNewcomers().length ? h('span', { class: 'hub-dot', role: 'img', 'aria-label': 'Someone new' }) : null),
+        h('button', { class: 'btn btn--icon hub-gear hub-friends', 'aria-label': 'Friends', title: 'Friends', onclick: () => { sfx.tap(); location.hash = '#/friends'; }, html: icon.friends }),
+        h('button', { class: 'btn btn--icon hub-gear hub-ach', 'aria-label': 'Achievements', title: 'Achievements', onclick: () => { sfx.tap(); location.hash = '#/achievements'; }, html: icon.award },
+          Object.keys(unlocked()).length ? h('span', { class: 'play-badge mono' }, String(Object.keys(unlocked()).length)) : null),
+        h('button', { class: 'btn btn--icon hub-gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => { sfx.tap(); location.hash = '#/settings'; }, html: icon.gear }))),
+    search, home, results,
+    h('p', { class: 'hub-sub mono' }, 'no ads · no accounts · just games'),
     h('footer', { class: 'hub-foot mono' }, 'printed in inkpress'),
   ), ...[fairyLights()].filter(Boolean));
   paint();
+}
+
+// The front of a shelf on the hub.
+function door(s) {
+  const n = GAMES.filter(s.has).length, face = s.face && gameById(s.face);
+  return h('button', { class: 'shelf-door' + (face ? '' : ' shelf-door--all'), 'data-shelf': s.id, style: face ? `--tile-ink:${face.ink}` : '',
+    onclick: () => { sfx.tap(); location.hash = '#/shelf/' + s.id; } },
+    face ? h('span', { class: 'shelf-art', 'aria-hidden': 'true', html: face.art() }) : null,
+    h('span', { class: 'shelf-text' }, h('strong', {}, s.name), h('span', { class: 'mono' }, face ? `${n} games` : `A to Z · ${n}`)));
+}
+// An open shelf. All of them together go by name, small enough to skim.
+function shelf(s) {
+  const list = GAMES.filter(s.has), all = s.id === 'all';
+  const { bar } = topBar({ title: s.name, onBack: () => { location.hash = ''; }, sound: false });
+  root.replaceChildren(ambient(), h('main', { class: 'hub hub--shelf' }, bar,
+    all ? smallGrid(list.sort((a, b) => a.name.localeCompare(b.name))) : h('div', { class: 'hub-grid' }, ...list.map(bigTile))));
 }
 
 // "/" jumps to the hub search on a keyboard
@@ -291,7 +274,7 @@ const SCREENS = {
   duo: { title: 'Two players', load: () => import('./duo-screen.js') },
   daily: { title: 'Daily', load: () => import('./daily.js') },
 };
-const exit = () => { location.hash = ''; };
+const exit = () => { location.hash = hubShown; };
 const gameById = (id) => GAMES.find(g => g.id === id && !g.soon);
 function mountOn(mod, opts) {
   const stage = h('div', { class: 'stage' });
@@ -324,28 +307,37 @@ async function prepare(id) {
   return { title: screen.title, draw: () => mountOn(mod, { games: GAMES, focus }) };
 }
 
-let shown = null, hubAt = null; // the screen that's up, and the spot on the hub it was opened from
+const isHub = (id) => !known(id) || !!shelfAt(id); // the hub itself, or one of its shelves
+let shown = null, hubShown = ''; // the screen that's up, and the hub or shelf last seen: games go back there
+const scrolled = {}; // how far down each was left
 function arrived(id) {
   const from = shown;
   shown = id;
   if (from === null || from === id) return; // the first screen, or the same one redrawn
-  if (id) return focusScreen(root);
-  if (hubAt) window.scrollTo(0, hubAt.y);
-  const tile = root.querySelector(`[data-id="${CSS.escape(from.split('/')[0])}"] .tile`);
+  if (!isHub(id)) return focusScreen(root);
+  window.scrollTo(0, id && from === '' ? 0 : scrolled[id] || 0); // a shelf just opened starts at the top
+  const [name, focus] = from.split('/');
+  const tile = root.querySelector(name === 'shelf' ? `[data-shelf="${CSS.escape(focus)}"]` : `[data-id="${CSS.escape(name === 'duo' || name === 'vs' ? focus : name)}"] .tile`);
   if (tile) tile.focus({ preventScroll: true }); else focusScreen(root);
 }
 
-const known = (id) => { const [name, focus, uid] = id.split('/'); return name === 'duo' ? Object.hasOwn(DUO, focus) && !!gameById(focus) : name === 'vs' ? !!uid && canVersus(focus) && !!gameById(focus) : !!SCREENS[name] || !!gameById(id); };
+const known = (id) => { const [name, focus, uid] = id.split('/'); return name === 'shelf' ? !!shelfAt(id) : name === 'duo' ? Object.hasOwn(DUO, focus) && !!gameById(focus) : name === 'vs' ? !!uid && canVersus(focus) && !!gameById(focus) : !!SCREENS[name] || !!gameById(id); };
 let turn = 0; // goes up with every navigation, so a slow one can tell it's been overtaken
 async function route() {
   const mine = ++turn, id = location.hash.replace(/^#\/?/, '');
-  if (shown === '') hubAt = { y: window.scrollY };
+  if (shown !== null && isHub(shown)) scrolled[shown] = window.scrollY;
   try { unmount?.(); } catch (e) { console.error(e); }
   unmount = null;
   document.querySelectorAll('.modal-wrap, .confetti').forEach(el => el.remove());
   // a new version has arrived: between screens is the moment to move to it
   if (newVersion) { location.reload(); return; }
-  if (!known(id)) { document.title = 'Parlour'; hub(); return arrived(''); }
+  if (isHub(id)) {
+    const s = shelfAt(id);
+    hubShown = s ? id : '';
+    document.title = s ? s.name + ' · Parlour' : 'Parlour';
+    if (s) shelf(s); else hub();
+    return arrived(hubShown);
+  }
   let next;
   try { next = await prepare(id); }
   catch (e) { console.error(e); if (mine === turn) trouble(id, false); return; }
@@ -353,7 +345,10 @@ async function route() {
   document.title = next.title + ' · Parlour';
   try {
     const off = await next.draw();
-    if (mine === turn) { unmount = off; arrived(id); } else off?.();
+    if (mine !== turn) { off?.(); return; }
+    unmount = off; arrived(id);
+    const [name, focus] = id.split('/'), game = name === 'duo' || name === 'vs' ? focus : name;
+    if (gameById(game)) notePlayed(game);
   } catch (e) { console.error(e); setStoreScope(null); if (mine === turn) trouble(id, true); }
 }
 
@@ -430,7 +425,7 @@ window.addEventListener('parlour:synced', (e) => {
   const id = location.hash.replace(/^#\/?/, '');
   const save = openSave(id);
   if (save && e.detail.keys.includes(save) && sinceMove() > 15000) return reopen(save);
-  if (!id || ['stats', 'achievements', 'daily', 'forest', 'quests'].includes(id) || /^(stats|achievements)\//.test(id)) {
+  if (isHub(id) || ['stats', 'achievements', 'daily', 'forest', 'quests'].includes(id) || /^(stats|achievements)\//.test(id)) {
     if (document.querySelector('.modal-wrap') || document.activeElement?.matches?.('input')) return;
     route();
   }
@@ -439,7 +434,7 @@ window.addEventListener('parlour:synced', (e) => {
 // Midnight on New Year's Eve, wherever you are in the app. The hub is redrawn
 // for the new day's daily; a game in play carries on underneath.
 watchMidnight(() => {
-  if (!location.hash.replace(/^#\/?/, '') && !document.querySelector('.modal-wrap') && !document.activeElement?.matches?.('input')) route();
+  if (isHub(location.hash.replace(/^#\/?/, '')) && !document.querySelector('.modal-wrap') && !document.activeElement?.matches?.('input')) route();
   fireworks(); sfx.midnight(); haptic([30, 60, 30, 60, 60]);
   toast(`Happy New Year · ${new Date().getFullYear()}`);
 });

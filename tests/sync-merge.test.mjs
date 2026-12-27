@@ -53,6 +53,9 @@ test('badges, favourites and dailies from both devices are kept', () => {
   assert.deepEqual(merge('favs', { was: ['x', 'y'], mine: ['x', 'z'], theirs: ['x', 'y', 'w'] }).sort(), ['w', 'x', 'z']);
   assert.deepEqual(merge('daily.log', { was: {}, mine: { d1: { time: 9, late: true } }, theirs: { d1: { time: 20 }, d2: { time: 5 } } }), { d1: { time: 20 }, d2: { time: 5 } });
 });
+test('games played lately on both devices are kept, with the later time', () => {
+  assert.deepEqual(merge('recent', { was: { a: 1 }, mine: { a: 5, b: 2 }, theirs: { a: 3, c: 4 } }), { a: 5, b: 2, c: 4 });
+});
 test('a deleted key is deleted everywhere, and its marker expires', () => {
   let r = mergeAll({ local: {}, base: base({ x: 1 }), remote: cloud({ x: 1 }) });
   assert.equal(r.remote.x.j, null);
