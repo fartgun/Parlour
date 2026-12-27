@@ -19,6 +19,25 @@ test('every stylesheet is linked from index.html', () => {
   assert.deepEqual(walk('src').filter(f => f.endsWith('.css') && !html.includes(`href="${f}"`)), []);
 });
 
+// All the stylesheets are loaded at once, so two games using one class name
+// restyle each other. Chess Puzzles and Pyramid borrow a sibling's board on purpose.
+test('no two games style the same class', () => {
+  const owners = {}, fine = /^(is|has|no)-|^(stage|vs-chip|ch-frame)$/;
+  for (const f of walk('src/games').filter(f => f.endsWith('.css'))) {
+    const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, heads] of css.matchAll(/([^{}]+)\{/g)) for (const s of heads.split(',')) {
+      const name = s.trim().match(/^\.([\w-]+)/)?.[1];
+      if (name && !fine.test(name)) (owners[name] ||= new Set()).add(f.split('/')[2]);
+    }
+  }
+  assert.deepEqual(Object.entries(owners).filter(([, g]) => g.size > 1).map(([n, g]) => `${n}: ${[...g].join(', ')}`), []);
+});
+test('a card button that deals another game says so, for the dailies', () => {
+  // Spider's Rescue card is left out: a daily has no Rescue
+  const bad = walk('src/games').filter(f => f.endsWith('.js')).flatMap(f => [...read(f).matchAll(/\{ label: 'New deal'[^}]*/g)].filter(m => !m[0].includes('deal: true') && !(f.endsWith('spider/spider.js') && m[0].includes('confirmNew()'))).map(() => f));
+  assert.deepEqual(bad, []);
+});
+
 // Phones only fetch a change when VERSION goes up.
 const base = process.env.BASE_REF;
 test('sw.js VERSION goes up when the app changes', { skip: !base && 'only on pull requests' }, () => {

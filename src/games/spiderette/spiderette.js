@@ -105,7 +105,7 @@ export function mount(root, { exit }) {
       if (sh.closed() || !sh.live() || G.piles.s.length || drag || !isDead(forHint(G))) return;
       told = true; sfx.nope(); haptic(20);
       modal({ owner: root, title: 'Stuck fast.', body: 'No move from here can turn a card or finish a set. This deal can be won, so it’s worth going back a few moves.', buttons: [
-        { label: 'Undo a move', kind: 'btn--teal', onClick: () => sh.play.btns.undo.click() }, { label: 'New deal', onClick: () => sh.newGame() }, { label: 'Look around', dismiss: true }] });
+        { label: 'Undo a move', kind: 'btn--teal', onClick: () => sh.play.btns.undo.click() }, { label: 'New deal', deal: true, onClick: () => sh.newGame() }, { label: 'Look around', dismiss: true }] });
     }, 700);
   }
 

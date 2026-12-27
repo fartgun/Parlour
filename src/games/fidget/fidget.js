@@ -51,7 +51,7 @@ export function mount(root, { exit }) {
           else { p.disc(x + r * .09, y + r * .12, r, 'cb-ink', 0); p.disc(x, y, r * (1 - t * .2), hue, 2.4); c.beginPath(); c.arc(x, y, r * .66, Math.PI * 1.02, Math.PI * 1.42); p.line(3, 'cb-light'); }
         } else {
           const q = on ? 1 - t : t, h = r * 2.5; // 0 down, 1 up
-          p.box(x - r * .82 + .8, y - h / 2 + .9, r * 1.64, h, r * .82, 'cb-ink', 0); p.box(x - r * .82, y - h / 2, r * 1.64, h, r * .82, on ? 'mustard' : 'ink-soft');
+          p.box(x - r * .82 + .8, y - h / 2 + .9, r * 1.64, h, r * .82, 'cb-ink', 0); p.box(x - r * .82, y - h / 2, r * 1.64, h, r * .82, on ? 'mustard' : 'spines');
           p.disc(x, y + h / 2 - r * .82 - q * (h - r * 1.64), r * .72, 'cb-light');
           if (on) p.path([[x - r * .22, y + h / 2 - r * .82], [x + r * .22, y + h / 2 - r * .82]], 2.4);
         }

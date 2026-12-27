@@ -29,8 +29,8 @@ const bird = (k) => { const b = BIRDS[k]; return `<svg viewBox="0 0 80 74" aria-
 const NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v12"/><ellipse cx="6.500" cy="18" rx="3.500" ry="2.800"/><ellipse cx="16.500" cy="15" rx="3.500" ry="2.800"/></svg>'.replace(/\.(\d)00/g, '.$1');
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C3 14 2 9 4 6q4-4 8 1 4-5 8-1 2 3-8 15z"/></svg>';
 const INTRO = [
-  { art: `<div class="ch-mini"><i class="is-singing" style="--c:var(--tomato)">${bird(0)}</i><i style="--c:var(--sky)">${bird(1)}</i></div>`, text: 'Watch and listen: one bird sings, then it’s your turn to tap it.' },
-  { art: `<div class="ch-mini"><i class="n">1</i><i class="n">2</i><i class="n">3</i></div>`, text: 'The song grows by a note each time. Sing it all back to the end. Three wrong notes and they fly off.' },
+  { art: `<div class="ch-song"><i class="is-singing" style="--c:var(--tomato)">${bird(0)}</i><i style="--c:var(--sky)">${bird(1)}</i></div>`, text: 'Watch and listen: one bird sings, then it’s your turn to tap it.' },
+  { art: `<div class="ch-song"><i class="n">1</i><i class="n">2</i><i class="n">3</i></div>`, text: 'The song grows by a note each time. Sing it all back to the end. Three wrong notes and they fly off.' },
 ];
 
 const usable = (g) => Array.isArray(g.song) && g.song.length === LEVELS[g.level].long && g.n >= 1 && g.n <= g.song.length;

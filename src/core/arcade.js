@@ -45,7 +45,7 @@ export function arcade(root, o) {
   const field = h('div', { class: 'ar-field ar-' + o.id }, o.head || null, board);
 
   const sh = gameShell(root, {
-    id: o.id, title: o.title, noun: o.noun, levels: o.levels, exit: o.exit, field, intro: o.intro, free: o.free,
+    id: o.id, title: o.title, noun: o.noun, levels: o.levels, exit: o.exit, field, intro: o.intro?.map(s => ({ ...s, art: `<span class="intro-lit">${s.art}</span>` })), free: o.free,
     game: () => G, fresh: (lv) => { G = fresh(lv); },
     hints: o.hints, onHint: o.onHint && (() => { const r = o.onHint(G.S); wake(); return r; }),
     extra: [...(o.live ? [{ id: 'pause', icon: 'pause', label: 'Pause', onClick: () => { sfx.tap(); if (G.state === 'playing') setPaused(!paused); else if (G.state === 'ready') begin(); } }] : []), ...(o.extra || [])],
@@ -206,7 +206,7 @@ export function arcade(root, o) {
   const spot = (e) => { const r = over.getBoundingClientRect(); return [(e.clientX - r.left) / u, (e.clientY - r.top) / u]; };
   field.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button') || (pointer != null && !o.many) || !sh.live() || (e.pointerType === 'mouse' && e.button)) return;
-    e.preventDefault(); over.focus({ preventScroll: true });
+    e.preventDefault(); board.classList.add('by-hand'); over.focus({ preventScroll: true });
     if (paused) { setPaused(false); return; }
     pointer = e.pointerId; fingers.add(e.pointerId);
     try { field.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
@@ -224,6 +224,7 @@ export function arcade(root, o) {
   function onKey(e) {
     const down = e.type === 'keydown', k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (!down) { if (held.delete(k)) o.key?.(k, false); return; }
+    board.classList.remove('by-hand');
     if (e.ctrlKey || e.metaKey || e.altKey || !sh.live() || carded()) return;
     if ((k === ' ' || k === 'Enter') && e.target.closest?.('button, a')) return;
     if (o.live && (k === 'p' || (paused && (k === ' ' || k === 'Enter')))) { e.preventDefault(); if (!e.repeat) { if (G.state === 'ready') begin(); else setPaused(!paused); } return; }

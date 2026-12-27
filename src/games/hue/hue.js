@@ -71,7 +71,7 @@ export function mount(root, { exit }) {
   const cryBtn = h('button', { class: 'btn btn--tomato hc-cry', onclick: () => cryOut() }, h('i', {}), h('span', {}, 'Cry!'));
   const row = h('div', { class: 'hc-row' }, msg, keepBtn, cryBtn);
   const inks = h('div', { class: 'hc-choose panel', role: 'group', 'aria-label': 'Pick a colour', hidden: true }, h('strong', {}, 'Which colour next?'),
-    h('div', {}, ...INKS.map((_, i) => h('button', { class: `hc-pick hc-ink${i}`, 'aria-label': COLOUR[i], html: shape(i), onclick: () => { const c = choosing; choosing = null; put(c, i); } }))));
+    h('div', {}, ...INKS.map((_, i) => h('button', { class: `hc-pick hc-ink${i}`, 'aria-label': COLOUR[i], html: shape(i), onclick: () => { const c = choosing; choosing = null; if (c != null) put(c, i); } }))));
   board.append(table, now, row, inks);
   const cards = new Map(DECK.map(c => {
     const el = h('button', { class: 'card hc-card', 'data-id': c, 'aria-label': nameOf(c), tabindex: '-1', html: cardHTML(c) });

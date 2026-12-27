@@ -90,7 +90,7 @@ export function mount(root, { exit }) {
     const topY = face + 26, midY = (topY + handY - 34) / 2;
     L = { W, H, w, ch, per, rowStep, handY, face, midY, wide };
     board.style.setProperty('--cw', w + 'px'); board.style.setProperty('--ch', ch + 'px'); board.style.setProperty('--face', face + 'px');
-    const side = Math.max(wide ? 12 : 22, wide ? W / 2 - 330 : 0);
+    const side = wide ? Math.max(12, W / 2 - 330) : Math.round(Math.max(22, 50 - face / 2)); // room for "Owl 10/4" under the face
     const at = [[wide ? side + 4 : 10, handY - face * .62 - 14], [side, midY - face * .8], [W / 2 - face / 2, 8], [W - side - face, midY - face * .8]];
     seats.forEach((el, p) => { el.style.transform = `translate(${Math.round(at[p][0])}px, ${Math.round(at[p][1])}px)`; });
     L.home = [[W / 2 - w / 2, H], [side + face / 2 - w / 2, midY - ch / 2], [W / 2 - w / 2, 8 + face / 2 - ch / 2], [W - side - face / 2 - w / 2, midY - ch / 2]];
