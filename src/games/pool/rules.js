@@ -10,9 +10,9 @@ export const SPOT = [W / 2, 79], RACK = [W / 2, 25];
 // aim: how far the guide runs on after the first ball. shake: the animal's
 // aim (in radians) and its strength. top: how many good shots it picks from.
 export const LEVELS = {
-  easy: { label: 'Easy', sub: 'frog', aim: 20, shake: .042, push: .16, top: 5 },
-  medium: { label: 'Medium', sub: 'fox', aim: 11, shake: .023, push: .1, top: 2 },
-  hard: { label: 'Hard', sub: 'owl', aim: 5, shake: .009, push: .05, top: 1 },
+  easy: { label: 'Easy', sub: 'Frog', aim: 20, shake: .042, push: .16, top: 5 },
+  medium: { label: 'Medium', sub: 'Fox', aim: 11, shake: .023, push: .1, top: 2 },
+  hard: { label: 'Hard', sub: 'Owl', aim: 5, shake: .009, push: .05, top: 1 },
   pair: { label: '2 players', sub: 'One phone', casual: true, aim: 11 },
 };
 export const FOES = { easy: ['frog', 'Frog'], medium: ['fox', 'Fox'], hard: ['owl', 'Owl'] };

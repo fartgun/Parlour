@@ -218,7 +218,7 @@ export function mount(root, { exit }, V = FULL) {
   }
   function paintList(items) {
     const at = word().id;
-    for (const [id, b] of items) { b.classList.toggle('is-on', id === at); b.classList.toggle('is-full', full(P.words[id])); b.classList.toggle('has-more', !!G.more?.includes(id)); }
+    for (const [id, b] of items) { b.classList.toggle('is-on', id === at); b.classList.toggle('is-full', full(P.words[id]) && !P.words[id].cells.some(c => G.wrong.includes(c))); b.classList.toggle('has-more', !!G.more?.includes(id)); }
   }
   function showClues() {
     let close;

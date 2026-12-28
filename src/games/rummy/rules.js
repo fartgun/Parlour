@@ -2,9 +2,9 @@
 // left over is worth ten or less. No DOM, so bots can play it in Node.
 // A card is 0 to 51: suit * 13 + rank, ace low (see solitaire/cards.js).
 export const LEVELS = {
-  easy:   { label: 'Easy',   sub: 'Frog, to 50', foe: 'Frog', art: 'frog', target: 50 },
-  medium: { label: 'Medium', sub: 'Fox, to 75',  foe: 'Fox',  art: 'fox',  target: 75 },
-  hard:   { label: 'Hard',   sub: 'Owl, to 100', foe: 'Owl',  art: 'owl',  target: 100 },
+  easy:   { label: 'Easy',   sub: 'to 50', foe: 'Frog', art: 'frog', target: 50 },
+  medium: { label: 'Medium', sub: 'to 75',  foe: 'Fox',  art: 'fox',  target: 75 },
+  hard:   { label: 'Hard',   sub: 'to 100', foe: 'Owl',  art: 'owl',  target: 100 },
 };
 export const HAND = 10, KNOCK = 10, GIN = 20, UNDERCUT = 10;
 export const suit = (c) => Math.floor(c / 13), rank = (c) => c % 13;

@@ -72,16 +72,16 @@ export function mount(root, { exit }) {
         const z0 = i * LONG, z1 = z0 + LONG;
         for (const l of [0, 4, 1, 3, 2]) {
           const k = row[l], x = laneX(l); if (k === '.') continue;
-          const near = at(0, Math.max(z0 - S.z, -6.5));
+          const near = at(0, Math.max(z0 - S.z, -6.5)), thin = Math.min(1, near[2] * 2.6); // lines thin out far away, or they run together into a black smudge
           // the front edge of a tile with nothing before it
-          const front = S.rows[i - 1 - S.first]?.[l]; if (!front || front === '.') { const [ax, ay] = at(x - TILE / 2, Math.max(z0 - S.z, -6.5)), [bx] = at(x + TILE / 2, Math.max(z0 - S.z, -6.5)); p.box(ax, ay, bx - ax, 5 * near[2], 0, 'brown', 2); }
-          const done = i >= goalRow;
-          quad(x - TILE / 2, x + TILE / 2, z0, z1, k === '^' ? 'teal' : done ? ((i + l) % 2 ? 'cb-light' : 'cb-ink') : (i + l) % 2 ? 'mustard' : p.mix(p.ink('mustard'), p.ink('cb-light'), .62), i - n0 > 14 ? 1.2 : 2);
+          const front = S.rows[i - 1 - S.first]?.[l]; if (!front || front === '.') { const [ax, ay] = at(x - TILE / 2, Math.max(z0 - S.z, -6.5)), [bx] = at(x + TILE / 2, Math.max(z0 - S.z, -6.5)); p.box(ax, ay, bx - ax, 5 * near[2], 0, 'brown', 2 * thin); }
+          const done = i >= goalRow && i < goalRow + 2; // two rows of checks to cross, and plain path after
+          quad(x - TILE / 2, x + TILE / 2, z0, z1, k === '^' ? 'teal' : done ? ((i + l) % 2 ? 'cb-light' : 'cb-ink') : (i + l) % 2 ? 'mustard' : p.mix(p.ink('mustard'), p.ink('cb-light'), .62), 2 * thin);
           const [mx, my, s] = at(x, z0 + LONG / 2 - S.z);
-          if (k === '^') p.path([[mx - 5 * s, my + 1.6 * s], [mx, my - 2.2 * s], [mx + 5 * s, my + 1.6 * s]], 3, 'cb-light');
+          if (k === '^') p.path([[mx - 5 * s, my + 1.6 * s], [mx, my - 2.2 * s], [mx + 5 * s, my + 1.6 * s]], 3 * thin, 'cb-light');
           if (z0 + LONG / 2 - S.z < -5) continue;
-          if (k === 'o') { p.disc(mx, my - 5.4 * s, 7 * s, 'stone'); p.path([[mx - 3 * s, my - 8 * s], [mx - .5 * s, my - 6.5 * s], [mx + 2 * s, my - 8.5 * s]], 1.8); }
-          if (k === 'b') { const b = Math.sin(S.z * .8 + i) * .8; p.disc(mx, my - (5 + b) * s, 3.6 * s, 'tomato'); p.disc(mx - 1.2 * s, my - (6.2 + b) * s, .9 * s, 'cb-light', 0); }
+          if (k === 'o') { p.disc(mx, my - 5.4 * s, 7 * s, 'stone', 2.5 * thin); p.path([[mx - 3 * s, my - 8 * s], [mx - .5 * s, my - 6.5 * s], [mx + 2 * s, my - 8.5 * s]], 1.8 * thin); }
+          if (k === 'b') { const b = Math.sin(S.z * .8 + i) * .8; p.disc(mx, my - (5 + b) * s, 3.6 * s, 'tomato', 2.5 * thin); p.disc(mx - 1.2 * s, my - (6.2 + b) * s, .9 * s, 'cb-light', 0); }
         }
         if (!drawn && i <= n0) hog();
       }

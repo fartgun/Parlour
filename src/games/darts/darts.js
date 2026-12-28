@@ -19,7 +19,9 @@ const SLICE = Math.PI / 10;
 
 export function mount(root, { exit }) {
   const head = scoreboard(FOES);
-  let grip = null, mark = null, keys = null, thud = 0;
+  let grip = null, mark = null, keys = null, thud = 0, slip = null;
+  // words go in the tray, in place of the darts, and never over the board
+  const tray = (text, col, size, hold) => { if (slip) slip.t = 0; slip = A.fx.say(CX, TALL - 13.5, text, col, size, hold); };
   const mine = (S) => A.live() && S.phase === 'aim';
   const sight = (S) => { if (!grip) return null; const [dx, dy] = sway(grip.t, LEVELS[S.level].sway, S.turnSeed + S.thrown[S.turn]); return [clamp(grip.x + dx, 0, WIDE), clamp(grip.y + dy, 0, TALL)]; };
   const go = () => { const S = A.S, p = sight(S); grip = null; mark = null; if (!p || !mine(S)) return; A.touch(); if (toss(S, ...p)) { sfx.lob(); haptic(8); A.paint(); A.wake(); } };
@@ -29,10 +31,10 @@ export function mount(root, { exit }) {
     fresh: newGame, fits: (S) => Array.isArray(S.darts),
     busy: (S) => !!grip || (S.phase !== 'aim' && !S.over),
     hints: { easy: null, medium: 6, hard: 4, pair: null },
-    onHint() { const S = A.S; if (!mine(S)) { sfx.nope(); return false; } const [n, t] = best(S.left[S.turn], LEVELS[S.level].double); mark = { n, t, x: bed(n, t) }; A.fx.say(CX, TALL - 27, nameOf({ n, times: t, score: n * t }), 'mustard', 8); sfx.hint(); },
+    onHint() { const S = A.S; if (!mine(S)) { sfx.nope(); return false; } const [n, t] = best(S.left[S.turn], LEVELS[S.level].double); mark = { n, t, x: bed(n, t) }; tray(nameOf({ n, times: t, score: n * t }), 'mustard', 8, 2); sfx.hint(); },
     stats: (S, G) => [['from', LEVELS[G.level].from], ['darts', S.thrown[0]], ...(LEVELS[G.level].double ? [['finish', 'double']] : [])],
     onPaint(S, G) { const got = S.start - S.left[S.turn], sub = (i) => S.turn === i && !S.over ? (S.bust ? 'bust' : S.darts.length ? 'scored ' + got : i && !LEVELS[G.level].casual ? 'aiming' : '3 darts') : ''; head.paint(G.level, S.left, S.over ? null : S.turn, [sub(0), sub(1)]); },
-    onNew() { grip = mark = keys = null; },
+    onNew() { grip = mark = keys = slip = null; },
     step(S) {
       if (grip) { grip.t += 1 / 120; if (keys) { grip.x = clamp(grip.x + keys.x * .32, 4, WIDE - 4); grip.y = clamp(grip.y + keys.y * .32, 4, TALL - 24); } }
       thud = Math.max(0, thud - 1 / 16);
@@ -42,8 +44,8 @@ export function mount(root, { exit }) {
         thud = 1; sfx.place(); if (o.d.score) sfx.stamp(1); haptic(o.who && S.level !== 'pair' ? 5 : 12);
         const big = o.d.times > 1; A.fx.say(o.d.x, o.d.y - 5, nameOf(o.d), big ? 'tomato' : 'mustard', big ? 9 : 7); if (big) { A.fx.ring(o.d.x, o.d.y, 7, 'mustard'); A.fx.spray(o.d.x, o.d.y, 10, ['tomato', 'mustard']); sfx.score(5); }
       }
-      if (o.e === 'bust') { A.fx.say(CX, TALL - 30, 'Bust', 'tomato', 13); if (!o.who || S.level === 'pair') sfx.nope(); }
-      if (o.total != null) { A.fx.say(CX, TALL - 30, `${o.total} this turn`, 'mustard', 9); if (!o.who && S.level !== 'pair') noteFeat('darts.turn', o.total); }
+      if (o.e === 'bust') { tray('Bust', 'tomato', 9, 1.6); if (!o.who || S.level === 'pair') sfx.nope(); }
+      if (o.total != null) { tray(`${o.total} this turn`, 'mustard', 7, 1.6); if (!o.who && S.level !== 'pair') noteFeat('darts.turn', o.total); }
       if (o.e !== 'throw') { A.paint(); A.save(); }
       if (o.e === 'over') { const foe = FOES[S.level]?.[1]; if (!o.who) sfx.peak(); A.fx.shake(); A.end(o.who, { win: { title: 'Checked out!', stamp: 'Nothing left', fewest: S.thrown[0], countName: 'darts' }, lose: { title: `${foe} got there first.`, body: `You had ${S.left[0]} left.` } }); }
     },
@@ -69,7 +71,7 @@ export function mount(root, { exit }) {
         dart(d.x, d.y, 1, .5 + (last ? Math.sin(thud * 14) * thud * .14 : 0));
       });
       // the darts still in hand
-      for (let i = 0; i < 3; i++) { c.globalAlpha = i < 3 - S.darts.length ? 1 : .18; p.at(CX - 15 + i * 15, TALL - 13.5, -Math.PI / 2, () => { p.at(0, -7, 0, () => { p.path([[0, 0], [0, 5]], 2); p.box(-.8, 4, 1.6, 4, .6, 'brown', 1.8); p.shape([[0, 7], [-2.2, 9.6], [-2.2, 12.4], [0, 11.2], [2.2, 12.4], [2.2, 9.6]], S.turn ? 'lilac' : 'mustard', 1.8); }); }); } c.globalAlpha = 1;
+      if (!(slip?.t > 0)) for (let i = 0; i < 3; i++) { c.globalAlpha = i < 3 - S.darts.length ? 1 : .18; p.at(CX - 15 + i * 15, TALL - 13.5, -Math.PI / 2, () => { p.at(0, -7, 0, () => { p.path([[0, 0], [0, 5]], 2); p.box(-.8, 4, 1.6, 4, .6, 'brown', 1.8); p.shape([[0, 7], [-2.2, 9.6], [-2.2, 12.4], [0, 11.2], [2.2, 12.4], [2.2, 9.6]], S.turn ? 'lilac' : 'mustard', 1.8); }); }); } c.globalAlpha = 1;
       const s = grip && mine(S) && sight(S);
       if (s) for (const [w, col] of [[6, 'cb-light'], [3, 'cb-ink']]) { c.beginPath(); c.arc(s[0], s[1], 4.6, 0, p.TAU); p.line(w, col); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.path([[s[0] + dx * 2, s[1] + dy * 2], [s[0] + dx * 7, s[1] + dy * 7]], w, col); if (w === 3) p.disc(s[0], s[1], .7, 'tomato', 0); }
     },

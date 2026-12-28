@@ -344,7 +344,10 @@ async function route() {
   if (mine !== turn) return;
   document.title = next.title + ' · Parlour';
   try {
-    const off = await next.draw();
+    const drawn = next.draw(), stage = root.querySelector('.stage');
+    // many games size their board on the next frame, so nothing shows before then
+    if (stage) { stage.style.opacity = 0; requestAnimationFrame(() => { stage.style.opacity = ''; }); }
+    const off = await drawn;
     if (mine !== turn) { off?.(); return; }
     unmount = off; arrived(id);
     const [name, focus] = id.split('/'), game = name === 'duo' || name === 'vs' ? focus : name;

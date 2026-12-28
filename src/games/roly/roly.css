@@ -24,4 +24,4 @@
 @keyframes rp-nudge { to { transform: translateX(18%); } }
 .rp-mini { display: grid; grid-template-columns: repeat(5, 15px); border: 2px solid var(--ink); }
 .rp-mini i { width: 15px; height: 15px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--ink); } .rp-mini i.w { background: var(--teal-deep); } .rp-mini i.p { background: var(--tomato); }
-.rp-mini svg { display: block; width: 100%; height: 100%; }
+.rp-mini svg { display: block; position: relative; z-index: 1; width: 100%; height: 100%; scale: 1.55; overflow: visible; }

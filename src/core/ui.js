@@ -22,7 +22,9 @@ export function h(tag, attrs = {}, ...kids) {
 // Pass `game` (the game's id) to add the sliders button that opens that
 // game's own options sheet (see core/game-options.js).
 export function topBar({ title, onBack, actions = [], sound = true, game = null }) {
-  const stats = h('div', { class: 'bar-stats mono' });
+  // a game's counters come a moment later: keep their line, or the board
+  // below is laid out too high and then jumps down
+  const stats = h('div', { class: 'bar-stats mono' }, game ? '\u00a0' : null);
   const soundBtn = sound ? h('button', { class: 'btn btn--icon', 'aria-label': 'Toggle sound', 'data-sound': '' }) : null;
   if (soundBtn) {
     paintSound(soundBtn);
@@ -111,7 +113,7 @@ export function modal({ stamp, title, body, buttons, owner }) {
   // a game's delayed card (win, stuck) must not pop up after leaving the game
   if (owner && !owner.isConnected) return () => {};
   const wrap = h('div', { class: 'modal-wrap' });
-  const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); };
+  const close = () => { wrap.classList.add('out'); setTimeout(() => { wrap.remove(); tuckConfetti(); }, 180); };
   const card = h('div', { class: 'modal panel' + (stamp ? ' has-critter' : '') },
     stamp ? h('span', { class: 'modal-critter', html: critter() }) : null,
     stamp ? h('span', { class: 'stamp', style: 'color: var(--tomato)' }, stamp) : null,
@@ -126,6 +128,7 @@ export function modal({ stamp, title, body, buttons, owner }) {
   if (quiet) wrap.dismiss = () => { close(); quiet.onClick?.(); };
   wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.dismiss?.(); });
   document.body.append(wrap);
+  tuckConfetti();
   sfx.open();
   return close;
 }
@@ -145,14 +148,34 @@ export function confetti(n = 70) {
     layer.append(p);
   }
   document.body.append(layer);
+  tuckConfetti();
   setTimeout(() => layer.remove(), 4200);
 }
 
-// Little printed slip that pops up from the bottom for a moment.
+// Confetti falls behind a card, not over the time and the buttons on it, so
+// the card's shape is cut out of the layer. (Under the card's backdrop it
+// would lose its colour.)
+function tuckConfetti() {
+  const layers = document.querySelectorAll('.confetti');
+  if (!layers.length) return;
+  const card = [...document.querySelectorAll('.modal-wrap:not(.out) > *')].pop();
+  let cut = '';
+  if (card) {
+    const x = card.offsetLeft, y = card.offsetTop, r = x + card.offsetWidth, b = y + card.offsetHeight, W = innerWidth, H = innerHeight, c = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
+    cut = `path(evenodd, "M0 0H${W}V${H}H0zM${x + c} ${y}H${r - c}Q${r} ${y} ${r} ${y + c}V${b - c}Q${r} ${b} ${r - c} ${b}H${x + c}Q${x} ${b} ${x} ${b - c}V${y + c}Q${x} ${y} ${x + c} ${y}z")`;
+  }
+  layers.forEach(l => { l.style.clipPath = cut; });
+}
+
+// Little printed slip that pops up for a moment. In a game it sits on the top
+// bar, over the counters, because anywhere lower it would cover something
+// you're playing with. On other screens it comes up from the bottom.
 let toastEl = null, toastTimer = null;
 export function toast(text, ms = Math.max(1800, 700 + text.length * 50)) {
   toastEl?.remove(); clearTimeout(toastTimer);
   toastEl = h('div', { class: 'toast mono' }, text);
+  const bar = document.querySelector('.stage > .bar'), foot = bar && !document.querySelector('.modal-wrap:not(.out)') ? bar.getBoundingClientRect().bottom : 0;
+  if (foot > 0) { toastEl.classList.add('toast--bar'); toastEl.style.top = foot - 4 + 'px'; toastEl.style.bottom = 'auto'; }
   document.body.append(toastEl);
   toastTimer = setTimeout(() => { toastEl?.classList.add('out'); setTimeout(() => toastEl?.remove(), 200); }, ms);
 }

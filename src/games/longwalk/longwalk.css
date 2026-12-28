@@ -6,8 +6,9 @@
 .lw-cell.is-hint { animation: pz-hint 1.2s; }
 .lw-bush { display: grid; place-items: center; }
 .lw-bush svg { width: 96%; height: 96%; overflow: visible; }
-.lw-bush .g, .lw-mini .g { fill: var(--moss); stroke: var(--ink); stroke-width: 2.4; }
-.lw-bush .d, .lw-mini .d { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.lw-bush .g, .lw-mini .g { fill: var(--moss); stroke: var(--ink); stroke-width: 3.6; stroke-linejoin: round; }
+.lw-bush .d, .lw-mini .d { fill: #1d1b2e; opacity: .45; }
+.lw-bush .r, .lw-mini .r { fill: var(--tomato); stroke: #1d1b2e; stroke-width: 1.8; }
 .lw-mini .on svg { display: block; fill: var(--ink); }
 .lw-trail { position: absolute; inset: 0; pointer-events: none; }
 .lw-trail svg { display: block; width: 100%; height: 100%; }
