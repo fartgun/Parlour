@@ -93,8 +93,9 @@ export function mount(root, { exit }) {
     const topY = face + 26, midY = (topY + handY - 34) / 2;
     L = { W, H, w, ch, per, rowStep, handY, face, cx: W / 2, midY, wide };
     board.style.setProperty('--cw', w + 'px'); board.style.setProperty('--ch', ch + 'px'); board.style.setProperty('--face', face + 'px');
+    const lift = Math.max(14, Math.round(w * .3) + 8); // clear of a card picked to pass
     const side = Math.max(12, wide ? W / 2 - 330 : 17);
-    const at = [[wide ? side + 4 : 10, handY - face * .62 - 14], [side, midY - face * .8], [W / 2 - face / 2, 8], [W - side - face, midY - face * .8]];
+    const at = [[wide ? side + 4 : 10, handY - face * .62 - lift], [side, midY - face * .8], [W / 2 - face / 2, 8], [W - side - face, midY - face * .8]];
     seats.forEach((el, p) => { el.style.transform = `translate(${Math.round(at[p][0])}px, ${Math.round(at[p][1])}px)`; });
     L.home = [[W / 2 - w / 2, H], [side + face / 2 - w / 2, midY - ch / 2], [W / 2 - w / 2, 8 + face / 2 - ch / 2], [W - side - face / 2 - w / 2, midY - ch / 2]];
     const dx = Math.min(w * .62, (W - 2 * (side + face) - w * 1.1) / 2 - 2), dy = Math.min(ch * .36, (handY - 40 - topY - ch) / 2);
@@ -102,7 +103,7 @@ export function mount(root, { exit }) {
     L.spots = [[cx, cy + dy], [cx - dx, cy], [cx, cy - dy], [cx + dx, cy]];
     spot.style.cssText = `width:${w * 1.5 + dx * 2}px;height:${ch * 1.15 + dy * 2}px;transform:translate(${W / 2 - (w * 1.5 + dx * 2) / 2}px, ${midY - (ch * 1.15 + dy * 2) / 2}px)`;
     msg.style.top = midY + 'px';
-    slip.style.bottom = H - handY + (wide ? 14 : 10) + 'px';
+    slip.style.bottom = H - handY + (wide ? lift : 10) + 'px';
   }
   function layout() {
     const D = G.D, { w } = L;

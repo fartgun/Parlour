@@ -11,7 +11,7 @@ import { noteFeat } from '../../core/achievements.js';
 import { LEVELS, newWood, advice } from './rules.js';
 
 const HINTS = { easy: null, medium: 6, hard: 5 };
-const BUSH = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="g" d="M6 31q-5-9 4-13 1-10 11-9 10-1 11 9 8 5 3 13-3 4-15 4T6 31z"/><path class="d" d="M13 20q4-4 8-1M23 15q4-1 5 3M15 28q5-3 9 0"/></svg>';
+const BUSH = '<svg viewBox="-2 -1 65 62" aria-hidden="true"><path class="g" d="M30 8Q37 1 43 9 53 8 52 18 61 24 54 32 58 43 47 45 43 56 33 51 25 58 19 50 7 50 9 39 0 33 7 25 4 13 15 13 21 2 30 8z"/><path class="d" d="M20 25q1-6 7-6-1 6-7 6zM35 21q5-3 9 1-6 3-9-1zM15 37q5-3 9 1-6 3-9-1zM32 42q1-6 7-6-1 6-7 6z"/><g class="r"><circle cx="31" cy="30" r="3.4"/><circle cx="46" cy="33" r="3"/><circle cx="24" cy="46" r="3"/></g></svg>';
 const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><circle cx="5.5" cy="10.5" r="2.2"/><circle cx="10" cy="6.8" r="2.3"/><circle cx="14.8" cy="6.8" r="2.3"/><circle cx="19" cy="10.5" r="2.2"/></svg>';
 
 const INTRO = [

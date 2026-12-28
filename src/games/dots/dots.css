@@ -6,7 +6,7 @@
 .db-edge.is-down { width: 24px; height: calc(var(--s) - 12px); margin: 6px 0 0 -12px; }
 .db-edge i { width: 100%; height: 8px; box-sizing: border-box; border-radius: 4px; }
 .db-edge.is-down i { width: 8px; height: 100%; }
-.db-yard.is-mine .db-edge:not(.is-on) i { background: var(--paper-3); }
+.db-edge:not(.is-on) i { background: var(--paper-3); }
 .db-yard.is-mine .db-edge:not(.is-on):hover i { background: var(--mustard); }
 .db-edge.is-on i { border: 1.5px solid var(--ink); background: var(--ink); }
 .db-edge.is-on { cursor: default; }

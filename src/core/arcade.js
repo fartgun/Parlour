@@ -146,7 +146,8 @@ export function arcade(root, o) {
         bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - up * 30 * k, t: .35 + Math.random() * .35, r: (.7 + Math.random() * .9) * size * k, col: Array.isArray(col) ? col[i % col.length] : col, a: a * 3, round: i % 3 === 0 });
       }
     },
-    say(x, y, text, col = 'mustard', size = 7) { if (said.length < 12) said.push({ x, y, text: String(text), col, size: size * W / 100, t: 1 }); },
+    // `hold` keeps the words where they are, for that many times as long
+    say(x, y, text, col = 'mustard', size = 7, hold = 0) { const s = { x, y, text: String(text), col, size: size * W / 100, t: 1, hold }; if (said.length < 12) said.push(s); return s; },
     ring(x, y, r, col = 'mustard') { if (rings.length < 20) rings.push({ x, y, r, col, t: 1 }); },
     shake(n = 1) { if (!calm.matches) shake = Math.max(shake, n * .3); },
     clear() { bits = []; said = []; rings = []; shake = 0; },
@@ -155,7 +156,7 @@ export function arcade(root, o) {
   function moveFx(dt) {
     const k = W / 100;
     for (const b of bits) { b.t -= dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 90 * k * dt; b.a += dt * 6; }
-    for (const s of said) { s.t -= dt * 1.15; s.y -= dt * 12 * k; }
+    for (const s of said) { s.t -= dt * 1.15 / (s.hold || 1); if (!s.hold) s.y -= dt * 12 * k; }
     for (const r of rings) r.t -= dt * 2.6;
     bits = bits.filter(b => b.t > 0); said = said.filter(s => s.t > 0); rings = rings.filter(r => r.t > 0);
     shake = Math.max(0, shake - dt);
@@ -257,7 +258,11 @@ export function arcade(root, o) {
       else if (who) A.lose(x.lose); else A.win(x.win);
     },
     // called by the game once everything is in place
-    ready() { ro.observe(field); fit(); sh.paint(); paintNote(); wake(); },
+    ready() {
+      ro.observe(field); fit(); sh.paint(); paintNote(); wake();
+      // words on a canvas don't change by themselves when the lettering arrives
+      Promise.all([document.fonts?.load('800 16px Bricolage'), document.fonts?.load('500 16px InkMono')]).then(() => { if (!sh.closed()) { ground(); paint(); } }).catch(() => {});
+    },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); offInks?.();
       document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); document.removeEventListener('visibilitychange', onHide);

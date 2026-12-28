@@ -38,6 +38,8 @@
   --rose: #e98ab0;
   --sky: #2f6fd0;
   --brown: #8a5a3b;
+  /* ponds and drops: teal, or blue in a theme whose teal isn't watery */
+  --water: var(--teal);
 
   /* type */
   --font-display: 'Bricolage', 'Arial Black', system-ui, sans-serif;
@@ -68,6 +70,7 @@
    Night: the same inks printed on near-black paper. Paper and ink swap, so
    outlines and hard shadows become cream; the spot colours stay, nudged a
    touch brighter so they hold up. */
+:root:is([data-theme="forest"], [data-theme="snow"], [data-theme="christmas"], [data-theme="blossom"], [data-theme="autumn"], [data-theme="halloween"], [data-theme="valentine"], [data-theme="sunset"], [data-theme="gold"]) { --water: var(--sky); }
 :root[data-theme="night"] {
   color-scheme: dark;
   --paper: #1c1a27;

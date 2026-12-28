@@ -5,8 +5,9 @@
 .bl-scene > .bl-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bl-svg path, .bl-svg ellipse { stroke-linejoin: round; stroke-linecap: round; }
 .bl-cloud { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
-.bl-water { fill: var(--teal); stroke: var(--ink); stroke-width: 1.8; }
-.bl-far { fill: color-mix(in srgb, var(--teal) 65%, var(--paper)); animation: bl-drift 7s linear infinite reverse; }
+[data-tone="dark"] .bl-cloud { fill: color-mix(in srgb, var(--ink) 45%, var(--air)); }
+.bl-water { fill: var(--water); stroke: var(--ink); stroke-width: 1.8; }
+.bl-far { fill: color-mix(in srgb, var(--water) 65%, var(--air)); animation: bl-drift 7s linear infinite reverse; }
 .bl-near { animation: bl-drift 5s linear infinite; }
 @keyframes bl-drift { to { translate: 40px 0; } }
 .bl-frog ellipse { fill: var(--moss); stroke: var(--ink); stroke-width: 1.8; }

@@ -1,6 +1,7 @@
 /* Four in a Row: discs fall behind a printed tray with holes in it */
 .ff-board { --s: 44px; padding-top: calc(var(--s) * .3); }
-.ff-tray { position: relative; display: flex; padding: 0 5px 5px; background: var(--ink); border-radius: 6px 6px var(--radius) var(--radius); box-shadow: 5px 5px 0 var(--mustard); }
+/* every hole's front goes over every disc, so a falling one stays behind them all */
+.ff-tray { position: relative; isolation: isolate; display: flex; padding: 0 5px 5px; background: var(--ink); border-radius: 6px 6px var(--radius) var(--radius); box-shadow: 5px 5px 0 var(--mustard); }
 .ff-col { width: var(--s); display: block; }
 .ff-col::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--s) * -.3); height: calc(var(--s) * .3); }
 .ff-lip { position: absolute; left: 50%; top: calc(var(--s) * -.26); width: calc(var(--s) * .3); height: calc(var(--s) * .17); translate: -50% 0; background: var(--mustard); clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: 0; }
@@ -8,7 +9,7 @@
 .ff-col.is-open:hover .ff-lip, .ff-col.is-hint .ff-lip { opacity: 1; background: var(--tomato); }
 .ff-col.is-hint .ff-lip { animation: ff-nod .35s 4 alternate; }
 @keyframes ff-nod { to { translate: -50% -45%; scale: 1.5; } }
-.ff-cell { position: relative; display: block; width: var(--s); height: var(--s); background: var(--paper-3); clip-path: inset(-600% 0 0 0); }
+.ff-cell { position: relative; display: block; width: var(--s); height: var(--s); background: var(--paper-3); }
 /* the front of the tray, with the hole cut out: hard edges, no fade */
 .ff-cell::after { content: ''; position: absolute; inset: 0; z-index: 2; background: radial-gradient(circle, transparent 57%, var(--ink) 57.5% 62%, var(--teal-deep) 62.5%); background-size: 100% 100%; }
 .ff-cell.is-last::after { background: radial-gradient(circle, transparent 57%, var(--mustard) 57.5% 64%, var(--teal-deep) 64.5%); }

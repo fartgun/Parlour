@@ -40,7 +40,7 @@ export function mount(root, { exit }) {
     ground(p) {
       const c = p.c, wood = p.mix(p.ink('brown'), p.ink('cb-light'), .45);
       c.fillStyle = p.ink('brown'); c.fillRect(0, 0, 100, 140);
-      p.box(5, -5, 90, 150, 0, wood); p.dots(5, 0, 90, 140, p.mix(p.ink('brown'), p.ink('cb-light'), .56), 8, 1.4);
+      p.box(5, -5, 90, 150, 0, wood); p.dots(7, 0, 86, 140, p.mix(p.ink('brown'), p.ink('cb-light'), .56), 8, 1.4);
     },
     draw(p, S) {
       const c = p.c, sy = (y) => y - cam;
@@ -86,7 +86,7 @@ export function mount(root, { exit }) {
       const nest = sy(n * APART);
       if (nest < 160) { for (const [x, dy, r, col] of [[16, 10, 14, 'ground2'], [84, 10, 14, 'ground2'], [34, 14, 15, 'moss'], [66, 14, 15, 'moss'], [50, 17, 14, 'ground2']]) p.disc(x, nest + dy, r, col); c.fillStyle = p.ink('moss'); c.fillRect(0, nest + 22, 100, 60); }
       // bottom up, each shelf and then the stretch of core that stands on it
-      for (let i = deep; i >= high; i--) { if (i < n) shelf(i); pole(sy((i - 1) * APART), sy(i * APART)); }
+      for (let i = deep; i >= high; i--) { if (i < n) shelf(i); pole(i ? sy((i - 1) * APART) : Math.min(-5, sy(-APART)), sy(i * APART)); } // the core goes up out of sight
       ball();
     },
     down(x) { from = x; },

@@ -119,6 +119,8 @@ html { touch-action: manipulation; }
   width: max-content; max-width: min(420px, calc(100vw - 32px)); text-align: center; line-height: 1.4; text-wrap: balance;
 }
 .toast.out { animation: fade .2s reverse both; }
+.toast--bar { translate: 0 -100%; animation-name: toast-down; }
+@keyframes toast-down { from { transform: translate(-50%, -20px) rotate(3deg); opacity: 0; } }
 @keyframes toast-in { from { transform: translate(-50%, 30px) rotate(4deg); opacity: 0; } }
 
 /* segmented buttons with a small second line */

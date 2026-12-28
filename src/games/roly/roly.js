@@ -16,7 +16,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const BALL = `<svg viewBox="0 0 60 60" aria-hidden="true"><path class="q" d="M${Array.from({ length: 32 }, (_, k) => { const a = k * Math.PI / 16, r = k % 2 ? 21 : 28; return `${(30 + r * Math.cos(a)).toFixed(1)} ${(30 + r * Math.sin(a)).toFixed(1)}`; }).join('L')}z"/><path class="t" d="M20 24l5 4M31 17l1 6M41 25l-5 3M22 38l5-3M36 41l-3-5"/></svg>`;
 const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h13M12 5.500l6.500 6.500-6.500 6.500"/></svg>'.replace(/\.500/g, '.5');
 
-const mini = (s) => `<div class="rp-mini">${[...s].map(c => `<i class="${{ '#': 'w', x: 'p', o: 'p', '.': '' }[c]}">${c === 'o' ? BALL : ''}</i>`).join('')}</div>`;
+const mini = (s) => `<div class="rp-mini">${[...s].map(c => `<i class="${{ '#': 'w', x: 'p', o: 'p', '.': '' }[c]}">${c === 'o' ? animalSVG('hedgehog') : ''}</i>`).join('')}</div>`;
 const INTRO = [
   { art: mini('######xxxo#.######.#'), text: 'Swipe to roll. The hedgehog keeps going until it hits a wall, and paints the floor as it goes.' },
   { art: mini('xxxxxx###xx#.oxx###x'), text: 'Paint every square of the maze. You can always get back to a spot you missed.' },

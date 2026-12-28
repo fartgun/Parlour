@@ -63,10 +63,10 @@ export function mount(root, { exit, vs }) {
     },
     linger: (S) => S.phase === 'count' ? 3200 : 350, // time to read the count before their next deal
     fit(w, ht) { W = Math.min(w - 4, 560); H = ht; board.style.width = W + 'px'; if (board.isConnected) render(); },
-    draw(entrance) { picked = null; down.clear(); table.replaceChildren(count); render(); if (entrance) replay(hand, 'is-new'); },
+    draw(entrance) { picked = null; hand.replaceChildren(); down.clear(); table.replaceChildren(count); render(); if (entrance) replay(hand, 'is-new'); },
     show(S, m, was) {
       picked = null;
-      if (m.next) { down.clear(); table.replaceChildren(count); render(); replay(hand, 'is-new'); sfx.tiles(); return 450; }
+      if (m.next) { hand.replaceChildren(); down.clear(); table.replaceChildren(count); render(); replay(hand, 'is-new'); sfx.tiles(); return 450; }
       if (m.pass) { render(); sfx.tap(); return 500; }
       const who = was.turn;
       if (m.draw) {
@@ -109,7 +109,7 @@ export function mount(root, { exit, vs }) {
     const old = new Map([...hand.children].map(el => [+el.dataset.from, el]));
     hand.replaceChildren(...my.map(t => {
       const el = old.get(t) || h('button', { class: 'vs-sq dm-tile', 'data-from': t, html: upright(...TILES[t]), onclick: () => tap(t) });
-      el.classList.toggle('is-can', can.has(t)); el.classList.toggle('is-off', live && !can.has(t)); el.classList.toggle('is-picked', picked === t);
+      if (live || S.phase !== 'play') { el.classList.toggle('is-can', can.has(t)); el.classList.toggle('is-off', live && !can.has(t)); } // they keep their look through the other go el.classList.toggle('is-picked', picked === t);
       el.setAttribute('aria-label', `${TILES[t].join(' and ')}${can.has(t) ? ', fits' : ''}`);
       return el;
     }));
