@@ -124,11 +124,14 @@ function shuffled() {
 
 // A fresh deal that the solver has proved can be won on this level, so a
 // loss is always down to play and never to a hopeless deal.
+// Only one or two shuffles in a hundred can be won with a single pass, so Hard needs
+// far more tries than the others; 300 ran out on about one Hard deal in 30.
 const LIMIT = { easy: 20000, medium: 12000, hard: 800 };
+const TRIES = { easy: 300, medium: 300, hard: 4000 };
 export function deal(level) {
   const { passes } = LEVELS[level];
   let d;
-  for (let tries = 0; tries < 300; tries++) {
+  for (let tries = 0; tries < TRIES[level]; tries++) {
     d = shuffled();
     const g = { pyr: d.slice(0, N), deck: d.slice(N), removed: 0, gone: Array(52 - N).fill(0), p: 0, pass: 1, passes };
     if (solve(g, LIMIT[level])) return { pyr: g.pyr, deck: g.deck };
