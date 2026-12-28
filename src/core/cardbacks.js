@@ -15,6 +15,11 @@ export const eye = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" styl
 export const cheeks = (y, dx = 11, ink = 'var(--tomato)') => `<circle cx="${30 - dx}" cy="${y}" r="3.2" style="fill:${ink};opacity:.75"/><circle cx="${30 + dx}" cy="${y}" r="3.2" style="fill:${ink};opacity:.75"/>`;
 export const smile = (y, w = 3) => `<path d="M${30 - w} ${y}q${w / 2} ${w * .8} ${w} 0q${w / 2} ${w * .8} ${w} 0" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/>`;
 
+const SQUIRREL = {
+  sil: '<path d="M12 30 12.5 7 26 22zM42 30 41.5 7 28 22z"/><ellipse cx="27" cy="35" rx="16" ry="15"/>',
+  art: () => `<path d="M12.4 11 11.5 3l5.5 8.6zM41.6 11 42.5 3l-5.5 8.6z" style="fill:${I};stroke:${I};stroke-width:1.6;stroke-linejoin:round"/>${eye(21, 33)}${eye(33, 33)}${cheeks(39.5, 9.5)}<ellipse cx="27" cy="42" rx="7.5" ry="5.5" style="fill:${P};stroke:${I};stroke-width:1.8"/><ellipse cx="27" cy="40" rx="2.4" ry="1.7" style="fill:${I}"/><path d="M25.5 44.5h3v2.6h-3z" style="fill:${P};stroke:${I};stroke-width:1"/>`,
+};
+
 // sil: the silhouette (printed in `body` ink, outlined, and again as the ghost)
 // art: the details on top. Everything sits in a 60x60 box.
 const ANIMALS = {
@@ -102,8 +107,9 @@ const ANIMALS = {
   },
   squirrel: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',
-    sil: '<path d="M40 55q18-3 15-24-2-17-14-20 8 10 3 21-4 9-4 23z"/><path d="M14 22 13 7l10 10zM40 22l1-15-10 10z"/><ellipse cx="27" cy="35" rx="16" ry="15"/>',
-    art: () => `<path d="M46 47q6-7 4-17-1-7-5-11" style="fill:none;stroke:${P};stroke-width:2;stroke-linecap:round;opacity:.6"/><path d="M13 7l-1-4M41 7l1-4" style="stroke:${I};stroke-width:1.6;stroke-linecap:round"/>${eye(21, 33)}${eye(33, 33)}${cheeks(39.5, 9.5)}<ellipse cx="27" cy="42" rx="7.5" ry="5.5" style="fill:${P};stroke:${I};stroke-width:1.8"/><ellipse cx="27" cy="40" rx="2.4" ry="1.7" style="fill:${I}"/><path d="M25.5 44.5h3v2.6h-3z" style="fill:${P};stroke:${I};stroke-width:1"/>`,
+    sil: '<path d="M40 55q18-3 15-24-2-17-14-20 8 10 3 21-4 9-4 23z"/>' + SQUIRREL.sil,
+    art: () => `<path d="M46 47q6-7 4-17-1-7-5-11" style="fill:none;stroke:${P};stroke-width:2;stroke-linecap:round;opacity:.6"/>${SQUIRREL.art()}`,
+    face: SQUIRREL, // the forest gives it a tail of its own, on a body
   },
   bat: {
     body: 'var(--lilac)', ghost: 'var(--tomato)',
@@ -113,7 +119,7 @@ const ANIMALS = {
   lovebirds: {
     body: 'var(--moss)', ghost: 'var(--tomato)',
     sil: '<circle cx="19" cy="36" r="13"/><circle cx="41" cy="36" r="13"/>',
-    art: () => `<circle cx="41" cy="36" r="13" style="fill:var(--lilac);stroke:${I};stroke-width:2.4"/><path d="M15 24q1-6 6-6-2 3-1 6M41 24q1-6 6-6-2 3-1 6" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/>${eye(16, 34)}${eye(44, 34)}<path d="M28 36l5 2.5-5 2.5zM32 36l-5 2.5 5 2.5" style="fill:var(--mustard);stroke:${I};stroke-width:1.4;stroke-linejoin:round"/><circle cx="12" cy="40.5" r="3" style="fill:var(--tomato);opacity:.7"/><circle cx="48" cy="40.5" r="3" style="fill:var(--tomato);opacity:.7"/><path d="M30 21C30 21 23 16.5 23 12.3 23 10 24.8 8.5 26.8 8.5 28.4 8.5 29.5 9.5 30 10.5 30.5 9.5 31.6 8.5 33.2 8.5 35.2 8.5 37 10 37 12.3 37 16.5 30 21 30 21z" style="fill:var(--tomato);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/>`,
+    art: () => `<circle cx="41" cy="36" r="13" style="fill:var(--lilac);stroke:${I};stroke-width:2.4"/><path d="M15 24q1-6 6-6-2 3-1 6M41 24q1-6 6-6-2 3-1 6" style="fill:none;stroke:${I};stroke-width:1.8;stroke-linecap:round"/>${eye(16, 34)}${eye(44, 34)}<path d="M23 34.5 30 38.5 23 42.5zM37 34.5 30 38.5 37 42.5z" style="fill:var(--mustard);stroke:${I};stroke-width:1.4;stroke-linejoin:round"/><circle cx="12" cy="40.5" r="3" style="fill:var(--tomato);opacity:.7"/><circle cx="48" cy="40.5" r="3" style="fill:var(--tomato);opacity:.7"/><path d="M30 21C30 21 23 16.5 23 12.3 23 10 24.8 8.5 26.8 8.5 28.4 8.5 29.5 9.5 30 10.5 30.5 9.5 31.6 8.5 33.2 8.5 35.2 8.5 37 10 37 12.3 37 16.5 30 21 30 21z" style="fill:var(--tomato);stroke:${I};stroke-width:1.8;stroke-linejoin:round"/>`,
   },
   deer: {
     body: 'var(--tomato)', ghost: 'var(--mustard)',

@@ -113,17 +113,23 @@ const TAILS = {
   cat: `<path d="M40 81Q58 82 55 66 53 58 59 55" ${line(I, 7.5)}/><path d="M40 81Q58 82 55 66 53 58 59 55" ${line(P, 3.4)}/>`,
   raccoon: `<path d="M38 82Q62 84 60 62 58 52 51 52 52 66 38 70z" ${fill('var(--lilac)')}/><path d="M58 57l-7 3M60 66l-9 0M55 76l-7-6" ${line(I, 4)}/>`,
   redpanda: `<path d="M38 82Q64 85 63 62 61 51 53 50 54 66 38 70z" ${fill('var(--tomato)')}/><path d="M61 57l-7 2M62 67l-9-1M56 77l-7-6" ${line('var(--mustard)', 3.4)}/>`,
-  deer: `<path d="M42 70q9-5 8 4-3 5-9 2z" ${fill(P)}/>`,
+  squirrel: `<path d="M36 85C54 90 64 79 62 65 61 58 62 55 65 52 65 39 51 35 46 45 42 54 49 60 47 66 45 71 41 70 37 70z" ${fill('var(--tomato)')}/><path d="M44 80Q56 79 55 66 53 57 54 50 56 46 59 47" ${line(P, 2.6)} opacity=".6"/>`,
+  deer: `<path d="M40 78Q45 64 54 63 55 74 42 82z" ${fill('var(--tomato)')}/><path d="M44 79Q48 72 54 63 55 74 44 79z" ${flat(P)}/><path d="M40 78Q45 64 54 63 55 74 42 82z" ${line(I)}/>`,
   bear: `<circle cx="45" cy="77" r="4.5" ${fill('var(--mustard)')}/>`,
-  unicorn: `<path d="M40 74Q50 58 58 68 52 70 57 80 50 88 40 82z" ${fill('var(--lilac)')}/><path d="M44 77q7-6 9-6" ${line('var(--tomato)', 2.4)}/>`,
+  unicorn: `<path d="M38 72Q48 56 57 64 63 71 58 84 54 80 51 84 47 88 38 84z" ${fill('var(--lilac)')}/><path d="M43 76Q50 66 55 72" ${line('var(--tomato)', 2.6)}/>`,
 };
 function body(id, ink) {
   if (id === 'owl' || id === 'robin') return `<path d="M24 84v5M36 84v5M20 89h7M33 89h7" ${line('var(--mustard)', 3)}/><path d="M30 46Q48 48 46 68 44 86 30 86T14 68Q12 48 30 46z" ${fill(ink)}/><ellipse cx="30" cy="71" rx="9" ry="11" ${flat(id === 'owl' ? 'var(--mustard)' : P)}/><path d="M15 58Q8 70 15 80 20 72 19 60zM45 58Q52 70 45 80 40 72 41 60z" ${fill(ink)}/>`;
-  if (id === 'frog') return `<path d="M16 60Q2 72 12 86H48Q58 72 44 60z" ${fill(ink)}/><path d="M18 86Q16 72 26 70M42 86Q44 72 34 70" ${line(I, 2)}/><ellipse cx="30" cy="70" rx="8" ry="10" ${flat(P)}/><path d="M6 86h13M41 86h13" ${line(I, 4.5)}/>`;
+  if (id === 'frog') return `<path d="M17 63Q3 65 4 79 5 86 13 86H22zM43 63Q57 65 56 79 55 86 47 86H38z" ${fill(ink)}/><path d="M17 46Q11 60 13 74 15 85 30 85T47 74Q49 60 43 46z" ${fill(ink)}/><ellipse cx="30" cy="69" rx="9.5" ry="11" ${flat(P)}/><path d="M19 63Q17 74 20 83M41 63Q43 74 40 83" ${line(I, 2)}/><path d="M12 87q0-5 6-5t8 5zM34 87q2-5 8-5t6 5z" ${fill(ink, 'stroke-width:2')}/>`;
   const paws = ['fox', 'raccoon', 'redpanda'].includes(id) ? I : id === 'hedgehog' ? P : ink;
-  return `${TAILS[id] || ''}<path d="M18 48Q9 86 21 86H39Q51 86 42 48z" ${fill(id === 'hedgehog' ? 'var(--ink-soft)' : ink)}/><ellipse cx="30" cy="70" rx="8.5" ry="11" ${flat(P)}/><ellipse cx="21" cy="85" rx="6.5" ry="4" ${fill(paws, 'stroke-width:2')}/><ellipse cx="39" cy="85" rx="6.5" ry="4" ${fill(paws, 'stroke-width:2')}/>`;
+  // a deer or a unicorn has a long face, so it needs a neck to carry it
+  const trunk = id === 'deer' || id === 'unicorn' ? 'M22 40Q23 54 17 65 11 86 21 86H39Q49 86 43 65 37 54 38 40z' : 'M18 48Q9 86 21 86H39Q51 86 42 48z';
+  return `${TAILS[id] || ''}<path d="${trunk}" ${fill(id === 'hedgehog' ? 'var(--ink-soft)' : ink)}/><ellipse cx="30" cy="70" rx="8.5" ry="11" ${flat(P)}/><ellipse cx="21" cy="85" rx="6.5" ry="4" ${fill(paws, 'stroke-width:2')}/><ellipse cx="39" cy="85" rx="6.5" ry="4" ${fill(paws, 'stroke-width:2')}/>`;
 }
-const head = (id) => { const a = animalParts(id); return `<g style="fill:${a.body};${LINE}">${a.sil}</g>${a.art()}`; };
+const head = (id) => {
+  const { body: ink, face } = animalParts(id), a = face || animalParts(id), svg = `<g style="fill:${ink};${LINE}">${a.sil}</g>${a.art()}`;
+  return face ? `<g transform="translate(3 0)">${svg}</g>` : svg; // a face without its tail sits left of the middle
+};
 
 const NEST = `<path d="M-34-12Q-32 5 0 5T34-12Q20-3 0-3T-34-12z" ${fill('var(--brown)')}/><path d="M-28-7l14 8M-12-2l12 5M8-2l14-1M20-3l9-5" ${line(I, 1.8)}/>`;
 const shell = `<path d="M-23-16-15-24-8-15 0-24 8-15 15-24 23-16Q22 3 0 3T-23-16z" ${fill('var(--mustard)')}/><circle cx="-9" cy="-6" r="3" ${flat('var(--tomato)')}/><circle cx="8" cy="-4" r="3.5" ${flat('var(--tomato)')}/>`;
@@ -155,7 +161,7 @@ function animal(a, fresh, label) {
 // One animal on its own, for the list under the scene.
 export function portrait(a) {
   if (a.id !== 'dragon') return `<svg viewBox="-6 -4 74 96" aria-hidden="true">${body(a.id, animalParts(a.id).body)}${head(a.id)}</svg>`;
-  const box = ['', '-42 -62 84 74', '-34 -64 70 74', '-58 -98 122 112', '-86 -104 172 118'][a.stage];
+  const box = ['', '-42 -62 84 74', '-34 -64 70 74', '-58 -100 130 114', '-86 -104 172 118'][a.stage];
   return `<svg viewBox="${box}" aria-hidden="true">${dragon(a.stage)}</svg>`;
 }
 
