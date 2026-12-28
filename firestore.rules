@@ -8,15 +8,21 @@ rules_version = '2';
 //   a uid from its friend code), nobody can list them, and only the owner
 //   writes it.
 // - profiles/<uid>/inbox/<from>: "from added you". Only <from> can leave it;
-//   only the owner can read or clear it.
+//   only the owner can read it, and either of them can clear it.
 // - codes/<CODE>: friend code -> uid. Claimed once by its owner, never
-//   changed; can be looked up one code at a time, never listed.
+//   changed; can be looked up one code at a time, and only its owner can list
+//   or delete it.
 //
 // Games between friends (src/core/match.js):
 // - matches/<uid>_<uid>_<game>: one game between two players, in uid order.
 //   Only those two can read or write it. A move can only be added by whoever's
 //   go it is, moves already made can't be changed, either player can stop the
-//   game, and a new round can only start once the last one is over.
+//   game, and a new round can only start once the last one is over. Either
+//   can delete it, which is how deleting an account takes its games too.
+//
+// Reports (Block and report on the friends screen):
+// - reports/<uid>_<from>: "<from> reported <uid>, who was using this name".
+//   Nobody can read them in the app; they're for the Firebase console.
 // Everything else is refused.
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -39,7 +45,8 @@ service cloud.firestore {
         && request.resource.data.streak is int && request.resource.data.best is int && request.resource.data.done is int;
 
       match /inbox/{from} {
-        allow read, delete: if isMe(uid);
+        allow read: if isMe(uid);
+        allow delete: if isMe(uid) || isMe(from);
         allow create, update: if isMe(from) && from != uid
           && request.resource.data.keys().hasOnly(['name', 'at'])
           && shortName(request.resource.data.name);
@@ -48,9 +55,16 @@ service cloud.firestore {
 
     match /codes/{code} {
       allow get: if signedIn();
+      allow list, delete: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn() && code.size() == 8
         && request.resource.data.keys().hasOnly(['uid', 'at'])
         && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /reports/{id} {
+      allow create, update: if signedIn() && id.matches('[A-Za-z0-9]+_' + request.auth.uid)
+        && request.resource.data.keys().hasOnly(['name', 'at'])
+        && shortName(request.resource.data.name);
     }
 
     match /matches/{id} {
@@ -85,6 +99,7 @@ service cloud.firestore {
       }
       allow get: if mine();
       allow list: if signedIn() && request.auth.uid in resource.data.players;
+      allow delete: if mine();
       allow create: if mine() && good() && opening() && request.resource.data.round == 1 && request.resource.data.wins.size() == 0;
       allow update: if mine() && good() && (addsMoves() || stops() || nextRound());
     }

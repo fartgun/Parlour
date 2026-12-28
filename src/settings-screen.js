@@ -179,6 +179,7 @@ export function mount(root, { exit }) {
     progressCard(row),
     appCard,
     h('p', { class: 'set-foot mono' }, 'Saved on this device. Back up under Progress to carry it to another. Rules for each game are in its own options.'),
+    h('p', { class: 'set-links' }, h('a', { href: 'privacy.html' }, 'Privacy policy')),
   );
   paintSoundRows();
   const just = justRestored();

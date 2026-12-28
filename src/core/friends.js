@@ -24,6 +24,7 @@
 //                    your own devices like any other key)
 // - `friends.cache`  { uid, me, people } the last profiles seen, so boards
 //                    show at once and offline (device-only)
+// - `friends.blocked` [uid] people who can't add themselves back (syncs)
 // - `h2h`            { uid: { date: 'w'|'l'|'t' } } every daily you and a
 //                    friend have both finished, so the tally outlives the
 //                    few weeks a profile carries (syncs)
@@ -146,9 +147,9 @@ export const startFriendsNow = start;
 // people who added you: add them back, then clear the note
 async function readInbox(c) {
   const notes = await c.backend.list(`profiles/${c.user.uid}/inbox`);
-  const list = friendList(), added = [];
+  const list = friendList(), blocked = store.get('friends.blocked', []), added = [];
   for (const n of notes) {
-    if (n.id !== c.user.uid && !list.some(f => f.uid === n.id)) { list.push({ uid: n.id, name: cleanName(n.name) || 'Friend' }); added.push(cleanName(n.name) || 'Someone'); }
+    if (n.id !== c.user.uid && !blocked.includes(n.id) && !list.some(f => f.uid === n.id)) { list.push({ uid: n.id, name: cleanName(n.name) || 'Friend' }); added.push(cleanName(n.name) || 'Someone'); }
     c.backend.del(`profiles/${c.user.uid}/inbox/${n.id}`).catch(() => {});
   }
   if (added.length) setFriends(list);
@@ -210,6 +211,7 @@ export async function addFriend(raw) {
   const name = cleanName(p?.name) || 'Friend';
   list.push({ uid: hit.uid, name });
   setFriends(list);
+  store.set('friends.blocked', store.get('friends.blocked', []).filter(u => u !== hit.uid));
   const ch = cache(c.user.uid);
   ch.people[hit.uid] = p ? { ...p, at: timeOf(p.at) } : null;
   saveCache(ch);
@@ -223,6 +225,16 @@ export function removeFriend(uid) {
   setFriends(friendList().filter(f => f.uid !== uid));
   const ch = cache(); delete ch.people[uid]; saveCache(ch);
   emit();
+}
+
+// Remove them, never let them add themselves back, and leave a note of the
+// name they were using (reports/, which only the project's owner can read).
+export async function blockFriend(uid, name) {
+  store.set('friends.blocked', [...new Set([...store.get('friends.blocked', []), uid])]);
+  removeFriend(uid);
+  const c = cloud();
+  try { await c.backend.put(`reports/${uid}_${c.user.uid}`, { name: cleanName(name) || 'Friend' }); return true; }
+  catch { return false; }
 }
 
 export async function rename(name) {

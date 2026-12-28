@@ -73,7 +73,7 @@ export const GAME_META = {
   fidget:      { name: 'Fidget', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   pool:        { name: 'Pool', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   kickabout:   { name: 'Kickabout', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
-  pingpong:    { name: 'Ping Pong', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+  pingpong:    { name: 'Table Tennis', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   darts:       { name: 'Darts', fewest: 'darts', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   archery:     { name: 'Archery', fewest: null, levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
   proof:       { name: 'First Proof', fewest: 'tries', levels: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },

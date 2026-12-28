@@ -8,7 +8,7 @@ import { sfx, haptic } from './core/audio.js';
 import { fmtTime } from './core/store.js';
 import { syncAvailable, syncState, onSyncState, signIn, warmSync } from './core/sync.js';
 import {
-  friendsState, onFriends, startFriendsNow, refresh, watchFriends, addFriend, removeFriend, rename,
+  friendsState, onFriends, startFriendsNow, refresh, watchFriends, addFriend, removeFriend, blockFriend, rename,
   board, friendList, showCode, tidyCode, weekStart, shiftDay, NAME_MAX, headToHead,
 } from './core/friends.js';
 import { stickerButton, lastSticker } from './core/stickers.js';
@@ -168,8 +168,9 @@ export function mount(root, { exit, games, focus }) {
         stickerButton(f),
         h('button', { class: 'st-clear', onclick: () => {
           sfx.tap();
-          modal({ owner: main, title: 'Remove ' + f.name + '?', body: 'They leave your boards. You stay on theirs until they remove you.', buttons: [
+          modal({ owner: main, title: 'Remove ' + f.name + '?', body: 'They leave your boards. You stay on theirs until they remove you. Blocking also stops them adding you again, and reports their name to Parlour’s developer.', buttons: [
             { label: 'Remove', kind: 'btn--tomato', onClick: () => { removeFriend(f.uid); sfx.undo(); toast(f.name + ' removed'); unwatch(); unwatch = watchFriends(); paint(); } },
+            { label: 'Block and report', onClick: async () => { const sent = blockFriend(f.uid, f.name); sfx.undo(); unwatch(); unwatch = watchFriends(); paint(); toast(await sent ? f.name + ' blocked and reported' : f.name + ' blocked. The report didn’t send'); } },
             { label: 'Keep', dismiss: true }] });
         } }, 'Remove')))));
   }

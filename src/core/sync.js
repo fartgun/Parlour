@@ -11,7 +11,8 @@
 import { FIREBASE } from './sync-config.js';
 import { onStoreWrite, putRaw } from './store.js';
 import { mergeAll, advanceBase, hash, isSynced, isGameSave } from './sync-merge.js';
-import { h, toast } from './ui.js';
+import { eraseAccount } from './account.js';
+import { h, modal, toast } from './ui.js';
 import { sfx, haptic } from './audio.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
@@ -33,7 +34,7 @@ function set(patch) { Object.assign(state, patch); subs.forEach(fn => fn(syncSta
 // ---- The backend ----------------------------------------------------------------
 // Tests swap in a fake with the same shape via window.__parlourSyncBackend.
 let backend = null, loading = null;
-function loadBackend() {
+export function loadBackend() {
   if (backend) return Promise.resolve(backend);
   if (window.__parlourSyncBackend) return Promise.resolve(backend = window.__parlourSyncBackend);
   return loading ||= (async () => {
@@ -54,6 +55,11 @@ function loadBackend() {
         ? auth.signInWithCredential(au, auth.GoogleAuthProvider.credential(test.idToken))
         : auth.signInWithPopup(au, new auth.GoogleAuthProvider()),
       signOut: () => auth.signOut(au),
+      // Google asks who you are again: Firebase only deletes a fresh sign-in
+      confirmUser: () => test?.idToken
+        ? auth.reauthenticateWithCredential(au.currentUser, auth.GoogleAuthProvider.credential(test.idToken))
+        : auth.reauthenticateWithPopup(au.currentUser, new auth.GoogleAuthProvider()),
+      deleteUser: () => auth.deleteUser(au.currentUser),
       // fn(current doc data or null) returns the new data, or null to leave it
       transact: (uid, fn) => fs.runTransaction(db, async (tx) => {
         const snap = await tx.get(ref(uid));
@@ -67,6 +73,7 @@ function loadBackend() {
       put: (path, data) => fs.setDoc(fs.doc(db, path), { ...data, at: fs.serverTimestamp() }),
       del: (path) => fs.deleteDoc(fs.doc(db, path)),
       list: async (path) => (await fs.getDocs(fs.collection(db, path))).docs.map(d => ({ id: d.id, ...d.data() })),
+      where: async (coll, field, op, value) => (await fs.getDocs(fs.query(fs.collection(db, coll), fs.where(field, op, value)))).docs.map(d => ({ id: d.id })),
       // for games between friends (core/match.js). fn(data or null) returns the
       // new data, or null to leave it; resolves to what was written, or null
       transactDoc: (path, fn) => fs.runTransaction(db, async (tx) => {
@@ -84,7 +91,7 @@ function loadBackend() {
 
 // The loaded backend and who's signed in, for other cloud features
 // (friends and leaderboards). Null while signed out.
-export const cloud = () => (state.user && backend ? { backend, user: state.user } : null);
+export const cloud = () => (state.user && backend && !leaving ? { backend, user: state.user } : null);
 
 // ---- Reading this device's progress ----------------------------------------------
 function readLocal() {
@@ -118,8 +125,9 @@ export const sinceMove = () => Date.now() - lastMove;
 
 // ---- One sync ----------------------------------------------------------------------
 let running = null, again = false;
+let leaving = false; // the account is being deleted: nothing may go up
 export function syncNow() {
-  if (!state.user || !backend) return Promise.resolve();
+  if (!state.user || !backend || leaving) return Promise.resolve();
   if (running) { again = true; return running; }
   running = (async () => {
     do {
@@ -249,6 +257,8 @@ function signedIn(user) {
     let firstSnap = true;
     unwatch = backend.watch?.(user.uid, (doc) => {
       if (firstSnap) { firstSnap = false; return; }
+      // The account was deleted on another device. Syncing now would put it all back.
+      if (!doc) { if (!leaving) { backend.signOut(); forgetAccount(); signedOut(); } return; }
       if (doc?.by && doc.by === lastCommit) return; // our own upload coming back
       syncNow();
     }) || null;
@@ -310,6 +320,37 @@ export async function signOut() {
   signedOut();
 }
 
+// What this device keeps about the account rather than about the games.
+function forgetAccount() {
+  for (const k of [K.base, K.pending, K.last, K.touched]) localStorage.removeItem(k);
+  touched = {}; state.last = 0;
+  for (const k of ['friends', 'friends.cache', 'friends.blocked', 'h2h', 'stickers.sent', 'stickers.got', 'vs.cache', 'vs.out', 'vs.seen']) localStorage.removeItem(NS + k);
+}
+
+// Delete the account and everything in the cloud. The games on this device
+// stay. Resolves to '' when it's done, or to what went wrong.
+export async function deleteAccount() {
+  const uid = state.user?.uid;
+  if (!uid || !backend) return 'Sign in first.';
+  if (!navigator.onLine) return 'You’re offline. Try again once you’re connected.';
+  try { await backend.confirmUser(); } catch (e) {
+    const code = e.code || '';
+    return /popup-closed|cancelled-popup/.test(code) ? 'Nothing was deleted.'
+      : /mismatch/.test(code) ? 'That’s a different Google account. Nothing was deleted.'
+      : 'Google couldn’t confirm it’s you. Nothing was deleted.';
+  }
+  leaving = true;
+  clearTimeout(soonTimer); soonTimer = null;
+  await running?.catch(() => {});
+  try { await eraseAccount(backend, uid); } catch {
+    leaving = false;
+    return 'Some of it couldn’t be deleted. Try again in a moment.';
+  }
+  forgetAccount(); signedOut();
+  leaving = false;
+  return '';
+}
+
 // ---- The Settings card ------------------------------------------------------------
 const ago = (ms) => {
   const s = Math.round((Date.now() - ms) / 1000);
@@ -318,6 +359,23 @@ const ago = (ms) => {
   if (s < 86400) return Math.round(s / 3600) + ' h ago';
   return new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
+
+function askDelete() {
+  sfx.tap();
+  modal({
+    title: 'Delete account?',
+    body: h('div', {},
+      h('p', {}, 'This deletes your synced progress, your friend code and name, and your games with friends. It can’t be undone.'),
+      h('p', {}, 'Games and stats on this device stay. Google will ask you to sign in once more first.')),
+    buttons: [
+      { label: 'Keep it', dismiss: true },
+      { label: 'Delete', kind: 'btn--tomato', onClick: async () => {
+        const wrong = await deleteAccount();
+        if (wrong) { sfx.nope(); toast(wrong); } else { sfx.undo(); haptic(18); toast('Account deleted. This device keeps its games.'); }
+      } },
+    ],
+  });
+}
 
 export function syncCard() {
   const card = h('section', { class: 'set-card panel sync-card' });
@@ -362,7 +420,8 @@ export function syncCard() {
           h('span', { class: 'sync-who' }, s.user.email || s.user.name || 'your Google account')),
         h('p', { class: 'sync-status mono', 'data-status': s.status }, h('i', { class: 'sync-dot' }), word),
         err,
-        h('div', { class: 'sync-btns' }, now, out)));
+        h('div', { class: 'sync-btns' }, now, out),
+        h('button', { class: 'sync-delete', onclick: askDelete }, 'Delete account')));
   }
   paint();
   const off = onSyncState(paint);

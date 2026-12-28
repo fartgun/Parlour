@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+// The site the app opens. Moving Parlour to another address means changing
+// these, raising versionCode, and putting assetlinks.json at the new host.
+def siteHost = 'fartgun.github.io'
+def sitePath = '/Parlour/'
+
+// signing.properties (never committed) says where the upload key is:
+// storeFile, storePassword, keyAlias, keyPassword
+def signing = new Properties()
+def signingFile = file(System.getenv('PARLOUR_SIGNING') ?: rootProject.file('signing.properties'))
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'io.github.fartgun.parlour'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.fartgun.parlour' // can never change once it's on the Play Store
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        resValue 'string', 'site_host', siteHost
+        resValue 'string', 'site_path', sitePath
+        resValue 'string', 'site_url', "https://${siteHost}${sitePath}"
+        resValue 'string', 'asset_statements', """[{\\"relation\\":[\\"delegate_permission/common.handle_all_urls\\"],\\"target\\":{\\"namespace\\":\\"web\\",\\"site\\":\\"https://${siteHost}\\"}}]"""
+    }
+    signingConfigs {
+        upload {
+            if (signing.storeFile) {
+                storeFile file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (signing.storeFile) signingConfig signingConfigs.upload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
