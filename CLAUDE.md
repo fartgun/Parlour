@@ -11,6 +11,7 @@ A personal, ad-free games collection built as an installable web app (PWA). It's
 - Games: spider, solitaire (Klondike), mahjong, sudoku, minesweeper and more (the full list is `GAMES` in `src/app.js`). Cards are shared from `games/solitaire/cards.js`.
 
 ## Rules
+- Before any UI or copy work, read the `no-slop` skill (listed as `anthropic-skills:no-slop`). If it isn't in your list of skills, say so. STYLE.md still decides Parlour's look.
 - Follow STYLE.md (Inkpress) for everything visual. It's the owner's personal art style, reused across projects, so avoid generic AI-looking UI: no gradients, blurred shadows, glassmorphism or emoji.
 - Every game needs difficulty settings, undo where it makes sense, best times and satisfying sound plus haptics on actions.
 - In-play controls (hint, undo, redo, shuffle, mode switches) go in the bottom thumb bar from `playBar()` in `ui.js`; the top bar keeps only back, new game, options and sound. Hints are limited per difficulty (`HINTS` in each game, `hintsUsed` in the save, `paintHint()` shows the count). Redo history is saved as `save.<id>.redo` beside `.undo` and is cleared by any new move.
