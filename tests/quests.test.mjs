@@ -65,7 +65,8 @@ test('a win is counted, a finished quest says so and brings the penguin', async 
   await win('hollow', 'hard');
   assert.ok((await saved(page, 'quest.done'))['2026-12-28/0']);
   const slips = [];
-  for (let i = 0; i < 40; i++) { await page.clock.runFor(700); assert.ok(await page.locator('.ach-slip').count() <= 1, 'one slip at a time'); if (await page.locator('.ach-slip').count()) slips.push(await page.locator('.ach-slip').innerText()); }
+  // read in one go: the page's clock keeps running, so a slip seen in one call can be gone by the next
+  for (let i = 0; i < 40; i++) { await page.clock.runFor(700); const up = await page.locator('.ach-slip').allInnerTexts(); assert.ok(up.length <= 1, 'one slip at a time'); slips.push(...up); }
   assert.ok(slips.some(s => /Penguin moved in/.test(s)), slips.join('|'));
   await page.evaluate(() => { location.hash = '#/quests'; }); await page.waitForSelector('.qs-quest');
   assert.match(await page.locator('.qs-says').innerText(), /Penguin moved in/);

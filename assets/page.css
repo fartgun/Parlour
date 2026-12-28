@@ -1,0 +1,16 @@
+/* The plain reading pages outside the app: privacy.html, delete-account.html. */
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 17px/1.55 var(--font-body); }
+.doc { max-width: 620px; margin: 0 auto; padding: 22px 18px 60px; }
+.doc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+.doc-top img { width: 44px; height: 44px; }
+.doc-top a { color: var(--ink); }
+.doc h1 { font: 800 34px/1.1 var(--font-display); margin: 0 0 8px; }
+.doc h2 { font: 800 21px/1.2 var(--font-display); margin: 34px 0 8px; }
+.doc p, .doc ul { margin: 0 0 14px; }
+.doc ul { padding-left: 22px; }
+.doc li { margin-bottom: 7px; }
+.doc a { color: var(--ink); text-underline-offset: 3px; }
+.doc-act { border-top: var(--line) solid var(--ink); border-bottom: var(--line) solid var(--ink); padding: 20px 0; margin: 24px 0; }
+.doc-act p:last-child { margin: 0; }
+.doc-act .btn { margin: 0 8px 12px 0; }
+.doc-say:empty { display: none; }

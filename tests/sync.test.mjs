@@ -148,3 +148,19 @@ test('too big to upload: records still travel', async () => {
   assert.equal((await saved(a.page, 'save.spider')).log.length, 980000);
   await a.ctx.close();
 });
+
+test('an account deleted on another device signs this one out, and nothing goes back up', async () => {
+  const cloud = makeCloud();
+  const d = await device(cloud, { 'record.spider': rec(3, 2), friends: [{ uid: 'u2', name: 'Pal' }] });
+  await synced(d);
+  assert.ok(cloud.doc);
+  cloud.doc = null; const writes = cloud.writes;
+  await d.page.evaluate(() => window.__watch(undefined));
+  await d.page.waitForFunction(() => !localStorage.getItem('pp.sync.on'));
+  await write(d, 'spider.suits', 4); await syncNow(d);
+  assert.equal(cloud.writes, writes);
+  assert.equal(cloud.doc, null);
+  assert.equal((await saved(d.page, 'record.spider'))[1].won, 2); // the games stay
+  assert.equal(await saved(d.page, 'friends'), null);
+  await d.ctx.close();
+});

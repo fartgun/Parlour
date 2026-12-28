@@ -22,7 +22,7 @@ export function mount(root, { exit }) {
   const pair = () => LEVELS[A.level].casual;
   const steer = (x, y) => { const S = A.S, i = pair() && y < TALL / 2 ? 1 : 0; S.bats[i].to = x - PAD; };
   const A = arcade(root, {
-    id: 'pingpong', title: 'Ping Pong', noun: 'match', levels: LEVELS, exit, intro: INTRO, head: head.el, many: true,
+    id: 'pingpong', title: 'Table Tennis', noun: 'match', levels: LEVELS, exit, intro: INTRO, head: head.el, many: true,
     wide: WIDE, tall: TALL, live: true, startSub: 'Slide a finger to move your bat', aria: 'Left and right arrow keys move your bat.',
     fresh: newGame, fits: (S) => Array.isArray(S.bats),
     stats: (S, G) => [['first to', LEVELS[G.level].to], ['rally', S.rally], ['longest', S.longest]],
